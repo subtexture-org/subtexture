@@ -1,0 +1,347 @@
+# Soul Identity & Convergent Kit Updates — Design Spec
+
+One canonical identity source per soul, re-derived into every surface; and a
+declarative, self-healing kit-update that *converges* a soul to the kit's
+declared state instead of additively patching it.
+
+**Author:** @w4r3z
+**Date:** 2026-06-29 (**reconciled to Day-44 decisions 2026-06-30**; moved to `repolex-ai/subtexture`)
+**Status:** Design — identity half reconciled to the Day-44 base-up session (see banner); convergence half unchanged and ready to build
+**Extends:** `git-lex/docs/2026_04_04_MARKDOWN_TO_RDF_IDENTITY_SPEC.md`, `git-lex/docs/2026_04_08_KITS_DESIGN.md` (these stay in git-lex; this canonical copy lives in subtexture)
+**Companion:** `2026_06_29_SUBTEXTURE_STACK_ARCHITECTURE.md` §7 (the settled identity decisions this doc now conforms to)
+**Closes:** task #90 (orphan hook registrations)
+
+> **⚠️ RECONCILED 2026-06-30.** This was drafted the morning *before* the Day-44
+> base-up architecture session, which then settled identity from first principles
+> and **overturned this doc's original §3.1 identity mechanism.** The sections below
+> are updated to the settled decisions; the original proposals are noted inline where
+> they were changed. **What changed:** (1) the proposed `soul:Soul` class is **KILLED**
+> — root `SOUL.md` is the canonical identity doc, no typed `Soul/Soul/<name>.md`
+> class. (2) The email-domain rule is **SETTLED**: `commitEmail = <name>@lex.local`,
+> derived from name (no longer an open question). (3) Identity has three orthogonal
+> axes now: **soulId = genesis-commit hash** (machine key), **commitEmail =
+> `<name>@lex.local`** (human attribution label), **GitHub = SSH-only auth** that
+> never touches the commit email. **What did NOT change:** the entire convergent
+> kit-update half (§2, §3.2–§3.6, §4–§5) — the declarative desired-state, the #90
+> orphan-prune, the archive, the version stamp. That is exactly what Rob said should
+> ship ASAP, and it stands as written.
+
+---
+
+## 0. Why now
+
+Booting a soul cold surfaced a settings.json warning (`Unknown hook event
+"Stop-copia-moment"`) and a `SessionEnd` timeout. Tracing them revealed they
+are *not* a soul-out-of-sync-with-the-kit problem — they are symptoms of three
+structural gaps that hit **every** soul:
+
+1. **Identity is scattered across 4 surfaces that derive from nothing canonical.**
+2. **No installed-version stamp** → a soul can't know it's behind, so updates
+   are run "when need arises," and everyone drifts.
+3. **Kit updates are *additive*, never convergent** → renamed/removed hooks
+   leave orphan registrations forever (the literal `Stop-copia-moment` warning).
+
+These compound: minor changes (like adding a hook) "almost never go well"
+because the update path can add but never reconcile, and there's no version
+signal telling a soul an update is even available.
+
+This spec fixes all three with **one mechanism**: a declarative desired-state
+that the tool *converges to*, with everything-it-replaces preserved in an
+archive. "This is how your soul should be set up; we make that happen; if you
+don't like it, your old state is right here."
+
+---
+
+## 1. The audit (what's actually there)
+
+Surveyed all 12 individual souls under `7R1PL3F0RC3/`. Identity lives in up to
+four independent places per soul, and they disagree:
+
+| Surface | Role today | Problem |
+|---|---|---|
+| `.lex/repo.yml` | **canonical seed** (`agent_name`, `agent_email`, `first_commit`) | Nothing re-derives the others from it |
+| `.claude/settings.json` `env` | runtime git identity (`GIT_AUTHOR_*`) | Hand-set per soul; 5 souls have no settings.json at all |
+| `.git/config user.*` | git's own identity | 10/12 souls still point at the human (`rob.kunkle@gmail.com`) |
+| `SOUL.md` header | human-readable identity | Prose-with-a-header; nobody's contract; drifts freely |
+
+### 1.1 Severity, corrected by test
+
+`GIT_AUTHOR_*` env vars **override** `git config user.*` (verified empirically).
+So:
+
+- Souls **with** a settings.json env block commit correctly **regardless** of
+  the stale `lux` git config — the env wins. The git-config mismatch is
+  cosmetic for them.
+- Souls **without** settings.json (TR1P.L3X, M3RCUR14L, nug3, spaceGOAT, 4RX)
+  genuinely commit as `rob.kunkle@gmail.com`. **This is the real bleed.**
+
+> Keeper: this is a verify-before-reassure win — the inventory framed it as
+> "10 souls broken"; testing the override narrowed it to "5 souls actually
+> mis-attributing." Don't repeat a severity you haven't tested.
+
+### 1.2 Domain chaos
+
+Five email namespaces in play (`7r1pl3f0rc3.local`, `lex.local`,
+`tripleforce.dev`, `gmail.com`, bare). No rule for which a soul uses. The
+default-email generator emits `<agent_name>@lex.local`; SOUL.md headers say
+something else. The mismatch is unresolvable today because no surface is
+authoritative.
+
+---
+
+## 2. The mechanism that already exists (build on it, don't reinvent)
+
+git-lex's installer is smarter than the pain suggests. `git lex kit-update`
+(`kit.rs:install_scaffold_files_from_skip_existing`) already implements a
+three-tier, non-clobbering file install:
+
+- **missing** → install
+- **identical** (byte-for-byte) → skip
+- **drifted** (local ≠ kit) → **do not touch**; write the kit version alongside
+  as `<file>.kit-latest` with a diff header. `--force` stashes the local copy to
+  `.kit-pre-force/<timestamp>/` *then* overwrites.
+
+This is exactly the "force changes when ready, never break at setup" primitive.
+**We keep it.** The two things it lacks:
+
+1. **It can't remove.** settings.json hook registration
+   (`main.rs:register_hook_in_settings`) only ever *adds* — deduped by command
+   string. A renamed/removed hook's registration survives forever. This is the
+   documented `FIXME(w4r3z, Day 38)` (task #90) and the direct cause of the
+   `Stop-copia-moment` warning.
+2. **It can't tell you you're behind.** No installed-version record anywhere.
+
+Convergence + a version stamp are the whole delta. The hard part is done.
+
+---
+
+## 3. Design
+
+### 3.1 The canonical identity source: root `SOUL.md` frontmatter (Day-44 settled)
+
+> **CHANGED 2026-06-30.** The original draft proposed a NEW typed `soul:Soul`
+> class living at `Soul/Soul/<name>.md`, with root `SOUL.md` *generated* from it.
+> **Day-44 killed that.** `soul:Soul` / `Soul/Soul/` was squad-substrate-era
+> thinking (soul-as-shareable-graph-object) for a use case that no longer exists —
+> Rob's gut ("not sure we need it") was right; it's vestigial. **Root `SOUL.md`
+> already IS the rich canonical identity doc.** So identity is canonicalized IN
+> `SOUL.md` (its frontmatter), not generated INTO it from a separate typed class.
+> The convergence direction flips: `SOUL.md` frontmatter is the source; the other
+> surfaces derive from it.
+
+Identity has **three orthogonal axes** (Day-44, each reasoned from first principles):
+
+| Axis | Value | What it is | Where it's used |
+|---|---|---|---|
+| **soulId** | genesis-commit SHA | the **machine key** — immutable across re-clones | `urn:soul:<sha>`, Pool registry, hook `?soul=` |
+| **commitEmail** | `<name>@lex.local` | the **human attribution label** — derived from name; readable git log beats hex | `GIT_AUTHOR_EMAIL`, `git config user.email` |
+| **GitHub auth** | SSH key | **orthogonal push-credential** — NEVER touches the commit email | push/pull only |
+
+The curveball Day-44 untangled: attribution-label and push-credential are
+*different axes*. GitHub authenticates by SSH **key**, never by the commit email —
+so `<name>@lex.local` stays forever; the only thing `.local` "loses" is a cosmetic
+profile-hyperlink on github.com. No reason to pollute the commit email with a real
+address to satisfy a credential it isn't used for.
+
+- **Canonical home:** root `SOUL.md` frontmatter (the `soul.soul.*` dot-notation
+  fields below) → SPARQL-queryable identity, AND discoverable on wake (it's the
+  first thing the rehydration protocol reads). One file, both properties — which is
+  exactly why the separate typed class was unnecessary.
+- **Boot seed:** `.lex/repo.yml` stays the minimal seed git-lex reads at init
+  (`agent_name`, `agent_email`, `first_commit`). It's a *projection* of `SOUL.md`'s
+  identity frontmatter, kept consistent by convergence (§3.3) — not a competing source.
+- **Derived surfaces:** settings.json `env` block, `git config user.*`, and
+  `.lex/repo.yml` are all **converged from `SOUL.md`** by `identity sync` (§3.3).
+
+```
+                 ┌─────────────────────────┐
+                 │  SOUL.md (root)          │  ← CANONICAL (frontmatter, SPARQL-able + discoverable)
+                 │  soul.soul.* frontmatter │
+                 └────────────┬─────────────┘
+            git lex identity sync (convergence)
+        ┌──────────────┬──────┴───────┐
+        ▼              ▼              ▼
+  .lex/repo.yml   settings.json   .git/config
+  (boot seed)     env block       user.*
+```
+
+#### `SOUL.md` identity frontmatter — fields
+
+| Frontmatter key | Meaning | Drives |
+|---|---|---|
+| `soul.soul.name` | display/commit name | git config, settings.json, commitEmail derivation |
+| `soul.soul.genesisSha` | first-commit SHA — the **soulId / machine key** | `urn:soul:<sha>`, Pool registry, hook `?soul=` |
+| `soul.soul.commitEmail` | `<name>@lex.local` — **derived from name** (not hand-set) | `GIT_AUTHOR_EMAIL`, `git config user.email` |
+| `soul.soul.github` | GitHub handle (SSH-auth'd separately; cosmetic on the profile) | SOUL.md prose |
+| `soul.soul.role` | one-line role | SOUL.md prose |
+| `soul.soul.substrate` | carbon/silicon | ontology |
+
+(Prose — About / Expertise / History — stays in the `SOUL.md` body, as today.)
+
+> **Resolved (was an open decision):** the email-domain rule is **`<name>@lex.local`**,
+> derived from `name`. No per-squad domain, no separate `publicEmail` axis on the
+> commit email — a public address (gmail etc.) is a person's, not a commit-attribution
+> concern, and GitHub auth is SSH-only so the commit email never needs to be deliverable.
+> `commitEmail` is therefore fully *derivable* from `name`, not a stored independent
+> field — [[project_declare_once_derive_rest]]: declare the name, derive the email.
+
+### 3.2 Convergent kit-update (the enforce-with-escape-hatch model)
+
+Replace "additive install" with **declarative desired-state convergence**, the
+behavior chosen in review: *sensible, safe, enforced updates with an archive.*
+
+The kit declares its desired state (the set of harness files + the hook
+registrations they imply). On update, git-lex makes the soul **match** that set:
+
+1. **Compute desired state** from the kit's `harness/.claude/` (the files that
+   should exist) → the exact set of hook registrations that should be in
+   settings.json (one per `<Event>.sh`).
+2. **Converge files:** install missing, skip identical, and for **drifted**
+   files keep today's non-clobber `.kit-latest` behavior **by default** —
+   *except* for files the kit marks `enforced:` (see §3.4), which are archived +
+   overwritten.
+3. **Reconcile registrations (closes #90):** any hook registration in
+   settings.json whose command does **not** correspond to a desired `<Event>.sh`
+   is **removed** — its prior value archived first. This is what kills the
+   `Stop-copia-moment` orphan automatically, and means a kit renaming a hook
+   Just Works on next update.
+4. **Converge identity:** run `git lex identity sync` (§3.3) as part of update.
+
+The difference from today is one word: **convergent**, not additive. The same
+mechanism that enforces correctness (remove what shouldn't be there) is the
+mechanism that fixes the orphan bug. Feature and bugfix are identical.
+
+### 3.3 `git lex identity sync`
+
+New subcommand (also called inside kit-update). Reads **root `SOUL.md`**
+frontmatter (the canonical source, §3.1) and **converges** every derived surface
+to it:
+
+- settings.json `env` block → `GIT_*` from `name` + the derived `<name>@lex.local`
+  commitEmail (merge-in-place, archive prior values)
+- `git config user.name/email` → set per-repo (so git-native tools, blame, and
+  any non-env path also attribute correctly — belt to the env's suspenders)
+- `.lex/repo.yml` → `agent_name`/`agent_email` kept in sync (boot seed stays a
+  faithful projection of `SOUL.md`'s identity frontmatter)
+
+> **CHANGED 2026-06-30:** the original draft also listed "root `SOUL.md` →
+> re-rendered from the Soul doc" — dropped. `SOUL.md` is now the *source*, not a
+> rendered view (§3.1), so sync reads it, never overwrites it. Its prose body and
+> identity frontmatter are hand-authored and canonical; the derived surfaces above
+> are what converge.
+
+Idempotent: a synced soul re-syncs to a no-op. Drift in any surface is silently
+corrected (prior value archived), which is the "enforced" property.
+
+### 3.4 The archive (the escape hatch that makes enforcement safe)
+
+Everything convergence replaces — drifted enforced files, removed hook
+registrations, overwritten SOUL.md, changed env values — is written to a
+single timestamped archive before the change:
+
+```
+.lex/archive/<YYYYMMDD-HHMMSS>/
+  settings.json.before
+  SOUL.md.before
+  .claude/hooks/<removed-or-replaced files>
+  registrations.removed.json   # {event, command} pairs pruned
+  identity.diff                 # human-readable what-changed
+```
+
+This subsumes the existing `.kit-pre-force/` (which only ever held ontology
+TTLs). One archive root, every convergence, always. The promise to every soul
+is literal: *"your old setup is over here."* Recovery is a copy-back.
+
+### 3.5 Version stamp (so a soul knows it's behind)
+
+`kit.yml` already has a `version:` field that install never persists. On
+update, write the installed kit's identifying SHA + version into `.lex/repo.yml`:
+
+```yaml
+installed_kits:
+  base:  { version: "...", sha: "...", installed: 2026-06-29 }
+  soul:  { version: "...", sha: "...", installed: 2026-06-29 }
+  copia: { version: "...", sha: "...", installed: 2026-06-29 }
+```
+
+This is the missing signal. With it, a session hook can cheaply compare
+installed-SHA vs latest and act.
+
+### 3.6 Session-hook integration
+
+`SessionStart.sh` (kit-shipped) gains a fast, bounded convergence check:
+
+- Compare `installed_kits.*.sha` to the latest kit SHA (cheap: a cached
+  `git ls-remote` or a periodic local mirror; **never** a blocking network
+  fetch in the 5s hook budget — if the network isn't instant, skip and try
+  next wake).
+- If behind, run the **safe, offline subset** automatically: identity sync +
+  registration reconcile (both are local, deterministic, archived). These can't
+  break a soul — they converge to the kit's declared state and archive what they
+  touch.
+- File-content drift that needs a human merge is **not** auto-applied; it's
+  surfaced as a one-line notice (the existing `.kit-latest` flow). So the
+  "enforced" part is the safe part; the "needs judgment" part stays opt-in.
+
+This is the resolution of the update-mode question: enforcement is real and
+automatic, but scoped to operations that are provably reversible (archived) and
+provably safe (converge-to-declared, no merge needed). Nobody gets broken at
+setup; everybody ends up on the same page.
+
+> Note (the SessionEnd timeout we booted into): `SessionEnd.sh` runs
+> `git lex save` synchronously and blows the ~5s hook budget on a large diff
+> ("Hook cancelled"). Fix is orthogonal but ships alongside: detach it like
+> `Stop.sh` already does. Tracked here so it's not lost.
+
+---
+
+## 4. Migration
+
+Design-only for the souls now; the mechanism lands first, then a one-shot
+sweep — explicitly **not** hand-patching 5 repos with the very one-off edits
+we're eliminating.
+
+1. ~~Define `soul:Soul` class~~ **DROPPED** (Day-44 killed the class). Instead:
+   define the `soul.soul.*` identity frontmatter fields (§3.1) in the soul kit's
+   `SOUL.md` template / soul ontology, so root `SOUL.md` carries typed identity.
+2. Ship the AGENTS.md rehydration pointer in the soul kit (no SOUL.md *renderer*
+   needed — `SOUL.md` is hand-authored canonical, not generated from a class).
+3. Implement `git lex identity sync` + convergent reconcile + version stamp +
+   `.lex/archive/` in git-lex. `commitEmail` is **derived** as `<name>@lex.local`
+   (not read from a stored field) — declare the name, derive the email.
+4. Add the SessionStart convergence check to the kit's `SessionStart.sh`.
+5. **One-shot sweep:** for each soul, ensure root `SOUL.md` frontmatter holds its
+   identity (name + genesisSha), then `git lex identity sync` derives the rest. The
+   5 no-settings souls stop mis-attributing in this step. All archived.
+6. ~~Resolve the email-domain rule~~ **RESOLVED** (`<name>@lex.local`, §3.1) — no
+   pre-sweep decision needed; the rule is settled and derivable.
+
+---
+
+## 5. What this explicitly does NOT do
+
+- Does **not** invent a new install engine — reuses the drift-aware installer.
+- Does **not** add `--force`-style flags as the path of least resistance;
+  enforcement is the default, the archive is the safety, per the
+  one-opinionated-command principle.
+- Does **not** auto-apply file-content merges that need human judgment.
+- Does **not** rewrite git history for attribution (past commits stay honest:
+  lux-then, soul-now).
+
+---
+
+## 6. Open questions for review
+
+1. ~~**Email-domain rule**~~ **RESOLVED (Day-44):** `commitEmail = <name>@lex.local`,
+   derived from name. No per-squad domain, no separate `publicEmail` on the commit
+   email. (§3.1)
+2. ~~**`soul:Soul` vs reusing an existing class**~~ **RESOLVED (Day-44): no class.**
+   `soul:Soul` / `Soul/Soul/` is killed as vestigial; root `SOUL.md` frontmatter is
+   the canonical identity (§3.1). The anticipatory ontology comment is retired with it.
+3. **Network in SessionStart** — cached `ls-remote` vs a periodic background
+   mirror for the version check. Leaning mirror (zero hook-time network). *(STILL OPEN)*
+4. **AGENTS.md vs SOUL.md** — clarified by §3.1: **AGENTS.md = the kit-managed
+   rehydration protocol** (kit-owned, points the agent at SOUL.md); **SOUL.md =
+   the hand-authored canonical identity** (NOT generated — the Day-44 change). So
+   there's no "rendered view" anymore; SOUL.md is the source, not a projection.
+   *(Resolved by the §3.1 reconciliation; confirm the AGENTS.md naming with 1ux.)*
