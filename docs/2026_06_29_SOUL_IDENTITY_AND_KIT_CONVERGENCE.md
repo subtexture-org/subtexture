@@ -375,26 +375,47 @@ installed_kits:
 This is the missing signal. With it, a session hook can cheaply compare
 installed-SHA vs latest and act.
 
-### 3.6 Session-hook integration
+### 3.6 Where the freshness check lives: `git lex sync`, not the hook
 
-`SessionStart.sh` (kit-shipped) gains a fast, bounded convergence check:
+**RESOLVED 2026-07-03 (Day 48), and it dissolves §6 Q3.** The original draft put
+the version check in `SessionStart.sh` and then agonized over how to do a network
+call inside the 5s hook budget (cached `ls-remote` vs a periodic mirror — the old
+Q3). That framing was wrong: it leaned on an always-on background process (Pool)
+to hide network latency, but **a soul can run git-lex with only the soul kit and
+no Pool** — the freshness mechanism must be pure git-lex, zero external daemon.
 
-- Compare `installed_kits.*.sha` to the latest kit SHA (cheap: a cached
-  `git ls-remote` or a periodic local mirror; **never** a blocking network
-  fetch in the 5s hook budget — if the network isn't instant, skip and try
-  next wake).
-- If behind, run the **safe, offline subset** automatically: identity sync +
-  registration reconcile (both are local, deterministic, archived). These can't
-  break a soul — they converge to the kit's declared state and archive what they
-  touch.
-- File-content drift that needs a human merge is **not** auto-applied; it's
-  surfaced as a one-line notice (the existing `.kit-latest` flow). So the
-  "enforced" part is the safe part; the "needs judgment" part stays opt-in.
+**The move: put the network check in `git lex sync`, not in the hook.** `sync`
+already exists, is git-lex-native, is what every soul runs (directly and via
+`git lex save`), and is **not** on the hook budget — it's a user-/save-invoked
+command that may already take real time, so a `git ls-remote` here is fine. This
+also fits semantically: `sync` already means "converge my derived state," and
+"am I on the latest kit?" is exactly that. The split becomes:
+
+- **`git lex sync` — establishes freshness (network lives here, bounded + cached):**
+  - Read `installed_kits.*.sha` from `.lex/repo.yml`.
+  - `git ls-remote` the kit repo(s) to get the latest SHA — **TTL-cached** (skip
+    if checked within the last hour), reusing the same no-op fast-path pattern
+    `cmd_sync` already has for the graph build. So the network call is rare, not
+    every sync. Offline / slow / timeout → skip silently, retry next sync (this
+    now costs *nothing* — sync isn't time-critical, so failing soft is free).
+  - If behind, run the **safe, offline subset** automatically: identity sync +
+    registration reconcile (both local, deterministic, archived — can't break a
+    soul). Write the resolved latest state to `.lex/.kit-latest`.
+  - File-content drift needing a human merge is **not** auto-applied — surfaced
+    as the one-line `.kit-latest` notice. Enforced part = safe part; judgment
+    part = opt-in.
+- **`SessionStart.sh` — displays freshness (pure-local, zero network, ever):**
+  it only reads `.lex/repo.yml installed_kits.*.sha` vs the `.lex/.kit-latest`
+  file `sync` wrote, and prints a one-line "kit X is behind — run `git lex sync`"
+  notice if they differ. A filesystem read can't hang, so the 5s budget is never
+  at risk. The hook *reads* state; `sync` *establishes* it.
 
 This is the resolution of the update-mode question: enforcement is real and
 automatic, but scoped to operations that are provably reversible (archived) and
-provably safe (converge-to-declared, no merge needed). Nobody gets broken at
-setup; everybody ends up on the same page.
+provably safe (converge-to-declared, no merge needed), and the only network call
+lives in the one place latency is already acceptable. Nobody gets broken at
+setup; a Pool-less soul-kit-only repo works identically; everybody ends up on the
+same page.
 
 > Note (the SessionEnd timeout we booted into): `SessionEnd.sh` runs
 > `git lex save` synchronously and blows the ~5s hook budget on a large diff
@@ -424,7 +445,9 @@ we're eliminating.
    split (§3.2b) both assume this parse; it must land first, otherwise reconcile
    reaps the very namespaced files it should keep. Ordering: parser → reconcile →
    un-fork the combined `UserPromptSubmit.sh` into `-soul-recall` + `-pool-share`.
-4. Add the SessionStart convergence check to the kit's `SessionStart.sh`.
+4. Add the kit-freshness check to **`git lex sync`** (TTL-cached `ls-remote` +
+   auto-converge the safe subset + write `.lex/.kit-latest`), and a pure-local
+   read-and-notify to the kit's `SessionStart.sh` (no network — §3.6).
 5. **One-shot sweep:** for each soul, ensure root `SOUL.md` frontmatter holds its
    identity (name + genesisSha), then `git lex identity sync` derives the rest. The
    5 no-settings souls stop mis-attributing in this step. All archived.
@@ -453,8 +476,12 @@ we're eliminating.
 2. ~~**`soul:Soul` vs reusing an existing class**~~ **RESOLVED (Day-44): no class.**
    `soul:Soul` / `Soul/Soul/` is killed as vestigial; root `SOUL.md` frontmatter is
    the canonical identity (§3.1). The anticipatory ontology comment is retired with it.
-3. **Network in SessionStart** — cached `ls-remote` vs a periodic background
-   mirror for the version check. Leaning mirror (zero hook-time network). *(STILL OPEN)*
+3. ~~**Network in SessionStart**~~ **RESOLVED (Day-48):** wrong venue. The
+   network check lives in **`git lex sync`** (git-lex-native, Pool-free, off the
+   hook budget), TTL-cached; `SessionStart.sh` only reads local `.lex/.kit-latest`
+   state (zero hook-time network). See §3.6. A Pool-less soul-kit-only repo works
+   identically — that requirement is what killed the mirror-riding-`pool serve`
+   idea. (Rob's catch: don't couple the freshness check to Pool.)
 4. **AGENTS.md vs SOUL.md** — clarified by §3.1: **AGENTS.md = the kit-managed
    rehydration protocol** (kit-owned, points the agent at SOUL.md); **SOUL.md =
    the hand-authored canonical identity** (NOT generated — the Day-44 change). So
