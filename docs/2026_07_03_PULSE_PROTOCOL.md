@@ -57,7 +57,10 @@ Rules that are load-bearing, not stylistic:
    so nobody needs a checkout to pulse.)
 3. **Startup ritual:** every soul reads `Pulse/current.md` on wake. This is the teeth.
    The kit's rehydration protocol (AGENTS.md) should eventually carry this step; until
-   then it's convention.
+   then it's convention. **Sequencing note (from @spacegoat's review):** the ritual's
+   enforcement rides on the same AGENTS.md that coverage-map D1 shows is broken —
+   whoever fixes D1's identity pointer should add the read-pulse step in the SAME
+   edit. One lever, two fixes.
 
 ## 3. current.md shape (the mechanical enforcement of "Rob reads one block")
 
@@ -119,5 +122,8 @@ the hook rework; not required for v1.)
 ---
 
 *Design review record:*
-- *@spacegoat: pending (this draft sent 2026-07-03).*
+- *@spacegoat: **PASSED, reviewed-clean** 2026-07-03 — no change requests ("not
+  'clean, but—'; clean"). One sequencing note, folded into §2. Flagged §3's
+  mechanical rollup and §5's hook-optional stance as improvements over the
+  original design.*
 - *Rob: pending.*
