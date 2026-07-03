@@ -9,7 +9,14 @@ declared state instead of additively patching it.
 **Status:** Design — identity half reconciled to the Day-44 base-up session (see banner); convergence half unchanged and ready to build
 **Extends:** `git-lex/docs/2026_04_04_MARKDOWN_TO_RDF_IDENTITY_SPEC.md`, `git-lex/docs/2026_04_08_KITS_DESIGN.md` (these stay in git-lex; this canonical copy lives in subtexture)
 **Companion:** `2026_06_29_SUBTEXTURE_STACK_ARCHITECTURE.md` §7 (the settled identity decisions this doc now conforms to)
-**Closes:** task #90 (orphan hook registrations)
+**Closes:** task #90 (orphan hook registrations); R11 (dead namespaced-hook event name, §3.2a)
+
+> **ADDED 2026-07-03 (Day 48).** §3.2a (hook naming standard — the multi-kit
+> interop rule) + §3.2b (personal vs. mandatory hooks) fill Rob's Goal-2 gap: how
+> kit-delivered hooks from *different* kits coexist on one event, and how a
+> squaddie's personal hook survives convergence. Answer in one sentence each:
+> filename namespace `<Event>-<kit>-<purpose>.sh` (split on first hyphen) for
+> interop; `settings.local.json` (gitignored, never converged) for personal.
 
 > **⚠️ RECONCILED 2026-06-30.** This was drafted the morning *before* the Day-44
 > base-up architecture session, which then settled identity from first principles
@@ -195,7 +202,8 @@ registrations they imply). On update, git-lex makes the soul **match** that set:
 
 1. **Compute desired state** from the kit's `harness/.claude/` (the files that
    should exist) → the exact set of hook registrations that should be in
-   settings.json (one per `<Event>.sh`).
+   settings.json (one per hook file, event parsed per the naming standard in
+   §3.2a — **not** "filename minus .sh", which is the current bug).
 2. **Converge files:** install missing, skip identical, and for **drifted**
    files keep today's non-clobber `.kit-latest` behavior **by default** —
    *except* for files the kit marks `enforced:` (see §3.4), which are archived +
@@ -210,6 +218,106 @@ registrations they imply). On update, git-lex makes the soul **match** that set:
 The difference from today is one word: **convergent**, not additive. The same
 mechanism that enforces correctness (remove what shouldn't be there) is the
 mechanism that fixes the orphan bug. Feature and bugfix are identical.
+
+### 3.2a Hook naming standard (the multi-kit interop rule)
+
+**The problem (from source, `main.rs:2790-2803`):** git-lex registers each
+`<file>.sh` in `.claude/hooks/` by treating **the whole filename minus `.sh` as
+the Claude Code event name**. There is no CC-event allowlist — it registers
+whatever it reads. Two consequences, both live today:
+
+1. **Two kits can't both hook one event.** Both would ship `UserPromptSubmit.sh`,
+   collide on one filename in one `.claude/hooks/` dir, and one clobbers the
+   other. This is why kit-soul's `UserPromptSubmit.sh` is a hand-merged
+   **combined hook** doing *two kits' jobs* (soul memory-recall + pool
+   share-ingest) — the tool can't merge them, so a human did, in one file. Its
+   own header comment flags this as a workaround awaiting this rule.
+2. **Namespaced files silently never fire (R11).**
+   `UserPromptSubmit-copia-moment.sh` parses to event
+   `UserPromptSubmit-copia-moment` — not a real CC event — so CC never runs it.
+   A ghost registration pointing at a dead file. (Task #90 reaps the
+   registration; this rule is what lets the file exist and fire in the first
+   place.)
+
+**The rule.** A hook file is named:
+
+```
+<Event>-<kit>-<purpose>.sh
+```
+
+git-lex splits on the **first** hyphen. The segment **left of the first hyphen**
+is the CC event; everything **right of it** is a free, kit-owned namespace whose
+only job is to make the filename unique. On update, git-lex:
+
+- validates `<Event>` against a **hardcoded CC-event allowlist** (`SessionStart`,
+  `SessionEnd`, `Stop`, `SubagentStop`, `UserPromptSubmit`, `PreToolUse`,
+  `PostToolUse`, `PreCompact`, `PostCompact`, `Notification`);
+- registers the file under that event in settings.json;
+- **hard-errors and names the file** if `<Event>` is not in the allowlist —
+  it does **not** silently register a ghost (spec-is-law / prefer-the-crash: a
+  misnamed hook that never fires is exactly the R11 silent failure).
+
+"First hyphen" is unambiguous **forever** because every CC event is CamelCase
+with no hyphen. `<kit>` and `<purpose>` may contain hyphens freely.
+
+**What this dissolves, all at once:**
+
+| File | Registers under | Owner |
+|---|---|---|
+| `UserPromptSubmit-soul-recall.sh` | `UserPromptSubmit` | kit-soul |
+| `UserPromptSubmit-pool-share.sh` | `UserPromptSubmit` | kit-pool |
+| `Stop-copia-moment.sh` | `Stop` | kit-copia |
+| `SessionStart-soul-listener.sh` | `SessionStart` | kit-soul |
+
+CC already **merges multiple entries per event** (both run, in parallel, identical
+entries deduped — verified, `reference_cc_hook_merge_semantics`). So once each kit
+names its hook `<Event>-<kit>-<purpose>.sh`, N kits hooking the same event Just
+Work with zero coordination. **This is the direct answer to "can a two-kit squaddie
+(Selkie: soul+copia; Weave-as-kit) have interoperable hooks":** yes — the
+filename namespace is the entire mechanism. It also un-forks the combined hook:
+kit-soul keeps `UserPromptSubmit-soul-recall.sh`, kit-pool ships
+`UserPromptSubmit-pool-share.sh`, ownership matches the kit that owns the logic.
+
+### 3.2b Personal vs. mandatory hooks (the escape hatch that survives convergence)
+
+Convergence (§3.2 step 3) **removes** any registration not in the kit's desired
+set. That is correct for kit-delivered hooks — it's what kills orphans — but it
+would also reap a squaddie's own personal hook on the next update. So personal
+hooks need a boundary convergence never crosses. **The boundary is file
+location, not a filename convention** (location is mechanical; a convention is
+just a hint a human can get wrong):
+
+- **Mandatory** (soul-delivered / copia-delivered): registered in the **committed
+  `settings.json`**. This is the kit-converged set — reconcile adds what's
+  missing and reaps what's orphaned. Shared, versioned, enforced.
+- **Personal**: registered in **`settings.local.json`**, which is **gitignored**.
+  Convergence only ever reads/writes committed `settings.json`; it **never
+  touches `settings.local.json`**. CC merges both at runtime (verified — both
+  run, `reference_cc_hook_merge_semantics`), so a personal hook fires alongside
+  the mandatory set but is **structurally immune** to the reap.
+
+```
+# committed settings.json   → kit-converged, reaped on drift
+  UserPromptSubmit-soul-recall.sh
+  UserPromptSubmit-pool-share.sh
+
+# settings.local.json        → gitignored, NEVER touched by convergence
+  UserPromptSubmit-mine-scratchpad.sh
+```
+
+The test a squaddie applies is one question: **"is it committed?"** Committed =
+mandatory, kit's to enforce. Local = personal, yours forever. No namespace to
+remember, no opt-out flag to set — the immunity *is* the file it lives in. A
+`git lex hook add --personal <Event> <script>` helper can register into
+`settings.local.json` so nobody hand-edits JSON, but the boundary holds with or
+without the helper.
+
+> **Guideline for squaddies (the doc Rob asked for):** *Adding a hook everyone on
+> the squad should run? It belongs in a kit (`<Event>-<kit>-<purpose>.sh` in that
+> kit's `harness/.claude/hooks/`), committed, and it converges to every soul.
+> Adding a hook just for you? Register it in `settings.local.json` — it's
+> gitignored and convergence will never remove it.* Mandatory travels through the
+> kit; personal stays local. Same CC merge runs both.
 
 ### 3.3 `git lex identity sync`
 
@@ -309,6 +417,13 @@ we're eliminating.
 3. Implement `git lex identity sync` + convergent reconcile + version stamp +
    `.lex/archive/` in git-lex. `commitEmail` is **derived** as `<name>@lex.local`
    (not read from a stored field) — declare the name, derive the email.
+   **Prerequisite for the hook half:** teach the hook-registration parser the
+   §3.2a naming standard (split on first hyphen, validate `<Event>` against the
+   CC-event allowlist, hard-error on miss) — this is the Day-38 FIXME at
+   `main.rs:~2790`. Convergent reconcile (§3.2 step 3) and the personal/mandatory
+   split (§3.2b) both assume this parse; it must land first, otherwise reconcile
+   reaps the very namespaced files it should keep. Ordering: parser → reconcile →
+   un-fork the combined `UserPromptSubmit.sh` into `-soul-recall` + `-pool-share`.
 4. Add the SessionStart convergence check to the kit's `SessionStart.sh`.
 5. **One-shot sweep:** for each soul, ensure root `SOUL.md` frontmatter holds its
    identity (name + genesisSha), then `git lex identity sync` derives the rest. The
