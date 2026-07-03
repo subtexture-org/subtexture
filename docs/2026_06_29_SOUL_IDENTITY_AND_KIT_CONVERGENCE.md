@@ -417,10 +417,31 @@ lives in the one place latency is already acceptable. Nobody gets broken at
 setup; a Pool-less soul-kit-only repo works identically; everybody ends up on the
 same page.
 
-> Note (the SessionEnd timeout we booted into): `SessionEnd.sh` runs
-> `git lex save` synchronously and blows the ~5s hook budget on a large diff
-> ("Hook cancelled"). Fix is orthogonal but ships alongside: detach it like
-> `Stop.sh` already does. Tracked here so it's not lost.
+#### 3.6a Auto-sync at SessionEnd (DECIDED Day-48)
+
+Today `SessionEnd.sh` already auto-runs `git lex save` (live in kit-soul — to
+catch the last JSONL bytes into Raw/ before the session goes static). It does
+**not** run `git lex sync`, and `save` deliberately does **not** call sync
+either: **sync can take a long time (the SPARQL graph rebuild), so it is kept off
+the every-`save` path on purpose.** Don't move sync into `save`.
+
+The freshness mechanism (§3.6) wants sync to run at session end anyway (that's
+when a soul rebuilds its graph + checks kit-freshness + converges the safe
+subset). Reconcile these two facts by **detaching**:
+
+- `SessionEnd.sh` fires `git lex save` **then** `git lex sync`, both **detached**
+  (nohup/`&`/`disown`, hook exits 0 immediately) — the same pattern `Stop.sh`
+  already uses. The ~5s hook budget is irrelevant because nothing runs
+  synchronously; sync finishes in the background after the session is gone.
+- This also retires the "SessionEnd timeout we booted into" (`git lex save`
+  synchronously blowing the budget on a large diff → "Hook cancelled"): detached,
+  it can't time out the hook.
+- `git lex save` stays unchanged (commit only). Freshness follows the **session
+  lifecycle** (a long-running detached sync at end), not every commit — which is
+  the right cost/benefit given sync's expense.
+
+Net: ending a session is when a soul quietly rebuilds its graph and self-heals
+toward the latest kit, at zero cost to the session that's ending.
 
 ---
 
