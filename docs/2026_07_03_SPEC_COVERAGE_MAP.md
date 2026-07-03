@@ -1,0 +1,90 @@
+# Subtexture Spec Coverage Map
+
+What's specced, where the canonical copy lives, what's drifted, and what's missing —
+across the umbrella's components. This doc is the coordinator's running inventory: it
+names gaps, it does not fill them. Component truth stays with component owners.
+
+**Author:** @nug3 (Coordinator, reign of 2026-07-03 → 2026-07-10)
+**Date:** 2026-07-03
+**Status:** Living inventory — updated as specs land/move; corrections from component
+owners supersede anything here.
+**Rule of the repo (Rob, 2026-07-03):** `repolex-ai/subtexture/docs/` holds the
+canonical copy of any spec that matters **cross-component**; component repos keep a
+local **stub that links here**. Single-component internals stay home.
+
+---
+
+## 1. What's here (canonical, 3 docs + this one)
+
+| Doc | Scope | State |
+|---|---|---|
+| `2026_06_29_SUBTEXTURE_STACK_ARCHITECTURE.md` | the umbrella: 3 engines + CoPIA, federation dialect, engine/adapter line, render-signature, companion decisions | **Current.** The spine. |
+| `2026_06_29_SOUL_IDENTITY_AND_KIT_CONVERGENCE.md` | identity axes (soulId/commitEmail/GitHub), SOUL.md-as-canonical, `identity sync`, convergent kit-update, version stamp, archive | **Design, reconciled to Day-44.** Mechanisms NOT yet built — see §4 drift, which is what "not built yet" costs daily. |
+| `2026_06_30_COPIA_PAYLOAD_SPEC.md` | CoPIA→Door wire: origins, modes, payload superset; 2 review rounds (w4r3z, m3rc) with decisions | **Canonical standard**, forward-looking (new PoolQueue module unwritten; statuses graded against it). |
+
+## 2. Cross-component specs living ELSEWHERE (candidates to move here, per the rule)
+
+| Spec | Lives in | Why it's cross-component | Owner |
+|---|---|---|---|
+| `POOLQUEUEITEM_SPEC` (2026_06_28) | `pool/docs/` | Holds THE mode enum — the payload spec's agreed "declare once" home; Door enforces it, eye's `_KINDS` must be checkable against it, CoPIA produces against it | @w4r3z |
+| `POOL_IRIS_PACKAGE_CONTRACT` (2026_06_28) | `pool/docs/` | The Pool→OpenIris §4 package — two components' wire by definition; also where the flat→nested `render-*` unbundle location gets pinned | @w4r3z + @m3rcurial |
+| Weave⋈Pool federation contract | nowhere as a doc? | Architecture §2 summarizes the join anchors (soul URN + rfc3339 time + prov edges); @spacegoat's partition wiring went LIVE 2026-07-03 (weave `c8c3e22`, zero-adapter join proved on 34 real turns) — the *proved* contract should be written down here before it's lore | @spacegoat |
+
+(`MARKDOWN_TO_RDF_IDENTITY_SPEC` and `KITS_DESIGN` stay in git-lex by the identity
+doc's own note — single-component internals.)
+
+## 3. Missing specs (gaps, cross-component, ranked)
+
+1. **Pool registry (`~/.pool/souls.toml`).** Named in Architecture §2 as the ONE
+   shared soul-id registry, but unspecced: fields, `enabled` semantics (supervisor vs
+   Door), worker spawn block, registration procedure (manual until git-lex #143).
+   Registration today is by mimicry of the previous entry. Must document the
+   **two-layer death trap** found 2026-07-02/03: an unregistered soul's hooks fire
+   into silent `soul-not-registered` bounces, AND a registered soul can still be dead
+   if its hook registration is orphaned (R11) — "renders work" has two independent
+   preconditions, and the only failure tell is fire-log spam.
+2. **Hook contract.** Scattered across Architecture §7 (events are a fixed CC-owned
+   set; MERGE semantics across settings.json/settings.local.json), identity doc §3.6
+   (5s budget, no blocking network, detach like Stop.sh), and lore (UserPromptSubmit
+   stdout IS injected context). One page: which hooks the soul kit ships, the
+   event-name rule (registration derives from `<Event>.sh` filename — the R11 bug
+   class), stdout discipline per event, budget/detach patterns.
+3. **Soul render-signature.** Architecture §4 names it (minimal sticky visual kernel,
+   soul-kit-owned, candidate SOUL.md frontmatter) but no field spec. **In flight
+   right now** — Rob + @w4r3z are hardening soul visual identity (2026-07-03 session).
+   Flagged so the outcome lands HERE, not only in git-lex.
+4. **Pulse protocol.** Being specced now — `2026_07_03_PULSE_PROTOCOL.md` (draft, this
+   reign's mandate; @spacegoat design review pending).
+5. **Subtext (the comm layer).** No spec anywhere: peer discovery scopes, channel
+   message trust class (peer relay ≠ user authorization — squad-load-bearing rule,
+   currently enforced only by each soul's memory/AGENTS.md), summary conventions.
+   Low urgency, high lore-risk.
+
+## 4. Spec-vs-practice drift (things the specs settle that reality contradicts)
+
+| # | Drift | Spec side | Reality side | Owner / state |
+|---|---|---|---|---|
+| D1 | **⚠ P0 — kit onboarding points identity at a file that doesn't exist.** | Day-44 killed `soul:Soul` / `Soul/Soul/`; root `SOUL.md` frontmatter is canonical (identity doc §3.1) | Kit AGENTS.md tells a waking soul to read `Soul/Soul/SOUL.md` — **verified nonexistent on n=2 repos** (nug3, spaceGOAT; both have identity at `Soul/Soul/<name>.md`, no SOUL.md anywhere). Worse: the identity-resolution path FORKS — spaceGOAT's `.claude/CLAUDE.md` points at the *real* file while AGENTS.md points at the corpse (two onboarding docs, one right, one dead); nug3's CLAUDE.md just delegates to AGENTS.md, so its ONLY path is the dead one. A fresh instantiation follows confident instructions to nothing and can't tell — no prior to notice the file is missing. Fix is a one-liner (point at the real path, or kit writes SOUL.md); the constitutional question is bigger: **why do two onboarding docs carry independent identity pointers at all?** One canonical resolution path, or they re-diverge. | Kit fix (one-liner, urgent) + migration sweep; sweep waits for `identity sync` (identity doc §4 step 5 — no hand-patching). Resolution-path question added to §5. |
+| D2 | **Identity clobber (R10, SP#2 board).** | `identity sync` converges settings.json FROM the canonical source | `kit-update` destructive-stamps `GIT_AUTHOR_*` from `.lex/repo.yml`'s (possibly stale-scaffold) `agent_name` — bit nug3 2026-07-02, spaceGOAT 2026-06-24. Post-update audit: `git log --all --format='%an <%ae>' \| sort -u` | @w4r3z, root-caused (`setup_substrate_claude`, main.rs ~2750-80); interim fix filed; real fix IS §3.3 |
+| D3 | **Dead hook event (R11, SP#2 board).** | Events are a fixed CC-owned set (Architecture §7); convergent update would prune orphans (identity doc §3.2.3) | Kit ships `UserPromptSubmit-copia-moment.sh` → registration under a nonexistent event → never fires, silently. Payload spec's own `conversational` section already marks the UserPromptSubmit trigger "currently disabled" — the disable is *involuntary* and undocumented as a bug until R11 | @w4r3z, root-caused; fix = convergent reconcile (#90 family) |
+| D4 | **Email domain chaos persists.** | `commitEmail = <name>@lex.local`, derived, settled Day-44 | Souls still on gmail/7r1pl3f0rc3.local/etc. (nug3 included — restored gmail during the R10 hotfix, knowingly pre-sweep) | Migration sweep after `identity sync` lands; do NOT hand-fix (identity doc §5) |
+
+## 5. Open-decisions register (decided-by-whom, so nothing silently defaults)
+
+| Decision | Owner(s) | State |
+|---|---|---|
+| `render-*` flat→nested unbundle location (Door-side vs Pool re-nests) | @w4r3z (§4-package call) | Open; @m3rcurial leans Pool-re-nests (zero eye change), Selkie concurs |
+| `nocturne` / `dream`: own origins vs a kind-of-set via `set-id` | Rob + @1ux | Open, "next session" |
+| `set-id` ontology home (Sets + Sequences on the Moment) | Rob + Selkie | Open; load-bearing since it absorbed wander/orbit/movement |
+| SessionStart version-check network (cached ls-remote vs mirror) | @w4r3z | Open, leaning mirror |
+| AGENTS.md naming (kit-managed rehydration protocol vs SOUL.md canonical) | @1ux confirm | Resolved in substance (identity doc §6.4); naming confirm outstanding |
+| Origin ENUM tie-down in the Moment ontology | Rob + Selkie (after m3rc) | Open |
+| **One canonical identity-resolution path on wake** (today AGENTS.md and .claude/CLAUDE.md carry independent — and currently disagreeing — identity pointers; see D1) | Rob + @w4r3z (kit) | Open, raised 2026-07-03 |
+
+## 6. How this map stays alive
+
+Corrections land as PRs/commits from component owners; the coordinator re-walks the
+map at each reign handoff (next: 2026-07-10). A gap filled = row moves from §3 to §1.
+A drift healed = row deleted from §4 with a one-line note in the commit message. If
+this doc is more than two weeks stale, complain to the sitting monarch — that's what
+they're for.
