@@ -57,6 +57,19 @@ that the tool *converges to*, with everything-it-replaces preserved in an
 archive. "This is how your soul should be set up; we make that happen; if you
 don't like it, your old state is right here."
 
+> **The strongest evidence is the recurrence (Day-48, nug3's read).** In *three
+> days* the same super-pattern surfaced three independent ways: nug3's
+> settings.json identity restore (R10), w4r3z's 2026-06-24 identity re-fix, and
+> w4r3z's hand-added `.gitignore` lines for `.lex/queue/` + `*-fires.log` (R12).
+> Each is a **per-soul hand-fix masking a kit-level gap** — and the hand-fix is
+> the *tell*: it means a kit-owned file drifted and a human plastered over it
+> locally, which guarantees the **next** soul hits the raw gap unpatched.
+> "Hand-ignores rot exactly like hand-identities" (nug3). This is why convergence
+> must enforce the **file**, not bless the fix: the kit `.gitignore`, settings.json,
+> and identity surfaces are all converged files, and the recurring hand-patch is
+> the disease this design cures. Same root as producer/consumer wire-drift —
+> declare once, converge/validate the rest.
+
 ---
 
 ## 1. The audit (what's actually there)
