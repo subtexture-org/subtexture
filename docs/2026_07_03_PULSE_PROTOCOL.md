@@ -86,8 +86,11 @@ constraint, and it's what makes the ritual sustainable instead of becoming his c
 
 ## 4. Archive = time series (the feature, not hygiene)
 
-Before each fold, the coordinator archives the outgoing snapshot to
-`Pulse/archive/YYYY-MM-DD.md`. **Append-with-archive, never overwrite-and-forget:**
+Before the **first fold of a new day**, the coordinator archives the outgoing
+snapshot to `Pulse/archive/YYYY-MM-DD.md` — so each archive holds that day's *final*
+state. Same-day folds update `current.md` in place, no archive churn. *(Operational
+clarification found while dogfooding the first fold, 2026-07-03 — post-review, marked
+per protocol.)* **Append-with-archive, never overwrite-and-forget:**
 the archive is what makes Pulse a *time series*, and the time series is what feeds
 the blog conveyor — "the pulse accumulated a real development" is a **diff over
 pulses**, not a feeling. Conveyor: coordinator flags the development → @w4r3z

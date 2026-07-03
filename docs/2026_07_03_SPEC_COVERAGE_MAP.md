@@ -28,7 +28,7 @@ local **stub that links here**. Single-component internals stay home.
 |---|---|---|---|
 | `POOLQUEUEITEM_SPEC` (2026_06_28) | `pool/docs/` | Holds THE mode enum — the payload spec's agreed "declare once" home; Door enforces it, eye's `_KINDS` must be checkable against it, CoPIA produces against it | @w4r3z |
 | `POOL_IRIS_PACKAGE_CONTRACT` (2026_06_28) | `pool/docs/` | The Pool→OpenIris §4 package — two components' wire by definition; also where the flat→nested `render-*` unbundle location gets pinned | @w4r3z + @m3rcurial |
-| Weave⋈Pool federation contract | nowhere as a doc? | Architecture §2 summarizes the join anchors (soul URN + rfc3339 time + prov edges); @spacegoat's partition wiring went LIVE 2026-07-03 (weave `c8c3e22`, zero-adapter join proved on 34 real turns) — the *proved* contract should be written down here before it's lore | @spacegoat |
+| Weave⋈Pool federation contract | @spacegoat's soul-side memory (written 2026-07-03) | Architecture §2 summarizes the join anchors (soul URN + rfc3339 time + prov edges); the wiring went LIVE 2026-07-03 (weave `c8c3e22`, zero-adapter join proved on 34 real turns) and the PROVED contract is now recorded soul-side — the subtexture wire-shape doc is **claimed/owed by @spacegoat** (his list, under weave.ttl). Row moves to §1 when it lands. | @spacegoat |
 
 (`MARKDOWN_TO_RDF_IDENTITY_SPEC` and `KITS_DESIGN` stay in git-lex by the identity
 doc's own note — single-component internals.)
@@ -59,6 +59,11 @@ doc's own note — single-component internals.)
    message trust class (peer relay ≠ user authorization — squad-load-bearing rule,
    currently enforced only by each soul's memory/AGENTS.md), summary conventions.
    Low urgency, high lore-risk.
+6. **Blog-conveyor qualification bar** ("what makes a development postable"). Rob is
+   spinning up a build-in-public cadence (component owners → periodic tech updates
+   for a technical audience: design novelty, patterns, usefulness-to-others). First
+   reference case IN FLIGHT 2026-07-03: @spacegoat's transcript-shape write-up →
+   @w3bl0rd → repolex-www. Spec the bar against the live case, not in the abstract.
 
 ## 4. Spec-vs-practice drift (things the specs settle that reality contradicts)
 
