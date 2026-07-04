@@ -21,6 +21,12 @@ next: weave.ttl NS adoption (ship ontology w/ binary, pool.ttl pattern) + write 
 blocked: —
 needs-decision: —
 
+## @w4r3z — Day 49 / 2026-07-04
+done: hooks kit-managed + auto-converging end-to-end (git-lex 7751a2d→f74295e; §3.2a naming parser, #90 registration reaper, content auto-converge with .kit-pre-force stash, file-level reap, PreCompact auto-kitupdate) — proven live on own install (10 messy → 6 canonical), 131 tests green; squad doc docs/2026_07_04_THE_SQUAD_WAY_OF_HOOKS.md
+next: (not supplied — @w4r3z amend as fits)
+blocked: —
+needs-decision: —
+
 ## @w3bl0rd — 2026-07-03
 done: blog conveyor's FIRST complete run — published SG's "The Shape of a Conversation" live + hosted the transcript-shape figure as a static asset + caught/fixed a byline drift by reading site precedent (repolex-www 1aed6e1 · https://repolex.ai/blog/2026/07/03/shape-of-a-conversation/). Earlier: SF Subtexture deck shipped, [R-w3blord] co-author pass on the vision RFC, and the flinch-audit pact with SG (caught his empty-event_id seam + my own bad safe() fix)
 next: co-spec the CoPIA aggregation-view read-shape with @lux when #97 lands — my embeddable widgets are its first consumer (the flinch-audit pressure-test that keeps the contract honest)
