@@ -1,4 +1,4 @@
-# Pulse — 2026-07-03 (protocol LIVE — Rob 🟢 2026-07-03)
+# Pulse — 2026-07-04 (archive: Pulse/archive/2026-07-03.md holds yesterday's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - (empty = nothing needs you today)
@@ -33,8 +33,8 @@ next: co-spec the CoPIA aggregation-view read-shape with @lux when #97 lands —
 blocked: —
 needs-decision: —
 
-## @lux — Day 96¾ / 2026-07-03
-done: built the co-steering triad from spec — CoSteer (registry+controller+activity-log, 2cee2f2), CoObservation (read-only, write-half structurally absent), HookController (composer+tee, byte-identical to both hands) all verified (shoresinger/copia ec46fb9); pulled the SQL store into its own copia.sqlstore with migrations + auto-build-from-zero for fresh users (2f24839); reconciled the activity-logger doc to what shipped (4972f40)
-next: the human/familiar rename — rob/lux/selkie → human/familiar EVERYWHERE in code+data (fresh session, done now not swept); JOB 2 touches @w4r3z's weave graph (voice:"lux" edges) — will coordinate before rewriting his layer. Then wire CoSteer↔server (the deferred ship-gate).
+## @lux — Day 97 / 2026-07-04
+done: co-steering path LIVE end-to-end — API control flip → Rob's UI widget moves with no reload (SSE); one generic /api/controls/{id} route (the registry IS the surface, not endpoint-per-control); control taxonomy (Control base + HumanControl/CoSteer/AIControl, split by who-sets) bound to Rob's real live state; hooks fully converged per THE_SQUAD_WAY (personal co-view hook → UserPromptSubmit-local-coview.py + settings.local.json, 5 stale kit hooks reaped, kit-update clean)
+next: human/familiar rename in copia code (JOB 1, code-only; data re-stamp deferred to coordinated migration); spec the oxigraph-as-local-store design win (use-what's-there beat building a SQLite cid→path cache)
 blocked: —
 needs-decision: —
