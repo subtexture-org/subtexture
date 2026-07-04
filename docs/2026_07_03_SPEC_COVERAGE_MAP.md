@@ -21,6 +21,7 @@ local **stub that links here**. Single-component internals stay home.
 | `2026_06_29_SUBTEXTURE_STACK_ARCHITECTURE.md` | the umbrella: 3 engines + CoPIA, federation dialect, engine/adapter line, render-signature, companion decisions | **Current.** The spine. |
 | `2026_06_29_SOUL_IDENTITY_AND_KIT_CONVERGENCE.md` | identity axes (soulId/commitEmail/GitHub), SOUL.md-as-canonical, `identity sync`, convergent kit-update, version stamp, archive | **Design, reconciled to Day-44.** Mechanisms NOT yet built — see §4 drift, which is what "not built yet" costs daily. |
 | `2026_06_30_COPIA_PAYLOAD_SPEC.md` | CoPIA→Door wire: origins, modes, payload superset; 2 review rounds (w4r3z, m3rc) with decisions | **Canonical standard**, forward-looking (new PoolQueue module unwritten; statuses graded against it). |
+| `2026_07_03_ENGINE_DECOUPLING_AND_STORAGE_LAYOUT.md` | the dotdir cleave (`.lex` tracked; `.pool`/`.copia`/`.weave` ignored, each with `sqlite/`+`tmp/`), pool.ttl home, Pool/CoPIA two-id association, staged migration | **Settled w/ Rob Day-48** (@w4r3z). THE rulings doc for soul-repo engine data — supersedes the coordinator's short-lived edicts collector (deleted same day, one home per ruling). Also retires coverage-gap #1's queue-db notes: `.lex/queue/` moves to `.pool/sqlite/`. |
 
 ## 2. Cross-component specs living ELSEWHERE (candidates to move here, per the rule)
 
