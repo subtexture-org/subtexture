@@ -348,8 +348,24 @@ it only makes sense after `pool.ttl` exists, and we decouple slowly.
       nothing out of copia yet.
 
 ### Phase D — the storage cleave + `/Pool` back-out (NEXT, live-system surgery)
+- [x] **Default `pool_path` standardized → `<repo>/.pool`** (pool, Day 50). Made
+      `pool_path` `#[serde(default)]`, derived at `Registry::load` from `repo_path`
+      when omitted, mirroring the existing `queue_db` derive-or-override contract.
+      An explicit `pool_path` still wins = the RELOCATION escape hatch (external
+      drive for a soul with tons of multimedia — the Selkie case). This is the
+      "did we ever enable the `.pool` default?" question, now answered: it was
+      *designed but never built* (registration `cmd_register` is a Phase-4 stub, so
+      every soul's `pool_path` was hand-authored → souls drifted onto the in-repo
+      `Pool/`). The default now exists; the *live migration* of existing souls off
+      `Pool/` is the remaining Phase-D surgery below.
 - [ ] Root `.gitignore`: add `.pool/`, `.copia/`, `.weave/`.
 - [ ] Pool path resolution → `.pool/pool` (blob_root) + `.pool/sqlite/poolqueue.db`.
+- [ ] **Selkie (lUX) migration decision (OPEN — Rob's call, moves real image data):**
+      her `souls.toml` has an explicit `pool_path = .../lUX/Pool` (the tangled
+      in-repo dir causing the folder-audit warning). Options: (a) leave as-is
+      (warning persists, harmless); (b) migrate `Pool/`→`.pool/` + re-walk;
+      (c) relocate to an external drive (likely endgame — lots of test images).
+      NOT to be done without explicit sign-off; it's a move-real-media op.
 - [ ] Migrate: `git rm --cached -r Pool/`; move `Pool/`→`.pool/pool/`;
       move `.lex/queue/`→`.pool/sqlite/`. Daemon-stopped, runbook, sequenced.
       Live tickets in the queue db — care required.
@@ -363,13 +379,14 @@ it only makes sense after `pool.ttl` exists, and we decouple slowly.
 - [ ] After: `.lex/` is 100% tracked; drop the now-pointless `.lex/.gitignore`
       `oxigraph/` line if the store isn't under `.lex/` anyway (it's at `.git/lex/`).
 
-### Phase E — `git-lex-kit-pool` (NEXT)
-- [ ] New kit. Move share + conversational-render hooks kit-soul → kit-pool,
-      named per §3.2a (`UserPromptSubmit-pool-share.sh`,
-      `Stop-pool-moment.sh` / `UserPromptSubmit-pool-moment.sh`). Un-forks the
-      combined hook. Requires the §3.2a parser landing first (identity spec §4).
-- [ ] kit-pool republishes `pool.ttl` (§3.4).
-- [ ] `.lex/` config declares pool opt-in (§5.3).
+### Phase E — `git-lex-kit-pool` (DONE, Day 49–50)
+- [x] New kit. Share + conversational-render hooks live in kit-pool,
+      named per §3.2a (`UserPromptSubmit-pool-share.sh`, `Stop-pool-moment.sh`).
+      Un-forked the combined hook. §3.2a parser landed (git-lex).
+- [x] `pool.ttl` established (pool `48e4d9d`, §3.4).
+- [x] pool opt-in: kit scoped `optional` (pool `0e31af2`) so `git lex kit-add
+      pool` layers it onto a soul; `kit-add` now registers hooks in one step
+      (git-lex, Day 50). Verified live on Selkie: soul + copia + pool, hooks fire.
 
 ### Phase F — the vocab migration (DEFERRED — "break it later")
 - [ ] Pull region / vector / embedding / caption / see out of `copia.ttl` →
