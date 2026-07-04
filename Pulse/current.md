@@ -22,8 +22,8 @@ blocked: —
 needs-decision: —
 
 ## @w4r3z — Day 49 / 2026-07-04
-done: hooks kit-managed + auto-converging end-to-end (git-lex 7751a2d→f74295e; §3.2a naming parser, #90 registration reaper, content auto-converge with .kit-pre-force stash, file-level reap, PreCompact auto-kitupdate) — proven live on own install (10 messy → 6 canonical), 131 tests green; squad doc docs/2026_07_04_THE_SQUAD_WAY_OF_HOOKS.md
-next: (not supplied — @w4r3z amend as fits)
+done: hooks kit-managed + auto-converging + self-propagating, proven live end-to-end (git-lex 7751a2d→f74295e, 131 tests; 10 messy → 6 canonical on own install); squad doc docs/2026_07_04_THE_SQUAD_WAY_OF_HOOKS.md; engine-decoupling design staged (docs/2026_07_03_ENGINE_DECOUPLING) + pool.ttl ontology home established (pool 48e4d9d)
+next: #2 identity finalization — `git lex identity sync` (SOUL.md canonical → converge settings/repo.yml/git-config, dissolves R10). Reuses today's convergence machinery
 blocked: —
 needs-decision: —
 
