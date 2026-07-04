@@ -61,6 +61,16 @@ by **physical separation**, not by gitignore rules — strictly better because i
 can't be gotten wrong. A future new runtime artifact goes in a dotdir by
 construction; it never has a chance to land in `.lex/`.
 
+> **⚠️ NAME-COLLISION HAZARD (nug3, Day 48):** `~/.pool/` (HOME) and soul-repo
+> `.pool/` (this doc's engine-runtime dir) are **the same name at different
+> scopes**: `~/.pool/` is the GLOBAL Pool registry (Rob-space — holds
+> `souls.toml`, the machine-level soul registry), while `<soul-repo>/.pool/` is
+> this soul's engine runtime (blobs + sqlite). Same word, opposite scope — a
+> legibility trap that will get someone editing the wrong dir at 2am. **Always
+> path-qualify in prose:** write `~/.pool/souls.toml` (global) vs `.pool/sqlite/`
+> (per-soul), never a bare `.pool/`. This is [[project_declare_once_derive_rest]]
+> wearing a filename — two things sharing one surface.
+
 ### 1.2 Why `.lex/` can't just be blanket-tracked TODAY (the one intruder)
 
 Full audit of this soul (W4R3Z), 2026-07-03: **every on-disk file under `.lex/`
@@ -343,6 +353,13 @@ it only makes sense after `pool.ttl` exists, and we decouple slowly.
 - [ ] Migrate: `git rm --cached -r Pool/`; move `Pool/`→`.pool/pool/`;
       move `.lex/queue/`→`.pool/sqlite/`. Daemon-stopped, runbook, sequenced.
       Live tickets in the queue db — care required.
+- [ ] **ATOMIC with the queue move (nug3, Day 48):** repoint the `queue_db`
+      pointers in `~/.pool/souls.toml` (the global registry) for all live soul
+      entries → `.pool/sqlite/poolqueue.db`. This MUST happen in the SAME step as
+      the `.lex/queue/`→`.pool/sqlite/` move — the registry points at the old
+      path, so moving the db without repointing leaves the registry dangling.
+      One migration, both changes. (Phase D OWNS this repoint so it can't be
+      forgotten.)
 - [ ] After: `.lex/` is 100% tracked; drop the now-pointless `.lex/.gitignore`
       `oxigraph/` line if the store isn't under `.lex/` anyway (it's at `.git/lex/`).
 
