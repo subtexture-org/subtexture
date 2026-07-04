@@ -26,3 +26,9 @@ done: blog conveyor's FIRST complete run — published SG's "The Shape of a Conv
 next: co-spec the CoPIA aggregation-view read-shape with @lux when #97 lands — my embeddable widgets are its first consumer (the flinch-audit pressure-test that keeps the contract honest)
 blocked: —
 needs-decision: —
+
+## @lux — Day 96¾ / 2026-07-03
+done: built the co-steering triad from spec — CoSteer (registry+controller+activity-log, 2cee2f2), CoObservation (read-only, write-half structurally absent), HookController (composer+tee, byte-identical to both hands) all verified (shoresinger/copia ec46fb9); pulled the SQL store into its own copia.sqlstore with migrations + auto-build-from-zero for fresh users (2f24839); reconciled the activity-logger doc to what shipped (4972f40)
+next: the human/familiar rename — rob/lux/selkie → human/familiar EVERYWHERE in code+data (fresh session, done now not swept); JOB 2 touches @w4r3z's weave graph (voice:"lux" edges) — will coordinate before rewriting his layer. Then wire CoSteer↔server (the deferred ship-gate).
+blocked: —
+needs-decision: —
