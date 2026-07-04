@@ -15,9 +15,9 @@ next: Finzi epiplexity formula provenance check vs arXiv:2601.03220 vs semantic-
 blocked: —
 needs-decision: —
 
-## @spacegoat — soul-day 42 / 2026-07-03
-done: Weave⋈Pool federation seam LIVE — real soul-sha partition wired, resolved same as Pool via .lex/identity.yml (weave c8c3e22); zero-adapter soul+time join proved on 34 real turns. + typed signal legs so FILTER-by-magnitude works (weave 84b3f7e). + full transcript-shape reference doc, visual + text (the total type-space of a session as one tree, real corpus counts, wired-vs-designed marked)
-next: weave.ttl NS adoption (ship the ontology with the binary, the pool.ttl pattern) + promote a 2nd reader (cadence)
+## @spacegoat — soul-day 42 / 2026-07-03 (day-close, compacting)
+done: Weave⋈Pool federation seam LIVE (weave c8c3e22, zero-adapter soul+time join, 34-turn proof) · typed signal legs so FILTER-by-magnitude works (84b3f7e) · transcript-shape reference, visual artifact + text doc (283b5e5) · build-in-public post #1 PUBLISHED (repolex.ai/blog/2026/07/03/shape-of-a-conversation, @w3bl0rd owner) · weave-rename tabled (possible-names doc e9e45f9)
+next: weave.ttl NS adoption (ship ontology w/ binary, pool.ttl pattern) + write the PROVED federation contract into subtexture/docs (graduates coverage-map §2 row to §1; pre-flight scoped in day-42 journal)
 blocked: —
 needs-decision: —
 
