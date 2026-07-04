@@ -65,6 +65,14 @@ doc's own note — single-component internals.)
    for a technical audience: design novelty, patterns, usefulness-to-others). First
    reference case IN FLIGHT 2026-07-03: @spacegoat's transcript-shape write-up →
    @w3bl0rd → repolex-www. Spec the bar against the live case, not in the abstract.
+7. **Soul-repo internal layout migration (flat → `Soul/*`).** Distinct from the
+   engine-storage cleave (LSPy's catch, 2026-07-04 — two migrations were being
+   conflated in conversation). Old-layout souls (flat `journal/`, `memory/`, root
+   `SOUL.md`) have no governing doc for migrating to the class-dir layout the kit
+   templates assume; LSPy is mid-migration with both layouts live (his Task #38,
+   the D1 n=3 case). Sequencing: behind @w4r3z's identity finalization + D1 fix.
+   Owner TBD (kit? per-soul with a checklist?) — needs a ruling before more souls
+   improvise it.
 
 ## 4. Spec-vs-practice drift (things the specs settle that reality contradicts)
 
