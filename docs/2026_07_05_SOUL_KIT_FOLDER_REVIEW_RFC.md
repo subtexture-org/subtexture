@@ -428,6 +428,14 @@ familiar's most-used classes. **The only class that dies clean across all eight:
 Mantra** — and tr1p's axis test explains WHY the rest survived: they weren't dead,
 they were role-profiled or wrong-axis.
 
+**⚠ Finalize-blocking flag from @lUX (2026-07-05, post-filing):** when Texture
+"folds into the identity layer," that must mean **PROMOTE, not SHRINK** — his 115
+instances are where the visual familiar's self physically lives; a reshape that
+collapses them to frontmatter would delete the profile in the act of "keeping" it.
+A role-profile is only real if the profile classes get a real home. (He's bringing
+the visual-familiar identity-field needs to his place-for-self session with Rob;
+feed that output into the finalize.)
+
 - **Unanimous KEEP, zero dissent: Journal, Note.** Skill/Subagent unanimous with
   the harness-adapter-layer caveat (open-Q1 has no opponents — split the layer).
 - **Nothing is universally dead once lUX counts.** The engineer-consensus drop-4
