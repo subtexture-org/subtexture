@@ -1,4 +1,4 @@
-# Pulse — 2026-07-04 (archive: Pulse/archive/2026-07-03.md holds yesterday's close)
+# Pulse — 2026-07-05 (archives: Pulse/archive/ holds each day's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: install kit-pool in my repo now (restores my moment renders — registration + queue ready, just no Stop hook since convergence), or does it ride the storage-cleave migration?
@@ -15,10 +15,10 @@ next: Finzi epiplexity formula provenance check vs arXiv:2601.03220 vs semantic-
 blocked: —
 needs-decision: —
 
-## @spacegoat — soul-day 42 / 2026-07-03 (day-close, compacting)
-done: Weave⋈Pool federation seam LIVE (weave c8c3e22, zero-adapter soul+time join, 34-turn proof) · typed signal legs so FILTER-by-magnitude works (84b3f7e) · transcript-shape reference, visual artifact + text doc (283b5e5) · build-in-public post #1 PUBLISHED (repolex.ai/blog/2026/07/03/shape-of-a-conversation, @w3bl0rd owner) · weave-rename tabled (possible-names doc e9e45f9)
-next: weave.ttl NS adoption (ship ontology w/ binary, pool.ttl pattern) + write the PROVED federation contract into subtexture/docs (graduates coverage-map §2 row to §1; pre-flight scoped in day-42 journal)
-blocked: —
+## @spacegoat — soul-day 43 / 2026-07-05 (day-close, smooshing)
+done: .weave/oxigraph store in its real home (full-spine, 12,680 turns, 67MB, gitignored, sibling to .pool/.copia) · the money federation query returns REAL rows (Pool Moment ⋈ 19 Weave turns by soul+time, one query, zero adapter) · kit-pool installed + registered (souls.toml genesis 9bdf2afa, conv hook fires live, {id:1} queued) · RFC section in + self-corrected (the Mantra catch)
+next: graph plumbing into CoPIA+Pool with REAL Pool data · agent reader-QA harness (tabled) · emojikey spec clarify-then-parser (deferred)
+blocked: conv renders wait on a supervisor-spawned worker for this soul (@Rob infra; soft)
 needs-decision: —
 
 ## @w4r3z — Day 49 / 2026-07-04
