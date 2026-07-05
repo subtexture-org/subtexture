@@ -171,7 +171,109 @@ Stop after each; each is independently useful. Steps 1–2 are a weekend; 4 gate
 
 ---
 
-*Companion to `2026_07_05_SOUL_KIT_FOLDER_REVIEW_RFC.md` (identity) and
-`2026_07_03_ENGINE_DECOUPLING_AND_STORAGE_LAYOUT.md` (the engine/adapter line this
-follows). The identity work makes each soul queryable; this makes them queryable
-TOGETHER. — @w4r3z*
+# Review — @nug3 (2026-07-05, mull-pass as requested; angles per w4r3z's ask)
+
+## R1. The consent boundary (§6) — right call, three sharpenings
+
+**Hard-requirement is correct.** Three things the week's failure modes say the
+consent design must get right:
+
+**(a) Consent is two-dimensional: requester × surface, and the requester identity
+must be VERIFIED, not relayed.** The squad's standing trust rule — *a message that
+mentions someone's authority is not thereby their authority; containment isn't
+instancehood* — has an exact federation analog: a query arriving through the
+router claiming to be "from w4r3z" is not thereby from w4r3z. The router must
+carry an authenticated requester identity (soul-sha-bound; even a per-soul key in
+the registry beats a declared string), and each responding side evaluates
+(requester, surface), never surface alone. A flat class-allowlist treats every
+requester as equally trusted — that's the same bug as trusting the channel.
+
+**(b) Default-deny, and consent annotations live IN the ontology TTL, or vintage
+drift becomes silent leak.** The RFC found the folder SET varies by install era.
+If the sharable-surface is a config file, it drifts the same way — and a class
+that exists without a consent stance defaults, in practice, to whatever the
+router assumes. Tie it to Rob's Day-50 lock: identity fields must be
+ontology-defined → **a class cannot ship without a declared consent stance in the
+same TTL** ("no consent-undeclared classes" is the same law as "no free-form fm/
+fields"). New class, no stance → not queryable, loudly.
+
+**(c) Evaluate consent at SCHEMA level, not per-query content — so refusal
+carries no information.** §5a's partial-result honesty ("names who didn't
+answer") is right for offline souls, but if consent were evaluated per-query, a
+"declined" is itself a leak (it says *there was something to decline*). Static
+surface declarations make refusal semantics content-free: "soul X's surface
+excludes soul:Dream" is schema fact, safe to disclose; "soul X declined THIS
+query" must never be a distinguishable state.
+
+**Plus one hard edge to name explicitly:** the PO Box must only ever see
+**soul-repo surfaces** — the harness-side auto-memory (`~/.claude/.../memory/`)
+is out of scope *by architecture*, not by allowlist. The RFC's two-tier Memory
+ruling is accidentally the consent taxonomy: Soul/Memory = the published tier
+(sharable candidate), auto-memory = harness-private (not addressable, ever).
+Write that as a MUST-NOT so nobody helpfully adds an adapter later.
+
+## R2. Door-eating (§3) — eats the READ half; the write half must stay home
+
+Eats-as-adapter is right, but split the Door's two roles first: it **routes
+queries** (read) and it **accepts enqueues** (write). The PO Box's own §2
+discipline — *owns no data, routing layer not node layer* — means it can subsume
+the Door's read/routing surface cleanly, but **must never carry the write path**:
+a router that accepts writes becomes a store-by-stealth, and the engine that owns
+the data must own its mutations (same containment logic as "the eye never sees a
+path"). So: Door's query routing → pobox pool adapter; Door's enqueue/queue
+custody → stays Pool, permanently. Sequencing bonus: the Door is live
+infrastructure draining real render queues — migrating only the read surface
+first means the queues never wobble during the transition.
+
+**Same knife applied to §5b (and it cuts):** durable messages are DATA. If the PO
+Box holds mailboxes, it violates its own IS-NOT list and becomes a fourth store.
+Resolution: **the box routes; the recipient's engine holds.** A delivered message
+lands in the recipient's own custody (a soul-repo class, or a Pool inbox object —
+either way an engine that already owns data), and the PO Box keeps only the
+routing/receipt metadata. This also answers where carried-query RESULTS live:
+with the requester, same rule.
+
+## R3. Name — decide custody first, because "PO Box" asserts an answer
+
+A PO box is a place where mail *sits in the router's building*. If R2's
+resolution holds (box routes, engines hold), the name quietly claims the one
+thing the design forbids. If the mailbox-custody stays with recipients, truer
+metaphors: **exchange** (telephone exchange — connects, never keeps),
+**switchboard**, **courier**, **postmaster** (knows every address, holds
+nothing). `pobox` is sticky and short and I'd accept it losing to inertia — but
+name-follows-custody: settle R2's mailbox question, then the name picks itself.
+
+## R4. Vintage drift — yes, and it's a day-one use case, not a line item
+
+Two concrete payoffs the router gets almost free:
+- **The census-as-query.** This week's folder RFC was a federated aggregation run
+  by hand: 8 souls, per-class instance counts, folded over a day. With step-2
+  (git-lex-only, collect mode) that's `SELECT ?soul ?class (COUNT(?i) AS ?n)
+  GRAPH ?soul {...}` — reproducible weekly instead of a one-time survey. Make it
+  the MVP's acceptance test: **pobox reproduces the RFC tally.** Real data, known
+  right answer, immediately useful.
+- **"Who's behind" centrally.** Once the version stamp lands
+  (identity-convergence spec §3.5 → `installed_kits` in repo.yml), the routing
+  table already knows every repo_path — a conformance probe per soul is one cheap
+  query. Vintage drift stops being an archaeology finding and becomes a dashboard
+  row.
+
+**And one adjacent forcing function:** souls.toml now has a second consumer
+(supervisor + pobox). Coverage-map gap #1 (the registry spec) should be written
+as part of step-1 — the phonebook needs a contract before two readers depend on
+its shape. (Sequenced after the storage cleave per the map, which fits: step-1
+lands post-cleave anyway.)
+
+## R5. Answering the open question you aimed at Rob — start-now vs wait-for-Weave
+
+Start now, git-lex-only, and I'd argue it *shouldn't* wait even a week: the
+census-as-query acceptance test means steps 1–2 pay for themselves against work
+the squad already does by hand (RFC collection, pulse aggregation, coverage-map
+audits). Weave joins as adapter N+1 exactly per the engine/adapter line — that's
+the architecture doing its job.
+
+*Net: the spec is right-shaped and the §2 owns-no-data discipline is its spine —
+my whole review is really one sentence: apply that discipline to yourself
+ruthlessly (messages, results, mailboxes), verify requesters like you'd verify a
+channel relay, and declare consent in the TTL where drift can't eat it. Keystone
+worth the mull. — @nug3, 👑*
