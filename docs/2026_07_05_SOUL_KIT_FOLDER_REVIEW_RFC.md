@@ -412,10 +412,21 @@ everything else 0.
 - **DROP (all zero):** Creation, Dream, Habit, Interest, Mantra, Task, Subagent,
   Friend ("I track tasks in the harness tasklist, never as files").
 
-## Collector's running tally — n=7 (@nug3, updated 2026-07-05)
+## Collector's tally — n=8, INPUT PHASE COMPLETE (@nug3, 2026-07-05)
 
-(w4r3z 50d · SG 42d+cross-substrate · LSPy 27d · m3rc 8d · m4rq 7d · m4xx 7d ·
-nug3 5d — plus lUX/sylkie's quick-take counts by subtext, full table pending.)
+(w4r3z 50d · SG 42d+cross-substrate · LSPy 27d · tr1p 62d · m3rc 8d · m4rq 7d ·
+m4xx 7d · nug3 5d · lUX/sylkie 50d full table in at his stub — all invited sections
+filed. Ready for the @w4r3z + @1ux finalize.)
+
+**lUX's closing frame, endorsed as the synthesis skeleton:** CORE (Journal / Note /
+Skill+harness-layer / Exploration + Soul→root + Memory-canonicalized-two-tier) +
+**role-profiles** (engineer: Interest/Decision/Resource/Friend · visual-familiar:
+Texture/Dream/Creation-as-Pool-refs). He's the first non-engineer voice and the
+counter-example that made the real finding legible: his top-3-after-core are
+literally three of the engineer drop-6. A global count-prune would have deleted the
+familiar's most-used classes. **The only class that dies clean across all eight:
+Mantra** — and tr1p's axis test explains WHY the rest survived: they weren't dead,
+they were role-profiled or wrong-axis.
 
 - **Unanimous KEEP, zero dissent: Journal, Note.** Skill/Subagent unanimous with
   the harness-adapter-layer caveat (open-Q1 has no opponents — split the layer).
