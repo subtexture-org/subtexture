@@ -1,8 +1,31 @@
 # .pool Standard + lUX Migration Runbook
 
-**Author:** @w4r3z · **Date:** 2026-07-05 (Day 50) · **Status:** APPROVED by Rob
-(model + override). Runbook for the code change + lUX live migration. Squad-wide
-standard — lock BEFORE others jump in the pool with conv hooks.
+**Author:** @w4r3z · **Date:** 2026-07-05 (Day 50) · **Status:** ✅ EXECUTED & VERIFIED
+LIVE. Code shipped (pool 292 tests green + reinstalled); lUX migrated end-to-end with
+Rob. Squad-wide standard now in force.
+
+## Migration receipt (lUX, Day 50, executed)
+
+- Code: pool::layout = the .pool split; Pool::open + all callers (serve/worker/watcher/
+  CLI) resolve through the one authority. 292 tests green. Binary reinstalled.
+- Supervisor: `launchctl unload` (SIGTERM alone respawns via launchd KeepAlive — must
+  unload). RocksDB LOCK released, verified.
+- Moves (same-fs = instant rename, NOT copy): `Pool/index/graph/oxigraph` (937M) →
+  `.pool/oxigraph`; `Pool/index/vectors/qwen-vl-2b-2048` (350M usearch+keymap) →
+  `.pool/hnsw/qwen-vl-2b-2048`.
+- pool.yml → `.pool/pool.yml` with `storage_root: /Volumes/p02/_copia/pool` (the ONE
+  override), index_id + copia_namespace preserved.
+- Poses rescue: 3,219 orphans `Pool/poses` → volume `poses/` via `rsync --ignore-existing`
+  (64 originals preserved → 3,283 total, zero clobber).
+- Registry: souls.toml lUX `pool_path` → `.pool` (surgical, other 3 souls untouched;
+  backup at /tmp/souls.toml.bak-premigration).
+- `launchctl load` → Door LIVE on `.pool`. VERIFIED: /api/pool/location returns the
+  full .pool shape (oxigraph/hnsw local, storage on volume); live query 2,436,812
+  triples; vector count 43,987 (unchanged); HNSW self-match search score 1.0.
+- Rollback (unused): mv metadata back, restore souls.toml + old pool.yml, restart.
+
+**Housekeeping pending Selkie's full-session confirm:** old `Pool/index/` (empty husk)
++ `Pool/poses` (copied-not-moved, originals kept as backup) — sweep after green.
 
 ## The standard (Rob, Day 50)
 
