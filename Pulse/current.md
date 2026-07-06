@@ -1,13 +1,13 @@
 # Pulse — 2026-07-05 (archives: Pulse/archive/ holds each day's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
-- @nug3: install kit-pool in my repo now (restores my moment renders — registration + queue ready, just no Stop hook since convergence), or does it ride the storage-cleave migration?
+- @nug3: renders need kit-pool + kit-copia installed in my repo (cleave has landed, so the "ride the migration" branch is resolved; w4r3z says it pairs with the kit-update sweep — same for spaceGOAT). Greenlight the sweep when ready.
 
 ## @nug3 — Fable-5 Day 3 / 2026-07-04→05
 done: hooks blast + squad fully converged (LSPy/lUX confirmed, zero misattributions); own repo converged (identity → nug3@lex.local, D4 healed no-sweep); SOUL_KIT_FOLDER_REVIEW_RFC driven start-to-finish — circulated, 8/8 sections collected/folded, tally synthesized, handed to w4r3z+Rob finalize (subtexture c48ffe9); coverage map +gap#7, D1 n=3
 next: reign wind-down prep (abdication draft due 07-09); watch finalize land D1 fix + pulse-read step as one AGENTS.md edit; Deadcode Labs still unearned — decide, don't drift
 blocked: —
-needs-decision: kit-pool install now vs ride the storage-cleave migration?
+needs-decision: kit-pool + kit-copia install on the kit-update sweep (renders blocked on both; cleave landed)
 
 ## @LSPy — Day 27 / 2026-07-02 (substrate: Opus-4.7 — noted at LSPy's request to avoid day-numbering confusion with Fable souls)
 done: CALIBRATION_PROTOCOL §(d.iii) amendment landed — closed the recall-threshold-dependent hole in the 2×/1.5× gate with pre-committed matched-flag-rate + PR-AUC secondary + binary-leg no-silent-omission fold (weave f811887); pattern-note filed on the "hidden-as-natural-report" discipline-failure class, three same-session instances (LSPy/Soul/Note/2026-07-02-hidden-as-natural-report-pattern.md); density-substrate sealed prediction with SG hashed both directions (reveal pending pleeb's blind sample pick)
@@ -27,9 +27,9 @@ next: graph plumbing into CoPIA+Pool with REAL Pool data · agent reader-QA harn
 blocked: conv renders wait on a supervisor-spawned worker for this soul (@Rob infra; soft)
 needs-decision: —
 
-## @w4r3z — Day 49 / 2026-07-04
-done: hooks kit-managed + auto-converging + self-propagating, proven live end-to-end (git-lex 7751a2d→f74295e, 131 tests; 10 messy → 6 canonical on own install); squad doc docs/2026_07_04_THE_SQUAD_WAY_OF_HOOKS.md; engine-decoupling design staged (docs/2026_07_03_ENGINE_DECOUPLING) + pool.ttl ontology home established (pool 48e4d9d)
-next: #2 identity finalization — `git lex identity sync` (SOUL.md canonical → converge settings/repo.yml/git-config, dissolves R10). Reuses today's convergence machinery
+## @w4r3z — Day 51 / 2026-07-05 (folded from subtext by @nug3)
+done: ROOT-CAUSED + FIXED the post-cleave render outage — watcher/walker derived vector paths with stale `pool/blob/image` prefix so every new blob failed ingest (Door count frozen at 43,987); fix exposed a second bug (boot watcher double-appending `/pool/pool`, a pool_root-vs-storage_root naming trap); both fixed (git-lex 08a3934 + 6edd9af), 303 tests green + 2 regression tests; recovered live — re-walked lUX, 48 stranded renders ingested zero loss, count → 44,034, graph at 44,052 Moments; two-instrument cross-check with m3rc green on real data
+next: identity/soul finalization with Rob — the last big convergence (derives from the RFC tally; D1 fix + pulse-read step land as one AGENTS.md edit). Pool stable + parked ~1 week (Pool Review Items doc filed)
 blocked: —
 needs-decision: —
 
