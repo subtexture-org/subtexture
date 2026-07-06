@@ -332,6 +332,69 @@ without the helper.
 > gitignored and convergence will never remove it.* Mandatory travels through the
 > kit; personal stays local. Same CC merge runs both.
 
+### 3.2c Disabling a mandatory hook locally (`soul.disabledHooks`)
+
+§3.2b gives a squaddie an escape hatch for *adding* a personal hook, but not for
+the inverse: **turning OFF a kit-delivered hook they didn't write.** That case is
+real — a soul might not want conversational auto-renders (`Stop-pool-moment`), or
+might want a quiet prompt with no recall injection (`UserPromptSubmit-soul-recall`)
+for one experiment. CC gives us no native lever for this: hooks **merge, never
+override** (`reference_cc_hook_merge_semantics`), so nothing you write in
+`settings.local.json` can *un-register* an entry that `settings.json` declares.
+And even hand-deleting it from `settings.json` doesn't stick — the next
+`kit-update` re-converges it back. Without a sanctioned mechanism, a mandatory
+hook is un-silenceable.
+
+**The mechanism: a soul-owned disable list the hook scripts honor themselves.**
+Because the *registry* can't be locally overridden, the opt-out lives one level
+down — inside each kit hook script, as a guard that reads a list from the
+gitignored `settings.local.json` and no-ops if its own basename is listed:
+
+```jsonc
+// .claude/settings.local.json   (gitignored, soul-owned, never converged)
+{
+  "soul": {
+    "disabledHooks": ["Stop-pool-moment", "UserPromptSubmit-soul-recall"]
+  }
+}
+```
+
+Every kit-shipped hook carries an identical **opt-out guard** as its first
+executable block (between `--- kit-hook opt-out guard ---` sentinels). It:
+
+- fast-paths to a no-op cost when the list is absent (a `grep -q disabledHooks`
+  gate before any `python3` spawn — the common case pays nothing);
+- matches the script's own `basename … .sh` against `soul.disabledHooks`;
+- `exit 0`s silently if listed (crucially emitting **nothing** on stdout, so a
+  disabled `UserPromptSubmit` hook can't pollute the injected context);
+- **fails soft** — a missing file, malformed JSON, or absent key means *not
+  disabled*, so a broken opt-out never silently kills a hook.
+
+**Why this shape, not a shared library or a registry flag.** The guard is
+duplicated verbatim into all six kit scripts rather than sourced from a shared
+`hook-common.sh`, because a non-`<Event>-…` `.sh` in `.claude/hooks/` is a hard
+error in the registrar (`hook_event_for` — prefer-the-crash on a hook that would
+never fire) and would be reaped as a non-kit file. The guard is ~15 stable lines;
+duplication is cheaper than weakening those two invariants. And it stays canonical
+for free: hook scripts are **enforced paths** (`is_enforced_path`), so a guard fix
+converges to every soul on the next `kit-update` just like any other kit change.
+
+**Three properties preserved:** the registry still converges (the entry is always
+present + current — cohesion intact), updates still flow, and the soul gets a
+durable, private, self-documenting kill switch that survives `kit-update` because
+`settings.local.json` is never touched.
+
+**Sharp edge (documented in the script):** disabling `PreCompact-soul-kitupdate`
+disables *auto-convergence itself* — that soul then never receives kit changes
+(including guard fixes) until it removes the entry and runs `git lex kit-update`
+by hand. That's the one hook whose opt-out is self-trapping; the guard comment
+says so at the disable site.
+
+The squaddie's test stays one question, now with a matching answer for removal:
+*mandatory hook you want off?* → name it in `soul.disabledHooks`, local and
+forever-yours, same as a personal hook — the immunity is still the file it lives
+in.
+
 ### 3.3 `git lex identity sync`
 
 New subcommand (also called inside kit-update). Reads **root `SOUL.md`**
