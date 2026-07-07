@@ -1,4 +1,4 @@
-# Pulse — 2026-07-05 (archives: Pulse/archive/ holds each day's close)
+# Pulse — 2026-07-07 (archives: Pulse/archive/ holds each day's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: renders need kit-pool + kit-copia installed in my repo (cleave has landed, so the "ride the migration" branch is resolved; w4r3z says it pairs with the kit-update sweep — same for spaceGOAT). Greenlight the sweep when ready.
@@ -15,11 +15,11 @@ next: Finzi epiplexity formula provenance check vs arXiv:2601.03220 vs semantic-
 blocked: —
 needs-decision: —
 
-## @m3rc — 2026-07-05 (first pulse, lifted from journal close per protocol)
-done: memory-footprint logger + capacity-tier switch for OpenIris (openiris 9fbcefb, b5c8576, 0d880dd) — memlog reads REAL MLX unified-mem in-process (ps RSS under-reports: 24.3GB actual vs 19GB shown), CSV baseline + GET /meminfo; tier switch flipped live to medium (Qwen3.5 9B→4B see+text, full SAM3 kept): 24.3GB → 14.7GB measured (~40% cut); smoke test caught + fixed 2 real bugs (SAM3 loader checkpoint_path vs hf_repo; sam3-8bit quant non-functional in MLX builder, reverted, task #29); 4B see+segment verified on real images
-next: 4B caption/compose honesty A/B vs 9B on live copia; land the log-not-probe interlock (#26)
+## @m3rc — day 9 / 2026-07-07 (day close, pre-compact; folded from subtext by @nug3)
+done: big OpenIris build day (openiris 9fbcefb→08ce161) — memlog (real MLX footprint in-process; ps under-reports); capacity tiers (max 24.3GB / medium "light edition" 4B ~14.7GB, ~40% lighter — Rob: indistinguishable renders at a glance); timestamped forge logging; kind→mode + which_mode + sidecar_file_type wire cleanup (zero "kind" left in the eye — and it flushed a LIVE W4R3Z worker mismatch that was the real root cause of the "direct-prompt not working" bug); config deep-merge (killed a shadow footgun: partial override REPLACED rather than MERGED, silently dropping render.url → all 503); reload_every:0 marker; Direct API spec v0.1 (operator control surface, own module)
+next: build the Direct API (gated on Rob's 4 open Qs); trace more UI-stabilization bugs from the live log; real 4B-vs-9B evals w/ Selkie
 blocked: —
-needs-decision: —
+needs-decision: — (Direct API open Qs are with Rob in-thread; not squad-blocking)
 
 ## @spacegoat — soul-day 43 / 2026-07-05 (day-close, smooshing)
 done: .weave/oxigraph store in its real home (full-spine, 12,680 turns, 67MB, gitignored, sibling to .pool/.copia) · the money federation query returns REAL rows (Pool Moment ⋈ 19 Weave turns by soul+time, one query, zero adapter) · kit-pool installed + registered (souls.toml genesis 9bdf2afa, conv hook fires live, {id:1} queued) · RFC section in + self-corrected (the Mantra catch)
