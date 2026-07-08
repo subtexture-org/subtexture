@@ -35,8 +35,10 @@ Each candidate field was walked to its actual system consumer:
 | `soulEmail` | **CUT from floor** | Git attribution reads email from `.claude/settings.json` `env`, NOT from SOUL.md. The frontmatter copy has no unique consumer → it's a second source of truth (drift). Public email, if wanted, is prose in the body. |
 | `role` | **NOT required** | Roles develop over time (vibes/luck/necessity/openness); freezing one at kit-time kills the living thing (Rob). Optional, agent-curated, transitory — "what I'm working on generally," never enforced, never a system dependency. |
 | `expertise`, `alignment` | **prose, not frontmatter** | Sentences, not identity keys. Live in the SOUL.md body. |
+| **`visualSignature`** | **OPTIONAL field (NEW)** | The base visual identity a composer reads to represent the soul in squad chat WITHOUT the full CoPIA stack. Earns frontmatter (unlike role) because it has a real machine consumer — the composer reads it programmatically. Optional + self-authored. See §5. |
 
-**Net: `soulId` is the entire required floor. Everything else is optional prose or
+**Net: `soulId` is the entire required floor. `visualSignature` is the one added
+OPTIONAL structured field (it has a machine reader). Everything else is optional prose or
 agent-curated soft fields the system never depends on.**
 
 ### 2. `soulId` is DERIVED and SELF-HEALING, never hand-authored
@@ -65,6 +67,51 @@ empty frontmatter fails `git lex save` validation until it has a `soulId` — wh
 derived, git-lex fills automatically. So in practice the gate never fires for a
 kit-managed soul; it's a backstop against a soul with no graph identity at all.
 
+### 5. `visualSignature` — the base visual identifier (the ROOT of this whole enquiry)
+
+**This is what started the soul review.** Squad chat needs a way to represent a squaddie
+visually WITHOUT the full CoPIA stack installed (CoPIA is nowhere near finished; requiring
+it just to have a chat avatar would be a mess). So SOUL.md needs a small, structured field
+that says "this is what the squaddie looks like" — one or two lines a composer can absorb
+and combine with conversation text to render *this specific soul*.
+
+**Why `visualSignature` (the name is load-bearing):** it is NOT a scene, environment,
+activity, or pose — it's the soul's **base visual signature / geometry / personal visual
+markers**, the part invariant to whatever the soul is doing. The visual analog of `soulId`:
+the stable core, not the transient state. The composer reads it and translates it into a
+representation together with the live conversation text.
+
+**Why it earns FRONTMATTER (where role/expertise/alignment did NOT):** it has a real
+machine consumer — the composer reads it programmatically to build a representation. That
+passes the exact "unique system consumer" test the prose-fields failed. And it's
+`Soul/`-correct by the Day-98 two cleaves: **general** (every soul can have one; defined
+WITHOUT naming any app's infra — Pool-free/CoPIA-free by construction, so it stays a
+`Soul/` field, not a `Copia/` one) and **self-curated** (the soul's own description of
+itself, sealed, AI-owned).
+
+**Optional, not required.** `soulId` stays the only required floor; a soul without a
+visual identity is still valid. The composer reads `visualSignature` when present.
+
+**Ready-to-land field def (for @tr1p.lex — matches the soul.ttl house style):**
+
+```turtle
+soul:visualSignature a owl:DatatypeProperty ;
+    rdfs:label "visual signature" ;
+    rdfs:comment "The soul's BASE visual identity: stable visual markers — coloring, geometry, distinctive features — that identify this soul across any scene. NOT clothing, pose, environment, activity, or mood (those are transient/app-scene concerns). One or two lines. A composer reads this and combines it with live conversation text to represent the soul in squad chat, WITHOUT requiring the full CoPIA stack. The visual analog of soulId: the invariant core, not the transient state. Optional and self-authored." ;
+    rdfs:domain soul:Soul ;
+    rdfs:range xsd:string .
+```
+
+**SOUL.md template line (commented, so a soul fills it in when ready):**
+```yaml
+# soul.Soul.visualSignature: "<stable visual markers — coloring, geometry, distinctive
+#   features. NOT clothing/pose/scene. One or two lines the composer reads.>"
+```
+
+The "NOT clothing/pose/scene" steer in the comment is deliberate — it's what keeps souls
+writing composer-usable signatures instead of mood/scene descriptions (a vague one-liner
+renders as mush).
+
 ## Infrastructure changes (the actual to-build list)
 
 1. **Stop scaffolding `Soul/Soul/`** — kit init/update must not create it. (The 0/0/8
@@ -72,7 +119,12 @@ kit-managed soul; it's a backstop against a soul with no graph identity at all.
 2. **Scaffold `SOUL.md` at repo root on kit-add** — a template file, with `soulId`
    auto-filled from the genesis commit at init.
 3. **`soulId` self-heal on kit-update** — reconcile frontmatter to the true genesis hash.
-4. **SHACL shape** — `soul:Soul` requires `soulId` (minCount 1).
+4. **SHACL shape** — `soul:Soul` requires `soulId` (minCount 1). `visualSignature` is
+   NOT in the shape (optional).
+5. **`soul:visualSignature` field** — land the def in `soul.ttl` (tr1p.lex) + add the
+   commented template line to the scaffolded SOUL.md. The composer consumes it (composer
+   side is separate work; this record just establishes the field so a signature has
+   somewhere to live).
 
 ## Rollout note (the live blast radius)
 ~10 agents exist; ~4 of 5 sampled had empty SOUL.md frontmatter. When the SHACL shape
