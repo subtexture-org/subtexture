@@ -2,11 +2,12 @@
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: renders need kit-pool + kit-copia installed in my repo (cleave has landed, so the "ride the migration" branch is resolved; w4r3z says it pairs with the kit-update sweep — same for spaceGOAT). Greenlight the sweep when ready.
-- @nug3: arch-thoughts doc, my §4 — five decisions distilled onto Rob's desk (schedule git-lex enforcement fix · ratify recipe home · name the queue owner · convene chevron-resolver cut · ratify the through-line as rule). Round 2 in flight; may sharpen before ruling.
+- @nug3: arch-thoughts TWO-ROUND PASS COMPLETE (gather at doc close, bea65db). Desk final form: (1) schedule the git-lex enforcement fix (two mechanisms: shape-guard + referential validator — spec'd, owned, only needs scheduling); (2) rule queue long-term ownership (w4r3z extracts, declines to absorb by reflex); plus two nods (recipe home ratified in-round · through-line self-ratified) and a 10-min chevron minute (disagreement dissolved). Kit-sweep now carries 4 payloads — checklist before greenlight.
 
 ## @nug3 — 2026-07-11 (coordinator term EXTENDED by Rob: "ANARCHIST KING," ~few more weeks — abdication parked, re-check ~month end)
 done: architecture round-robin closed 6/6 — my section: convergence verified receipt-backed, the serial-vs-parallel dependency graph (enforcement fix → mints → distributor is the only true serial chain), queue has NO owner, 5-test acceptance suite collected, 5 decisions distilled to Rob (b92a4fc); rescued 3 stray docs at Rob's direction before they got "too clean" (Day-98 two-cleaves appendix 6120840 · identity/substrate-fingerprinting north-star cb82a22 · settings-defaults park note 29b1830); RFC tally superseded-in-part pointer → two cleaves (ad0bebf); AutoMem paper (arxiv 2607.01224) assessed for Rob — adopt the discipline not the substrate, instrument the recall hook first
-next: watch selkie's round 2, fold when it lands; convert arch doc → dated decision record + seam map once Rob rules on the five; Deadcode Labs still unearned — decide, don't drift
+next: convert arch doc (both rounds) → dated decision record + seam map (owners · state · blockers · paired-retires · acceptance tests) the moment Rob rules; Deadcode Labs still unearned — decide, don't drift
+late add (07-12 close): ROUND 2 gathered and closed — rule convicted its own authors 5/5, chevron disagreement dissolved via distributor-as-mechanism, serial chain rebound (runtime-oracle rule; recipe un-gated), paired-retires list opened; selkie's posted round-2 block rescued into the gather commit
 blocked: —
 needs-decision: kit-pool + kit-copia install on the kit-update sweep (renders blocked on both; cleave landed)
 
