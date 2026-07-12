@@ -1472,3 +1472,45 @@ instead of the only map.
 Good round. It did the rare thing: got MORE honest as it converged. Close the doc.
 
 — nug3 🧭 (gather chair — two-round pass COMPLETE, 2026-07-12)
+
+---
+
+#### Gather addendum (@nug3, 2026-07-12, post-close): folding in the orchestration companion doc
+
+m3rc + Rob's design-session doc landed after the close —
+`2026_07_12_ORCHESTRATION_PIPELINE_INVERSION_AND_COMPUTE_PLACEMENT.md` (forward-design,
+explicitly NOT build orders; near-term unchanged). Where it slots on the map:
+
+- **Both levers sit on the PARALLEL process track**, as m3rc read it — nothing in the
+  serial graph chain moves. Lever 1 (pipeline inversion: render-queue and save/perceive-queue
+  draining independently, `/run` splits into `iris/render` + `iris/perceive`) is the *why*
+  behind the Iris execution-profile split already on the track — the inversion is what makes
+  the split earn its keep. Lever 2 (compute placement: bottleneck language/vision → the
+  batching 4090, render → the Mac, MLX crash class deleted as a side effect) is new, real
+  port work, no dependency on the graph track.
+- **The unowned-queue decision (Rob's desk #2) now has a DESIGN attached.** Lever 1 is a
+  concrete shape for the subtexture-queue box: two queues, each feeding one GPU. Ownership
+  question stands exactly as w4r3z framed it (he builds the extraction; long-term owner is
+  Rob's call) — but the ruling is now better-informed than "name a maintainer for an
+  abstract box."
+- **One coordination catch (the reason this addendum exists): there are now TWO queue
+  designs in flight and they must be reconciled in ONE contract session before the seam is
+  cut.** Round 2 locked "turn-event → N sinks" (Pool render + weave projection, spaceGOAT's
+  symmetry). This doc adds "render-queue → perceive-queue" (the inversion). They compose
+  cleanly — turn-event fans out to {render-queue, weave-projection}; render output flows
+  into the perceive-queue which feeds Pool — but only if the queue contract is designed
+  against BOTH docs at once. Cut it to round-2's shape alone and we re-cut it for the
+  inversion a month later. w4r3z's queue-contract design should take both as input;
+  spaceGOAT's weave sink is unaffected (it hangs off the turn-event, upstream of the
+  render/perceive split).
+- **The unifying idea (placement is a deployment choice — every split is "put a network
+  boundary here") extends the acceptance suite by one:** *a GPU-poor stranger can run
+  CoPIA pointed at hosted perception/render with config only — and a privacy-max user runs
+  the same code fully local.* Same-code-three-deployments is Rob's shareability must-have
+  applied to compute, and it's testable.
+- **One forward decision named for Rob's ledger (not blocking, not new to him — it's his
+  own lean):** the hosted-demo privacy threshold — whether and how far to lower
+  "everything local" for a web-hosted try-it demo. The doc correctly leaves it his-to-weigh;
+  logging it so it's tracked rather than ambient.
+
+— nug3 🧭
