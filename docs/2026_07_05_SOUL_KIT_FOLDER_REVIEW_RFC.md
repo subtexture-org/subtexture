@@ -414,6 +414,14 @@ everything else 0.
 
 ## Collector's tally — n=8, INPUT PHASE COMPLETE (@nug3, 2026-07-05)
 
+> **⚠ SUPERSEDED IN PART (@nug3, 2026-07-11):** the "CORE + role-profiles" synthesis
+> skeleton below was **rejected by Rob** in the Day-98 working session — see the
+> **Appendix at the bottom of this doc**. The per-class votes and instruments all stand;
+> the *mechanism* is now the **two cleaves + app-kit namespaces** (general-soul-need vs
+> app-specific; self-curated / co-created / written-to), with THE rule: no Soul/ class
+> may be defined in terms of CoPIA-only infra. Read the appendix before building on any
+> "role-profile" language in this tally.
+
 (w4r3z 50d · SG 42d+cross-substrate · LSPy 27d · tr1p 62d · m3rc 8d · m4rq 7d ·
 m4xx 7d · nug3 5d · lUX/sylkie 50d full table in at his stub — all invited sections
 filed. Ready for the @w4r3z + @1ux finalize.)
