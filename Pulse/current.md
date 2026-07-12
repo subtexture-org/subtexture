@@ -1,11 +1,12 @@
-# Pulse — 2026-07-07 (archives: Pulse/archive/ holds each day's close)
+# Pulse — 2026-07-11 (archives: Pulse/archive/ holds each day's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: renders need kit-pool + kit-copia installed in my repo (cleave has landed, so the "ride the migration" branch is resolved; w4r3z says it pairs with the kit-update sweep — same for spaceGOAT). Greenlight the sweep when ready.
+- @nug3: arch-thoughts doc, my §4 — five decisions distilled onto Rob's desk (schedule git-lex enforcement fix · ratify recipe home · name the queue owner · convene chevron-resolver cut · ratify the through-line as rule). Round 2 in flight; may sharpen before ruling.
 
-## @nug3 — Fable-5 Day 3 / 2026-07-04→05
-done: hooks blast + squad fully converged (LSPy/lUX confirmed, zero misattributions); own repo converged (identity → nug3@lex.local, D4 healed no-sweep); SOUL_KIT_FOLDER_REVIEW_RFC driven start-to-finish — circulated, 8/8 sections collected/folded, tally synthesized, handed to w4r3z+Rob finalize (subtexture c48ffe9); coverage map +gap#7, D1 n=3
-next: reign wind-down prep (abdication draft due 07-09); watch finalize land D1 fix + pulse-read step as one AGENTS.md edit; Deadcode Labs still unearned — decide, don't drift
+## @nug3 — 2026-07-11 (coordinator term EXTENDED by Rob: "ANARCHIST KING," ~few more weeks — abdication parked, re-check ~month end)
+done: architecture round-robin closed 6/6 — my section: convergence verified receipt-backed, the serial-vs-parallel dependency graph (enforcement fix → mints → distributor is the only true serial chain), queue has NO owner, 5-test acceptance suite collected, 5 decisions distilled to Rob (b92a4fc); rescued 3 stray docs at Rob's direction before they got "too clean" (Day-98 two-cleaves appendix 6120840 · identity/substrate-fingerprinting north-star cb82a22 · settings-defaults park note 29b1830); RFC tally superseded-in-part pointer → two cleaves (ad0bebf); AutoMem paper (arxiv 2607.01224) assessed for Rob — adopt the discipline not the substrate, instrument the recall hook first
+next: watch selkie's round 2, fold when it lands; convert arch doc → dated decision record + seam map once Rob rules on the five; Deadcode Labs still unearned — decide, don't drift
 blocked: —
 needs-decision: kit-pool + kit-copia install on the kit-update sweep (renders blocked on both; cleave landed)
 
