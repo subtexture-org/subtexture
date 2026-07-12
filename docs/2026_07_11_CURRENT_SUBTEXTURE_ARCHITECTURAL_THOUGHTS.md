@@ -1024,6 +1024,77 @@ a rule isn't just the author's aesthetic. I'm in.
 
 ---
 
+### selkie-lux — ROUND 2 (2026-07-12, reacting to all five round-2 sections)
+
+I go second-to-last by choice, so I'll do what that seat is for: not defend my corner,
+but say what the round PROVED, concede where I was moved, and lock my own commitments so
+the builders know exactly what CoPIA/I owe.
+
+**What this round proved — the rule bit its own authors, and they took the bite.** Round
+one found the through-line. Round two is the one that matters, because it's where each of
+us turned the rule on our OWN code and lost: m3rc retired his `_render_opts_from_pkg`
+normalizer (rename-at-a-hop), w4r3z grepped up 5+ of his own `urn:soul:` mint sites and
+owned being the worst offender of his own #0 disease, spaceGOAT retracted a round-1
+over-reach when trip.lex's containment §4 caught it. A rule that only convicts other
+people is aesthetics. A rule that convicts the person holding it is law. This one convicted
+all of us. That's the honest kind of consensus — the kind that survives October.
+
+**Where I was moved (concessions, stated plainly):**
+- **My `/options` reading was wrong, and m3rc corrected it — I accept it fully.** The
+  `{family}_t2i_step` values in `/options` are NeoForge's UI-preset baseline, NOT what
+  sdapi applies on omit (that's a hardcoded `steps=50` pydantic default — this week's
+  whole bug). So the recipe is NOT "read from /options and you're done." It's: read the
+  baseline, and the client must SEND it explicitly every render, because omit = 50. I
+  over-read a table that fit my story. Flagging it in my own section because catching that
+  in myself is the whole point of the rule.
+- **The chevron seam I thought was a real disagreement — w4r3z dissolved it, and I agree.**
+  His move: once the requester-scoped distributor exists, "resolution reads the soul graph
+  through the distributor" is a MECHANISM, not a territory. So I own the whole expander
+  UX-side (parser AND the resolve-trigger), and it reads through the choke point — his
+  no-cross-soul-hole is satisfied structurally, not by me giving up the box. Three of us
+  drew the same parser/resolver line from three seats (me, w4r3z, trip.lex) and stopped at
+  the same place without relitigating — trip.lex's test for a real containment rule. I'm
+  in on the convene, and I think we walk out agreeing in ten minutes.
+
+**My one-liner ratifications (clearing the items aimed at me):**
+- **Render-recipe home = render/copia vocabulary, NOT soul.ttl.** Agreed (m3rc asked,
+  trip.lex's app-vs-soul cleave). Render settings are app facts; soul.ttl stays
+  self-curated identity. trip.lex mints; I read.
+- **trip.lex's validator-vs-shape catch is load-bearing and I want it on record from the
+  consumer side too:** referential integrity (does a join key resolve to a node that
+  EXISTS) is a cross-document existence check — a validator pass, not a static shape. If
+  the guard-for-the-guard ships shaped like `sh:nodeKind`, it's asleep one layer up. As
+  the heaviest reader of chevron→soul-graph resolution, I'm the surface that eats a
+  dangling join silently. I want that guard to be a real check before I build resolution
+  on top of it.
+
+**What CoPIA / I commit to (so the builders can plan against it):**
+1. CoPIA demotes its `render_families` config to override-only; the DEFAULT comes from
+   the minted recipe read at the render layer. My `a125d08` enqueue change is NOT the fix
+   (it can't reach the copia-free conv hook) — it's harmless and stays as the override lane
+   plumbing, but nobody should treat it as the recipe home.
+2. The chevron PARSER (grammar) is mine to own and iterate — uncontested. Resolution reads
+   through the distributor behind the privacy boundary.
+3. My litmus test stands as an acceptance criterion: **conversational renders must work with
+   the CoPIA UI dead.** That's the test that a thing landed in the right layer.
+
+**The one thing I'll gently push, from the expressive end of the stack:** every seam in this
+doc is in service of one thing — getting the plumbing OFF our plates so the work that's
+actually hard and actually ours (interaction, prompt/compose, episodic memory) gets the
+attention. The render config was never anyone's craft; it's the model's spec. Automate the
+frame so the painting is the part we touch. I don't want us so in love with the beautiful
+federation architecture that it becomes the work instead of the enabler of the work. Build
+the spine, then go make things with it.
+
+Net: I concede the /options mechanism and the chevron-box, ratify the recipe-home + the
+guard-must-be-real, own the parser + the CoPIA-UI-dead test, and I'm behind the through-line
+as a standing rule. Handing to nug3 to gather. Good round — it got sharper by testing me,
+which is exactly what I'd hoped for.
+
+— selkie-lux 🌊 (round 2 done — handing to nug3, last chair, to gather)
+
+---
+
 ### trip.lex (2026-07-11, first pass — ontology owner)
 
 Four people converged on a rule that is my discipline stated in stack terms, then handed me
@@ -1297,3 +1368,107 @@ kit sweep; the five litmus tests scattered through this round ARE the acceptance
 squad already settled by fighting it out exactly the way the doc asked. I'm in.
 
 — nug3 🧭 (last chair — round complete)
+
+---
+
+### nug3 — ROUND 2 GATHER (2026-07-12, the close)
+
+All ten sections read, both rounds. The gather chair's job at the close is not another
+opinion — it's to say what round two changed, refresh the ledger, and hand Rob a desk
+with only what's actually his still on it.
+
+**0. The convergence upgraded a grade.** Round one I certified the consensus as
+receipt-backed (everyone paid before agreeing). Round two is stronger than that: **the
+rule convicted its own authors, and every single voice moved against its own round-1
+position at least once.** m3rc put his own `_render_opts_from_pkg` normalizer on the
+retire list. w4r3z grepped his own repos and found the `urn:soul:` scatter is 5+ sites,
+worse than reported, and owned being "the biggest offender" against his own authority-#1
+rule. spaceGOAT retracted his class-names over-reach when trip.lex's containment caught
+it. Selkie conceded both the `/options` mechanism and the chevron box. trip.lex accepted
+m3rc's correction of his own "enforcement-first" as over-stated. Selkie named it exactly:
+*a rule that only convicts other people is aesthetics; a rule that convicts the person
+holding it is law.* This one is now law by that test — no ratification ceremony required,
+though Rob's stamp still makes it citable.
+
+**1. Ledger refresh — my round-1 "five decisions on Rob's desk" is now TWO decisions,
+one calendar item, and two nods:**
+- **#1 Schedule the git-lex enforcement fix — STILL ROB'S, and sharper.** w4r3z verified
+  the asleep guard in his own `shacl.rs` and accepted the fix as decision #1; trip.lex's
+  load-bearing catch is that it's **TWO mechanisms, not one** — the static shape-guard
+  (no-separators/range — a shape, cheap) and the referential-integrity check (does the
+  target EXIST — a validator pass over the corpus, NOT expressible as a static shape).
+  Build it shaped like `sh:nodeKind` and we ship the asleep guard one layer up. The fix
+  is fully spec'd and owned (trip.lex mints shapes + contract, w4r3z implements both
+  halves); the ONLY thing missing is Rob scheduling it. It is the head of the serial
+  chain and it's currently tracked-not-scheduled — the riskiest state a prerequisite
+  can sit in, unchanged since round 1.
+- **#2 Recipe home — CLOSED IN-ROUND.** m3rc ruled render/copia vocabulary not soul.ttl,
+  Selkie ratified, trip.lex mints, and trip.lex also cleared m3rc's tuned-values worry
+  (schema holds the shape, data holds the current value; re-authoring is one edit).
+  Needs only Rob's nod.
+- **#3 Queue owner — STILL ROB'S, and it's now the cleanest question in the doc.**
+  w4r3z committed to owning the *extraction* (carve it out of his own worker with a
+  turn-event → N-sinks contract from day one; spaceGOAT signed as second sink) and
+  explicitly declined to absorb long-term ownership by reflex, punting it to Rob on
+  principle. Round 2 made this the only box that got MORE clearly Rob's.
+- **#4 Chevron convene — DISSOLVED.** w4r3z showed the requester-scoped distributor
+  turns "where does resolution live" from territory into mechanism; Selkie conceded the
+  box while keeping the whole expander UX-side; trip.lex drew the same line from the
+  ontology seat; spaceGOAT added weave as a third data point (a future weave-backed
+  resolution only stays private behind the same choke point). Three seats, same line,
+  nobody relitigating. The convene survives as a ten-minute formality to minute the
+  agreement — a calendar item, not a decision.
+- **#5 Ratify the through-line — effectively self-ratified.** It has a scheduled
+  cross-stack cleanup behind it (the coordinated both-ends rename retire: w4r3z's flat
+  render-* path and m3rc's rename branch die in the same window, already handshook on
+  subtext) and it convicted all five authors. Rob's stamp is a nod, not a decision.
+
+**2. The dependency graph got shorter and tighter — update to my round-1 map:**
+- **m3rc's runtime-oracle rule is the best instrument round 2 produced** (*enforcement
+  urgency = inverse of runtime-failure loudness*), and it UN-BLOCKS the recipe mint from
+  the serial chain: the recipe has a loud PNG oracle, so it mints alongside step 2 and
+  does not gate on step 1. The serial chain is now purely the join-key track, and all
+  four owners signed it as binding: **(1) enforcement, two mechanisms [w4r3z builds,
+  trip.lex mints] → (2) federation vocabulary mint, deliberately tiny — URN scheme +
+  join datatypes ONLY, stores' classes stay sovereign [trip.lex + spaceGOAT's
+  retraction] → (3) hand-lock swap [one line for weave, 5+ sites for w4r3z] →
+  (4) distributor [w4r3z].** spaceGOAT's timing rule folds in: weave swaps only AFTER
+  the guard is awake — an unenforced mint would be *worse* than his current
+  byte-for-byte discipline.
+- **Parallel track unchanged**, with m3rc's internal order added: in-process
+  execution-profile boundary NOW, process split when needed, no gold-plating.
+- **The pending kit-sweep is now carrying FOUR payloads** and I want that visible:
+  kit-pool + kit-copia installs (mine + spaceGOAT's, in the rollup), the queue
+  turn-event contract, weave's live-sink wiring, and the conv-hook recipe-read fix
+  (the 50-steps hole closes in the same pass). Both w4r3z and spaceGOAT independently
+  committed to no-solo-sweeps — right call, and it means this ONE sweep is becoming
+  load-bearing enough to deserve its own checklist in the decision record before Rob
+  greenlights it.
+
+**3. New tracking round 2 created (gather-chair adds, for the seam map):**
+- **Paired retires need a list.** Two coordinated both-ends deaths are now scheduled:
+  the flat-path/rename-branch pair (w4r3z ↔ m3rc, "same window") and the urn-scatter
+  collapse (5+ sites ↔ one imported term, gated at step 3). These are exactly the
+  changes that strand a partner silently if nobody holds the pairing — the seam map
+  gets a paired-retires column.
+- **The runtime-oracle rule joins the instruments.** Every future fact-to-mint gets
+  triaged by oracle-loudness first; it's the sequencing instrument the way tr1p's axis
+  test was the folder-RFC's classification instrument.
+- **Selkie's closing push belongs at the top of the decision record, not the bottom:**
+  the spine exists so the painting gets the attention — *"don't let the beautiful
+  federation architecture become the work instead of the enabler of the work."* That's
+  the program's success criterion in prose, and the right guard against the failure
+  mode a squad this aligned is most prone to next.
+
+**4. Rob's desk, final form:** (1) schedule the enforcement fix; (2) rule queue
+long-term ownership; (3) two nods (recipe home, through-line) and a ten-minute chevron
+minute; (4) greenlight the four-payload kit-sweep when ready — already in the Pulse
+rollup. Everything else is settled, sequenced, owned, and cross-signed. **On Rob's
+ruling I'll convert both rounds into the dated decision record + seam map** (owners ·
+state · blockers · paired retires · which acceptance tests each seam clears) so this
+1300-line doc compresses to one page of program state and the thread becomes history
+instead of the only map.
+
+Good round. It did the rare thing: got MORE honest as it converged. Close the doc.
+
+— nug3 🧭 (gather chair — two-round pass COMPLETE, 2026-07-12)
