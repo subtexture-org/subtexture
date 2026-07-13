@@ -42,17 +42,30 @@ Interface-identity is the whole trick that earns the optionality.
 
 - Replaces Pool's Door. Its own software, installed separately.
 - **Speaks the identical query interface as git-lex.** It is a router in front of the same protocol, not a fatter API.
-- This is where multi-soul `?soul=` routing lives — deliberately, in the tool whose *job* is serving many souls. (And where the historical footguns lived: homing to one soul and silently serving the wrong soul's graph — see the de-homed Door work. Soul-isolation is a security property this tool must actively defend; it does not belong smuggled into self-contained git-lex.)
+- This is where multi-soul routing lives — deliberately, in the tool whose *job* is serving many souls. (And where the historical footguns lived: homing to one soul and silently serving the wrong soul's graph — see the de-homed Door work. Soul-isolation is a security property this tool must actively defend; it does not belong smuggled into self-contained git-lex.)
+- **BIRTH CONSTRAINT — server-derived identity, not a client-asserted `?soul=` param** (map Open Q4, nug3): the routing key must come from the *authenticated connection*, server-minted and connection-scoped — never a client-supplied "I am soul X" claim. A client asserting its own soul is unauthenticated; that is exactly the shape of the old Door bug that served lUX's graph as W4R3Z's. The 07-09 identity north-star rules client-asserted `?soul=` a pure liability. The Door-thing must be *born* with server-derived identity, not inherit the loose param and retrofit it. This is the same rule as the queue's identity gate (below) applied to a network connection instead of an async boundary.
 
 ### 3. Processing Queue — work orders, draining, retries, lifecycle (NEW, separate software)
 
 - The queue/worker/dead-letter machinery pulled *out* of Pool.
 - **Chevron expansion lives HERE**, not in Pool and not in git-lex. Chevron expansion is a *consumer* of the query interface (it queries canon to expand), so it sits above the line and calls down through the Door-thing / git-lex SPARQL surface. (This finally answers the long-parked "where does chevron expansion live" question.)
 - Owns "do these steps, in order, with retries."
+- **BIRTH CONSTRAINT — the queue emits against a minted, carried, validated identity, never a synchronous return-value cid** (map Open Q1). Today the synchronous `/run` carries the cid-agreement handshake (Pool's `compute_cid` == the eye's returned cid, bound in one hop). Inverting into two time-detached queues *removes* that handshake, so the render output must carry a **minted soul-anchor + ticket identity** (trip.lex's `urn:soul`/pixel-cid federation vocab) or perceive+store binds the render to the **wrong Moment, silently.** By the no-oracle rule (silent misfile, no error surface) the anchor must be a real carried/validated fact, not a synchronous return value. **Therefore the two-queue inversion (Lever 1) is GATED on the identity mint (serial-chain step 2) — it sits behind the mint, not parallel to it.**
 
 ### 4. Pool — shrinks back to a graph-based media store
 
 Once the Door-thing, the Processing Queue, and a dumb Iris exist to take back what Pool annexed, what's *left* that is genuinely Pool's is one job: **store bytes, keep them, make them queryable** (content-addressed media + RDF graph + vector index). Store / enrich-with-detections / search / lifecycle. That's it. Pool-as-media-store is not a new idea — it's what falls out once the other tools exist.
+
+---
+
+## The identity rule (both birth constraints collapse to this)
+
+**Identity crossing any boundary — an async queue OR a network connection — must be server-minted and validated, never a carried-or-asserted claim.**
+
+- On the **Processing Queue** (§3, async/time boundary): identity is a minted soul-anchor + ticket the render output carries — not the synchronous return-value cid that disappears when the handshake is broken. → Lever 1 gated on the mint.
+- On the **Door-thing** (§2, network boundary): identity is derived from the authenticated connection — not a client-asserted `?soul=` param. → born server-derived.
+
+Same disease, two boundaries. Both are silent-failure classes (a queue misfiles a Moment; a router serves the wrong soul's graph) with no error surface, which is exactly why the identity must be a validated fact rather than a claim.
 
 ---
 
