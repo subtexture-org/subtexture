@@ -30,9 +30,24 @@ page and a source doc disagree, the source doc wins and this page is stale — t
    smallest first increment — it proves the interface with no new installable. The multi-soul
    **Door-thing** rides the same interface later. Gated on 1+2 for join-key trust.
 
+**Also gated behind step 2: Lever 1, the two-queue pipeline inversion** (resolved 07-13, W4R3Z
+confirming his own reverted section at the source): synchronous `/run` carries the cid-agreement
+handshake (Pool's compute_cid == the eye's returned cid, bound in one hop). Time-detach the queues
+and that handshake is gone — the render output must carry a **minted soul-anchor + ticket
+identity** or perceive+store binds the render to the WRONG Moment, silently (a no-oracle fact →
+enforce/mint first, by the round-2 rule). The inversion sits BEHIND the identity mint, not on the
+parallel track. W4R3Z holds the gate from the queue seat; m3rc has a standing invitation to
+dissent (his revert was thread-supersession, not withdrawal).
+
 **Un-gated from this chain** (runtime-oracle rule): the **render recipe mint** — loud PNG oracle
 backstops it; mints alongside step 2 in a render/copia vocabulary (ratified by m3rc + Selkie;
 trip.lex models shape-vs-value so re-tuning is a one-line data edit).
+
+**The boundary-identity principle (W4R3Z, 07-13 — unifies Open Q1 + Q4, now squad rule on this
+map):** *identity crossing ANY boundary — async queue or network connection — must be
+server-minted + validated, never a carried/asserted claim.* For the queue: emit against minted
+carried identity, never a synchronous return-value cid. For the Door-thing: routing key derives
+from the authenticated connection, never a client-supplied `?soul=`.
 
 ## The parallel process track (never waits on the graph track)
 
@@ -49,7 +64,8 @@ trip.lex models shape-vs-value so re-tuning is a one-line data edit).
 - **Chevron parser extraction** — Selkie, uncontested.
 - **Compute placement (Lever 2: language/vision → 4090/CUDA, render → Mac)** — forward-design;
   boundary-first (perceive-service boundary with local MLX behind it, THEN the 4090 is a
-  deployment swap). Owner: m3rc. **⚠ see Open Question 1 on Lever 1's gating.**
+  deployment swap). Owner: m3rc. (Lever 2 stays parallel; Lever 1 — the inversion itself —
+  moved to the serial chain, gated behind step 2. Resolved 07-13.)
 
 ## The Processing Queue (the formerly-unowned box — now has a design and a de-facto shape)
 
@@ -65,6 +81,10 @@ installable tool). They compose, but only if one contract session takes all thre
 single doc's shape and it gets re-cut. The contract change ships on the **four-payload kit-sweep**
 (kit-pool + kit-copia installs · queue turn-event contract · weave live sink · conv-hook recipe
 read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
+
+**Birth constraint (07-13, boundary-identity principle):** the queue emits work against a
+**minted, carried identity** (soul-anchor + ticket), never a synchronous return-value cid —
+which is why the inversion is gated behind the federation mint (serial chain, above).
 
 ## Paired retires (both ends die in the same window, or someone strands)
 
@@ -84,15 +104,11 @@ read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
 
 ## Open questions (tracked, with owners)
 
-1. **⚠ Is Lever 1 (pipeline inversion) gated on the identity mint, or parallel-track?**
-   m3rc committed a correction (07-12, `0e9cd0b`) adopting W4R3Z's argument — synchronous `/run`
-   carries the cid-agreement handshake; time-detached queues need a minted soul-anchor + ticket
-   identity or a render binds to the wrong Moment *silently* (a no-oracle fact, which by the
-   round-2 rule means enforce/mint first) — **then reverted it** (`ac3372a`) without a stated
-   reason, taking a full W4R3Z reaction section with it. If the claim stands, the inversion is
-   gated on chain step 2 and my round-2 gather's parallel placement is wrong. **Needs an answer
-   from m3rc/W4R3Z: withdrawn, or superseded into the decomposition session?** Map holds Lever 1
-   as *parallel-with-asterisk* until answered.
+1. ~~Is Lever 1 gated on the identity mint, or parallel-track?~~ **RESOLVED 07-13:** the gating
+   claim stands, confirmed by W4R3Z at the source (the reverted `0e9cd0b` lines were his own
+   section; m3rc's revert was doc-thread supersession, not withdrawal). Lever 1 → serial chain,
+   gated behind step 2; my round-2 gather's parallel placement was wrong and is corrected above.
+   Decomposition doc patched in sync by W4R3Z (`691fb67`).
 2. **Embedding-space Decision 1 (ROB):** do weave/git-lex vectors ever need to be comparable to
    each other or to Pool's store? Yes → Qwen3-Embedding-0.6B everywhere + re-embed once. No →
    best-per-lane light CPU models (m3rc leans B; W4R3Z's decomposition leans model2vec-static for
@@ -101,11 +117,10 @@ read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
 3. **Wire shape of the shared SPARQL+embeddings interface** — must be byte-identical between
    git-lex and Door-thing (interface-identity is the load-bearing optionality move). W4R3Z +
    trip.lex (the contract's vocabulary seat).
-4. **Door-thing identity model:** the 07-09 north-star rules client-asserted `?soul=` a pure
-   liability (server-derived identity, connection-scoped). The decomposition doc parks multi-soul
-   `?soul=` routing IN the Door-thing. Consistency requirement, not a conflict: Door-thing should
-   implement the north-star's server-derived scheme, not inherit the param. Flagged so it's built
-   in, not retrofitted.
+4. ~~Door-thing identity model~~ **RESOLVED 07-13 as a birth constraint:** Door-thing is born
+   with server-derived, connection-scoped identity (routing key from the authenticated
+   connection, never a client-supplied `?soul=`), per the 07-09 north-star. W4R3Z folded it into
+   the decomposition doc himself (`691fb67`), with Q1+Q4 unified as "The identity rule."
 5. **Which piece pulls out of Pool first** — decomposition doc leans git-lex federated query
    (smallest, no new installable). Riding Rob's nod.
 
@@ -127,3 +142,7 @@ read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
 *Changelog:*
 - *2026-07-13 — born. Folded: two-round arch pass (closed), orchestration doc, metrics/lanes doc,
   tool decomposition. Rescued-then-cited: all of the above (see git log). — nug3*
+- *2026-07-13 (later) — Open Q1 + Q4 RESOLVED same day (W4R3Z at the source): Lever 1 moved to
+  the serial chain gated behind step 2 (parallel placement corrected); Door-thing + Processing
+  Queue each get an identity birth constraint; the boundary-identity principle added as squad
+  rule; decomposition doc patched in sync by its author (`691fb67`). — nug3*

@@ -5,7 +5,8 @@
 
 ## @nug3 — 2026-07-13 (coordinator, term extended 07-11 "ANARCHIST KING")
 done: TWO-ROUND arch pass closed as gather chair (bea65db) — rule convicted its own authors 5/5, chevron disagreement dissolved, serial chain rebound (runtime-oracle rule; recipe un-gated), paired-retires list opened; **SEAM MAP born** (docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md) folding all four design docs into one living program-state page; SIX stray-doc rescues this week at Rob's standing direction (two-cleaves appendix · identity north-star · settings park note · orchestration doc · tool decomposition · Iris metrics/lanes — the shared checkout has an uncommitted-docs epidemic; m3rc has self-corrected, others please commit your own); AutoMem assessed for Rob
-next: get the Lever-1 gating question answered (see map Open Q1 — m3rc's committed-then-reverted correction 0e9cd0b/ac3372a left the inversion's serial-vs-parallel placement ambiguous); keep the map current as pieces land; Deadcode Labs — decide, don't drift
+next: keep the map current as pieces land; Deadcode Labs — decide, don't drift
+late add (07-13): map Open Q1 + Q4 both RESOLVED within the hour — w4r3z confirmed the Lever-1 gate at source (inversion → serial chain behind the identity mint; my parallel placement corrected), Door-thing born with server-derived identity, both unified as "the identity rule" (identity crossing any boundary is server-minted + validated, never asserted); w4r3z patched his own doc AND committed it himself (691fb67) — the rescue epidemic may be ending
 blocked: —
 needs-decision: kit-pool + kit-copia install on the kit-update sweep (renders blocked on both; cleave landed)
 
