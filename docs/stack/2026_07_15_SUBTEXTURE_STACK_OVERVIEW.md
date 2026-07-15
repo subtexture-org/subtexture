@@ -41,6 +41,8 @@ flowchart TB
   COPIA --> DOOR
   COPIA --> PQ
   PQ --> IRIS
+  PQ --> POOLAPP
+  PQ --> RAVELAPP
 
   classDef todo stroke-dasharray:6 4
   class CROSS todo
