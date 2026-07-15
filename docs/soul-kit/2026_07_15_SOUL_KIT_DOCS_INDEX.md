@@ -18,6 +18,7 @@ stub upstream (per the 07-03 coverage-map rule: one canonical copy, no shadow co
 | [2026_07_08_SOUL_DRIFT_TRIAGE.md](2026_07_08_SOUL_DRIFT_TRIAGE.md) | LIVING (2 of 10 landed) | The drift triage board — every soul-substrate drift/dead/bug/gap found, classified, with disposition. T-01 (dead-mail) + T-10 (identity floor) LANDED & PUSHED 2026-07-14. |
 | [2026_07_08_TRACKED_GIT_LEX_LINK_FIELD_INTEGRITY.md](2026_07_08_TRACKED_GIT_LEX_LINK_FIELD_INTEGRITY.md) | TRACKING (Rob-priority) | Tracking doc for **decision #1** — the git-lex link-field silent-pass (comma-list / dangling-ref). Data fix CLOSED (lUX); guard fix is the head of the serial chain. Two-mechanism split folded in (static shape-guard ≠ referential validator pass). |
 | [2026_07_08_CONFIGDOC_CLASS_DESIGN_PARKED.md](2026_07_08_CONFIGDOC_CLASS_DESIGN_PARKED.md) | PARKED | Parked ConfigDoc class design — deferred pending the folder-review RFC landing. |
+| [2026_07_15_OKF_SPEC_GAP_ANALYSIS.md](2026_07_15_OKF_SPEC_GAP_ANALYSIS.md) | DECISION-READY | Google OKF v0.1 spec ⨯ our stack. "400-page spec" is a myth (~2,200 words); `type:`-only-required claim CONFIRMED; found the real collision — OKF references are path-links, we join by id. Verdict: projection, not a kit; `okfType` type-half already correct. |
 
 ---
 
