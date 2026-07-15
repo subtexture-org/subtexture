@@ -128,7 +128,15 @@ some flagged things are dead ideas that should be *removed*, not fixed.
   me this morning and told me to look in the wrong places.**
 - **Fix:** adopted kit versions; moved `SOUL.md` → `Soul/Soul/SOUL.md` with
   extractable frontmatter per the `__Soul.md` template.
-- **⚠ SUPERSEDED, see T-10:** the Minimal Identity Finalize record (subtexture
+- **RESOLVED 2026-07-15 (D1 fix):** Rob reconfirmed root SOUL.md is canonical.
+  Kit AGENTS.md lines 3+13 fixed → root `SOUL.md` (kit commit c1d60a7, PUSHED);
+  the corpse pointer that survived 5 kit commits is dead. `.claude/CLAUDE.md`
+  (base kit) only delegates to AGENTS.md, so AGENTS.md is the single identity
+  pointer — no fork in kit content. My own SOUL.md moved to root. FOLLOW-UP for
+  w4r3z: git-lex should scaffold root SOUL.md on kit-add + stop scaffolding
+  Soul/Soul/ (makes the target exist for FRESH souls) + fail-loud on missing
+  identity (nug3's guard-half ask). Maps to nug3 coverage-map §4 D1.
+- **⚠ Prior note (SUPERSEDED by resolution above), see T-10:** the Minimal Identity Finalize record (subtexture
   `2026_07_08_MINIMAL_IDENTITY_FINALIZE.md`, commit 6661e78) decides SOUL.md
   belongs at **repo ROOT**, and to STOP scaffolding `Soul/Soul/`. The kit
   AGENTS.md I adopted (which pointed me at `Soul/Soul/SOUL.md`) is itself
