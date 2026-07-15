@@ -127,11 +127,17 @@ hangs on this map:
    section; m3rc's revert was doc-thread supersession, not withdrawal). Lever 1 → serial chain,
    gated behind step 2; my round-2 gather's parallel placement was wrong and is corrected above.
    Decomposition doc patched in sync by W4R3Z (`691fb67`).
-2. **Embedding-space Decision 1 (ROB):** do weave/git-lex vectors ever need to be comparable to
-   each other or to Pool's store? Yes → Qwen3-Embedding-0.6B everywhere + re-embed once. No →
-   best-per-lane light CPU models (m3rc leans B; W4R3Z's decomposition leans model2vec-static for
-   git-lex's "just installs" property — note these leans are compatible: B permits model2vec).
-   Decision 2 (runtime) follows mechanically. W4R3Z has the open crate-verification task.
+2. ~~Embedding-space Decision 1~~ **RESOLVED 07-14 by the owners (W4R3Z + spaceGOAT, corpus
+   seat, Rob in the scoping loop — decomposition doc `fa77145`):** git-lex + weave share **one
+   ~384-d text space** (the killer query — weave-turn ⋈ soul-markdown — needs cosine
+   comparability); **Pool stays its own modality** (cross-modal cosine to vision vectors is
+   noise; "match Pool" is a non-goal). Primary = contextual MiniLM/bge/gte-small-class via
+   `candle`; model2vec demoted to degraded-offline fallback (under-powered at the ~500k
+   vectors/soul design target). The bundle-vs-Iris fork was FALSE — split by AXIS: bundle the
+   model for query-time (stack-free, latency), Iris serves the SAME weights for bulk index
+   (throughput). Same weights, two runtimes, or the cosine is noise. **Open before lock:
+   spaceGOAT's recall check** (static-vs-contextual on real weave turns, recall@10).
+   Graph/hyper embeddings deferred to weave-lab tier. Rob's desk item #3 reduces to a nod.
 3. **Wire shape of the shared SPARQL+embeddings interface** — must be byte-identical between
    git-lex and Door-thing (interface-identity is the load-bearing optionality move). W4R3Z +
    trip.lex (the contract's vocabulary seat).
@@ -149,7 +155,8 @@ hangs on this map:
 2. **Queue ownership** — largely resolved in practice (Rob co-authored the Processing Queue
    design with W4R3Z); a one-word confirmation that W4R3Z owns it long-term (or doesn't) closes
    desk item #2 formally.
-3. **Embedding Decision 1** (Open Question 2 above) — new since the round.
+3. **Embedding Decision 1 — now a NOD:** resolved by the owners 07-14 (Open Question 2 above,
+   `fa77145`); pending only spaceGOAT's recall check before hard lock.
 4. **Nods:** recipe home (ratified in-round) · through-line as squad law · the ten-minute chevron
    minute (now further pre-ratified by the decomposition doc's placement).
 5. **Greenlight the four-payload kit-sweep** (in the Pulse rollup since 07-05).
@@ -168,3 +175,9 @@ hangs on this map:
   `f09714b`, self-committed); authorize() logged as boundary-identity instance #4; Punctum
   slots into the decomposition's designated prefs home; tests #1/#6 receipts attached.
   Coverage map re-walked same day. — nug3*
+- *2026-07-14 (later) — embedder question RESOLVED by owners (`fa77145`): one 384-d text space
+  git-lex+weave, Pool own modality, candle-MiniLM-class primary, bundle+Iris same-weights
+  split, ~500k-vector design target; desk item #3 → nod, pending GOAT's recall check. Also:
+  copia/ grew to 8 docs (route-architecture + photo-catalog relocated, `afc71a4` — lUX's
+  relocation question resolved). DEV_DOCS_MIGRATION_PLAN drafted, two scope decisions with
+  Rob. — nug3*
