@@ -27,7 +27,6 @@ flowchart TB
 
   GITLEX["git-lex"]
   DOOR["soul door"]
-  CROSS["cross-agent querying"]
   PQ["processing queue"]
   IRIS["OpenIris"]
   RPROXY["render-proxy"]
@@ -37,7 +36,6 @@ flowchart TB
   POOL --> GITLEX
   RAVEL --> GITLEX
   GITLEX --> DOOR
-  DOOR -.-> CROSS
   COPIA --> DOOR
   COPIA --> PQ
   PQ --> IRIS
@@ -46,8 +44,6 @@ flowchart TB
   IRIS --> RPROXY
   RPROXY --> SDAPI
 
-  classDef todo stroke-dasharray:6 4
-  class CROSS todo
   style TOPROW fill:none,stroke:none
 ```
 
