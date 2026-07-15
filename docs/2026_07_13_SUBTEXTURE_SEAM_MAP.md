@@ -17,6 +17,9 @@ page and a source doc disagree, the source doc wins and this page is stale — t
 1. **git-lex enforcement fix** — TWO mechanisms: static shape-guard (no-separators/range — a
    shape) + referential-integrity validator pass (corpus existence check — NOT a shape).
    trip.lex mints shapes/contract, W4R3Z implements both halves in git-lex.
+   **Tracking doc: `soul-kit/2026_07_08_TRACKED_GIT_LEX_LINK_FIELD_INTEGRITY.md`** (opens with
+   the two-mechanism split, verified against `shacl.rs:289-291`; data-side fix already closed
+   by lUX, guard fix is the open half).
    **State: DECIDED, UNSCHEDULED ← the program's head-of-chain risk, unchanged since 07-11.**
 2. **Federation vocabulary mint** — deliberately minimal seam: `urn:soul:<sha>:<Store>/<Class>/<id>`
    scheme + join datatypes ONLY; stores' class vocabularies stay sovereign. trip.lex + spaceGOAT.
@@ -191,3 +194,7 @@ hangs on this map:
   stores (Pool captions join; vision rides as Pool-only second modality); embedder promoted to
   federation-vocabulary status (shared metric ≙ shared name) and noted on serial-chain step 2;
   recall-check corpus widened to all three text sources. — nug3*
+- *2026-07-15 — docs/soul-kit/ landed (trip.lex, `982e3aa`): serial-chain step 1 gains its
+  tracking-doc citation (link-field integrity, two-mechanism split verified in-doc). Drift
+  cross-check at kit HEAD: D3 retired with receipt; D1 (AGENTS.md corpse pointer) re-verified
+  STILL LIVE at `9888003`. — nug3*
