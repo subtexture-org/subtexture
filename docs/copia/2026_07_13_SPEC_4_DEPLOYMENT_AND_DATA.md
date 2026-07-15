@@ -83,17 +83,50 @@ Each step: **change → verify live → commit** (plain `git commit`, no co-auth
 per step. Nothing half-done. Order chosen so the security seams land before the mechanical
 reorg (nothing leaks while files move).
 
-### Step-1 blast radius, COUNTED (Day 103) — the ~12 mutating routes through `authorize()`
+### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 
-`/api/checkpoint`, `/api/controls/<id>`, `/api/coview-enabled`, `/api/joystick`,
-`/api/joystick/jump`, `/api/joystick/local`, `/api/keeper`, `/api/mode`, `/api/panel/note`,
-`/api/review`, `/api/similar`, `/api/soul`. (Plus the private-data GET reads that scope by
-owner_id.) This is the exact handler set Step 1 touches — no more, no surprise.
+**These are audited counts, not hand-counts.** Day 105 ran an adversarial fan-out audit
+(10 agents, both verdicts CONFIRMED against live `src/copia/api/server.py` in the relocated
+repo). The Day-103 hand-count said "~12 routes / 1 inline script" — **both were wrong.** The
+corrections below are what the gate wires to.
+
+**The 8 mutating routes (each gets ONE `authorize()` at the top of its `do_POST` branch):**
+
+| # | Route | Line | Write target |
+|---|-------|------|--------------|
+| 1 | POST `/api/controls/<id>` | 2493 → `_handle_controls_post` 2010 | `_cs.set` — the ONE canonical write-path (8 costeer controls + `hook_verbosity`) |
+| 2 | POST `/api/panel/note` | 2496 | broadcast-publish to `PANEL_BROKER` (no DB row — a *publisher*, not a persister) |
+| 3 | POST `/api/coview-enabled` | 2513 | `write_coview_enabled` |
+| 4 | POST `/api/soul` | 2537 | `switch_soul` → re-points the Door connection (server-global); **no body-actor field** |
+| 5 | POST `/api/mode` | 2570 | `write_mode` (+ cursor unlink + UI-render enqueue) |
+| 6 | POST `/api/review` | 2733 | `write_review` → PNG XMP |
+| 7 | POST `/api/checkpoint` | 2773 | `write_checkpoint` |
+| 8 | POST `/api/keeper` | 2795 | `write_keeper` |
+
+**Why the −4 from ~12:** the old list counted **POST-shaped READS as writes** —
+`/api/similar` (2656) and the three `/api/joystick*` sub-routes (2673/2693/2712) are
+POST-only-because-they-carry-a-body proxies; they mutate nothing. They stay OUT of the gate's
+mutating set (they may still scope reads by owner_id, but they don't write).
+
+**ORDERING HAZARD (the gate must not break this):** `do_POST` is a hand-rolled `startswith`
+if/elif ladder, first-match-wins. `/api/joystick/local` and `/api/joystick/jump` MUST stay
+matched before bare `/api/joystick`; `/api/controls/<id>` is checked first. Inserting
+`authorize()` at the top of each branch must NOT reorder the ladder.
+
+**The 6 body-actor reads the gate DELETES** (each replaced by origin-derived actor):
+`server.py` lines **2020** (`req.get("actor","human")` — the canonical control path),
+**2528** (coview `touched_by`), **2638** (mode `touched_by`), **2744** (review `role` — an
+*actor-in-disguise*: it decides whose preference gets stamped, so it MUST be origin-derived),
+**2786** (checkpoint `touched_by`), **2806** (keeper `touched_by`). **`_clamp_actor`
+(L1148) is NOT a defense** — it only downgrades a leaked personal name to `human`; it still
+trusts the body's human-vs-familiar claim. The gate supersedes it, doesn't lean on it.
+`/api/soul` has no actor field but still mutates — the gate covers it anyway.
 
 1. **`authorize()` gate + local token** (Spec 1).
    - Add `Identity` + `authorize(request)`; mint/serve/read the 0600 session token.
-   - Route the ~12 mutating handlers (listed above) through it; stop trusting body `actor`
-     (gate decides actor by origin: cosee→familiar, UI→human).
+   - Route the **8 mutating handlers** (listed above) through it; delete the **6 body-actor
+     reads** (gate decides actor by origin: cosee→familiar, UI→human). Preserve `startswith`
+     branch order.
    - **Verify (concrete):**
      - `curl -X POST localhost:<port>/ui/control/co_seeing -d '{"value":true}'` with NO
        token → **403** (and WITH the token → 200). The check can go red.
@@ -102,16 +135,36 @@ owner_id.) This is the exact handler set Step 1 touches — no more, no surprise
        `actor=familiar`; the browser doing the same logs `actor=human`.
      - Confirm the token file is `0600` (`stat -f '%A' ~/.config/copia/session_token`).
 
-2. **CSP header** on all served pages (Spec 2/4) — nonce the one inline script.
-   - Emit `Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-<n>'`;
-     stamp `nonce="<n>"` on each page's inline `<script>` at serve time.
+2. **CSP header** on all served pages (Spec 2/4) — nonce **7 inline scripts + 7 inline
+   styles** (audited count, not "1"). All **7** served pages carry inline blocks:
+   `copia.html` (**2** scripts — a plain block + a `type=module` block the hand-count missed),
+   `gallery.html`, `similar/index.html`, `joystick/index.html`, `canvas.html`, `cora.html`
+   (1 each); `weave.html` (0, retired). Static fallthrough serves `canvas.html`+`cora.html`
+   too, so they're in scope. **Zero external hosts, zero inline HTML `on*=` handlers** (every
+   `on*` hit is a JS property assignment inside a script block — CSP-safe), no
+   `eval`/`Function`/dynamic-`import`/`Worker`/importmap; all fetch/SSE/module-imports are
+   same-origin. So no external allowances and no handler rewrites — just nonce the blocks.
+   - Emit `Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-<n>';
+     style-src 'self' 'nonce-<n>'` (or `style-src 'unsafe-inline'` for the 26 inline `style=`
+     attrs if per-attr noncing is too invasive); stamp `nonce="<n>"` on each inline block at
+     serve time.
    - **Verify (concrete):**
-     - Open each page (copia/weave/gallery/similar/joystick); it renders + is interactive.
+     - Open each of the 7 pages (copia/gallery/similar/joystick/canvas/cora; weave is blank);
+       each renders + is interactive (no console CSP errors on its own blocks).
      - Devtools Network tab → **zero** requests to any host but self.
      - Add a throwaway `<img src="https://example.com/x.png">` to a page → devtools Console
        shows a **CSP violation** (blocked) → the check goes red. Remove it.
 
-3. **`owner_id` migration + query scoping** (Spec 4).
+3. **`owner_id` migration + query scoping** (Spec 4). Audited scope: **3 owner-scoped
+   tables**, **19 external query sites** (~20 incl. shared helper SQL).
+   - The 3 tables (each gets `owner_id TEXT NOT NULL DEFAULT 'local'`): `PUNCTUM_AB_TEST`
+     (per-owner votes — schema-only, 0 in-repo query sites today), `COSTEER_CONTROL_STATE`
+     (**PK becomes `(owner_id, control_id)`** — 18 query sites in server.py: `control_state_get`
+     ×2, `control_state_get_full` ×7, `control_state_set` ×9), `COSTEER_UI_ACTIVITY_LOG`
+     (1 external site: `control_logger.append` at `controls/costeer.py:301`; retention cap
+     also becomes per-owner). The 4th table (`SQLSTORE_SCHEMA_MIGRATIONS`) is the schema
+     ledger — correctly global, no `owner_id`. The `judge`/`actor` columns are ROLES, not
+     tenant keys — none substitutes for `owner_id`.
    - New `migrations/NNN_owner_id.sql`; add `WHERE owner_id=?` to owner-scoped reads/writes,
      bound to `identity.owner_id` (`"local"`).
    - **Verify (concrete):**
