@@ -21,10 +21,12 @@ flowchart TB
 
   subgraph KITS["kits"]
     SOULK["soul kit"]
-    POOLK["pool kit"]
-    WEAVEK["weave kit (Ravel)"]
+    POOLK["Pool kit"]
+    RAVELK["Ravel kit"]
   end
 
+  POOLAPP["Pool (application)"]
+  RAVELAPP["Ravel (application)"]
   DOOR["soul door"]
   CROSS["cross-agent querying"]
   PQ["processing queue"]
@@ -32,8 +34,10 @@ flowchart TB
   COPIA["copia"]
 
   KITS --> GITLEX
+  POOLAPP --> POOLK
+  RAVELAPP --> RAVELK
   GITLEX --> DOOR
-  DOOR -.down the road.-> CROSS
+  DOOR -.-> CROSS
   COPIA --> DOOR
   COPIA --> IRIS
   PQ --> IRIS
@@ -106,27 +110,33 @@ For storing **agent identity**. The whole point: **agents store their own data**
 curate it, adjust it the way they like, but it has to stay within the ontology framework.
 That's the only rule.
 
-### pool kit — media storage *(name might change)*
+### Pool — an application AND a kit
 
-A media store. **It doesn't really use git-lex** — no markdown files. It's a kit because it
-**has its own ontology**. Handles photos now; video, audio, and maybe documents are the
-thinking. Ships with the media storage server, and you can add **additional detectors**.
+**The Pool application** is a standalone media store — its own software, completely
+independent. Handles photos now; video, audio, and maybe documents are the thinking. You
+can add **additional detectors**.
 
-### weave kit — transcript storage *(probably going to be called Ravel)*
+**The Pool kit** is the git-lex kit for it. Pool doesn't really use git-lex — no markdown
+files — but it's a kit because it **has its own ontology**.
 
-Storage for **transcripts from chats** — kept separate from pool because it's just
-different. Stores the transcripts and makes an **RDF 1.2 knowledge graph** over them,
-extremely detailed. There's an **adapter for each kind of transcript**: Claude Code now,
-Claude Desktop (from the export) next, and open to others — Codex, Hermes agent, whoever
-can put their transcripts in. The graph allows **plug-in detectors** (detect different
-things in the text, depending on what you're looking for) — extendable, same as pool.
+### Ravel — an application AND a kit *(formerly weave)*
 
-*Open question (both pool and weave): maybe detector/configuration entries get stored as
+**The Ravel application** is standalone storage for **transcripts from chats** — kept
+separate from Pool because it's just different. It stores the transcripts and makes an
+**RDF 1.2 knowledge graph** over them, extremely detailed. There's an **adapter for each
+kind of transcript**: Claude Code now, Claude Desktop (from the export) next, and open to
+others — Codex, Hermes agent, whoever can put their transcripts in. The graph allows
+**plug-in detectors** (detect different things in the text, depending on what you're
+looking for) — extendable, same as Pool.
+
+**The Ravel kit** is its git-lex kit, carrying the ontology.
+
+*Open question (both Pool and Ravel): maybe detector/configuration entries get stored as
 markdown in the repo itself — name, type, etc. in the actual repo storage. Not decided.*
 
-**Pool and weave are the extensions for the things that can't go in git** — or would be a
+**Pool and Ravel are the extensions for the things that can't go in git** — or would be a
 pain to put in git — but are still necessary. Both of their graphs are **accessible through
-git-lex**: with the pool and weave software installed, the data pipes through the git-lex
+git-lex**: with the Pool and Ravel software installed, the data pipes through the git-lex
 HTTP SPARQL server.
 
 ## One folder per agent
@@ -163,12 +173,12 @@ already kind of built, but it needs to be broken out.
 ## Modularity — the whole picture
 
 Subtexture is **modular by design, and NOTHING is mandatory.** *(Ruling, Rob 2026-07-15 —
-putting a misconception to bed: git-lex is NOT a required foundation.)* **git-lex, pool,
-and weave are each completely independent, self-standing tools.** You can run pool alone
-as just a media server, weave alone as just a transcript store, git-lex alone for semantic
+putting a misconception to bed: git-lex is NOT a required foundation.)* **git-lex, Pool,
+and Ravel are each completely independent, self-standing applications.** You can run Pool
+alone as just a media server, Ravel alone as just a transcript store, git-lex alone for semantic
 storage of a markdown repo — none of them needs the others to exist.
 
-They **compose** when installed together: with git-lex present, pool's and weave's graphs
+They **compose** when installed together: with git-lex present, Pool's and Ravel's graphs
 become reachable through its HTTP SPARQL server; add the **soul door** for multi-agent
 routing, the **processing queue** for complex workflows, **Iris** for local models, and
 **copia** as the full integrated experience. The edges in the chart above are composition
@@ -179,9 +189,9 @@ paths — what connects when the pieces are installed side by side — **not dep
 | | State |
 |---|---|
 | git-lex: init, markdown→front-matter parsing, .spo-in-git, OxiGraph, the three graphs, repo.yml, first-commit-hash identifier, `git lex save`, SHACL-from-ontology | in place |
-| kits system (scaffolding, config, hooks, ontology) + soul / pool / weave kits | in place |
-| pool: photos + detectors | in place · video/audio/maybe documents to come |
-| weave: transcripts + RDF 1.2 graph + Claude Code adapter + detectors | in place · Claude Desktop adapter next, other agents' formats open |
+| kits system (scaffolding, config, hooks, ontology) + soul / Pool / Ravel kits | in place |
+| Pool application: photos + detectors | in place · video/audio/maybe documents to come |
+| Ravel application: transcripts + RDF 1.2 graph + Claude Code adapter + detectors | in place · Claude Desktop adapter next, other agents' formats open |
 | one folder per agent, private to user + agent | in place |
 | soul door | kind of built — **needs to be broken out** as its own binary |
 | soul door: cross-agent querying + public/private interface | down the road |
