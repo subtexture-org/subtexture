@@ -12,8 +12,8 @@ this doc — it does not impose its vocabulary on it.
 
 ## The stack in one chart
 
-*Every piece is self-standing — edges show how the pieces COMPOSE when installed together,
-not dependencies. Nothing here is mandatory (see Modularity, below).*
+*Each piece is a component. Some are self-standing (git-lex, Pool, Ravel); some depend on
+others. Nothing is mandatory (see Modularity, below).*
 
 ```mermaid
 flowchart TB
@@ -194,11 +194,11 @@ and Ravel are each completely independent, self-standing applications.** You can
 alone as just a media server, Ravel alone as just a transcript store, git-lex alone for semantic
 storage of a markdown repo — none of them needs the others to exist.
 
-They **compose** when installed together: with git-lex present, Pool's and Ravel's graphs
-become reachable through its HTTP SPARQL server; add the **soul door** for multi-agent
-routing, the **processing queue** for complex workflows, **Iris** for local models, and
-**copia** as the full integrated experience. The edges in the chart above are composition
-paths — what connects when the pieces are installed side by side — **not dependencies.**
+The other components build on them: with git-lex present, Pool's and Ravel's graphs become
+reachable through its HTTP SPARQL server; the **soul door** routes to the repos; the
+**processing queue** drives OpenIris, Pool, and Ravel; and **copia** — the capstone — sits
+on the soul door and the processing queue. **Each is a component: some self-standing, some
+dependent on others.**
 
 ---
 
