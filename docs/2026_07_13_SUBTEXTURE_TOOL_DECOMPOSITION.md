@@ -92,17 +92,22 @@ Preference note: deep preference is CoPIA territory. CoPIA keeps a SQLite for th
 Neighbor/embed-search is wanted **stack-wide**, but the embedder is not one-size:
 
 - **Pool** = the heavy **multimedia** embedder (vision model, e.g. qwen-vl, 2048-d). Lives on the Iris/eye side, out of process. Stays as-is.
-- **git-lex + weave** = **text-only**, and must be a **light CPU model, easy to install** — because a heavy embedding model bolted into git-lex would reintroduce exactly the install friction git-lex's self-containment protects against.
+- **git-lex + weave** = **text-only**, sharing ONE text model + one dim.
 
-**Candidate embedders for the light CPU text side (heaviest → lightest, to be verified against current crate state):**
+**SCOPE FOR MAXIMUM git storage size (Rob), not today's small repos.** Assume a soul repo grows to full size — years of journals, memories, canon, notes, plus weave's transcript corpus sharing the same text index. spaceGOAT's real weave-stats: ~93k turns/year at his rate; a mature multi-year soul = 250k–500k turns; with soul-markdown on the same embedder the git-lex+weave text index at full maturity is **plausibly ~500k chunks per soul.** Design target = half a million vectors, not "a few notes." This kills the "lightest that installs" basis my first draft used.
 
-- `fastembed-rs` — ONNX Runtime bindings, small quantized models (bge-small, MiniLM). Good quality, but pulls a native ONNX lib → install-footprint cost, cuts against "just cargo install." Heavy end of "light."
-- **`model2vec` / static embeddings — the leading candidate.** Distills a sentence-transformer into a static token→vector lookup table. No ONNX, no torch, no GPU, no model server, no heavy native dep — inference is a token lookup + mean-pool (microseconds on CPU). The matrix (single-digit to low-tens of MB, quantizable) could even be baked into the crate. Quality below a live MiniLM but strong for the size — very likely more than enough for neighbor-search over a soul's own text. **This is the only option that preserves git-lex's "just installs" property.**
-- Pure-Rust MiniLM via `candle` — no ONNX native dep (candle is pure Rust), CPU. Middle ground: better quality than model2vec, heavier than a lookup table, still no C library. The step-up if model2vec's recall disappoints.
+**The bundle-vs-Iris fork is FALSE — split by AXIS, not by model (spaceGOAT's resolution):**
+- **Index-time embedding** (embed every turn/chunk as it lands) — throughput-bound, one-time-per-chunk, happens in the ingest/queue path where **Iris is already up**. → **CALL IRIS** (heavier/better model, no self-containment cost — indexing already lives next to the running stack).
+- **Query-time embedding** (embed the ONE query string at search time) — latency-bound, and it **must work stack-free** for the "just installs, no render stack" litmus. → **BUNDLE** a light embedder (one short string; a bundled model is plenty).
+- **The catch that makes it work:** query-embed and index-embed MUST use the SAME model or the cosine is noise. So it's not bundle-XOR-Iris — it's **bundle the model, let Iris serve the SAME model for bulk-index throughput.** Same weights, two runtimes. Bundle for correctness + offline-query; call-Iris for bulk-index speed.
 
-**Lean:** model2vec-style static embeddings first for git-lex + weave; `candle`-MiniLM as the pure-Rust step-up; ONNX/fastembed only if best-quality is required and the native dep is accepted. Pool keeps its heavy multimedia embedder — different job, different tool.
+**The model, for 500k-scale recall:** model2vec-static is **under-powered at that scale** — static token-lookup embedders lose recall as the corpus grows (sense-collision: every "bank"/"stream"/"key" collides), and a mature transcript corpus is full of polysemy + code identifiers + emojikey noise. → **Primary = a real contextual model in the MiniLM / bge-small / gte-small class, ~384-d, via `candle`** (pure-Rust, no ONNX native dep → keeps "just cargo installs" mostly intact). **model2vec stays as the degraded-offline FALLBACK** (if candle won't build somewhere), not the primary.
 
-*Open task (W4R3Z): verify current Rust support + model sizes for these against crates.io / upstream repos, since the ecosystem moves fast. Rob also raised the general question of a light text-only embedder that doesn't need a heavy model — this is that question.*
+**Dimensionality / comparability (weave's answer to seam-map Decision 1):** git-lex + weave share **one 384-d text space** — the killer query is weave-turn ⋈ soul-markdown ("find the journal/memory ABOUT this conversation"), which needs cosine-comparable vectors. They do NOT match Pool: Pool's qwen-vl 2048-d is *vision* — cross-modal cosine to text is noise, so "match Pool" is a non-goal. One text space for git-lex+weave; Pool stays its own modality.
+
+**Open before lock:** spaceGOAT owns a recall check — static-vs-contextual on weave's real ~7k turns (the long, code-heavy, emojikey-laced OOD-vocab case where static models are weakest), recall@10, ~20 min once there's a candidate matrix. Measure, don't assume.
+
+**Deferred (Rob raised, GOAT scoped out of built-in):** graph/hyper embeddings — a different vector (structural position, not semantic content), NOT "just installs" (train-over-whole-graph, refresh on growth), and nothing text+SPARQL can't already answer. IF ever earned, they're **weave-specific lab tier** (weave is the only store where a node's structural position — turn tree, compaction boundaries — is a rich signal), NOT a git-lex built-in.
 
 ---
 
