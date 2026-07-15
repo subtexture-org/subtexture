@@ -1,0 +1,79 @@
+# git-lex — Query Surface + Graph-Name Fix
+
+**Date:** 2026-07-15
+**Author:** Rob (design) + W4R3Z (spec, git-lex code owner)
+**Status:** DRAFT — pending Rob sign-off. Spec only; nothing built.
+**Related:** [`../stack/2026_07_15_PAN_SYRINX_REBUILD_PLAN.md`](../stack/2026_07_15_PAN_SYRINX_REBUILD_PLAN.md) · [`../pan/2026_07_15_PAN_SPEC.md`](../pan/2026_07_15_PAN_SPEC.md)
+
+This is the git-lex-side work the Pan/Syrinx rebuild depends on. Two parts: a **graph-name fix** (must land first) and a **real query surface** (what Pan-in-git-lex-mode and Syrinx speak to).
+
+---
+
+## Part A — Graph-name fix (must land first)
+
+### The bug
+
+git-lex mints named-graph URIs by joining the soul URN base with a name:
+`iri_join(base="urn:soul:<sha>", "graphs/now")` → `urn:soul:<sha>:graphs/now`.
+
+**Soul identity — a T-Box / instance concern ([[urn:soul: address-shape]], locked) — leaked onto graph-container names.** The `urn:soul:<sha>:<path>` namespace is for **instance data** (the Self node and nodes inside it). A **graph name is a container, not an instance**, and must not be minted from the instance namespace.
+
+### Correct shape
+
+| Concept | Now (wrong) | Fixed |
+|---|---|---|
+| now-state | `urn:soul:<sha>:graphs/now` | `now` |
+| per-sync delta | `urn:soul:<sha>:sync/<sha>` | `sync/<sha>` |
+| per-commit files | `urn:soul:<sha>:changeset/<sha>` | `changeset/<sha>` |
+| timeline | `urn:soul:<sha>:history` | `history` |
+| commit links | `urn:soul:<sha>:commits` | `commits` |
+| sync marker | `urn:soul:<sha>:meta` | `meta` |
+
+**Instance data (`urn:soul:<sha>:<path>`) is untouched.** Identity stays exactly where it belongs.
+
+### Why it blocks the rebuild
+
+An agent should be able to write `GRAPH <now>` — not reconstruct a compound URI from the genesis SHA to name a graph they're already inside. And the sync-clear logic substring-matches the SHA-bearing tails today (`git-lex/src/main.rs:1868`: `!graph_uri.contains("/sync/") && !graph_uri.ends_with("/history")`) — that only works *because* the identity leaked in. Clean names simplify both the query surface (Task 2) and the plumbing.
+
+### Mint sites (8, all via `iri_join(&base, …)`)
+
+`nquad.rs:103` (`commits`), `nquad.rs:228-229` (`changeset/<sha>`), `nquad.rs:432` (`graphs/now`), `main.rs:1985` (`sync/<sha>`), `main.rs:2216` + `main.rs:3057` (`history`). Plus the sync-clear substring logic (`main.rs:1865-1876`) and the stale-comment at `nquad.rs:428` (says `sync/<sha>/` above code that emits `changeset/` — a [[stale comment as load-bearing lie]] to fix while here).
+
+### Migration — the easy case (verified)
+
+- The oxigraph store is **gitignored** (`.git/lex/`, `.lex/`) — a derived working view, never committed.
+- Tracked `.spo` sidecars are pure `predicate | hasValue | object` — **no graph column.** The graph name is assigned entirely at **load time, in code** (grep for graph-name leakage in `.lex/extract/` returns empty).
+- **So the migration is: change the code, `git lex sync` to rebuild. Zero tracked-file changes. Fully reversible** (git is source of truth).
+- **It breaks the current Pool** (reads the old graph names in-place). Expected and accepted — Pool is being rebuilt.
+
+### The one open mechanism (resolve here, proven, not hand-waved)
+
+The N-Quads loader (`main.rs`, six `load_from_reader(RdfFormat::NQuads, …)` calls: 1884/1895/2160/2614/2623/2632) currently supplies **no base IRI**, and N-Quads is a strict absolute-IRI format — a bare relative graph name is rejected at load (empirically confirmed: *"No scheme found in an absolute IRI"*). `with_base_iri` in oxrdfio 0.2.5 does **not** wire N-Quads/N-Triples (only JsonLd/N3/RdfXml/TriG/Turtle).
+
+**This is a loader-configuration decision git-lex owns — NOT a reason to complicate the graph name.** Rob's constraint stands: graph names are simple (`now`), no scheme, no urn. The spec must land ONE concrete, proven approach for bare simple graph names to round-trip on disk. Candidate approaches to evaluate and pick from (with a working probe before committing):
+- write/read the quads via a format whose reader honors a base IRI (e.g. TriG on the read path), with the base stripped so the in-store graph name is the bare form;
+- or a load-time post-parse graph-name normalization.
+
+**Do not ship a `urn:`/`lex:`-prefixed stored name** — that reintroduces the scheme through the back door. The empirical probe already ruled out bare-in-N-Quads; the spec's job is to pick the format/loader path that yields bare names in the store, prove it round-trips, and show the exact stored form before implementation.
+
+---
+
+## Part B — Real query surface (Task 2)
+
+**Verdict from recon: REFERENCE_ONLY** — reuse git-lex lib primitives; do not fork. Three net-new items:
+
+1. **A real W3C SPARQL-results HTTP endpoint.** Today `POST /api/query` (`bin/git-lex-serve.rs:278-289`, `run_sparql_to_json:70-136`) is a viz helper: it **flattens every term to a bare string** (loses IRI/literal/datatype), no `application/sparql-results+json`, no GET, no proper error status (errors return 200 with `{error:…}`). The CLI already has a correct W3C emitter (`main.rs` `run_query` / `term_to_json`). **Lift `term_to_json` into `git_lex` lib, share it, and build a protocol endpoint on it.** (Unify the two SPARQL paths — CLI and server are separate code today; adding a third caller without unifying triples the drift.)
+
+2. **Swagger/OpenAPI.** git-lex ships none (confirmed: no utoipa/swagger/redoc anywhere). Net-new. This is what Pan-in-git-lex-mode presents and what makes "speaks the same" verifiable.
+
+3. **Pan-store discovery.** `read_repo_yml_optional_kits` (`kit.rs:224`) is the right reader but is `pub(crate)` in the binary's `mod kit` (declared `main.rs:28`) — **unreachable from the serve binary** (`serve.rs` imports only `git_lex` lib). **Promote it (and `read_repo_yml_list`) into `git_lex` lib**, then the server enumerates `optional_kits`, detects the Pan kit, and attaches its store. This is the seam where git-lex "discovers Pan is installed."
+
+**Reuse, do not reimplement:** `open_store_read_only` + `store_path` (`lib.rs:29-44`) and `add_prefixes` (`lib.rs:249-345`) are the shared correct primitives — every query path must run through `add_prefixes` to behave identically. axum 0.8 + oxigraph 0.5.6(rdf-12) is the working stack.
+
+### Open decisions (for Rob)
+- **Endpoint home:** new route on the viz server vs. a new `git-lex-serve query` subcommand/binary. (Lean: a dedicated query server subcommand — keeps the protocol surface separate from the viz explorer.)
+- Whether Part A and Part B ship as one PR (they're coupled — clean query needs clean graph names) or A first, then B.
+
+---
+
+*Prior-art file:line pointers verified against `repolex-ai/git-lex` @ current HEAD. This doc owns the git-lex-side changes; the rebuild plan owns ordering.*
