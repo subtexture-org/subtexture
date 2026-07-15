@@ -115,12 +115,22 @@ matched before bare `/api/joystick`; `/api/controls/<id>` is checked first. Inse
 
 **The 6 body-actor reads the gate DELETES** (each replaced by origin-derived actor):
 `server.py` lines **2020** (`req.get("actor","human")` — the canonical control path),
-**2528** (coview `touched_by`), **2638** (mode `touched_by`), **2744** (review `role` — an
-*actor-in-disguise*: it decides whose preference gets stamped, so it MUST be origin-derived),
-**2786** (checkpoint `touched_by`), **2806** (keeper `touched_by`). **`_clamp_actor`
-(L1148) is NOT a defense** — it only downgrades a leaked personal name to `human`; it still
-trusts the body's human-vs-familiar claim. The gate supersedes it, doesn't lean on it.
-`/api/soul` has no actor field but still mutates — the gate covers it anyway.
+**2528** (coview `touched_by`), **2638** (mode `touched_by`), **2744** (review `role`),
+**2786** (checkpoint `touched_by`), **2806** (keeper `touched_by`).
+
+**The PATTERN, not the field (match this, not just these 6 names):** *any body field that
+decides WHOSE action this is* — `actor` / `role` / `touched_by` / `source` / `reviewer`, or
+any future alias — is an **actor-in-disguise** and MUST be origin-derived, regardless of what
+it's called. Review's `role` (Human|Familiar) is the exemplar: it doesn't *look* like an
+actor field, but it decides whose preference gets stamped on the render. A future builder
+adding a route should ask "does this field attribute the action to a hand?" — if yes, the
+gate owns it. Pattern-match catches the next disguised actor; field-match won't.
+
+**`_clamp_actor` (L1148) is NOT a defense** — it only downgrades a leaked personal name to
+`human`; it still trusts the body's human-vs-familiar claim. The gate supersedes it, doesn't
+lean on it. (This finding gets a comment planted right above L1148 in Step 1, so a builder
+tempted to keep it hits the warning at the tempting line.) `/api/soul` has no actor field but
+still mutates — the gate covers it anyway.
 
 1. **`authorize()` gate + local token** (Spec 1).
    - Add `Identity` + `authorize(request)`; mint/serve/read the 0600 session token.
