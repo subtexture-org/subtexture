@@ -103,7 +103,15 @@ commands — no choices about committing or branching; it's just done. The under
 always there, but git-lex simplifies how the repo is supposed to be used, and the kit says
 which types to use, which values are required, and how the pieces fit together.
 
-People can make their own kits. Three are being worked on most strongly:
+People can make their own kits. The kits attach to git-lex:
+
+```mermaid
+flowchart LR
+  SOULK["soul-kit"] --> GITLEX["git-lex"]
+  POOLK["pool-kit"] --> GITLEX
+  RAVELK["ravel-kit"] --> GITLEX
+  COPIAK["copia-kit"] --> GITLEX
+```
 
 ### soul kit — the primary one
 
