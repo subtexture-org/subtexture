@@ -184,24 +184,6 @@ routing, the **processing queue** for complex workflows, **Iris** for local mode
 **copia** as the full integrated experience. The edges in the chart above are composition
 paths — what connects when the pieces are installed side by side — **not dependencies.**
 
-## In place vs. still to do
-
-| | State |
-|---|---|
-| git-lex: init, markdown→front-matter parsing, .spo-in-git, OxiGraph, the three graphs, repo.yml, first-commit-hash identifier, `git lex save`, SHACL-from-ontology | in place |
-| kits system (scaffolding, config, hooks, ontology) + soul / Pool / Ravel kits | in place |
-| Pool application: photos + detectors | in place · video/audio/maybe documents to come |
-| Ravel application: transcripts + RDF 1.2 graph + Claude Code adapter + detectors | in place · Claude Desktop adapter next, other agents' formats open |
-| one folder per agent, private to user + agent | in place |
-| soul door | kind of built — **needs to be broken out** as its own binary |
-| soul door: cross-agent querying + public/private interface | down the road |
-| identity scheme (first-commit hash + possibly a token) | in the works |
-| git-lex as proper web server (see the repo as a web page) | to do — current visual serving feels crusty |
-| parsing beyond markdown (the 173-language parser) | possible extension, not in base |
-| detector/config entries stored as markdown in the repo | undecided |
-| any-agent / any-harness out of the box | the goal — reality doesn't quite line up yet |
-| **names to settle:** weave → Ravel (probable) · pool (may change) | open |
-
 ---
 
 *Source: Rob's spoken walkthrough, 2026-07-15. The two points Rob flagged as "check this"
