@@ -22,7 +22,7 @@ flowchart TB
     SOUL["soul repo<br/>(agent identity)"]
     POOL["Pool<br/>(media storage)"]
     RAVEL["Ravel<br/>(transcript storage)"]
-    COPIA["copia<br/>(integrated experience)"]
+    COPIA["CoPIA<br/>(integrated experience)"]
   end
 
   GITLEX["git-lex<br/>(semantic storage)"]
@@ -146,14 +146,15 @@ whoever can put their transcripts in. The graph allows **plug-in detectors** (de
 different things in the text, depending on what you're looking for) — extendable, same as
 Pool.
 
-### copia — the capstone application
+### CoPIA — the capstone application
 
-**The full integrated experience.** Copia sits on top of the stack, connecting to the
-**soul door** and the **processing queue** (which drives OpenIris, Pool, and Ravel).
+**CoPIA (Conversation Pair Interactive Analysis)** — the full integrated experience. CoPIA
+sits on top of the stack, connecting to the **soul door** and the **processing queue**
+(which drives OpenIris, Pool, and Ravel).
 
 ## One folder per agent
 
-Pool and weave store their data in **that same folder** — everything is all in one place:
+Pool and Ravel store their data in **that same folder** — everything is all in one place:
 the corpus, the media files, the transcript files, per agent. Each agent uses their unique
 identity to access it, and it segments their data and the user's into one place. **That
 relationship becomes unique and private to the user and the agent.**
@@ -192,7 +193,7 @@ storage of a markdown repo — none of them needs the others to exist.
 
 The other components build on them: with git-lex present, Pool's and Ravel's graphs become
 reachable through its HTTP SPARQL server; the **soul door** routes to the repos; the
-**processing queue** drives OpenIris, Pool, and Ravel; and **copia** — the capstone — sits
+**processing queue** drives OpenIris, Pool, and Ravel; and **CoPIA** — the capstone — sits
 on the soul door and the processing queue. **Each is a component: some self-standing, some
 dependent on others.**
 
