@@ -110,34 +110,45 @@ For storing **agent identity**. The whole point: **agents store their own data**
 curate it, adjust it the way they like, but it has to stay within the ontology framework.
 That's the only rule.
 
-### Pool — an application AND a kit
+### pool-kit
 
-**The Pool application** is a standalone media store — its own software, completely
-independent. Handles photos now; video, audio, and maybe documents are the thinking. You
-can add **additional detectors**.
-
-**The Pool kit** is the git-lex kit for it. Pool doesn't really use git-lex — no markdown
+The git-lex kit for the Pool application. Pool doesn't really use git-lex — no markdown
 files — but it's a kit because it **has its own ontology**.
 
-### Ravel — an application AND a kit *(formerly weave)*
+### ravel-kit
 
-**The Ravel application** is standalone storage for **transcripts from chats** — kept
-separate from Pool because it's just different. It stores the transcripts and makes an
-**RDF 1.2 knowledge graph** over them, extremely detailed. There's an **adapter for each
-kind of transcript**: Claude Code now, Claude Desktop (from the export) next, and open to
-others — Codex, Hermes agent, whoever can put their transcripts in. The graph allows
-**plug-in detectors** (detect different things in the text, depending on what you're
-looking for) — extendable, same as Pool.
+The git-lex kit for the Ravel application, carrying its ontology.
 
-**The Ravel kit** is its git-lex kit, carrying the ontology.
+*Open question (both pool-kit and ravel-kit): maybe detector/configuration entries get
+stored as markdown in the repo itself — name, type, etc. in the actual repo storage. Not
+decided.*
 
-*Open question (both Pool and Ravel): maybe detector/configuration entries get stored as
-markdown in the repo itself — name, type, etc. in the actual repo storage. Not decided.*
+## Applications
 
 **Pool and Ravel are the extensions for the things that can't go in git** — or would be a
-pain to put in git — but are still necessary. Both of their graphs are **accessible through
-git-lex**: with the Pool and Ravel software installed, the data pipes through the git-lex
-HTTP SPARQL server.
+pain to put in git — but are still necessary. Each is completely independent, self-standing
+software. Both of their graphs are **accessible through git-lex**: with the Pool and Ravel
+software installed, the data pipes through the git-lex HTTP SPARQL server.
+
+### Pool
+
+A standalone **media store**. Handles photos now; video, audio, and maybe documents are the
+thinking. You can add **additional detectors**.
+
+### Ravel *(formerly weave)*
+
+Standalone storage for **transcripts from chats** — kept separate from Pool because it's
+just different. It stores the transcripts and makes an **RDF 1.2 knowledge graph** over
+them, extremely detailed. There's an **adapter for each kind of transcript**: Claude Code
+now, Claude Desktop (from the export) next, and open to others — Codex, Hermes agent,
+whoever can put their transcripts in. The graph allows **plug-in detectors** (detect
+different things in the text, depending on what you're looking for) — extendable, same as
+Pool.
+
+### copia — the capstone application
+
+**The full integrated experience.** Copia sits on top of the stack, connecting to the
+**soul door** and the **processing queue** (which drives OpenIris, Pool, and Ravel).
 
 ## One folder per agent
 
