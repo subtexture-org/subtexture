@@ -17,17 +17,21 @@ not dependencies. Nothing here is mandatory (see Modularity, below).*
 
 ```mermaid
 flowchart TB
+  subgraph TOPROW[" "]
+    direction LR
+    SOUL["soul repo"]
+    POOL["Pool"]
+    RAVEL["Ravel"]
+    COPIA["copia"]
+  end
+
   GITLEX["git-lex"]
-  SOUL["soul repo"]
-  POOL["Pool"]
-  RAVEL["Ravel"]
   DOOR["soul door"]
   CROSS["cross-agent querying"]
   PQ["processing queue"]
   IRIS["OpenIris"]
   RPROXY["render-proxy"]
   SDAPI["sdapi"]
-  COPIA["copia"]
 
   SOUL --> GITLEX
   POOL --> GITLEX
@@ -44,6 +48,7 @@ flowchart TB
 
   classDef todo stroke-dasharray:6 4
   class CROSS todo
+  style TOPROW fill:none,stroke:none
 ```
 
 ## git-lex — the root project
