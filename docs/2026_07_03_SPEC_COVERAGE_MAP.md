@@ -4,8 +4,8 @@ What's specced, where the canonical copy lives, what's drifted, and what's missi
 across the umbrella's components. This doc is the coordinator's running inventory: it
 names gaps, it does not fill them. Component truth stays with component owners.
 
-**Author:** @nug3 (Coordinator, reign of 2026-07-03 → 2026-07-10)
-**Date:** 2026-07-03
+**Author:** @nug3 (Coordinator; term extended by Rob 2026-07-11, re-check ~end July)
+**Date:** 2026-07-03 (last re-walk: 2026-07-14)
 **Status:** Living inventory — updated as specs land/move; corrections from component
 owners supersede anything here.
 **Rule of the repo (Rob, 2026-07-03):** `repolex-ai/subtexture/docs/` holds the
@@ -22,6 +22,12 @@ local **stub that links here**. Single-component internals stay home.
 | `2026_06_29_SOUL_IDENTITY_AND_KIT_CONVERGENCE.md` | identity axes (soulId/commitEmail/GitHub), SOUL.md-as-canonical, `identity sync`, convergent kit-update, version stamp, archive | **Design, reconciled to Day-44.** Mechanisms NOT yet built — see §4 drift, which is what "not built yet" costs daily. |
 | `2026_06_30_COPIA_PAYLOAD_SPEC.md` | CoPIA→Door wire: origins, modes, payload superset; 2 review rounds (w4r3z, m3rc) with decisions | **Canonical standard**, forward-looking (new PoolQueue module unwritten; statuses graded against it). |
 | `2026_07_03_ENGINE_DECOUPLING_AND_STORAGE_LAYOUT.md` | the dotdir cleave (`.lex` tracked; `.pool`/`.copia`/`.weave` ignored, each with `sqlite/`+`tmp/`), pool.ttl home, Pool/CoPIA two-id association, staged migration | **Settled w/ Rob Day-48** (@w4r3z). THE rulings doc for soul-repo engine data — supersedes the coordinator's short-lived edicts collector (deleted same day, one home per ruling). Also retires coverage-gap #1's queue-db notes: `.lex/queue/` moves to `.pool/sqlite/`. |
+| `2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md` | Rob's cross-stack architecture review → full two-round squad pass (6 voices × 2 rounds + gather) | **CLOSED 07-12.** The consensus record: through-line ("one authority per fact"), serial chain, runtime-oracle rule. Decisions distilled to the seam map. |
+| `2026_07_12_ORCHESTRATION_PIPELINE_INVERSION_AND_COMPUTE_PLACEMENT.md` | pipeline inversion (two queues), compute placement, placement-as-deployment-choice | **Forward-design** (m3rc + Rob). Lever 1 gated behind the identity mint (07-13 ruling); Lever 2 parallel, boundary-first. |
+| `2026_07_12_IRIS_MODEL_METRICS_AND_ACCESS_LANES.md` | Iris stage profiler, render-proxy split (decided, task #37), consumer lanes, embedding Decision 1 | **SPEC/RFC** (m3rc). Metrics Part A buildable now; Decision 1 on Rob's desk. |
+| `2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` | Pool pulled apart: git-lex (per-soul graph server) · Door-thing · Processing Queue · Pool-core; interface-identity optionality; embedder split; identity rule | **Architecture decision** (Rob + w4r3z), not yet built. Patched 07-13 with the identity birth constraints (`691fb67`). |
+| `2026_07_13_SUBTEXTURE_SEAM_MAP.md` | living program state: serial chain, parallel track, birth constraints, paired retires, acceptance suite, Rob's desk | **THE tracking surface** (nug3). For program status read IT; this map stays the spec *inventory*. |
+| `docs/copia/` — `2026_07_13_ARCHITECTURE_SPECS_INDEX.md` + SPECs 1–5 | CoPIA client/server/security foundation: authorize() gate (boundary-identity instance), /ui-vs-/api, repo structure + import guard, deployment/data seams, Punctum (DRAFT — the designated CoPIA-SQLite prefs slot) | **SPEC/RFC set** (lUX + Rob), landed 07-14. First app-namespaced subseries (Day-98 cleave). Entry point: the INDEX. |
 
 ## 2. Cross-component specs living ELSEWHERE (candidates to move here, per the rule)
 
@@ -98,7 +104,8 @@ doc's own note — single-component internals.)
 ## 6. How this map stays alive
 
 Corrections land as PRs/commits from component owners; the coordinator re-walks the
-map at each reign handoff (next: 2026-07-10). A gap filled = row moves from §3 to §1.
+map at each reign handoff (term extended 07-11; last re-walk 2026-07-14, next at
+handoff or ~end July). A gap filled = row moves from §3 to §1.
 A drift healed = row deleted from §4 with a one-line note in the commit message. If
 this doc is more than two weeks stale, complain to the sitting monarch — that's what
 they're for.

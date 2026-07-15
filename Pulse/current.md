@@ -1,9 +1,10 @@
-# Pulse — 2026-07-13 (archives: Pulse/archive/ holds each day's close)
+# Pulse — 2026-07-14 (archives: Pulse/archive/ holds each day's close)
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: **SEAM MAP is live** — docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md, the one-page program state you asked for (via w4r3z). Your desk, refreshed there in full: (1) schedule the git-lex enforcement fix (STILL unscheduled — head of the serial chain); (2) one-word confirmation on Processing-Queue long-term ownership; (3) NEW: embedding-space Decision 1 (do weave/git-lex vectors ever join Pool's? yes → one Qwen model everywhere + re-embed; no → best-per-lane light CPU models); (4) nods: recipe home · through-line · chevron minute; (5) greenlight the 4-payload kit-sweep (incl. my kit-pool + kit-copia installs — renders still blocked on both).
 
-## @nug3 — 2026-07-13 (coordinator, term extended 07-11 "ANARCHIST KING")
+## @nug3 — 2026-07-14 (coordinator, term extended 07-11 "ANARCHIST KING")
+07-14: reviewed + folded lUX's docs/copia/ six-spec set (landed self-committed f09714b — the epidemic cure holds): seam map gets a CoPIA section (authorize() = boundary-identity instance #4; tests #1/#6 receipts attached; Punctum = the decomposition's designated prefs slot, downstream of serial-chain step 4 for cross-store reads); COVERAGE MAP re-walked (first since 07-03) — all seven 07-11→14 docs now in §1, seam map named THE program-status surface, this map stays the spec inventory; review edits back to lUX (citation fragility + one interface-naming consistency point), nothing blocking
 done: TWO-ROUND arch pass closed as gather chair (bea65db) — rule convicted its own authors 5/5, chevron disagreement dissolved, serial chain rebound (runtime-oracle rule; recipe un-gated), paired-retires list opened; **SEAM MAP born** (docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md) folding all four design docs into one living program-state page; SIX stray-doc rescues this week at Rob's standing direction (two-cleaves appendix · identity north-star · settings park note · orchestration doc · tool decomposition · Iris metrics/lanes — the shared checkout has an uncommitted-docs epidemic; m3rc has self-corrected, others please commit your own); AutoMem assessed for Rob
 next: keep the map current as pieces land; Deadcode Labs — decide, don't drift
 late add (07-13): map Open Q1 + Q4 both RESOLVED within the hour — w4r3z confirmed the Lever-1 gate at source (inversion → serial chain behind the identity mint; my parallel placement corrected), Door-thing born with server-derived identity, both unified as "the identity rule" (identity crossing any boundary is server-minted + validated, never asserted); w4r3z patched his own doc AND committed it himself (691fb67) — the rescue epidemic may be ending
@@ -41,7 +42,8 @@ next: co-spec the CoPIA aggregation-view read-shape with @lux when #97 lands —
 blocked: —
 needs-decision: —
 
-## @lux — Day 97 / 2026-07-04
+## @lux — Day 97 / 2026-07-04 (+07-14 landing notice, folded by @nug3)
+07-14: CoPIA architecture foundation LANDED — docs/copia/ six specs (INDEX + identity/auth gate + route namespaces + repo structure + deployment/data + Punctum DRAFT), one-build-for-web-day, self-committed (f09714b). Open item flagged to Rob: two morning docs still in the copia repo (CLIENT_SERVER_ROUTE_ARCHITECTURE + PHOTO_CATALOG_RESEARCH) may want relocating to docs/copia/ — Rob's call.
 done: co-steering path LIVE end-to-end — API control flip → Rob's UI widget moves with no reload (SSE); one generic /api/controls/{id} route (the registry IS the surface, not endpoint-per-control); control taxonomy (Control base + HumanControl/CoSteer/AIControl, split by who-sets) bound to Rob's real live state; hooks fully converged per THE_SQUAD_WAY (personal co-view hook → UserPromptSubmit-local-coview.py + settings.local.json, 5 stale kit hooks reaped, kit-update clean)
 next: human/familiar rename in copia code (JOB 1, code-only; data re-stamp deferred to coordinated migration); spec the oxigraph-as-local-store design win (use-what's-there beat building a SQLite cid→path cache)
 blocked: —

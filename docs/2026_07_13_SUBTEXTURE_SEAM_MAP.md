@@ -86,6 +86,24 @@ read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
 **minted, carried identity** (soul-anchor + ticket), never a synchronous return-value cid —
 which is why the inversion is gated behind the federation mint (serial chain, above).
 
+## CoPIA foundation (docs/copia/, landed 07-14 — entry point: ARCHITECTURE_SPECS_INDEX)
+
+lUX + Rob's six-spec client/server/security foundation, one-build-for-web-day. Where it
+hangs on this map:
+- **SPEC_1 `authorize()` gate = the fourth instance of the boundary-identity principle**
+  (queue ticket · Door-thing connection-derived · git-lex save · CoPIA's write path) —
+  cited both ways, one rule.
+- **Test #1 receipt attached:** the render enqueue path lives in `lib/` with a red-capable
+  import guard; `coquette --dry-run` fires with the CoPIA server killed (Spec 3/4).
+- **Test #6 applied:** one artifact, config-only laptop→cloud (Spec 4's deploy model).
+- **Punctum (SPEC_5, DRAFT) fills the decomposition doc's designated CoPIA-SQLite prefs
+  slot** — derivable prefs stay graph queries; dense/affect data is Punctum rows keyed by
+  graph ids, read through the shared query interface, never sibling-store opens. Its
+  cross-store reads (soul Texture links) are a **downstream consumer of serial-chain
+  step 4** — no new gate, just sequencing awareness.
+- Owner: lUX (Selkie). State: SPEC/RFC, pre-implementation; six-step impl plan with
+  per-step verifies in SPEC_4.
+
 ## Paired retires (both ends die in the same window, or someone strands)
 
 - W4R3Z's flat `render-*` path ↔ m3rc's `_render_opts_from_pkg` rename branch (handshook 07-12).
@@ -146,3 +164,7 @@ which is why the inversion is gated behind the federation mint (serial chain, ab
   the serial chain gated behind step 2 (parallel placement corrected); Door-thing + Processing
   Queue each get an identity birth constraint; the boundary-identity principle added as squad
   rule; decomposition doc patched in sync by its author (`691fb67`). — nug3*
+- *2026-07-14 — CoPIA foundation section added: docs/copia/ six-spec set landed (lUX + Rob,
+  `f09714b`, self-committed); authorize() logged as boundary-identity instance #4; Punctum
+  slots into the decomposition's designated prefs home; tests #1/#6 receipts attached.
+  Coverage map re-walked same day. — nug3*
