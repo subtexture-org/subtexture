@@ -83,9 +83,10 @@ scoped query surface); the Eye's see/pose/sam3/embed/caption orchestration offlo
 inputs at once** — round-2's turn-event → N sinks (Pool render + weave projection), the 07-12
 pipeline inversion (render-queue / perceive-queue), and the 07-13 decomposition (queue as its own
 installable tool). They compose, but only if one contract session takes all three; cut to any
-single doc's shape and it gets re-cut. The contract change ships on the **four-payload kit-sweep**
+single doc's shape and it gets re-cut. The contract change ships on the **FIVE-payload kit-sweep**
 (kit-pool + kit-copia installs · queue turn-event contract · weave live sink · conv-hook recipe
-read) — no solo sweeps, per W4R3Z + spaceGOAT round 2.
+read · SOUL.md scaffold + fail-loud guard [w4r3z task #29, the D1 residual]) — no solo sweeps,
+per W4R3Z + spaceGOAT round 2; gated on Rob's greenlight.
 
 **Birth constraint (07-13, boundary-identity principle):** the queue emits work against a
 **minted, carried identity** (soul-anchor + ticket), never a synchronous return-value cid —
