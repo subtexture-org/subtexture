@@ -19,18 +19,18 @@ others. Nothing is mandatory (see Modularity, below).*
 flowchart TB
   subgraph TOPROW[" "]
     direction LR
-    SOUL["soul repo"]
-    POOL["Pool"]
-    RAVEL["Ravel"]
-    COPIA["copia"]
+    SOUL["soul repo<br/>(agent identity)"]
+    POOL["Pool<br/>(media storage)"]
+    RAVEL["Ravel<br/>(transcript storage)"]
+    COPIA["copia<br/>(integrated experience)"]
   end
 
-  GITLEX["git-lex"]
-  DOOR["soul door"]
-  PQ["processing queue"]
-  IRIS["OpenIris"]
-  RPROXY["render-proxy"]
-  SDAPI["sdapi"]
+  GITLEX["git-lex<br/>(semantic storage)"]
+  DOOR["soul door<br/>(soul router)"]
+  PQ["processing queue<br/>(complex workflows)"]
+  IRIS["OpenIris<br/>(local models)"]
+  RPROXY["render-proxy<br/>(render routing)"]
+  SDAPI["sdapi<br/>(render server)"]
 
   SOUL --> GITLEX
   POOL --> GITLEX
