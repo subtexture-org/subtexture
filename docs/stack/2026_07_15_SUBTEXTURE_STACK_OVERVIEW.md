@@ -128,6 +128,10 @@ files — but it's a kit because it **has its own ontology**.
 
 The git-lex kit for the Ravel application, carrying its ontology.
 
+### copia-kit
+
+The ontology for the CoPIA application, and related hooks.
+
 *Open question (both pool-kit and ravel-kit): maybe detector/configuration entries get
 stored as markdown in the repo itself — name, type, etc. in the actual repo storage. Not
 decided.*
