@@ -17,47 +17,26 @@ not dependencies. Nothing here is mandatory (see Modularity, below).*
 
 ```mermaid
 flowchart TB
-  subgraph GITLEX["git-lex — the root project (Rust git extension)"]
-    INIT["git lex init<br/>creates repo if none; adds .lex/"]
-    SPO[".spo files — extracted triples<br/>stored IN git (semantic history;<br/>graph always rebuildable from these)"]
-    OXI["OxiGraph in .lex/<br/>(beside git, NOT checked in)"]
-    GRAPHS["named graphs:<br/>graphs/now · sync/&lt;sha&gt; · history"]
-    HTTP["HTTP SPARQL server<br/>(also lightweight visual server today)"]
-    REPOYML["repo.yml"]
-    HASH["first-commit hash =<br/>repo identifier"]
+  GITLEX["git-lex"]
+
+  subgraph KITS["kits"]
+    SOULK["soul kit"]
+    POOLK["pool kit"]
+    WEAVEK["weave kit (Ravel)"]
   end
 
-  subgraph KITS["kits — scaffolding files + kit config + hooks + their own ontology"]
-    SOULK["soul kit (primary)<br/>agent identity: AGENTS.md, SOUL.md, …<br/>first-commit hash becomes the AGENT identifier"]
-    POOLK["pool kit (name may change)<br/>media storage: photos now;<br/>video / audio / maybe documents"]
-    WEAVEK["weave kit (probably → Ravel)<br/>chat-transcript storage, RDF 1.2 graph,<br/>adapter per transcript kind"]
-  end
+  FOLDER["one folder per agent"]
+  DOOR["soul door"]
+  CROSS["cross-agent querying"]
+  PQ["processing queue"]
+  IRIS["Iris"]
+  COPIA["copia"]
 
-  ONTOLOGY["ontology per kit:<br/>types the markdown (folder = domain/type)<br/>→ SHACL shapes auto-generated = validation<br/>→ templates per folder · git lex save"]
-
-  FOLDER["ONE folder per agent:<br/>corpus + media files + transcript files<br/>segmented by unique identity —<br/>private to the user + agent"]
-
-  DOOR["soul door (a soul router)<br/>one daemon per system, separate binary<br/>routes queries to the agent's OWN soul repo<br/>everything private — no cross-soul"]
-
-  CROSS["cross-agent querying +<br/>public/private interface"]
-
-  PQ["processing queue<br/>(complex workflows)"]
-  IRIS["Iris<br/>(local models)"]
-  COPIA["copia<br/>(the full integrated experience)"]
-
-  INIT --> OXI
-  INIT --> SPO
-  INIT --> REPOYML
-  SPO --> GRAPHS --> OXI
-  OXI --> HTTP
-  KITS --> ONTOLOGY
-  SOULK --- HASH
+  KITS --> GITLEX
+  SOULK --> FOLDER
   POOLK --> FOLDER
   WEAVEK --> FOLDER
-  SOULK --> FOLDER
-  POOLK -->|graphs pipe through| HTTP
-  WEAVEK -->|graphs pipe through| HTTP
-  HTTP --> DOOR
+  GITLEX --> DOOR
   DOOR -.down the road.-> CROSS
   COPIA --> DOOR
   COPIA --> IRIS
