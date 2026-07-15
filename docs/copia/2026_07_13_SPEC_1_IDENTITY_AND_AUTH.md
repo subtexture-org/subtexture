@@ -4,14 +4,15 @@
 **Author:** lUX (with Rob)
 **Status:** SPEC/RFC
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; the **boundary-identity principle**
-(`../2026_07_13_SUBTEXTURE_SEAM_MAP.md` L46-49, W4R3Z 07-13, squad rule).
+(`../2026_07_13_SUBTEXTURE_SEAM_MAP.md` § "The boundary-identity principle", W4R3Z 07-13,
+squad rule).
 
 _The chokepoint that makes web-day a swap._
 
 ## This is CoPIA's instance of the boundary-identity principle
 
-The seam map's squad rule (W4R3Z, 07-13): **"identity crossing any boundary must be
-server-minted + validated, never a carried/asserted claim."** It has instances across the
+The seam map's squad rule (W4R3Z, 07-13, § "The boundary-identity principle"): **"identity
+crossing any boundary must be server-minted + validated, never a carried/asserted claim."** It has instances across the
 stack — the queue emits work against a **minted, carried identity** (soul-anchor + ticket,
 never a synchronous return-value cid); the Door-thing derives its routing key from the
 connection. **This gate is the fourth instance: CoPIA's write path.** `authorize()`

@@ -5,18 +5,19 @@
 **Status:** DRAFT / forward-design — initial shape, not yet specced to build. Gets ahead of
 the calcification: "what we have AND what we might want, so we can get ahead of it" (Rob).
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Spec 4 (owner_id, WAL store);
-`../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` (prefs OFF the graph interface — the
-designated CoPIA-SQLite slot); the review predicates in copia ontology v0.14.
+`../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` § "The query interface contract" (prefs OFF
+the graph interface — the designated CoPIA-SQLite slot); the review predicates in copia
+ontology v0.14.
 
 ---
 
 ## Punctum's home is DESIGNATED, not improvised
 
-The decomposition doc rules it explicitly (L84-86): *"prefs / user preference → ❌ no [graph
-verb]; derived by query (graph aggregation) OR CoPIA's own SQLite for what doesn't fit the
-graph stores. Deep preference is CoPIA territory. CoPIA keeps a SQLite for the things that
-don't fit squarely into the graph stores. The graph interface does not grow a `prefs` verb —
-it stays small."*
+The decomposition doc rules it explicitly (§ "The query interface contract", the operations
+table): *"prefs / user preference → ❌ no [graph verb]; derived by query (graph aggregation)
+OR CoPIA's own SQLite for what doesn't fit the graph stores. Deep preference is CoPIA
+territory. CoPIA keeps a SQLite for the things that don't fit squarely into the graph stores.
+The graph interface does not grow a `prefs` verb — it stays small."*
 
 So **Punctum = CoPIA's SQLite for deep preference/affect data.** Not a collision with the
 graph stores — the slot the squad reserved for exactly this. The name: *punctum* (Barthes) —
@@ -74,21 +75,27 @@ Three layers beyond today's flags, in rough order of ambition:
 
 ## How Punctum interacts with the graph backends (soul / weave / pool)
 
-**Punctum READS the graphs through the shared query surface — it never opens sibling stores
-directly.** Per the decomposition doc's federation model:
+**Punctum READS the graphs through the shared query interface — it never opens sibling stores
+directly.** The interface is what's stable; its *implementation* is optional (per the
+decomposition doc's optionality principle): the single-soul easy path is **git-lex's in-repo
+federation** with nothing extra installed; the **Door-thing** is the same interface as a
+separate opt-in install. Punctum binds to the interface, not to either implementation (same
+posture as SPEC_3).
 
-- Punctum references **Pool cids** (the images) — but resolves them via the Door-thing query
-  interface (SPARQL + embeddings), not by reaching into Pool's blob store.
-- Punctum references **soul Texture ids** (layer 2 above) — resolved via the same query
-  surface over the soul graph, not by opening the soul repo's files.
+- Punctum references **Pool cids** (the images) — resolved via the shared SPARQL+embeddings
+  query interface (git-lex in-repo federation, or Door-thing when installed), not by reaching
+  into Pool's blob store.
+- Punctum references **soul Texture ids** (layer 2 above) — resolved via the same interface
+  over the soul graph, not by opening the soul repo's files.
 - Punctum references **weave** state similarly if/when it links to woven context.
-- **Direction of the arrow:** Punctum is a *consumer* of the graph federation and an *owner*
+- **Direction of the arrow:** Punctum is a *consumer* of the query interface and an *owner*
   of its own SQLite. It does not write into soul/weave/pool graphs; the graphs are read
-  through the Door-thing. Anything derivable stays a query AGAINST the graph; anything dense
+  through the interface. Anything derivable stays a query AGAINST the graph; anything dense
   stays a row IN Punctum, keyed by the graph ids it references.
 
 ```
-   Punctum (CoPIA SQLite)  ──reads via Door-thing query surface──▶  soul / weave / pool graphs
+   Punctum (CoPIA SQLite)  ──reads via shared SPARQL+embeddings interface──▶  soul / weave / pool graphs
+     (git-lex in-repo federation, or Door-thing when installed)
      owns: affect, texture-links, curation rationale, deep prefs
      references (never copies): Pool cids, soul Texture ids
      derivable prefs? → NOT here; a graph aggregation query
@@ -122,6 +129,11 @@ directly.** Per the decomposition doc's federation model:
   idea) is a separate pipeline; Punctum is only its *store*. Keep the parser out of this spec.
 - **What's derivable vs. deep at the margins.** Some steer text might be graph-shaped enough
   to aggregate; draw the line per-field when specced, defaulting dense→Punctum.
+- **Sequencing (nug3, seam map):** the **Texture-link layer (2)** — reading the *soul* graph
+  for Texture ids — is downstream of the seam-map serial-chain **step 4** (the git-lex
+  federated cross-store query, gated on the enforcement fix + mint). **Today's review layer
+  (0) needs only Pool cid references, so nothing blocks the near-term build** — but layer 2's
+  cross-store read waits on step 4. Noted so a future builder isn't surprised.
 
 ---
 
