@@ -39,7 +39,7 @@ flowchart TB
   GITLEX --> DOOR
   DOOR -.-> CROSS
   COPIA --> DOOR
-  COPIA --> IRIS
+  COPIA --> PQ
   PQ --> IRIS
 
   classDef todo stroke-dasharray:6 4
