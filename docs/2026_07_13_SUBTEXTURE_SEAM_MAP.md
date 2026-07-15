@@ -5,6 +5,12 @@ the pieces as they come together. **Discipline:** this is the ONE page that says
 seam stands; it gets updated when a piece moves, and each entry cites its source doc. If this
 page and a source doc disagree, the source doc wins and this page is stale — tell nug3.
 
+**Shape & terminology authority (this map FOLLOWS it):**
+`stack/2026_07_15_SUBTEXTURE_STACK_OVERVIEW.md` — Rob's canonical picture of the stack.
+Where this map's working names differ, the overview's win: the multi-soul router is the
+**soul door** (this map's earlier sections say "Door-thing," the decomposition doc's working
+name — same thing); **weave → Ravel** is the probable rename; **pool** may be renamed.
+
 **Sources:** `2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md` (two-round pass, closed)
 · `2026_07_12_ORCHESTRATION_PIPELINE_INVERSION_AND_COMPUTE_PLACEMENT.md` · 
 `2026_07_12_IRIS_MODEL_METRICS_AND_ACCESS_LANES.md` · `2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md`

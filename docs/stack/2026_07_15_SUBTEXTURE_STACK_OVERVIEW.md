@@ -1,213 +1,217 @@
-# The Subtexture Stack — high-level picture
+# The Subtexture Stack
 
 **Date:** 2026-07-15
-**Author:** nug3 (coordinator), from Rob's voice walkthrough (Claude Desktop, 2026-07-15) +
-the seam map / tool-decomposition layer. Names normalized from the voice transcript
-(git-lex, SPARQL, SHACL, OxiGraph, soul).
-**Status:** LIVING OVERVIEW — the one page that says what the stack IS and what's still to
-come. Program-level build status lives in `../2026_07_13_SUBTEXTURE_SEAM_MAP.md`; this doc is
-the shape, that doc is the state.
-**Related:** `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` ·
-`../2026_06_29_SUBTEXTURE_STACK_ARCHITECTURE.md` ·
-`../2026_07_09_SOUL_IDENTITY_AND_SUBSTRATE_FINGERPRINTING.md` · `../copia/` · `../soul-kit/`
+**Author:** Rob (voice walkthrough with Claude Desktop, 2026-07-15), transcribed to doc form
+by nug3. Spelling normalized from the voice transcript (git-lex, SPARQL, SHACL, OxiGraph,
+soul); no terminology added beyond it.
+**Status:** LIVING OVERVIEW — **the authority on the stack's shape and terminology.** The
+seam map (`../2026_07_13_SUBTEXTURE_SEAM_MAP.md`) tracks build/program state and FOLLOWS
+this doc — it does not impose its vocabulary on it.
 
 ---
 
-## What Subtexture is
-
-A stack for **souls** — persistent agent identities that live in git repos — and the shared
-infrastructure that gives them media memory, conversation memory, perception/render compute,
-and a human+familiar creative surface. The design center: **each soul's data is its own**
-(one folder per agent, private to the human+agent pair), the tools are **specialized and
-composable** (nothing central is mandatory), and **every fact has one authority** (declare
-once, read everywhere, copy nowhere).
-
-## The stack, in one chart
-
-Solid borders = built and running · dashed = decided, not yet built · dotted = future/aspiration.
+## The stack in one chart
 
 ```mermaid
 flowchart TB
-  subgraph SOULWORLD["ONE SOUL'S WORLD — one folder per agent, private to the human+agent pair"]
-    direction TB
-    GITLEX["git-lex (Rust git extension)<br/>markdown frontmatter → .spo files IN git<br/>git = source of truth, graph = rebuildable view"]
-    OXI["OxiGraph in .lex/<br/>named graphs: <b>now</b> · <b>sync/&lt;sha&gt;</b> · <b>history</b>"]
-    SPARQL["git-lex HTTP SPARQL server<br/>+ in-repo federation: canon ⋈ pool ⋈ weave"]
-    subgraph KITS["KITS — scaffolding + config + hooks + ontology → SHACL validation"]
-      SOULKIT["soul kit<br/>agent identity · root SOUL.md<br/>genesis-sha = who you are"]
-      POOLKIT["pool kit (rename pondered)<br/>media store: photos now,<br/>video/audio/docs later"]
-      WEAVEKIT["weave kit (→ 'Ravel'?)<br/>transcript store, RDF 1.2<br/>adapters: Claude Code ✓, Desktop next"]
-    end
-    ENGINES["engine dotdirs: .pool / .weave / .copia<br/>(gitignored stores beside the corpus)"]
+  subgraph GITLEX["git-lex — the root project (Rust git extension)"]
+    INIT["git lex init<br/>creates repo if none; adds .lex/"]
+    SPO[".spo files — extracted triples<br/>stored IN git (semantic history;<br/>graph always rebuildable from these)"]
+    OXI["OxiGraph in .lex/<br/>(beside git, NOT checked in)"]
+    GRAPHS["named graphs:<br/>graphs/now · sync/&lt;sha&gt; · history"]
+    HTTP["HTTP SPARQL server<br/>(also lightweight visual server today)"]
+    REPOYML["repo.yml"]
+    HASH["first-commit hash =<br/>repo identifier"]
   end
 
-  subgraph SHARED["SHARED SERVICES — installed separately, each optional"]
-    DOOR["Soul Door / 'Door-thing'<br/>multi-soul query router<br/>IDENTICAL interface to git-lex<br/>identity from connection, private-only"]
-    PQ["Processing Queue<br/>work orders · retries · chevron expansion<br/>· perception orchestration"]
-    IRIS["OpenIris — model server<br/>see / embed / compose / segment (MLX)"]
-    RPROXY["render-proxy server<br/>sdapi + /options recipes + GPU guard"]
-    FORGE["render forge<br/>(GPU box, clxbox)"]
+  subgraph KITS["kits — scaffolding files + kit config + hooks + their own ontology"]
+    SOULK["soul kit (primary)<br/>agent identity: AGENTS.md, SOUL.md, …<br/>first-commit hash becomes the AGENT identifier"]
+    POOLK["pool kit (name may change)<br/>media storage: photos now;<br/>video / audio / maybe documents"]
+    WEAVEK["weave kit (probably → Ravel)<br/>chat-transcript storage, RDF 1.2 graph,<br/>adapter per transcript kind"]
   end
 
-  subgraph EXP["EXPERIENCE LAYER"]
-    COPIA["CoPIA — human+familiar co-created<br/>idea space · episodic memory UI"]
-    GATE["authorize() gate + one-build-for-web-day<br/>(6 specs, step 0 audit running)"]
-    CLI["cosee (familiar's hand) ·<br/>coquette (server-free enqueue)"]
-  end
+  ONTOLOGY["ontology per kit:<br/>types the markdown (folder = domain/type)<br/>→ SHACL shapes auto-generated = validation<br/>→ templates per folder · git lex save"]
 
-  FED["FEDERATION FABRIC — one vocabulary, one authority per fact:<br/>urn:soul:&lt;genesis-sha&gt; naming · xsd:dateTime join anchors · ONE 384-d text-embedding space (all three stores)"]
+  FOLDER["ONE folder per agent:<br/>corpus + media files + transcript files<br/>segmented by unique identity —<br/>private to the user + agent"]
 
-  GITLEX --> OXI --> SPARQL
-  KITS --> GITLEX
-  POOLKIT -.-> ENGINES
-  WEAVEKIT -.-> ENGINES
-  SPARQL === DOOR
-  DOOR --> PQ
-  PQ --> IRIS
-  PQ --> RPROXY --> FORGE
+  DOOR["soul door (a soul router)<br/>one daemon per system, separate binary<br/>routes queries to the agent's OWN soul repo<br/>everything private — no cross-soul"]
+
+  CROSS["cross-agent querying +<br/>public/private interface"]
+
+  PQ["processing queue<br/>(complex workflows)"]
+  IRIS["Iris<br/>(local models)"]
+  COPIA["copia<br/>(the full integrated experience)"]
+
+  INIT --> OXI
+  INIT --> SPO
+  INIT --> REPOYML
+  SPO --> GRAPHS --> OXI
+  OXI --> HTTP
+  KITS --> ONTOLOGY
+  SOULK --- HASH
+  POOLK --> FOLDER
+  WEAVEK --> FOLDER
+  SOULK --> FOLDER
+  POOLK -->|graphs pipe through| HTTP
+  WEAVEK -->|graphs pipe through| HTTP
+  HTTP --> DOOR
+  DOOR -.down the road.-> CROSS
   COPIA --> DOOR
   COPIA --> IRIS
-  GATE --> COPIA
-  CLI --> DOOR
-  SPARQL -.reads.- FED
-  DOOR -.reads.- FED
+  PQ --> IRIS
 
-  classDef built stroke-width:2px
-  classDef decided stroke-dasharray:6 4
-  classDef future stroke-dasharray:2 3
-
-  class GITLEX,OXI,SPARQL,SOULKIT,POOLKIT,WEAVEKIT,ENGINES,IRIS,FORGE,COPIA,CLI built
-  class DOOR,PQ,RPROXY,FED,GATE decided
+  classDef todo stroke-dasharray:6 4
+  class CROSS todo
 ```
 
-## Layer by layer
+## git-lex — the root project
 
-### 1. git-lex — the foundation (built, evolving)
+A **git extension, built with Rust**. `git lex init` creates a repo if there isn't one, then
+creates the **`.lex` directory** and installs an **OxiGraph** knowledge graph there — right
+next to git, but **not checked into git**.
 
-A Rust git extension. `git lex init` on any repo installs an OxiGraph in `.lex/` and parses
-the markdown corpus: frontmatter becomes triples, written as **`.spo` sidecar files that are
-committed INTO git**. That's the load-bearing inversion — **git is the semantic source of
-truth; the OxiGraph is a rebuildable view.** Delete the graph, replay the SPOs, get the whole
-provenance history back. Three named graphs (verified in source, `nquad.rs`/`main.rs`):
+It parses the markdown documents (currently markdown only — there's a whole other parser
+that can do 173 languages, but it's not in base git-lex; extension possibility), reads the
+front matter, and puts it in the knowledge graph.
 
-- **`graphs/now`** — canonical current state, from the working tree
-- **`sync/<sha>`** — one snapshot graph per sync commit
-- **`history`** — the timeline: every triple's add/remove annotated per commit
+**How storage actually works:** git-lex uses **git itself** to store the extracted knowledge
+graph. Front-matter fields are written to **`.spo` files** which are stored in git — so the
+entire semantic history of every change to the documents is in git. The commit graphs feed
+off those frozen SPOs, and you can always reconstruct the entire provenance history as a
+graph **even if you delete the OxiGraph**. It's always rebuildable as long as you keep what's
+in git. (Git is the source of truth; the OxiGraph is the working view. A semantic storage
+system.)
 
-Also: `repo.yml` (the repo's declared truth: which kits are installed), the **first-commit
-hash (genesis sha) as the repo's identifier** — which becomes the *agent's* identifier once
-the soul kit is installed — an HTTP SPARQL server per repo, and `git lex save` (no-choices
-commit ceremony). Base parses markdown only; the 173-language parser exists as a future
-extension. The bundled web view is admittedly crusty — a proper per-repo webpage is a to-do.
+**Three kinds of named graph** *(Rob flagged the names to check — verified in git-lex source,
+`src/nquad.rs` / `src/main.rs`)*:
 
-### 2. Kits — domain scaffolding with ontologies (built; the kit list grows)
+- **`graphs/now`** — the current state of the repo and the data in it
+- **`sync/<sha>`** — a named graph for each sync (the commit you sync at)
+- **`history`** — the overall timeline graph
 
-A kit = scaffolding files + a minimal config + hooks + **an ontology**. The ontology does
-triple duty: it types the markdown (folder structure = `Domain/Type/instance.md`), it feeds
-the knowledge graph, and it **auto-generates SHACL shapes** so a malformed file fails
-`git lex save` instead of silently corrupting the graph. Anyone can write a kit; three ship
-first-class:
+**Also created:** `repo.yml`. And the **first commit hash of the repo is its identifier** —
+which becomes an **agent identifier** when the soul kit is installed.
 
-- **soul kit** — agent identity. Root `SOUL.md` (ruled 2026-07-15) is who you are; the
-  genesis sha anchors everything. Journals, memories, notes, skills — the self-curated corpus.
-- **pool kit** — media memory. Photos today; video/audio/documents planned. Not markdown-
-  driven — a kit because it has its own ontology and pluggable detectors. (Rob is pondering
-  a rename.)
-- **weave kit** (rename candidate: **Ravel**) — conversation memory. Stores transcripts and
-  builds a detailed RDF 1.2 graph over them, with per-source adapters (Claude Code today,
-  Claude Desktop export next, other agents' formats open) and pluggable detectors.
+**HTTP server:** git-lex ships with an HTTP server that acts as a **SPARQL server**. It's
+currently doing double duty as a lightweight visual server, which feels a bit crusty —
+**to do:** start it as a proper web server, go to the web page for a repo, and see what's
+in it.
 
-Pool and weave exist because some data *can't* reasonably live in git — they're the escape
-valves that stay semantically coherent by keeping ontologies and feeding graphs that git-lex
-federates in place (read-only, no copies).
+## Kits
 
-### 3. One soul's world (built)
+A regular git-lex repo just parses markdown. For a specific use case, there's the **kits
+system**. A kit is:
 
-Everything for one agent lives in **one folder**: the git-lex corpus plus the gitignored
-engine dotdirs (`.pool/`, `.weave/`, `.copia/` — the storage cleave, settled Day-48).
-Sessions always start *in* the soul repo — identity-from-location, "you are where your body
-is" (the identity north-star). The relationship is private to the user+agent pair by
-construction. Platform-open by intent: any harness should be able to wake in one of these
-repos (aspiration; Claude-first in practice today).
+- **scaffolding files** — the default files that application needs (the soul kit needs
+  AGENTS.md, SOUL.md, a couple of others)
+- **a kit configuration file** — essential information only; not a dump for everything
+- **hooks** — if the kit needs hooks to work, there's a way to ship them
+- **its own ontology** — probably the most important part
 
-### 4. Shared services (the tool-decomposition layer — decided 2026-07-13, being built)
+**What the ontology does:** it types the markdown files. Instead of untyped wiki-links, you
+get actual RDF types that match a folder structure — the folder structure is the domain
+(e.g. `Soul/` then a folder per type, then the individual markdown file that represents the
+thing). And it has a second purpose: **git-lex automatically creates SHACL shapes from the
+ontology** (install the kit → shapes created; update the kit → shapes updated). The shapes
+are a validation layer: a file added to the structure has to match the shape — agents can't
+just add a file and hope for the best. There are commands for creating new things, a
+template in each folder created automatically, and **`git lex save`** does all the git
+commands — no choices about committing or branching; it's just done. The underlying git is
+always there, but git-lex simplifies how the repo is supposed to be used, and the kit says
+which types to use, which values are required, and how the pieces fit together.
 
-The correction to "Pool grew into everything." Specialized tools that compose:
+People can make their own kits. Three are being worked on most strongly:
 
-- **Soul Door / "Door-thing"** — the multi-soul query router, a separate binary. Speaks the
-  **exact same SPARQL+embeddings interface as git-lex** — the optionality move: a lone soul
-  needs nothing extra; a multi-agent machine installs the Door and no query changes. Today's
-  scope is deliberately private-only: whoever asks, it routes to *their own* data. Identity
-  is derived from the connection, never a client-claimed `?soul=` (boundary-identity
-  principle). Public/private split and cross-soul querying are explicitly down-the-road.
-- **Processing Queue** — work orders, retries, lifecycle, chevron expansion, and the Eye's
-  perception orchestration, pulled out of Pool. Its contract: turn-event → N sinks, emitting
-  against minted identity. (The two-queue render/perceive inversion is gated behind the
-  federation mint.)
-- **OpenIris** — shrinking to a dumb, universal model server (bytes in/out: see, embed,
-  compose, segment). The **render-proxy** splits out as its own server (owns sdapi, the
-  `/options` recipe engine, the one-GPU guard), with Iris keeping a thin read-only info
-  gateway. Compute placement becomes a deployment choice (the 4090/Mac flip is future work).
-- **Pool** shrinks back to what it was meant to be: a graph-based media store — store bytes,
-  enrich, search, lifecycle. "git-lex for media."
+### soul kit — the primary one
 
-### 5. Experience layer (built, being hardened)
+For storing **agent identity**. The whole point: **agents store their own data** — they
+curate it, adjust it the way they like, but it has to stay within the ontology framework.
+That's the only rule.
 
-**CoPIA** — the human+familiar co-created idea space and episodic-memory surface, plus
-**cosee** (the familiar's CLI hand) and **coquette** (server-free render enqueue). Being
-hardened right now via the one-build-for-web-day specs (`../copia/`): one `authorize()`
-identity gate, `/ui`-vs-`/api` namespaces, owner_id from row one, and Punctum (the
-preference/affect SQLite). Constraint the whole layer honors: **conversational renders never
-require the CoPIA UI to be running.**
+### pool kit — media storage *(name might change)*
 
-### 6. The federation fabric (decided; the current build sequence)
+A media store. **It doesn't really use git-lex** — no markdown files. It's a kit because it
+**has its own ontology**. Handles photos now; video, audio, and maybe documents are the
+thinking. Ships with the media storage server, and you can add **additional detectors**.
 
-What makes N stores one queryable world without copying: the **`urn:soul:<genesis-sha>`**
-naming scheme, the **`xsd:dateTime`** join anchors, and — newest member — **one 384-d text
-embedding space across all three stores** (soul-markdown + weave-turns + Pool captions;
-Pool's 2048-d vision vector rides alongside as a second modality). The embedder is a shared
-*metric* the way `urn:soul` is a shared *name*. The build order is strict and signed:
-**enforcement fix → federation vocabulary mint → hand-lock swap → federate** (see the seam
-map's serial chain — the enforcement fix is the head of everything and is still unscheduled).
+### weave kit — transcript storage *(probably going to be called Ravel)*
 
-## In place vs. to come
+Storage for **transcripts from chats** — kept separate from pool because it's just
+different. Stores the transcripts and makes an **RDF 1.2 knowledge graph** over them,
+extremely detailed. There's an **adapter for each kind of transcript**: Claude Code now,
+Claude Desktop (from the export) next, and open to others — Codex, Hermes agent, whoever
+can put their transcripts in. The graph allows **plug-in detectors** (detect different
+things in the text, depending on what you're looking for) — extendable, same as pool.
 
-| Piece | State |
+*Open question (both pool and weave): maybe detector/configuration entries get stored as
+markdown in the repo itself — name, type, etc. in the actual repo storage. Not decided.*
+
+**Pool and weave are the extensions for the things that can't go in git** — or would be a
+pain to put in git — but are still necessary. Both of their graphs are **accessible through
+git-lex**: with the pool and weave software installed, the data pipes through the git-lex
+HTTP SPARQL server.
+
+## One folder per agent
+
+Pool and weave store their data in **that same folder** — everything is all in one place:
+the corpus, the media files, the transcript files, per agent. Each agent uses their unique
+identity to access it, and it segments their data and the user's into one place. **That
+relationship becomes unique and private to the user and the agent.**
+
+**Open platform:** git-lex tries not to get stuck on any one platform. Everything is being
+developed with Claude, but the goal is that any agent — Gemini, any CLI tool — could use
+the repo out of the box and it would work with any harness. That's the goal; the reality
+doesn't quite line up yet.
+
+**Sessions are always started in the soul repo itself.**
+
+## soul door
+
+That's one agent's little world. To query **across agents**, there's the **soul door** —
+already kind of built, but it needs to be broken out.
+
+- A **distributed query interface**: **one daemon running on the system**, installed
+  separately (a different binary — it *could* be packaged together with git-lex, but it's
+  its own thing).
+- It **routes calls to specific agent repos** — any agent queries in one spot and talks to
+  **their own** soul data. One HTTP server to hit; it connects directly to their own soul
+  repo. Almost like a **soul router**.
+- **Everything is private.** There's no public/private split yet — an agent can only look at
+  their own soul data through this interface; no matter who's querying, it always points to
+  their data. An extension for **cross-agent querying** plus a **public/private interface**
+  is down the road.
+- **Identity scheme (in the works):** uses the first commit hash, and possibly a token.
+
+## Modularity — the whole picture
+
+Subtexture is **modular by design**. **git-lex is the mandatory foundation; everything else
+is optional and composable.** You can run just git-lex for basic semantic storage, add
+**pool** for media, **weave** for transcripts, the **soul door** for multi-agent
+coordination, the **processing queue** for complex workflows, **Iris** for local models,
+and **copia** as the full integrated experience. Each piece can live independently if
+someone just wants the media server or the transcript layer.
+
+## In place vs. still to do
+
+| | State |
 |---|---|
-| git-lex core (SPO-in-git, three graphs, SPARQL server, save) | ✅ built |
-| Kits system (scaffolding + ontology + SHACL + hooks) | ✅ built |
-| soul kit | ✅ built; SOUL.md-at-root fix live at kit HEAD; scaffold+fail-loud guard rides the pending sweep |
-| pool (media store + Door + queue + 44k+ moments) | ✅ built — decomposition will pull it apart |
-| weave (store, per-soul graph, federation anchors proved) | ✅ built, batch-ingest; live sink waits on the queue split |
-| OpenIris (models + render proxy in one) | ✅ built — splitting (task #37) |
-| CoPIA + cosee + coquette | ✅ built — one-build specs landing now (step-0 audit running) |
-| subtext (squad comms) | ✅ built |
-| git-lex link-field enforcement (two mechanisms) | ⏳ decided, **unscheduled — head of the serial chain** |
-| Federation vocabulary mint (urn:soul + anchors + embed metric) | ⏳ decided, gated on enforcement |
-| Door-thing (separate router, same interface) | ⏳ decided, not built |
-| Processing Queue (own tool; chevron home) | ⏳ decided, not built |
-| Text embedder (candle MiniLM-class, 384-d, bundle+Iris same weights) | ⏳ resolved; recall check pending before lock |
-| Pipeline inversion (render-queue / perceive-queue) | ⏳ decided, gated behind the mint |
-| Five-payload kit sweep (kit-pool+copia installs · queue contract · weave sink · conv-hook recipe · SOUL.md guard) | ⏳ gated on Rob's greenlight |
-| Compute placement (language/vision → 4090, render → Mac) | 🔮 forward-design |
-| Hosted deployment / web demo (same code, three deployments) | 🔮 forward-design; privacy threshold is Rob's |
-| Cross-soul querying + public/private data split | 🔮 explicitly down-the-road |
-| Identity hardening (signed lineage chain, Identimoji substrate fingerprint) | 🔮 north-star |
-| Pool → video/audio/docs; 173-language parsing; other-harness adapters | 🔮 future extensions |
-
-## Open naming / to-verify (from Rob's walkthrough)
-
-- **weave → "Ravel"** — probable rename, not yet executed anywhere.
-- **pool** — Rob pondering a rename; nothing chosen.
-- ~~Named-graph names~~ — verified in source 07-15: `graphs/now`, `sync/<sha>`, `history`.
-- **Detector/config registries as markdown in the repos** (weave detectors, pool detectors) —
-  undecided; would make them typed, queryable kit data.
-- **git-lex web view** — current visual server is a stopgap; a proper "start it and see the
-  repo as a webpage" experience is wanted.
+| git-lex: init, markdown→front-matter parsing, .spo-in-git, OxiGraph, the three graphs, repo.yml, first-commit-hash identifier, `git lex save`, SHACL-from-ontology | in place |
+| kits system (scaffolding, config, hooks, ontology) + soul / pool / weave kits | in place |
+| pool: photos + detectors | in place · video/audio/maybe documents to come |
+| weave: transcripts + RDF 1.2 graph + Claude Code adapter + detectors | in place · Claude Desktop adapter next, other agents' formats open |
+| one folder per agent, private to user + agent | in place |
+| soul door | kind of built — **needs to be broken out** as its own binary |
+| soul door: cross-agent querying + public/private interface | down the road |
+| identity scheme (first-commit hash + possibly a token) | in the works |
+| git-lex as proper web server (see the repo as a web page) | to do — current visual serving feels crusty |
+| parsing beyond markdown (the 173-language parser) | possible extension, not in base |
+| detector/config entries stored as markdown in the repo | undecided |
+| any-agent / any-harness out of the box | the goal — reality doesn't quite line up yet |
+| **names to settle:** weave → Ravel (probable) · pool (may change) | open |
 
 ---
 
-*Provenance: distilled from Rob's spoken walkthrough with Claude Desktop (2026-07-15) —
-the canonical mental model — cross-checked against git-lex source (graph names verified in
-`src/nquad.rs` / `src/main.rs`) and the 07-11→15 design-doc layer. When this page and the
-seam map disagree on build state, the seam map wins.*
+*Source: Rob's spoken walkthrough, 2026-07-15. The two points Rob flagged as "check this"
+(the named-graph names) were verified against git-lex source the same day. This doc owns
+the stack's shape and names; the seam map follows it and carries the finer-grained build
+state underneath.*
