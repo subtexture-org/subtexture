@@ -32,6 +32,7 @@ flowchart TB
   PQ["processing queue"]
   IRIS["OpenIris"]
   RPROXY["render-proxy"]
+  SDAPI["sdapi"]
   COPIA["copia"]
 
   KITS --> GITLEX
@@ -45,6 +46,7 @@ flowchart TB
   PQ --> POOLAPP
   PQ --> RAVELAPP
   IRIS --> RPROXY
+  RPROXY --> SDAPI
 
   classDef todo stroke-dasharray:6 4
   class CROSS todo
