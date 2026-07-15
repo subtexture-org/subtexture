@@ -12,6 +12,9 @@ this doc — it does not impose its vocabulary on it.
 
 ## The stack in one chart
 
+*Every piece is self-standing — edges show how the pieces COMPOSE when installed together,
+not dependencies. Nothing here is mandatory (see Modularity, below).*
+
 ```mermaid
 flowchart TB
   subgraph GITLEX["git-lex — the root project (Rust git extension)"]
@@ -184,12 +187,17 @@ already kind of built, but it needs to be broken out.
 
 ## Modularity — the whole picture
 
-Subtexture is **modular by design**. **git-lex is the mandatory foundation; everything else
-is optional and composable.** You can run just git-lex for basic semantic storage, add
-**pool** for media, **weave** for transcripts, the **soul door** for multi-agent
-coordination, the **processing queue** for complex workflows, **Iris** for local models,
-and **copia** as the full integrated experience. Each piece can live independently if
-someone just wants the media server or the transcript layer.
+Subtexture is **modular by design, and NOTHING is mandatory.** *(Ruling, Rob 2026-07-15 —
+putting a misconception to bed: git-lex is NOT a required foundation.)* **git-lex, pool,
+and weave are each completely independent, self-standing tools.** You can run pool alone
+as just a media server, weave alone as just a transcript store, git-lex alone for semantic
+storage of a markdown repo — none of them needs the others to exist.
+
+They **compose** when installed together: with git-lex present, pool's and weave's graphs
+become reachable through its HTTP SPARQL server; add the **soul door** for multi-agent
+routing, the **processing queue** for complex workflows, **Iris** for local models, and
+**copia** as the full integrated experience. The edges in the chart above are composition
+paths — what connects when the pieces are installed side by side — **not dependencies.**
 
 ## In place vs. still to do
 
