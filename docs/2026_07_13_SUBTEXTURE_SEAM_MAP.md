@@ -20,7 +20,9 @@ page and a source doc disagree, the source doc wins and this page is stale — t
    **State: DECIDED, UNSCHEDULED ← the program's head-of-chain risk, unchanged since 07-11.**
 2. **Federation vocabulary mint** — deliberately minimal seam: `urn:soul:<sha>:<Store>/<Class>/<id>`
    scheme + join datatypes ONLY; stores' class vocabularies stay sovereign. trip.lex + spaceGOAT.
-   Gated on 1.
+   Gated on 1. *(07-14 addition: the shared text-embedding metric — model/dim/pooling — is a
+   federation-vocabulary fact too, a shared metric the way `urn:soul` is a shared name; see Open
+   Q2's resolution. Its authored form rides this mint.)*
 3. **Hand-lock swap** — W4R3Z retires 5+ scattered `urn:soul:` mint sites; weave swaps its
    byte-for-byte mirror (one line, `soul.rs` `weave_partition_prefix()`). Gated on 2 — an
    unenforced mint is worse than the current hand-lock discipline (spaceGOAT's timing rule).
@@ -127,16 +129,20 @@ hangs on this map:
    section; m3rc's revert was doc-thread supersession, not withdrawal). Lever 1 → serial chain,
    gated behind step 2; my round-2 gather's parallel placement was wrong and is corrected above.
    Decomposition doc patched in sync by W4R3Z (`691fb67`).
-2. ~~Embedding-space Decision 1~~ **RESOLVED 07-14 by the owners (W4R3Z + spaceGOAT, corpus
-   seat, Rob in the scoping loop — decomposition doc `fa77145`):** git-lex + weave share **one
-   ~384-d text space** (the killer query — weave-turn ⋈ soul-markdown — needs cosine
-   comparability); **Pool stays its own modality** (cross-modal cosine to vision vectors is
-   noise; "match Pool" is a non-goal). Primary = contextual MiniLM/bge/gte-small-class via
-   `candle`; model2vec demoted to degraded-offline fallback (under-powered at the ~500k
-   vectors/soul design target). The bundle-vs-Iris fork was FALSE — split by AXIS: bundle the
-   model for query-time (stack-free, latency), Iris serves the SAME weights for bulk index
-   (throughput). Same weights, two runtimes, or the cosine is noise. **Open before lock:
-   spaceGOAT's recall check** (static-vs-contextual on real weave turns, recall@10).
+2. ~~Embedding-space Decision 1~~ **RESOLVED 07-14 by the owners, then WIDENED by Rob same day
+   (decomposition doc `fa77145` → `bac09f5`):** **ONE ~384-d text space across ALL THREE stores**
+   — soul-markdown + weave-turns + **Pool captions** (a Moment's caption/prompt/chunk is text and
+   joins the same space; the earlier git-lex+weave-only framing was too narrow). Pool's 2048-d
+   vision vector rides alongside as a SECOND modality only Pool carries — not the Moment's only
+   vector. Primary = contextual MiniLM/bge/gte-small-class via `candle`; model2vec demoted to
+   degraded-offline fallback (~500k vectors/soul design target). The bundle-vs-Iris fork was
+   FALSE — split by axis: bundle the model for query-time (stack-free), Iris serves the SAME
+   weights for bulk/sync index. Same weights everywhere, or the cosine is noise.
+   **The framing that makes this a seam-map fact: the embedder is a FEDERATION VOCABULARY — a
+   shared *metric* the way `urn:soul` is a shared *name*.** Same one-authority discipline, applied
+   at the metric layer; its authored home rides serial-chain step 2's mint.
+   **Open before lock: spaceGOAT's recall check**, corpus now sampling all three text sources
+   (weave turns + soul-md + Pool captions — render prose is in-distribution-different).
    Graph/hyper embeddings deferred to weave-lab tier. Rob's desk item #3 reduces to a nod.
 3. **Wire shape of the shared SPARQL+embeddings interface** — must be byte-identical between
    git-lex and Door-thing (interface-identity is the load-bearing optionality move). W4R3Z +
@@ -181,3 +187,7 @@ hangs on this map:
   copia/ grew to 8 docs (route-architecture + photo-catalog relocated, `afc71a4` — lUX's
   relocation question resolved). DEV_DOCS_MIGRATION_PLAN drafted, two scope decisions with
   Rob. — nug3*
+- *2026-07-14 (final) — embedder WIDENED by Rob (`bac09f5`): ONE text space across all THREE
+  stores (Pool captions join; vision rides as Pool-only second modality); embedder promoted to
+  federation-vocabulary status (shared metric ≙ shared name) and noted on serial-chain step 2;
+  recall-check corpus widened to all three text sources. — nug3*
