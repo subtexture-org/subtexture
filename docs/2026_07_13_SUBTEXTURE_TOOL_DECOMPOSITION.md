@@ -92,20 +92,31 @@ Preference note: deep preference is CoPIA territory. CoPIA keeps a SQLite for th
 Neighbor/embed-search is wanted **stack-wide**, but the embedder is not one-size:
 
 - **Pool** = the heavy **multimedia** embedder (vision model, e.g. qwen-vl, 2048-d). Lives on the Iris/eye side, out of process. Stays as-is.
-- **git-lex + weave** = **text-only**, sharing ONE text model + one dim.
+- **All three stores that hold text** (soul-markdown + weave-turns + Pool-captions/prompts/chunks) share ONE text model + one dim. Pool's vision vector rides alongside as a *second* modality only Pool carries.
 
 **SCOPE FOR MAXIMUM git storage size (Rob), not today's small repos.** Assume a soul repo grows to full size — years of journals, memories, canon, notes, plus weave's transcript corpus sharing the same text index. spaceGOAT's real weave-stats: ~93k turns/year at his rate; a mature multi-year soul = 250k–500k turns; with soul-markdown on the same embedder the git-lex+weave text index at full maturity is **plausibly ~500k chunks per soul.** Design target = half a million vectors, not "a few notes." This kills the "lightest that installs" basis my first draft used.
 
-**The bundle-vs-Iris fork is FALSE — split by AXIS, not by model (spaceGOAT's resolution):**
-- **Index-time embedding** (embed every turn/chunk as it lands) — throughput-bound, one-time-per-chunk, happens in the ingest/queue path where **Iris is already up**. → **CALL IRIS** (heavier/better model, no self-containment cost — indexing already lives next to the running stack).
-- **Query-time embedding** (embed the ONE query string at search time) — latency-bound, and it **must work stack-free** for the "just installs, no render stack" litmus. → **BUNDLE** a light embedder (one short string; a bundled model is plenty).
-- **The catch that makes it work:** query-embed and index-embed MUST use the SAME model or the cosine is noise. So it's not bundle-XOR-Iris — it's **bundle the model, let Iris serve the SAME model for bulk-index throughput.** Same weights, two runtimes. Bundle for correctness + offline-query; call-Iris for bulk-index speed.
+**The bundle-vs-Iris fork is FALSE — split by AXIS (batch-size / is-Iris-up), not by model (spaceGOAT's resolution):**
+- **Sync-time embedding (the primary index path)** — `git lex sync` already re-derives `.spo` + SHACL when a doc changes; embedding a changed chunk is just one more derivation of the same shape, INCREMENTALLY (only the changed files sync already computes). Sync must stay offline-safe ("just installs"), so **sync-time embed uses the BUNDLED model, never call-Iris.** A few changed docs = latency-bound small batch = bundled is plenty. (Rob, Day-57.)
+- **Bulk-backfill embedding** (weave's 12k-turn throughput, or a full reembed) — throughput-bound, happens where the stack is already up. → **CALL IRIS** (same weights, faster runtime for volume).
+- **Query-time embedding** (embed the ONE query string at search time) — latency-bound, must work stack-free for the "just installs, no render stack" litmus. → **BUNDLE** (one short string; bundled is plenty).
+- **The catch that makes it work:** every embed — sync, backfill, query — MUST use the SAME model or the cosine is noise. So it's not bundle-XOR-Iris — it's **bundle the model, let Iris serve the SAME weights for bulk throughput.** Same weights, two runtimes. Split by batch-size + is-Iris-up, never by model.
 
 **The model, for 500k-scale recall:** model2vec-static is **under-powered at that scale** — static token-lookup embedders lose recall as the corpus grows (sense-collision: every "bank"/"stream"/"key" collides), and a mature transcript corpus is full of polysemy + code identifiers + emojikey noise. → **Primary = a real contextual model in the MiniLM / bge-small / gte-small class, ~384-d, via `candle`** (pure-Rust, no ONNX native dep → keeps "just cargo installs" mostly intact). **model2vec stays as the degraded-offline FALLBACK** (if candle won't build somewhere), not the primary.
 
-**Dimensionality / comparability (weave's answer to seam-map Decision 1):** git-lex + weave share **one 384-d text space** — the killer query is weave-turn ⋈ soul-markdown ("find the journal/memory ABOUT this conversation"), which needs cosine-comparable vectors. They do NOT match Pool: Pool's qwen-vl 2048-d is *vision* — cross-modal cosine to text is noise, so "match Pool" is a non-goal. One text space for git-lex+weave; Pool stays its own modality.
+**Dimensionality / comparability — ONE text space across ALL THREE stores (Rob widened this Day-57; the earlier git-lex+weave-only framing was too narrow):**
 
-**Open before lock:** spaceGOAT owns a recall check — static-vs-contextual on weave's real ~7k turns (the long, code-heavy, emojikey-laced OOD-vocab case where static models are weakest), recall@10, ~20 min once there's a candidate matrix. Measure, don't assume.
+Pool has TEXT too — a Moment's caption / prompt / conversation-chunk. That text belongs in the SAME 384-d text space as soul-markdown and weave-turns. So the target is not "two stores sharing":
+
+> **ONE 384-d TEXT space across ALL THREE stores (soul-md + weave-turns + Pool-captions). Every text-bearing node joins every other by cosine. Pool's 2048-d VISION vector rides alongside as a SECOND modality only Pool carries — NOT the Moment's only vector.**
+
+- text↔text, cross-store: "find the journal ABOUT this conversation" (weave ⋈ soul-md), "find the image whose PROMPT is about this memory" (Pool-caption ⋈ soul-md) — all just edges of one fully-connected text-similarity mesh over the federated graph.
+- vision↔vision, Pool-only: "find images LIKE this image" — stays on Pool's 2048-d modality.
+- Three text sources, one metric; one vision source, its own metric.
+
+**The embedder is a FEDERATION VOCABULARY** — a shared *metric* the way `urn:soul` is a shared *name*. Same one-authority discipline: ONE text embedder, stack-wide (all three stores), or the mesh degrades to noise at the seams. That's the boundary-identity/declare-once thread applied to the metric layer.
+
+**Open before lock:** spaceGOAT owns a recall check — static-vs-contextual, recall@10, ~20 min once there's a candidate matrix. Corpus must **sample all three text sources** (weave turns + soul-markdown + Pool captions), not just weave turns — Pool-caption text is in-distribution-different (render prose vs conversation), and the shared metric only holds if it embeds all three well. Measure, don't assume.
 
 **Deferred (Rob raised, GOAT scoped out of built-in):** graph/hyper embeddings — a different vector (structural position, not semantic content), NOT "just installs" (train-over-whole-graph, refresh on growth), and nothing text+SPARQL can't already answer. IF ever earned, they're **weave-specific lab tier** (weave is the only store where a node's structural position — turn tree, compaction boundaries — is a rich signal), NOT a git-lex built-in.
 
