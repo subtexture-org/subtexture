@@ -25,7 +25,6 @@ flowchart TB
     WEAVEK["weave kit (Ravel)"]
   end
 
-  FOLDER["one folder per agent"]
   DOOR["soul door"]
   CROSS["cross-agent querying"]
   PQ["processing queue"]
@@ -33,9 +32,6 @@ flowchart TB
   COPIA["copia"]
 
   KITS --> GITLEX
-  SOULK --> FOLDER
-  POOLK --> FOLDER
-  WEAVEK --> FOLDER
   GITLEX --> DOOR
   DOOR -.down the road.-> CROSS
   COPIA --> DOOR
