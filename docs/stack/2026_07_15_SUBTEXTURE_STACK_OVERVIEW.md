@@ -30,7 +30,8 @@ flowchart TB
   DOOR["soul door"]
   CROSS["cross-agent querying"]
   PQ["processing queue"]
-  IRIS["Iris"]
+  IRIS["OpenIris"]
+  RPROXY["render-proxy"]
   COPIA["copia"]
 
   KITS --> GITLEX
@@ -43,6 +44,7 @@ flowchart TB
   PQ --> IRIS
   PQ --> POOLAPP
   PQ --> RAVELAPP
+  IRIS --> RPROXY
 
   classDef todo stroke-dasharray:6 4
   class CROSS todo
