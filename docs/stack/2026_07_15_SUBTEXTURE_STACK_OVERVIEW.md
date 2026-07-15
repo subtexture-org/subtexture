@@ -18,15 +18,9 @@ not dependencies. Nothing here is mandatory (see Modularity, below).*
 ```mermaid
 flowchart TB
   GITLEX["git-lex"]
-
-  subgraph KITS["kits"]
-    SOULK["soul kit"]
-    POOLK["Pool kit"]
-    RAVELK["Ravel kit"]
-  end
-
-  POOLAPP["Pool (application)"]
-  RAVELAPP["Ravel (application)"]
+  SOUL["soul repo"]
+  POOL["Pool"]
+  RAVEL["Ravel"]
   DOOR["soul door"]
   CROSS["cross-agent querying"]
   PQ["processing queue"]
@@ -35,16 +29,16 @@ flowchart TB
   SDAPI["sdapi"]
   COPIA["copia"]
 
-  KITS --> GITLEX
-  POOLAPP --> POOLK
-  RAVELAPP --> RAVELK
+  SOUL --> GITLEX
+  POOL --> GITLEX
+  RAVEL --> GITLEX
   GITLEX --> DOOR
   DOOR -.-> CROSS
   COPIA --> DOOR
   COPIA --> PQ
   PQ --> IRIS
-  PQ --> POOLAPP
-  PQ --> RAVELAPP
+  PQ --> POOL
+  PQ --> RAVEL
   IRIS --> RPROXY
   RPROXY --> SDAPI
 
