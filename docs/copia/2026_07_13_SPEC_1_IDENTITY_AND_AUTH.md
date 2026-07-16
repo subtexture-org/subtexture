@@ -2,8 +2,25 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC — **BUILT (step 1, Day 105):** copia `c35c769` + `0bc61e1` + `0e4b7d1`
-(gate + token + 8 routes + body-actor deletion + client cleanup, verified red-then-green)
+**Status:** ⚠️ **PARTIALLY BUILT — NOT FINISHED.**
+
+**Done (Day 105–106):** the write gate — `authorize()` + `Identity`, per-boot 0600 token,
+all 8 mutating routes gated, request-body actor claims deleted (actor by entry surface),
+token injected into served pages + carried by cosee. copia `c35c769` `0bc61e1` `0e4b7d1`
+`e5a0cf7`, verified red-then-green (curl + playwright).
+
+**NOT DONE — still open, do not forget (Rob, Day 106):**
+1. **Private READS are ungated.** Any local process can still GET the gallery, panel,
+   and shared state with no token. This spec (§ "What passes through the gate") requires
+   reads that expose owner data to resolve an Identity and scope by `owner_id`.
+   → Planned to land with the `owner_id` migration (SPEC_4 step 3).
+2. **SSE streams are ungated.** `/api/controls/stream` + `/api/panel/stream` accept any
+   local connection. This spec (§ "SSE / streams through the gate") requires the
+   query-param token (cookie web-day).
+   → Planned to land with the route split (SPEC_4 step 4).
+3. Web-day session swap (gate body: token → session lookup) — deferred by design.
+
+Spec 1 is complete only when 1 and 2 are closed and verified with checks that can go red.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; the **boundary-identity principle**
 (`../2026_07_13_SUBTEXTURE_SEAM_MAP.md` § "The boundary-identity principle", W4R3Z 07-13,
 squad rule).
