@@ -24,13 +24,15 @@ instances ONE rule; cite the seam map, don't re-derive.
 
 ### Squad-law corollary: the actor-in-disguise rule (Day 105, survived the build)
 
-*Any body field that decides WHOSE action this is — `actor` / `role` / `touched_by` /
-`source` / `reviewer`, or any future alias — is an actor claim, and it belongs to the
-gate.* Match the PATTERN, not the field name. Review's `role` (Human|Familiar) is the
-exemplar: it doesn't *look* like an actor field, but it decides whose preference gets
-stamped on the render — so the gate owns it. The test for a new route: "does this field
-attribute the action to a hand?" — if yes, it comes from the returned `Identity`, never
-from the body. Promoted to squad-law after the Day-105 gate build, where the rule held
+*Any request-body field that decides WHOSE action this is — `actor` / `role` /
+`touched_by` / `source` / `reviewer`, or any future alias — is an actor claim, and it
+belongs to the gate.* Match the PATTERN, not the field name. Review's `role`
+(Human|Familiar) is the exemplar: it doesn't *look* like an actor field, but it decides
+whose preference gets stamped on the render — so the gate owns it. The test for a new
+route: "does this field attribute the action to a hand?" — if yes, it comes from the
+returned `Identity`, never from the request body. ("Request body" said in full, Rob's
+call: the JSON payload a client POSTs — never to be confused with anything else the
+word "body" might name.) Promoted to squad-law after the Day-105 gate build, where the rule held
 with zero call-site friction (all six body-actor reads, including the disguised `role`,
 replaced cleanly by `Identity.actor`). This is the boundary-identity principle's
 field-level corollary: a carried claim is a carried claim no matter what column it hides in.
