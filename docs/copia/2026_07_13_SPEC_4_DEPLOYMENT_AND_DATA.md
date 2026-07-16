@@ -101,7 +101,11 @@ reorg (nothing leaks while files move).
   /outputs/* blobs + the PAGES gated (the page-serve token leak closed). Mechanism:
   session cookie set at page serve (web-day shape, landed early) + `?token=` boot URL;
   zero client edits. See SPEC_1's status block for the verify battery.
-- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg).
+- ✅ **Step 5 done** (Day 107; copia `46dd6a8`) — `bind_host`/`tls_cert`/`tls_key` in
+  machine config (optional keys, laptop defaults; existing configs unchanged). Verified:
+  laptop default identical, half-a-TLS-pair boot-refuses (red), self-signed pair serves
+  https with the gate intact, config reverted clean.
+- ⬜ Step 6 (repo reorg) — the last open step.
 
 ### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 
