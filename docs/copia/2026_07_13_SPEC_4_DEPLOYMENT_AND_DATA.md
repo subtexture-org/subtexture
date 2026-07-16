@@ -97,7 +97,11 @@ reorg (nothing leaks while files move).
   `temporary_default_userid`, not "local"), **Identity → UserIdActor**,
   **authorize() → gate_userid_actor()**, OWNER_LOCAL → DEFAULT_USER_ID.
   ⚠️ SPEC_1's read+stream gating did NOT ride along — still open (see SPEC_1 status).
-- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg) · ⬜ SPEC_1 close-out (reads + SSE).
+- ✅ **SPEC_1 close-out done** (Day 107; copia `f7f0285`) — /ui/* reads + SSE streams +
+  /outputs/* blobs + the PAGES gated (the page-serve token leak closed). Mechanism:
+  session cookie set at page serve (web-day shape, landed early) + `?token=` boot URL;
+  zero client edits. See SPEC_1's status block for the verify battery.
+- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg).
 
 ### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 

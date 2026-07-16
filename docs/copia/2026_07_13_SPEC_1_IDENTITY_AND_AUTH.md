@@ -2,25 +2,37 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** ⚠️ **PARTIALLY BUILT — NOT FINISHED.**
+**Status:** ✅ **BUILT — local gate complete (Day 105–107).**
 
-**Done (Day 105–106):** the write gate — `authorize()` + `Identity`, per-boot 0600 token,
-all 8 mutating routes gated, request-body actor claims deleted (actor by entry surface),
-token injected into served pages + carried by cosee. copia `c35c769` `0bc61e1` `0e4b7d1`
-`e5a0cf7`, verified red-then-green (curl + playwright).
+**Done (Day 105–106):** the write gate — `gate_userid_actor()` + `UserIdActor`, per-boot
+0600 token, all 8 mutating routes gated, request-body actor claims deleted (actor by
+entry surface), token injected into served pages + carried by cosee. copia `c35c769`
+`0bc61e1` `0e4b7d1` `e5a0cf7`, verified red-then-green (curl + playwright).
 
-**NOT DONE — still open, do not forget (Rob, Day 106):**
-1. **Private READS are ungated.** Any local process can still GET the gallery, panel,
-   and shared state with no token. This spec (§ "What passes through the gate") requires
-   reads that expose owner data to resolve an Identity and scope by `owner_id`.
-   → Planned to land with the `owner_id` migration (SPEC_4 step 3).
-2. **SSE streams are ungated.** `/api/controls/stream` + `/api/panel/stream` accept any
-   local connection. This spec (§ "SSE / streams through the gate") requires the
-   query-param token (cookie web-day).
-   → Planned to land with the route split (SPEC_4 step 4).
-3. Web-day session swap (gate body: token → session lookup) — deferred by design.
+**Done (Day 107, copia `f7f0285`) — the close-out:**
+1. **Private READS gated.** One hoisted gate ahead of all `/ui/*` GETs (JSON reads +
+   both SSE streams) and one ahead of the `do_POST` ladder (covers the POST-shaped
+   reads `/ui/similar` + `/ui/joystick*`), plus the `/outputs/*` render blobs.
+   Structural: a future `/ui/` route is gated by construction.
+2. **SSE streams gated.** Mechanism went one better than the query-param plan: the
+   page serve sets a `copia_session` cookie (HttpOnly, SameSite=Lax), and browsers
+   carry cookies on EventSource *and* `<img>` automatically — zero client edits, no
+   token threaded through stream URLs or image srcs. (`?token=` IS also accepted —
+   it's the per-boot front-door URL printed at boot, and the EventSource-capable
+   fallback.) This is the web-day cookie shape landed early; the web-day swap is now
+   *only* "token value → session lookup" inside the gate.
+3. **The PAGES gated** (found during close-out): the served page carries the injected
+   token, so an ungated page serve handed the credential to any local process — the
+   leak that made the write gate a fence with an open door. Pages now gate in
+   `_send_file` (the ONE html-serving path); first visit uses the `?token=` URL
+   printed at boot (the Jupyter model), the cookie covers everything after.
+   Raw-static fallthrough serves NO token (verified), so no bypass.
+4. Web-day session swap (gate body: token → session lookup) — still deferred by design.
 
-Spec 1 is complete only when 1 and 2 are closed and verified with checks that can go red.
+Verified red-then-green (Day 107): 16-route curl battery (403 naked / forged token /
+forged cookie; 200 by header, query, and cookie), playwright click-through (plain visit
+403s in-browser; tokened load zero pageerror/console/4xx; co-seeing toggle flip+revert;
+cookie-only /gallery nav, 120/120 thumbs decoded), cosee set logs `actor=familiar`.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; the **boundary-identity principle**
 (`../2026_07_13_SUBTEXTURE_SEAM_MAP.md` § "The boundary-identity principle", W4R3Z 07-13,
 squad rule).
