@@ -2,7 +2,8 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC
+**Status:** SPEC/RFC — **BUILT (step 1, Day 105):** copia `c35c769` + `0bc61e1` + `0e4b7d1`
+(gate + token + 8 routes + body-actor deletion + client cleanup, verified red-then-green)
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; the **boundary-identity principle**
 (`../2026_07_13_SUBTEXTURE_SEAM_MAP.md` § "The boundary-identity principle", W4R3Z 07-13,
 squad rule).
@@ -20,6 +21,19 @@ server-mints/validates the identity and *returns* it; a route never trusts an ac
 caller asserted. Web-day's session-lookup is the same principle (server-derived identity
 from an authenticated session) — which is why it's a swap, not a divergence. Keep these four
 instances ONE rule; cite the seam map, don't re-derive.
+
+### Squad-law corollary: the actor-in-disguise rule (Day 105, survived the build)
+
+*Any body field that decides WHOSE action this is — `actor` / `role` / `touched_by` /
+`source` / `reviewer`, or any future alias — is an actor claim, and it belongs to the
+gate.* Match the PATTERN, not the field name. Review's `role` (Human|Familiar) is the
+exemplar: it doesn't *look* like an actor field, but it decides whose preference gets
+stamped on the render — so the gate owns it. The test for a new route: "does this field
+attribute the action to a hand?" — if yes, it comes from the returned `Identity`, never
+from the body. Promoted to squad-law after the Day-105 gate build, where the rule held
+with zero call-site friction (all six body-actor reads, including the disguised `role`,
+replaced cleanly by `Identity.actor`). This is the boundary-identity principle's
+field-level corollary: a carried claim is a carried claim no matter what column it hides in.
 
 ## The problem
 
