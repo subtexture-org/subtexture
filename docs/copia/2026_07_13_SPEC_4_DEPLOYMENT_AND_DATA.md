@@ -83,6 +83,17 @@ Each step: **change → verify live → commit** (plain `git commit`, no co-auth
 per step. Nothing half-done. Order chosen so the security seams land before the mechanical
 reorg (nothing leaks while files move).
 
+**PROGRESS (Day 106):**
+- ✅ **Step 1 done** (write gate; copia `c35c769` `0bc61e1` `0e4b7d1` `e5a0cf7`). NOTE:
+  SPEC_1 itself is **NOT finished** — private reads + SSE streams still ungated; see
+  SPEC_1's status block. Those close with steps 3–4's follow-up.
+- ✅ **Step 2 done** (CSP; copia `636e764`) — playwright battery: 7 pages clean, planted
+  external img BLOCKED (red check).
+- ✅ **Step 3 done** (owner_id; copia `20557d6`) — migration 003 applied + fresh-db path
+  verified; per-owner retention; all queries scoped via `sqlstore.OWNER_LOCAL`.
+- ⬜ Step 4 (route split /api→/ui) — also where SPEC_1's read+stream gating lands.
+- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg).
+
 ### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 
 **These are audited counts, not hand-counts.** Day 105 ran an adversarial fan-out audit
