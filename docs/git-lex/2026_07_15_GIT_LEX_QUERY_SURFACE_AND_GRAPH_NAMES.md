@@ -29,11 +29,40 @@ git-lex mints named-graph URIs by joining the soul URN base with a name:
 | commit links | `urn:soul:<sha>:commits` | `commits` |
 | sync marker | `urn:soul:<sha>:meta` | `meta` |
 
-**Instance data (`urn:soul:<sha>:<path>`) is untouched.** Identity stays exactly where it belongs.
+### UPDATE (Rob, Day 50): instance subjects ALSO drop the soul-SHA — and go standard `https://`
+
+The Day-49 spec said "instance data untouched." **Rob revised this Day 50 after inspecting the live store:** the soul SHA is baked into *every subject IRI* too (`urn:soul:495d8c70…30fb:Soul/Memory/foo.md`), and it is **redundant + non-standard + query-hostile** for the same reason the graph-name SHA is. Once graph names are bare and each soul's store is separately scoped, the subject-SHA disambiguates nothing (the store IS the scope — "you don't write your home address on every dollar bill in your wallet"). Souls are segmented at the **query layer** (Syrinx `SERVICE`-routing, or a `storageId` fact if ever merged into one graph), never by in-subject identity — which is the standard distributed-RDF approach.
+
+**New instance-subject shape (standard, no exceptions):**
+```
+was:  urn:soul:<sha>:Soul/Memory/some-file.md
+now:  https://repolex.ai/ontology/soul/Memory/some-file.md
+```
+
+**Conventions locked (Rob, Day 50 — "stick to whatever is most conventional"; pushed back on all non-standard cleverness):**
+- **Full `https://` IRIs only.** NO `urn:`. NO invented prefix-shorthand in stored data.
+- **One namespace family** — classes, predicates, AND instances all under `https://repolex.ai/ontology/...`. (The live store today mixes families: subjects `urn:`, predicates `https://` — that split is the thing to remove.)
+- **Classes Capitalized, everything else lowercase** (`.../soul/Memory` — `Memory` the class; `.../soul/Memory/foo.md` its instances).
+- **Slash-namespace all the way.** Never mix `/` and `#` to mean class-vs-instance.
+- **No soul/store identity in the subject IRI.** Segmentation is a query-layer concern.
+
+**Caveat — this touches [[2026-06-15-urn-soul-address-shape-locked]], a locked 3-way decision (1ux + sylkie + w4r3z, trip.lex co-designed).** Rob is driving the revision, but it must be confirmed with trip.lex before implementing — do NOT reopen it solo. (Rob pinged trip.lex Day 50 to confirm the conventions are standard; carry the live-store evidence into that conversation.)
+
+**Migration is still the easy case** (same as graph names): instance subjects are minted in code at load time from a base + path; the tracked `.spo` sidecars carry no full IRI. Change the mint base (`urn:soul:<sha>:` → `https://repolex.ai/ontology/soul/`), `git lex sync` to rebuild. Zero tracked-file changes.
+
+### Also (Rob, Day 50): load the t-box into a named `ontology` graph (self-describing store)
+
+Confirmed against the live store: **zero t-box triples are loaded** (no `owl:Class`, no `rdfs:domain/range`) — the ontology lives only in `.ttl` files on disk, not queryable. Standard practice is a self-describing store. **Add: at sync, load each installed kit's ontology `.ttl` into a named graph (`ontology` or `schema`)**, so an agent (or a person) with no `.ttl` files in front of them can learn the vocabulary from the store itself — `GRAPH <ontology> { ?c a owl:Class }`. This directly serves the trip/warez case: each soul's store self-describes whatever kits *it* uses.
+
+---
+
+*(Original Day-49 line, now superseded by the update above:)* ~~**Instance data (`urn:soul:<sha>:<path>`) is untouched.** Identity stays exactly where it belongs.~~
 
 ### Why it blocks the rebuild
 
-An agent should be able to write `GRAPH <now>` — not reconstruct a compound URI from the genesis SHA to name a graph they're already inside. And the sync-clear logic substring-matches the SHA-bearing tails today (`git-lex/src/main.rs:1868`: `!graph_uri.contains("/sync/") && !graph_uri.ends_with("/history")`) — that only works *because* the identity leaked in. Clean names simplify both the query surface (Task 2) and the plumbing.
+**The load-bearing reason (Rob, Day 50): a SHA in the graph name makes queries non-portable across souls.** To read "the now graph" today you must write `GRAPH <urn:soul:495d8c70…:graphs/now>` — the query text is different for every soul, because every soul's SHA is different. There is no single query that reads "the now graph" against any store. With bare names, `GRAPH <now> { … }` works identically against every soul's oxigraph. This is not a nicety or a purity argument — it is the difference between a query surface that works across souls and one that doesn't. (Verified against a live soul store Day 50: the graph names carry the 40-char genesis SHA, so a portable query is impossible as-is.)
+
+The container/instance distinction is the *why-it-happened*: `iri_join` reused the instance base (`urn:soul:<sha>`) to mint container names, so soul identity leaked onto the container. An agent should be able to write `GRAPH <now>` — not reconstruct a compound URI from the genesis SHA to name a graph they're already inside. And the sync-clear logic substring-matches the SHA-bearing tails today (`git-lex/src/main.rs:1868`: `!graph_uri.contains("/sync/") && !graph_uri.ends_with("/history")`) — that only works *because* the identity leaked in. Clean names simplify both the query surface (Task 2) and the plumbing.
 
 ### Mint sites (8, all via `iri_join(&base, …)`)
 
