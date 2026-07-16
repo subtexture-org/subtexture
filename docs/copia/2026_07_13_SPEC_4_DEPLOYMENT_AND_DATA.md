@@ -91,8 +91,13 @@ reorg (nothing leaks while files move).
   external img BLOCKED (red check).
 - ✅ **Step 3 done** (owner_id; copia `20557d6`) — migration 003 applied + fresh-db path
   verified; per-owner retention; all queries scoped via `sqlstore.OWNER_LOCAL`.
-- ⬜ Step 4 (route split /api→/ui) — also where SPEC_1's read+stream gating lands.
-- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg).
+- ✅ **Step 4 done** (copia `eaeab9f` route-independent renames + `6f00056`):
+  `/api/*` → `/ui/*` everywhere; `/api` empty (all old routes 404). PLUS Rob's Day-106
+  naming rulings: **owner_id → user_id** (migration 004; the value placeholder is now
+  `temporary_default_userid`, not "local"), **Identity → UserIdActor**,
+  **authorize() → gate_userid_actor()**, OWNER_LOCAL → DEFAULT_USER_ID.
+  ⚠️ SPEC_1's read+stream gating did NOT ride along — still open (see SPEC_1 status).
+- ⬜ Step 5 (deploy config) · ⬜ Step 6 (repo reorg) · ⬜ SPEC_1 close-out (reads + SSE).
 
 ### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 
