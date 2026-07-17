@@ -57,6 +57,13 @@ Started once, derailed by CoPIA. Scope for this pass, written against the POST-r
 
 ---
 
+## FOUND Day-50 night: the reader/writer contract (must resolve before release)
+oxigraph docs (0.5.9, verbatim): "Opening as read-only while having an other process writing the database is undefined behavior." Our read-only holders — viz (opens ONCE at startup and holds a frozen snapshot), the SPARQL endpoint (per-request), Syrinx (per-request) — can all overlap a `git lex sync` write. Documented-UB class. ⚖️ Contract options: (a) readers detect/retry around sync (lockfile handshake); (b) writes go through a server that owns the store; (c) accept + document for localhost-solo, fix for multiagent. Also: viz should reopen per request (or on sync signal) instead of serving a startup snapshot.
+
+Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUPER CONFUSING") — rename candidates `sparql` / `endpoint`; zero users, free change.
+
+`listen` (7879) clarified: standalone SSE relay (POST /notify → SSE /events), squad plumbing, not viz-related; its startup store-check is vestigial.
+
 ## Folded-in open items
 - **`o:` prefix review** (task #39): examine as we walk the system during this respec (Rob: not a standalone decision, review in context).
 - **Machinery-kind capitalization — RESOLVED (Rob): Classes get Capitalized, everywhere, no exceptions** — it matches RDF class convention and makes Class-ness legible in the IRI. Machinery instances sweep to `Commit/`, `Entity/`, `Ann/`… during this respec build.
