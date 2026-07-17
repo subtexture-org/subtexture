@@ -4,6 +4,27 @@
 **Author:** lUX (with Rob)
 **Status:** DRAFT / forward-design — initial shape, not yet specced to build. Gets ahead of
 the calcification: "what we have AND what we might want, so we can get ahead of it" (Rob).
+
+> **Day-107 corrections (Rob, 2026-07-16) — these override the draft below:**
+> 1. **Keying: `momentId` (from the copia ontology), NOT "cid".** CID is dead ("not a
+>    real thing" — a gloss on a plain unique id); Pan's internal `panId` stays behind the
+>    Door. Every "cid" in this draft reads as `momentId`.
+> 2. **Picks probably do NOT belong in XMP / the Pan graph.** The original pattern
+>    (re-stamp XMP per pick) is questioned: it mutates the blob on every opinion, and the
+>    other preference data (A/B votes) never lived in XMP anyway. Leaning: **XMP = the
+>    birth certificate** (moment data, stamped once at render); **Punctum = ALL opinion
+>    data** (picks, steers, notes, A/B) in one store. Where picks land is the FIRST
+>    decision of the real build spec — the "derivable vs deep" table below weakens if
+>    picks leave the graph.
+> 3. **Affect (layer 1) likely SOURCES from weave/ravel** — the dense conversation
+>    record — not from a Punctum-side parser. Punctum at most stores the distilled
+>    per-image association; possibly even that is a query once ravel exists. Deferred.
+> 4. **Texture-links (layer 2): unresolved** — "feels tacked on, but interesting; not
+>    sure how to think about this yet." Parked as an idea, not a plan.
+> 5. **NO per-image rationale (layer 3).** The training set is derived STATISTICALLY
+>    from Punctum preference data; the set is just a set. A rationale, if any, is the
+>    set's DESCRIPTION. `punctum_set`'s per-row `rationale` column is dead; the
+>    "set-as-primary-object with per-image why" framing below is over-specced.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Spec 4 (owner_id, WAL store);
 `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` § "The query interface contract" (prefs OFF
 the graph interface — the designated CoPIA-SQLite slot); the review predicates in copia
