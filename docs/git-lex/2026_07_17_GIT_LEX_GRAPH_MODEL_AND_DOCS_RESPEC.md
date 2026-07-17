@@ -64,6 +64,14 @@ Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUP
 
 `listen` (7879) clarified: standalone SSE relay (POST /notify → SSE /events), squad plumbing, not viz-related; its startup store-check is vestigial.
 
+## Server surface cleanup (Day-50 night, Rob live-triage)
+- `git lex serve` help text is misleading: "Start servers (viz, listen). Delegates to git-lex-serve" reads as if it starts BOTH. FACT: it is a pure passthrough (`git lex serve viz` starts exactly one server). Fix the help text to say so, and list all three subcommands (viz 7878 / listen 7879 / sparql 7880).
+- Naming confusion: `git lex serve` (passthrough) vs `git-lex-serve` (the binary) — document clearly; consider whether the passthrough earns its keep.
+- **No stop command exists** — killing servers is `pkill -f git-lex-serve` today. Same gap Pool hit (pool start/stop spec). ⚖️ add `git lex-serve stop`?
+- `git-lex-serve sparql` (renamed from `query` — Rob: two "query" things was SUPER CONFUSING; shipped a3fde8d).
+- `git lex display` with no viz server running: clean error + exit 1, tells you how to start it (verified). Fine as-is; document.
+- ⚖️ merge viz + sparql into ONE server (pages at /, protocol at /sparql) so the viz consumes the real endpoint and its flattened /api/query dies — pending Rob.
+
 ## Folded-in open items
 - **`o:` prefix review** (task #39): examine as we walk the system during this respec (Rob: not a standalone decision, review in context).
 - **Machinery-kind capitalization — RESOLVED (Rob): Classes get Capitalized, everywhere, no exceptions** — it matches RDF class convention and makes Class-ness legible in the IRI. Machinery instances sweep to `Commit/`, `Entity/`, `Ann/`… during this respec build.
