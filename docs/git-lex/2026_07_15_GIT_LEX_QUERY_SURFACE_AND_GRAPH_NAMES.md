@@ -79,6 +79,19 @@ The container/instance distinction is the *why-it-happened*: `iri_join` reused t
 - **So the migration is: change the code, `git lex sync` to rebuild. Zero tracked-file changes. Fully reversible** (git is source of truth).
 - **It breaks the current Pool** (reads the old graph names in-place). Expected and accepted — Pool is being rebuilt.
 
+### RESOLVED (Day 50 evening, built on branch `w4r3z/task2-sha-out`): graph names are soul-independent ABSOLUTE IRIs
+
+The probe settled it: a literally-bare graph name (`now`) is **impossible** — RDF graph names must be absolute IRIs; oxigraph rejects `now` at the model level (`NoScheme`) and SPARQL won't parse `GRAPH <now>`. The requirement behind "bare" was **query portability**, and the standard shape that delivers it is an absolute IRI **identical across every soul's store**:
+
+```
+GRAPH <https://repolex.ai/graph/now>     ← same query against every soul
+https://repolex.ai/graph/{repo|commits|refs|meta|history|ontology|sync/<sha>|changeset/<sha>|filetree/<sha>|blame/<sha>}
+```
+
+This also dissolves the whole N-Quads loader question below — absolute names round-trip natively, zero loader tricks. Built + fixture-verified: migration is automatic (the sync clear-filter removes legacy `urn:soul:*` graphs; one new-binary sync leaves only clean names), the t-box loads into `GRAPH <https://repolex.ai/graph/ontology>` (sync + live query view), and the genesis SHA lives in `identity.yml` + as a `git:genesisSha` fact on the Self node (`https://repolex.ai/resource/soul`).
+
+*(Historical — the section below predates the probe result and is kept for the reasoning trail:)*
+
 ### The one open mechanism (resolve here, proven, not hand-waved)
 
 The N-Quads loader (`main.rs`, six `load_from_reader(RdfFormat::NQuads, …)` calls: 1884/1895/2160/2614/2623/2632) currently supplies **no base IRI**, and N-Quads is a strict absolute-IRI format — a bare relative graph name is rejected at load (empirically confirmed: *"No scheme found in an absolute IRI"*). `with_base_iri` in oxrdfio 0.2.5 does **not** wire N-Quads/N-Triples (only JsonLd/N3/RdfXml/TriG/Turtle).
