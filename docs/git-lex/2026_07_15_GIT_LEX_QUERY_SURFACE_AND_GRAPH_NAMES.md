@@ -36,8 +36,12 @@ The Day-49 spec said "instance data untouched." **Rob revised this Day 50 after 
 **New instance-subject shape (standard, no exceptions):**
 ```
 was:  urn:soul:<sha>:Soul/Memory/some-file.md
-now:  https://repolex.ai/ontology/soul/Memory/some-file.md
+now:  https://repolex.ai/resource/soul/Memory/some-file.md
 ```
+
+**UPDATE (Rob + trip.lex, Day 50 evening) — two rulings on this shape:**
+1. **Instances live under `/resource/`, NOT `/ontology/`** (trip.lex flag, Rob confirmed: "instance data is typically labeled differently"). The a-box base is `https://repolex.ai/resource/...`; vocabulary (classes + predicates) stays under `https://repolex.ai/ontology/...`. Keep the two bases as SEPARATE constants in code — different lifecycles. Rob's ideal is a *visitable* instance IRI; the standard way to get there is Cool-URIs dereference (a resolver — Syrinx — answers GET on the stable IRI and redirects to where the asset lives), never baking a deployment URL into identity. Pan already ships this base (pan `26a6a0d`: `https://repolex.ai/resource/pan/image/<panId>`).
+2. **The `.md` suffix STAYS — ON HOLD, do not drop it** (trip.lex flagged identifier-≠-filepath; **Rob held it**: "we did that for a reason... I think changing it might break git-lex validation"). Do NOT strip extensions from instance IRIs in Task 2. If the original reason resurfaces (likely the extract/validation path keying on the tracked filename), document it here; revisit only as its own decision with Rob + trip.lex.
 
 **Conventions locked (Rob, Day 50 — "stick to whatever is most conventional"; pushed back on all non-standard cleverness):**
 - **Full `https://` IRIs only.** NO `urn:`. NO invented prefix-shorthand in stored data.
