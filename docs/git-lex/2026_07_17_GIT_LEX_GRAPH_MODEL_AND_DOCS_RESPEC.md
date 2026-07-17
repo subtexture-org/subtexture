@@ -75,7 +75,7 @@ Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUP
 
 ## Folded-in open items
 - **`o:` prefix review** (task #39): examine as we walk the system during this respec (Rob: not a standalone decision, review in context).
-- **Machinery-kind capitalization — RESOLVED (Rob): Classes get Capitalized, everywhere, no exceptions** — it matches RDF class convention and makes Class-ness legible in the IRI. Machinery instances sweep to `Commit/`, `Entity/`, `Ann/`… during this respec build.
+- **Machinery-kind capitalization — RESOLVED (Rob): Classes Capitalized everywhere**, but the sweep covers GIT-DERIVED kinds only (`Commit/`, `Tree/`, `Branch/`, `Tag/`, `Blob/`). **RULED (Rob, Day-50 late): `entity/` and `ann/`/`spo-ann/` do NOT enter the ontology** — they are Lane-2 machinery artifacts (history/sync annotation records + unresolved-reference fallback nodes, never specced). With `build_history_on_sync` defaulting OFF they are not produced for Subtexture souls at all; if Lane 2 gets public docs, its vocabulary is described there, feature-scoped.
 - Second-sync display quirk ("Total sync graphs: 2") — fix in passing.
 
 ## Ordering
