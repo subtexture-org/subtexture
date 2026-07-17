@@ -84,11 +84,11 @@ The container/instance distinction is the *why-it-happened*: `iri_join` reused t
 The probe settled it: a literally-bare graph name (`now`) is **impossible** — RDF graph names must be absolute IRIs; oxigraph rejects `now` at the model level (`NoScheme`) and SPARQL won't parse `GRAPH <now>`. The requirement behind "bare" was **query portability**, and the standard shape that delivers it is an absolute IRI **identical across every soul's store**:
 
 ```
-GRAPH <https://repolex.ai/graph/now>     ← same query against every soul
-https://repolex.ai/graph/{repo|commits|refs|meta|history|ontology|sync/<sha>|changeset/<sha>|filetree/<sha>|blame/<sha>}
+GRAPH <https://repolex.ai/git-lex/now>     ← same query against every soul (Rob Day-50: namespaced to git-lex, NO generic /graph/ segment)
+https://repolex.ai/git-lex/{repo|commits|refs|meta|history|ontology|sync/<sha>|changeset/<sha>|filetree/<sha>|blame/<sha>}
 ```
 
-This also dissolves the whole N-Quads loader question below — absolute names round-trip natively, zero loader tricks. Built + fixture-verified: migration is automatic (the sync clear-filter removes legacy `urn:soul:*` graphs; one new-binary sync leaves only clean names), the t-box loads into `GRAPH <https://repolex.ai/graph/ontology>` (sync + live query view), and the genesis SHA lives in `identity.yml` + as a `git:genesisSha` fact on the Self node (`https://repolex.ai/resource/soul`).
+This also dissolves the whole N-Quads loader question below — absolute names round-trip natively, zero loader tricks. Built + fixture-verified: migration is automatic (the sync clear-filter removes legacy `urn:soul:*` graphs; one new-binary sync leaves only clean names), the t-box loads into `GRAPH <https://repolex.ai/git-lex/ontology>` (sync + live query view), and the genesis SHA lives in `identity.yml` + as a `git:genesisSha` fact on the Self node (`https://repolex.ai/resource/soul`).
 
 *(Historical — the section below predates the probe result and is kept for the reasoning trail:)*
 
