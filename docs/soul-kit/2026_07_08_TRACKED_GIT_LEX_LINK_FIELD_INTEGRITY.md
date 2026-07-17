@@ -7,6 +7,19 @@
 **Fix owners:** W4R3Z (git-lex extractor/validator) + tr1p-l3x (SHACL generator, ontology)
 **NOT a soul-repo-local fix.** Data-side cleanup is lUX's lane; the durable fix is git-lex.
 
+> **Cross-link (2026-07-16, IRI-scheme review):** during Rob+w4r3z's IRI
+> standardization, dropping `.md` from instance IRIs was proposed and put ON HOLD
+> because "it might break git-lex validation, reason unclear." **The reason is
+> THIS bug's mechanism:** the resolver joins by FILENAME STEM
+> (`pool/src/chevron.rs` builds a subject URN from the target's on-disk filename
+> and exact-matches it). So the `.md`/path in an instance IRI is load-bearing —
+> identity is welded to the file that holds it. Dropping `.md` requires the
+> resolver to strip it consistently on BOTH mint and join sides, or joins
+> silently return nothing (this exact silent-pass class). So `.md`-drop is a
+> RESOLVER change, not an IRI-string change — revisit only end-to-end, with the
+> referential-integrity guard (this doc) in place first so a broken join fails
+> loud instead of silently. Recording so the "lost reason" stays found.
+
 ## The guard is TWO mechanisms, not one (round-2 refinement, 2026-07-12)
 
 > **Verified in `git-lex/src/shacl.rs:289-291`:** the derivation emits only STATIC
