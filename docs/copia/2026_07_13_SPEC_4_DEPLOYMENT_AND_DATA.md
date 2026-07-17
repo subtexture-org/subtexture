@@ -105,7 +105,14 @@ reorg (nothing leaks while files move).
   machine config (optional keys, laptop defaults; existing configs unchanged). Verified:
   laptop default identical, half-a-TLS-pair boot-refuses (red), self-signed pair serves
   https with the gate intact, config reverted clean.
-- ⬜ Step 6 (repo reorg) — the last open step.
+- ✅ **Step 6 done** (Day 107; copia `6f66a92`) — `server/` vs `lib/` vs `web/` (was
+  `ui/`), imports rewritten repo-wide, entry points re-pointed, and the ast-walking
+  import guard (`tests/test_import_guard.py`) verified red-then-green. Crown receipt:
+  `coquette --dry-run` fired with the copia server process KILLED — seam-map acceptance
+  test #1, the standalone tier is real.
+- **ALL SIX STEPS COMPLETE (Day 107).** Remaining beyond this spec: the web-day holes by
+  design (session lookup in the gate, user store, TLS provisioning) — plugged, exercised
+  at N=1, filled later without re-threading.
 
 ### Step-1 blast radius, ULTRACODE-VERIFIED (Day 105) — 8 mutating routes through `authorize()`
 

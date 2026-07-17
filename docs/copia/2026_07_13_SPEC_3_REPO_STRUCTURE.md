@@ -2,7 +2,11 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC
+**Status:** ✅ **BUILT** (Day 107; copia `6f66a92`). `server/`+`lib/`+`web/` landed as
+specced (62 renames); the import guard is `tests/test_import_guard.py` (ast-walk, verified
+red-then-green); `coquette --dry-run` fired with the server killed — acceptance test #1's
+receipt. One naming note: the static home is repo-root `web/` (was repo-root `ui/`), not
+inside `src/copia/` — it's data the server serves, not package code.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; seam-map acceptance test #1;
 `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` (Door → "Door-thing": separate opt-in
 install, identical query interface).
