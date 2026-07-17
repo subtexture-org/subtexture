@@ -47,6 +47,9 @@ Today `git lex query` (fresh in-memory build) and the persistent store (endpoint
 
 ---
 
+## Agent-ergonomics principle (Rob, Day-50 — governs all help text + docs)
+git-lex's agent-facing surface REMOVES decisions from agents: `save` exists so agents don't deliberate commits; sync is deliberately un-advertised (an agent told about it will ritual-run it); SHACL exists so agents can't bend rules per-doc. Rule for every doc/help sentence: never suggest an optional step, never present a choice the system can make — ask "what will an agent loop DO with this line?"
+
 ## The documentation pass (Rob: "this is probably the best time")
 
 Started once, derailed by CoPIA. Scope for this pass, written against the POST-respec model:
