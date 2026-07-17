@@ -6,20 +6,29 @@
 `f7f0285`). The cut is real: every data/control route lives under `/ui/*`, **`/api/*` is
 empty/reserved** (all old paths 404), and both the writes AND the reads pass the gate.
 
-**Divergences from this spec's letter (deliberate, recorded so the audit stays honest):**
-1. **Pages + blobs stayed at root** — `/`, `/gallery`, `/canvas` … and `/outputs/*` did
-   not take a `/ui/` prefix. They are gated all the same (pages in `_send_file`, blobs by
-   the do_GET hoist), so the audience story holds; only the prefix differs from the table.
-2. **`/ui/controls/<id>`** (plural) is the implemented control path, not `/ui/control/<id>`.
-   The URL-id-IS-the-control-id rule holds.
-3. **The generic `/ui/view/<id>` registry route is NOT built** — reads are bespoke
-   endpoints (gallery, echo, receipt, …). The view-registry half of the two-registry
-   pattern remains future work.
-4. **`/connect` exists at root, UNGATED, on purpose** — the TEMPORARY dev front door
-   (Day 107, Rob's call): prints the per-boot token, loopback-only by construction
-   (404s on any non-loopback bind), removed for live deployment. It is the ONE
-   deliberate exception to "everything passes the gate" and it is marked as such in
-   code and on the page itself.
+**Divergences RESOLVED to the letter (Day 107, copia `81d9bda` — Rob: drift is not a
+decision):**
+1. ✅ **Everything under `/ui/*` now** — pages (`/ui/`, `/ui/gallery`, `/ui/similar`,
+   `/ui/joystick`, `/ui/canvas`, `/ui/cora`, `/ui/weave`), static assets (prefix-stripped
+   into `web/`), and blobs at `/ui/outputs/*`. Root `/` 302s into `/ui/` (query preserved);
+   anything else at root 404s.
+2. ✅ **Singular per the letter:** `/ui/control`, `/ui/control/<id>`, `/ui/control/stream`.
+3. ✅ **The VIEW registry is BUILT:** `GET /ui/view/<id>` through the `VIEWS` dict — twelve
+   declared views (receipt, reviews, vocab, gallery, gallery-page-of, souls, mode, echo,
+   origin-values, checkpoints, cid-for-file, pairsee). Adding a read is a declaration.
+
+**Recorded exceptions (deliberate, in-code-documented):**
+- **`/connect`** at root, UNGATED — the TEMPORARY dev front door (Day 107, Rob's call):
+  prints the per-boot token, loopback-only by construction (404s on any non-loopback
+  bind), removed for live deployment.
+- **POST-shaped reads** (`/ui/similar`, `/ui/joystick*`) — body-carrying queries, mutate
+  nothing; candidates for views-with-params later.
+- **Grandfathered non-control writes** (`/ui/mode`, `/ui/keeper`, `/ui/review`,
+  `/ui/checkpoint`, `/ui/soul`, `/ui/coview-enabled`, `/ui/panel/note`) — individually
+  gated, actor from the gate. New writes should be controls.
+
+**The developer-facing law:** `copia/docs/2026_07_16_DEVELOPMENT_GUIDE_ROUTES_AND_CONTROLS.md`
+(read-first for any new route/control/view — where things go and why).
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Spec 1 (`authorize()`); seam-map
 acceptance test #1 (renders run with the CoPIA UI dead).
 
