@@ -1,0 +1,72 @@
+# git-lex — Graph Model Respec + Documentation Pass
+
+**Date:** 2026-07-17 (Day-50 night session)
+**Author:** Rob (design) + W4R3Z (spec, code owner)
+**Status:** DRAFT — decision sheet for Rob where marked ⚖️. Builds on the Task-2 branch (`w4r3z/task2-sha-out`); ships in the same cutover so souls migrate ONCE.
+**Trigger:** the union-default-graph dig (Day-50 night). Root finding: the graph model accreted during the hackathon era and was never re-examined; the union switch was a patch over an empty default graph that turned poisonous as more graphs arrived. Rob: "ALMOST fully baked, not quite" — this respec + docs is the path to releasing git-lex publicly.
+
+---
+
+## The three product lanes (Rob's framing, Day-50 night)
+
+git-lex is not one feature. It is three, and the confusion came from them sharing one undocumented graph model:
+
+### Lane 1 — git-to-RDF passthrough ("git features, results as RDF")
+The ORIGINAL git-lex: walk a git repo, emit its structure as RDF — commits, file trees, blame, changesets. Where the project started. Not what Subtexture needs day-to-day, but a legitimate standalone capability someone will want ("RDF output from git").
+- **Ruling (Rob):** lives on as a documented feature. Does not die.
+- **Ruling (Rob):** it is currently misnamed — `git lex query`'s live-view generation is this lane wearing the most generic possible name. It should be its own named thing.
+- ⚖️ **Name for the passthrough subcommand** (a stored-surface name → Rob picks): candidates `git lex git-rdf`, `git lex git-query`, `git lex mirror`. (No recommendation baked; naming is Rob's.)
+- **First deliverable: documentation** — what it produces (each graph kind + vocabulary), how to invoke it, example output. "This is base git-lex functionality; should not need re-discovering."
+
+### Lane 2 — the context graph (history/sync machinery)
+The hackathon showpiece: track every semantic change from the start of a repo (RDF 1.2 annotated triples), watch a knowledge graph evolve through time (the viz). Real wow factor; expensive; not needed for Subtexture souls.
+- **Ruling (Rob):** becomes a **config-gated feature, OFF by default**. Safe to gate because it is entirely derived from git history — can be rebuilt any time (slow on big repos, acceptable).
+- Covers: `history`, `meta` (its marker), `sync/<sha>`, and the per-SHA `changeset/` family. (Exact set to confirm during build.)
+- With the default OFF, the per-SHA graph-growth problem disappears for Subtexture souls. For enabled repos, v1 policy = keep everything (documented); retention is future work.
+- ⚖️ **Config key name + home** (repo.yml vs .lex/): Rob picks. Candidate shapes: `context_graph: true`, `features: [context-graph]`.
+- **VERIFY BEFORE BUILDING (Rob's caution):** whether history-graph creation depends on the `now` graph existing (and on its NAME). Initial code read says the history walker re-emits from `.spo` sidecars via the shared emitter and does NOT read `now` — but this must be proven with a test before any change to `now` semantics.
+- Also verify: is the viz still operational, and what graph names does it hardcode (cutover reader list).
+
+### Lane 3 — the Subtexture default graph (the one we actually use daily)
+A **purpose-built DEFAULT graph: everything about the repo, at current.** This is what `now` was supposed to be, and what ad-hoc agent queries should hit with zero graph knowledge. Standard SPARQL semantics — a bare `?s ?p ?o` reads exactly this.
+- **Union switch: DELETED** from both query paths (CLI + endpoint). It was a patch over the empty default graph; with a real default graph it has no job. (Root-caused Day-50 night: for CLI queries the union merged ~1,500 knowledge rows with ~10,000 rows of commit/filetree/blame/changeset plumbing — the "finding the right graph" pain agents kept hitting.)
+- **Contents (draft — extends what `now` holds today):**
+  - everything `now` emits today: kit-typed frontmatter facts (typed literals per kit ontology), wikilinks (`lex:linksTo`), `rdf:type` (kit classes + `lex:Document`), `fm:path`, `git:blobHash`
+  - **NEW per-file git facts (Rob: the missing "file markers"):** creation date (first-commit date of the path), last-modified date (last-commit date), and ⚖️ possibly committer/author. Derived from git log at sync; cache by blobHash/path so unchanged files don't re-walk.
+  - the repo/Self node (typed `git:Repo`, `git:genesisSha`, repo.yml fields) — so "who am I" needs no graph name either. ⚖️ confirm: fold `repo` graph into default, or keep separate?
+- ⚖️ **Relationship to `now`:** replace it, or coexist (default graph = the new current-state view; `now` kept only if Lane-2 verification shows a dependency)? Blocked on the Lane-2 verification above.
+- `ontology` graph stays named (deliberate scoping: `GRAPH <…/git-lex/ontology> { ?c a owl:Class }`), as shipped Day-50.
+- `commits`, `refs`, `filetree/`, `blame/` remain Lane-1 named graphs (generated when Lane 1 is invoked / config-gated at sync — exact wiring in build).
+
+### One contract across both query doors
+Today `git lex query` (fresh in-memory build) and the persistent store (endpoint/Pool/viz) can answer the same question differently — proved Day-50 night (CLI view had no sync/history; store did). **The contract after this respec: both doors serve the same graph model; the CLI's only privilege is working-tree freshness for the default graph.** How the CLI achieves that (read persistent store + overlay, or regenerate-to-same-shape) is an implementation choice inside the contract.
+
+---
+
+## The documentation pass (Rob: "this is probably the best time")
+
+Started once, derailed by CoPIA. Scope for this pass, written against the POST-respec model:
+1. **README refresh** — what git-lex is (the three lanes), install, 5-minute path.
+2. **The graph model** — one page: every graph, its contents, its lifecycle, which lane owns it, worked example queries. (The page this whole night was missing.)
+3. **Lane 1 doc** — the git-to-RDF passthrough: invocation, vocabularies (git:/lex:/fm: namespaces), output formats.
+4. **Lane 2 doc** — the context graph: what it is, the config switch, rebuild cost, the RDF 1.2 annotation model, viz.
+5. **Query surface doc** — `git lex query`, the SPARQL endpoint (`git-lex-serve query`), Swagger pointer, prefix injection, worked examples against the default graph.
+6. **Kits doc** — pointer set; kits are documented in their own repos.
+
+Docs live in `git-lex/docs/` (naming per CLAUDE.md convention: `YYYY_MM_DD_ALL_CAPS.md` for design docs; user docs may warrant plain names — ⚖️ Rob's call).
+
+---
+
+## Folded-in open items
+- **`o:` prefix review** (task #39): SHA-carrying `/ont/<sha8>/` vocab root, verified unused by stored predicates. Review during this respec; kill or stabilize — ⚖️ Rob.
+- **Machinery-kind capitalization residual**: `soul/commit/<sha>`, `soul/entity/…`, `soul/ann/…` are lowercase kinds; under the `<Class>` rule they'd be `Commit/` etc. — ⚖️ Rob (recorded as open in the naming law doc).
+- Second-sync display quirk ("Total sync graphs: 2") — fix in passing.
+
+## Ordering
+1. Verifications (history↔now dependency; viz operability) — evidence before decisions.
+2. Rob rules on the ⚖️ items.
+3. Build on the Task-2 branch; fixture-verified like everything else this session.
+4. Documentation pass against the built reality.
+5. One cutover (existing task #38 checklist), then release prep.
+
+*Spec owner: w4r3z. Nothing here installs before Rob calls cutover.*
