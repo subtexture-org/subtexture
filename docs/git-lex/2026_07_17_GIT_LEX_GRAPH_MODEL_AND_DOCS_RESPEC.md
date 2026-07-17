@@ -79,7 +79,7 @@ Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUP
 
 ## Folded-in open items
 - **`o:` prefix review** (task #39): examine as we walk the system during this respec (Rob: not a standalone decision, review in context).
-- **Machinery-kind capitalization — RESOLVED (Rob): Classes Capitalized everywhere**, but the sweep covers GIT-DERIVED kinds only (`Commit/`, `Tree/`, `Branch/`, `Tag/`, `Blob/`). **RULED (Rob, Day-50 late): `entity/` and `ann/`/`spo-ann/` do NOT enter the ontology** — they are Lane-2 machinery artifacts (history/sync annotation records + unresolved-reference fallback nodes, never specced). With `build_history_on_sync` defaulting OFF they are not produced for Subtexture souls at all; if Lane 2 gets public docs, its vocabulary is described there, feature-scoped.
+- **Machinery-kind capitalization — RESOLVED (Rob): Classes Capitalized everywhere**, but the sweep covers GIT-DERIVED kinds only (`Commit/`, `Tree/`, `Branch/`, `Tag/`, `Blob/`). **RULED (Rob, Day-50 late): `entity/` and `ann/`/`spo-ann/` do NOT enter the core ontology as-is** — history-feature artifacts that were never designed. BUT off-by-default is NOT the fix (the artifacts return the moment anyone enables history). **The real item: finishing the history feature INCLUDES properly designing its record format** — typed, vocabulary-backed (feature-scoped ontology), documented. That design work stays on the list as part of the history feature's completion.
 - Second-sync display quirk ("Total sync graphs: 2") — fix in passing.
 
 ## Ordering
