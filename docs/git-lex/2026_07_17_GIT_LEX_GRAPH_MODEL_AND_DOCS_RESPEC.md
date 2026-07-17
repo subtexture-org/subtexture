@@ -55,6 +55,7 @@ Today `git lex query` (fresh in-memory build) and the persistent store (endpoint
 - Each NamedGraph instance carries `sd:name` = the IRI of the graph it names. TWO RESOURCES: the description object (`.../lex/NamedGraph/now`) vs the graph itself — never collapse them (ttl comment).
 - **Ontology graph renamed `repo-ontology`** (was `ontology` — too confusable). **SINGLE merged graph, full stop** — all installed kit TTLs load into it. trip's "index hybrid" (NamedGraph objects as a resolution layer for cross-repo scripting) was presented and **DECLINED (Rob): no complicated index scheme; add complexity only if plain proves insufficient.** NamedGraph instances exist as queryable objects, nothing built on top.
 - Type-facts (`?g a lex:NamedGraph`) live in the default graph.
+- NOTE for the lex.ttl writer (trip): `lex` is now BOTH a t-box vocab prefix (https://repolex.ai/ontology/git-lex/lex/) AND an a-box application slug (https://repolex.ai/lex/) — two different namespaces sharing a short name, correct and intended; one-line ttl comment so nobody unifies them.
 
 **Proposed consequence, ⚖️ Rob confirm:** lex-minted machinery instances move under the lex slug with Capitalized classes — `https://repolex.ai/lex/Commit/<sha>`, `.../lex/Tree/...`, `.../lex/Branch/...` (currently under `.../soul/commit/...`). Folds into the Capitalization sweep.
 
