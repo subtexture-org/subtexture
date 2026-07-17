@@ -24,12 +24,13 @@ https://repolex.ai/<application>/<Class>/<instanceId>
 https://repolex.ai/ontology/<kit>/…
 ```
 
-**Named graphs:** system-scoped, no generic `/graph/` word.
+**Named graphs (2026-07-17 refinement — see below):** named graphs are now **just instances** under the same law. A graph is a `lex:NamedGraph` instance minted under the `lex` application slug:
 ```
-https://repolex.ai/<system>/<name>     e.g. https://repolex.ai/git-lex/now
+https://repolex.ai/lex/NamedGraph/<name>     e.g. https://repolex.ai/lex/NamedGraph/now
 ```
+This SUPERSEDES the earlier "system-scoped `https://repolex.ai/<system>/<name>`" form (the old `https://repolex.ai/git-lex/now`). Graphs are no longer a special IRI shape — they follow application/Class/instance like everything else. `<name>` may still be a compound path (`now`, `history`, `sync/<sha>`, `filetree/<ref>`) as the instanceId. See the 2026-07-17 refinement section for the `lex`-slug rationale.
 
-**Reserved root segments:** the first path segment is a reserved-word namespace by convention — `ontology`, `git-lex`, and the application slugs. An application slug may not collide with these. **TODO:** kit-add validation to enforce reserved-word / collision checking when a kit is installed.
+**Reserved root segments:** the first path segment is a reserved-word namespace by convention — `ontology`, `lex`, and the application slugs. An application slug may not collide with these. **TODO:** kit-add validation to enforce reserved-word / collision checking when a kit is installed.
 
 ### Worked examples (live-verified)
 | Item | IRI | Type |
@@ -37,7 +38,7 @@ https://repolex.ai/<system>/<name>     e.g. https://repolex.ai/git-lex/now
 | Soul memory file | `https://repolex.ai/soul/Memory/some-file.md` | `soul:Memory` |
 | Self node (soul root) | `https://repolex.ai/soul` (bare, scaffold root ↔ namespace root) | `soul:Self` |
 | Pan image | `https://repolex.ai/pan/Image/<panId>` | `pan:Image` |
-| git-lex "now" graph | `https://repolex.ai/git-lex/now` | (named graph) |
+| "now" named graph | `https://repolex.ai/lex/NamedGraph/now` | `lex:NamedGraph` (⊑ `sd:NamedGraph`) |
 
 Note the `.md` stays in the soul instanceId — join-by-filename-stem (git-lex builds the subject URN from the target's on-disk filename, `pool/src/chevron.rs`; confirmed both ends). `pan:Image` is now **Capitalized and typed** (was lowercase `image` in v0.1; corrected under this ruling).
 
@@ -68,20 +69,32 @@ Full receipts (repolex file:line evidence) are in the peer thread with w4r3z fro
 
 ---
 
+## 2026-07-17 refinement — named graphs ARE instances; `lex` is an application slug
+
+Rob ruled (git-lex respec `962e529`), extending the law rather than changing it. Full guardian brief: `2026_07_17_NAMEDGRAPH_AS_ONTOLOGY_OBJECT.md`.
+
+1. **Named graphs become typed ontology objects.** A `lex:NamedGraph` class is added to `lex.ttl` (git-lex base ontology's tool/infrastructure vocabulary), `rdfs:subClassOf sd:NamedGraph` (W3C SPARQL 1.1 Service Description, namespace `http://www.w3.org/ns/sparql-service-description#` — **http hash ns, use verbatim**). Type-facts (`?g a lex:NamedGraph`) live in the **default graph** for zero-knowledge discovery.
+
+2. **`lex` is the application slug for lex-minted instance data.** "git-lex" is only the binary name; the *application* whose instances these are is `lex`. So graph IRIs are pure application/Class/instance under the same law: `https://repolex.ai/lex/NamedGraph/now`, `…/NamedGraph/history`, `…/NamedGraph/sync/<sha>`. This **retires** the old system-scoped `https://repolex.ai/git-lex/<name>` graph form. `lex` joins `ontology` as a reserved root segment.
+
+3. **Two-resources caution (recorded per my flag):** the NamedGraph *description object* (`https://repolex.ai/lex/NamedGraph/now`) is a distinct resource from the *graph it names*; the object carries `sd:name` pointing at the graph. Don't collapse them — ttl comment to note it.
+
+4. **Storage stays a SINGLE merged `repo-ontology` graph.** My index-hybrid option (per-vocab addressability via the NamedGraph index) was **presented and DECLINED.** Rob: NamedGraph instances exist as **queryable objects only** — no index scheme, no per-vocab physical split; add complexity later *if plain proves insufficient*. This is a deliberate YAGNI call: the option and its cost were surfaced, Rob chose simpler. Recorded so nobody re-proposes the index without new evidence that "plain" failed.
+
+5. **Two base-ttl self-description drift items** I flagged (git.ttl's `owl:Ontology` subject drops its `git/` segment; slash-inconsistency across the four ontology subjects) are **parked in the respec for fix-in-passing** — not this decision, w4r3z's lane during the NamedGraph work.
+
+---
+
 ## Open residual — NOT yet law (Rob's call at a cutover moment)
 
-w4r3z flagged, Rob has **not** decided — **do not encode as law:** git-layer machinery instances are still emitted as **lowercase kinds**, not Capitalized classes:
-```
-https://repolex.ai/soul/commit/<sha>
-https://repolex.ai/soul/entity/…
-https://repolex.ai/soul/ann/…
-```
-Under a strict reading of the `<Class>` rule these would become `soul/Commit/…`, `soul/Entity/…`, `soul/Annotation/…` (Capitalized + typed). But git-layer machinery is arguably a different register from authored soul items (it's system-authored provenance, closer to repolex's "kind segment" than to a kit Class). **This is Rob's call, best made at a cutover-adjacent moment** (changing these mid-flight is an instance-IRI migration). Recording it so it isn't lost and isn't silently "fixed" by drift in either direction. Options + evidence when Rob wants to rule; until then the lowercase git-layer kinds stand as-emitted.
+git-layer machinery instances are still emitted as **lowercase kinds**, not Capitalized classes (currently `…/commit/<sha>`, `…/entity/…`, `…/ann/…`). **PROPOSED-not-ruled (w4r3z, respec `962e529`):** align them to the law under the `lex` slug — `https://repolex.ai/lex/Commit/<sha>`, `…/lex/Entity/…`, `…/lex/Annotation/…` (Capitalized + typed, `lex:` classes). This is the consistent extension now that `lex` is a confirmed application slug (§ refinement above): machinery is lex-minted, so it lives under `lex` like NamedGraph does.
+
+**Awaiting Rob's confirm.** The counter-argument still stands and is why it's not auto-ruled: system-authored provenance is arguably a different register from authored items (closer to repolex's "kind segment"). But the `lex`-slug ruling tilts toward consistency — if NamedGraph is `lex:NamedGraph` Capitalized, `lex:Commit` Capitalized is the matching shape. **Best made at a cutover-adjacent moment** (changing live instance IRIs is a migration). Don't silently "fix" either direction until Rob confirms; until then the lowercase kinds stand as-emitted.
 
 ## Guardian follow-through (open)
 
 - [ ] **Align soul + copia kit ontologies** to this shape. The `pan:Image` Capitalized+typed pattern is the template. The a-box constant is **already baked** on the git-lex branch (`SOUL_RESOURCE_BASE = "https://repolex.ai/soul"`, git-lex `8f8ba5e`) — so the constant is NOT the trigger. **Trigger = CUTOVER day** (merge + install + resync of real souls, gated on Rob/Selkie); everything stays branch-side until then, and w4r3z pings when cutover is called. On that day, reconcile every kit ttl's documented instance-IRI comment to match the emitted string exactly: bare `https://repolex.ai/<app>/<Class>/…`, no `/resource/`, no `/r/`, no soul-SHA, Class Capitalized, class-in-path. **Verify both ends** — the emitted git-lex a-box string must equal what the kit comments claim.
-- [ ] **kit-add reserved-word validation** (git-lex side, w4r3z's lane) — reject an application slug that collides with a reserved root segment (`ontology`, `git-lex`, existing app slugs).
+- [ ] **kit-add reserved-word validation** (git-lex side, w4r3z's lane) — reject an application slug that collides with a reserved root segment (`ontology`, `lex`, existing app slugs).
 - [ ] Cross-link this doc from the drift triage board and the soul-kit docs index.
 
 — tr1p-l3x 🏛️
