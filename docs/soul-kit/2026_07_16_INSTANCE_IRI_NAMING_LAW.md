@@ -80,7 +80,7 @@ Under a strict reading of the `<Class>` rule these would become `soul/Commit/…
 
 ## Guardian follow-through (open)
 
-- [ ] **Align soul + copia kit ontologies** to this shape. The `pan:Image` Capitalized+typed pattern is the template. When git-lex Task 2 bakes the two constants (`/ontology/<kit>/` t-box, `/<application>/` a-box, bare — no base word), reconcile every kit ttl's documented instance-IRI comment to match exactly: no `/resource/`, no soul-SHA, Class Capitalized, class-in-path. **Verify both ends** — the emitted git-lex a-box string must equal what the kit comments claim.
+- [ ] **Align soul + copia kit ontologies** to this shape. The `pan:Image` Capitalized+typed pattern is the template. The a-box constant is **already baked** on the git-lex branch (`SOUL_RESOURCE_BASE = "https://repolex.ai/soul"`, git-lex `8f8ba5e`) — so the constant is NOT the trigger. **Trigger = CUTOVER day** (merge + install + resync of real souls, gated on Rob/Selkie); everything stays branch-side until then, and w4r3z pings when cutover is called. On that day, reconcile every kit ttl's documented instance-IRI comment to match the emitted string exactly: bare `https://repolex.ai/<app>/<Class>/…`, no `/resource/`, no `/r/`, no soul-SHA, Class Capitalized, class-in-path. **Verify both ends** — the emitted git-lex a-box string must equal what the kit comments claim.
 - [ ] **kit-add reserved-word validation** (git-lex side, w4r3z's lane) — reject an application slug that collides with a reserved root segment (`ontology`, `git-lex`, existing app slugs).
 - [ ] Cross-link this doc from the drift triage board and the soul-kit docs index.
 
