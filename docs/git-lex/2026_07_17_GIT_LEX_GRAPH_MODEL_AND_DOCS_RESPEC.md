@@ -57,7 +57,7 @@ Today `git lex query` (fresh in-memory build) and the persistent store (endpoint
 - Type-facts (`?g a lex:NamedGraph`) live in the default graph.
 - NOTE for the lex.ttl writer (trip): `lex` is now BOTH a t-box vocab prefix (https://repolex.ai/ontology/git-lex/lex/) AND an a-box application slug (https://repolex.ai/lex/) — two different namespaces sharing a short name, correct and intended; one-line ttl comment so nobody unifies them.
 
-**Proposed consequence, ⚖️ Rob confirm:** lex-minted machinery instances move under the lex slug with Capitalized classes — `https://repolex.ai/lex/Commit/<sha>`, `.../lex/Tree/...`, `.../lex/Branch/...` (currently under `.../soul/commit/...`). Folds into the Capitalization sweep.
+**RULED (Rob): the git machinery is the `git` application, using the existing git ontology (git-lex-kit-base ontology/git/git.ttl).** Its instances follow the universal pattern under the `git` slug with the git.ttl classes: `https://repolex.ai/git/Commit/<sha>`, `.../git/Blob/<hash>`, `.../git/Branch/<name>`, `.../git/Tree/<sha>/<path>` (replacing the current `.../soul/commit/...` lowercase forms). `git` joins the reserved root segments. Folds into the Capitalization sweep. (entity/ann stay separate — history-feature design debt, ruled earlier.)
 
 **Parked drift (trip receipts, fix in passing):** git.ttl's owl:Ontology subject drops its own `git/` segment; trailing-slash inconsistency across the 4 base ttl ontology subjects.
 
