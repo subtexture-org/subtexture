@@ -7,7 +7,11 @@
 
 ---
 
-## The three product lanes (Rob's framing, Day-50 night)
+## FRAMING (Rob, Day-50 late — supersedes any "Subtexture doesn't need it" reasoning below)
+
+**git-lex is a GENERAL base utility, usable on any repo. It is not a Subtexture tool.** Subtexture is one consumer. Therefore: every feature must WORK and be WELL-MADE regardless of whether Subtexture uses it day-to-day. "We don't need query" ≠ query may be undocumented. "We don't need history immediately" ≠ history may stay slop. Config defaults (like history off) are performance/UX defaults, never quality waivers. We have a responsibility to make good code here.
+
+## The three product lanes
 
 git-lex is not one feature. It is three, and the confusion came from them sharing one undocumented graph model:
 
@@ -27,7 +31,7 @@ The hackathon showpiece: track every semantic change from the start of a repo (R
 - **VERIFY BEFORE BUILDING (Rob's caution):** whether history-graph creation depends on the `now` graph existing (and on its NAME). Initial code read says the history walker re-emits from `.spo` sidecars via the shared emitter and does NOT read `now` — but this must be proven with a test before any change to `now` semantics.
 - VERIFIED Day-50 night: viz IS operational (starts via MCP or `git lex-serve viz --port 7878`; serves from `.lex/www/` on disk — assets NOT embedded, that debate settled April: binary = server only, kit installs/updates the pages). No hardcoded graph names (queries use `GRAPH ?g`). BUT it is UNFINISHED (Rob, live inspection): node connections/edges don't render, only one class shows. **RULED (Rob): finishing the viz is a git-lex feature we keep — it's great, finish it.** Own workstream after the graph-model build; its union usage stays private to its endpoints.
 
-### Lane 3 — the Subtexture default graph (the one we actually use daily)
+### Lane 3 — the default graph (current state of any repo)
 A **purpose-built DEFAULT graph: everything about the repo, at current.** This is what `now` was supposed to be, and what ad-hoc agent queries should hit with zero graph knowledge. Standard SPARQL semantics — a bare `?s ?p ?o` reads exactly this.
 - **Union switch: DELETED** from both query paths (CLI + endpoint). It was a patch over the empty default graph; with a real default graph it has no job. (Root-caused Day-50 night: for CLI queries the union merged ~1,500 knowledge rows with ~10,000 rows of commit/filetree/blame/changeset plumbing — the "finding the right graph" pain agents kept hitting.)
 - **Contents (draft — extends what `now` holds today):**
