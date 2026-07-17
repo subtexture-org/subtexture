@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC
+**Status:** ✅ **COMPLETE** (Day 105–107) — all six implementation steps landed; see PROGRESS below. Web-day holes (session lookup, user store, TLS provisioning) stay open by design.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Specs 1–3; seam-map acceptance tests
 #1 and #6; `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` (Door-thing).
 

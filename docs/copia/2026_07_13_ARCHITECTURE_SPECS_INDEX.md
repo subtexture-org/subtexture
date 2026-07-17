@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC — the CoPIA client/server/security foundation, pre-implementation
+**Status:** ✅ BUILT (Day 105–107) — SPEC_1/2/3/4 landed and verified (SPEC_2 with recorded letter-divergences); SPEC_5 (Punctum data) remains DRAFT/forward-design
 **Related:** builds on `../2026_07_13_SUBTEXTURE_SEAM_MAP.md` (boundary-identity principle;
 acceptance tests #1, #6) and `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` (prefs off the
 graph interface → Punctum's designated SQLite slot; Door → "Door-thing"). First

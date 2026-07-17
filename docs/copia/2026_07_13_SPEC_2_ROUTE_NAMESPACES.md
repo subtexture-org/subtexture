@@ -2,7 +2,24 @@
 
 **Date:** 2026-07-13
 **Author:** lUX (with Rob)
-**Status:** SPEC/RFC
+**Status:** ✅ **BUILT** (Day 106 step 4, copia `eaeab9f`+`6f00056`; reads gated Day 107,
+`f7f0285`). The cut is real: every data/control route lives under `/ui/*`, **`/api/*` is
+empty/reserved** (all old paths 404), and both the writes AND the reads pass the gate.
+
+**Divergences from this spec's letter (deliberate, recorded so the audit stays honest):**
+1. **Pages + blobs stayed at root** — `/`, `/gallery`, `/canvas` … and `/outputs/*` did
+   not take a `/ui/` prefix. They are gated all the same (pages in `_send_file`, blobs by
+   the do_GET hoist), so the audience story holds; only the prefix differs from the table.
+2. **`/ui/controls/<id>`** (plural) is the implemented control path, not `/ui/control/<id>`.
+   The URL-id-IS-the-control-id rule holds.
+3. **The generic `/ui/view/<id>` registry route is NOT built** — reads are bespoke
+   endpoints (gallery, echo, receipt, …). The view-registry half of the two-registry
+   pattern remains future work.
+4. **`/connect` exists at root, UNGATED, on purpose** — the TEMPORARY dev front door
+   (Day 107, Rob's call): prints the per-boot token, loopback-only by construction
+   (404s on any non-loopback bind), removed for live deployment. It is the ONE
+   deliberate exception to "everything passes the gate" and it is marked as such in
+   code and on the page itself.
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Spec 1 (`authorize()`); seam-map
 acceptance test #1 (renders run with the CoPIA UI dead).
 
