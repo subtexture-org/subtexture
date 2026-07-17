@@ -69,6 +69,7 @@ Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUP
 - Naming confusion: `git lex serve` (passthrough) vs `git-lex-serve` (the binary) — document clearly; consider whether the passthrough earns its keep.
 - **No stop command exists** — killing servers is `pkill -f git-lex-serve` today. Same gap Pool hit (pool start/stop spec). ⚖️ add `git lex-serve stop`?
 - `git-lex-serve sparql` (renamed from `query` — Rob: two "query" things was SUPER CONFUSING; shipped a3fde8d).
+- `git lex raw` help text unclear (Rob triage): it is the RAW TRANSCRIPT MIRROR (harness session .jsonl -> Raw/ in the soul repo; live on every save, `raw backfill` = one-shot rescue). Rewrite help text + document.
 - `git lex display` with no viz server running: clean error + exit 1, tells you how to start it (verified). Fine as-is; document.
 - ⚖️ merge viz + sparql into ONE server (pages at /, protocol at /sparql) so the viz consumes the real endpoint and its flattened /api/query dies — pending Rob.
 
