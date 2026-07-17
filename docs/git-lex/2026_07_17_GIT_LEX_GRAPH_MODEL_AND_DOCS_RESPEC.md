@@ -47,6 +47,19 @@ Today `git lex query` (fresh in-memory build) and the persistent store (endpoint
 
 ---
 
+## NamedGraph — graphs become typed ontology objects (Rob, Day-50 late; trip.lex receipts in soul-kit/2026_07_17_NAMEDGRAPH_AS_ONTOLOGY_OBJECT.md)
+
+**RULED (all Rob):**
+- Named graphs get a CLASS in the base ontology: **`lex:NamedGraph`** in `lex.ttl` (ns `https://repolex.ai/ontology/git-lex/lex/`; ships via git-lex-kit-base). `rdfs:subClassOf sd:NamedGraph` (`http://www.w3.org/ns/sparql-service-description#` — hash ns, http, verbatim). UpperCamelCase confirmed standard (rdfs:ContainerMembershipProperty precedent).
+- **Application slug for lex-minted instance data = `lex`** ("git-lex" is only the binary name required by git-extension naming). Graph names become instances under the universal pattern `application/Class/instance`: `https://repolex.ai/lex/NamedGraph/now`, `.../NamedGraph/history`, `.../NamedGraph/repo-ontology`. (Supersedes the interim `https://repolex.ai/git-lex/<name>` base — one-constant change + fixture re-verify at build.)
+- Each NamedGraph instance carries `sd:name` = the IRI of the graph it names. TWO RESOURCES: the description object (`.../lex/NamedGraph/now`) vs the graph itself — never collapse them (ttl comment).
+- **Ontology graph renamed `repo-ontology`** (was `ontology` — too confusable). **SINGLE merged graph, full stop** — all installed kit TTLs load into it. trip's "index hybrid" (NamedGraph objects as a resolution layer for cross-repo scripting) was presented and **DECLINED (Rob): no complicated index scheme; add complexity only if plain proves insufficient.** NamedGraph instances exist as queryable objects, nothing built on top.
+- Type-facts (`?g a lex:NamedGraph`) live in the default graph.
+
+**Proposed consequence, ⚖️ Rob confirm:** lex-minted machinery instances move under the lex slug with Capitalized classes — `https://repolex.ai/lex/Commit/<sha>`, `.../lex/Tree/...`, `.../lex/Branch/...` (currently under `.../soul/commit/...`). Folds into the Capitalization sweep.
+
+**Parked drift (trip receipts, fix in passing):** git.ttl's owl:Ontology subject drops its own `git/` segment; trailing-slash inconsistency across the 4 base ttl ontology subjects.
+
 ## Agent-ergonomics principle (Rob, Day-50 — governs all help text + docs)
 git-lex's agent-facing surface REMOVES decisions from agents: `save` exists so agents don't deliberate commits; sync is deliberately un-advertised (an agent told about it will ritual-run it); SHACL exists so agents can't bend rules per-doc. Rule for every doc/help sentence: never suggest an optional step, never present a choice the system can make — ask "what will an agent loop DO with this line?"
 
