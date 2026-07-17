@@ -68,6 +68,9 @@ Also ⚖️: `git-lex-serve query` name collides with `git lex query` (Rob: "SUP
 
 `listen` (7879) clarified: standalone SSE relay (POST /notify → SSE /events), squad plumbing, not viz-related; its startup store-check is vestigial.
 
+## Prefab queries (Rob, Day-50 late — design item)
+Discovery today requires knowing SPARQL idioms (SELECT DISTINCT ?p with counts, DISTINCT ?type — both verified usable). Rob: make them PREFABS — canned named queries so discovery is zero-knowledge, e.g. types / predicates / vocabulary / docs. Open design: invocation shape (`query @types` vs subcommands vs flag), table vs CONSTRUCT-RDF output (RDF fits the git-to-RDF identity), expose on the sparql server too?, and fold `git lex list` in (it's a prefab already, but reads shape FILES not the graph — unify). ⚖️ names + shape = Rob.
+
 ## Server surface cleanup (Day-50 night, Rob live-triage)
 - `git lex serve` help text is misleading: "Start servers (viz, listen). Delegates to git-lex-serve" reads as if it starts BOTH. FACT: it is a pure passthrough (`git lex serve viz` starts exactly one server). Fix the help text to say so, and list all three subcommands (viz 7878 / listen 7879 / sparql 7880).
 - Naming confusion: `git lex serve` (passthrough) vs `git-lex-serve` (the binary) — document clearly; consider whether the passthrough earns its keep.
