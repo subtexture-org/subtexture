@@ -15,7 +15,7 @@ git-lex is not one feature. It is three, and the confusion came from them sharin
 The ORIGINAL git-lex: walk a git repo, emit its structure as RDF — commits, file trees, blame, changesets. Where the project started. Not what Subtexture needs day-to-day, but a legitimate standalone capability someone will want ("RDF output from git").
 - **Ruling (Rob):** lives on as a documented feature. Does not die.
 - **Ruling (Rob):** it is currently misnamed — `git lex query`'s live-view generation is this lane wearing the most generic possible name. It should be its own named thing.
-- ⚖️ **Name for the passthrough subcommand** (a stored-surface name → Rob picks): candidates `git lex git-rdf`, `git lex git-query`, `git lex mirror`. (No recommendation baked; naming is Rob's.)
+- **RULED (Rob):** keep the name `query` for now — no rename churn today; document it fully as-is. Revisit naming later if it earns it.
 - **First deliverable: documentation** — what it produces (each graph kind + vocabulary), how to invoke it, example output. "This is base git-lex functionality; should not need re-discovering."
 
 ### Lane 2 — the context graph (history/sync machinery)
@@ -23,7 +23,7 @@ The hackathon showpiece: track every semantic change from the start of a repo (R
 - **Ruling (Rob):** becomes a **config-gated feature, OFF by default**. Safe to gate because it is entirely derived from git history — can be rebuilt any time (slow on big repos, acceptable).
 - Covers: `history`, `meta` (its marker), `sync/<sha>`, and the per-SHA `changeset/` family. (Exact set to confirm during build.)
 - With the default OFF, the per-SHA graph-growth problem disappears for Subtexture souls. For enabled repos, v1 policy = keep everything (documented); retention is future work.
-- ⚖️ **Config key name + home** (repo.yml vs .lex/): Rob picks. Candidate shapes: `context_graph: true`, `features: [context-graph]`.
+- **RULED (Rob):** home = `repo.yml`; key = `build-history-on-sync` (⚖️ spelling: repo.yml's existing keys are snake_case — `build_history_on_sync` would match; Rob confirms hyphen or underscore). Scaffold with an inline comment: "builds history on every sync, but can be slow on first sync with large repos". Default: absent/false = OFF.
 - **VERIFY BEFORE BUILDING (Rob's caution):** whether history-graph creation depends on the `now` graph existing (and on its NAME). Initial code read says the history walker re-emits from `.spo` sidecars via the shared emitter and does NOT read `now` — but this must be proven with a test before any change to `now` semantics.
 - Also verify: is the viz still operational, and what graph names does it hardcode (cutover reader list).
 
@@ -32,9 +32,9 @@ A **purpose-built DEFAULT graph: everything about the repo, at current.** This i
 - **Union switch: DELETED** from both query paths (CLI + endpoint). It was a patch over the empty default graph; with a real default graph it has no job. (Root-caused Day-50 night: for CLI queries the union merged ~1,500 knowledge rows with ~10,000 rows of commit/filetree/blame/changeset plumbing — the "finding the right graph" pain agents kept hitting.)
 - **Contents (draft — extends what `now` holds today):**
   - everything `now` emits today: kit-typed frontmatter facts (typed literals per kit ontology), wikilinks (`lex:linksTo`), `rdf:type` (kit classes + `lex:Document`), `fm:path`, `git:blobHash`
-  - **NEW per-file git facts (Rob: the missing "file markers"):** creation date (first-commit date of the path), last-modified date (last-commit date), and ⚖️ possibly committer/author. Derived from git log at sync; cache by blobHash/path so unchanged files don't re-walk.
-  - the repo/Self node (typed `git:Repo`, `git:genesisSha`, repo.yml fields) — so "who am I" needs no graph name either. ⚖️ confirm: fold `repo` graph into default, or keep separate?
-- ⚖️ **Relationship to `now`:** replace it, or coexist (default graph = the new current-state view; `now` kept only if Lane-2 verification shows a dependency)? Blocked on the Lane-2 verification above.
+  - **NEW per-file git facts (RULED, Rob: "feels basic"):** creation date (first-commit author date of the path), last-modified date (last-commit author date), author name. (Author = wrote the change; committer detail stays in Lane-1's `commits` graph.) Derived from git log at sync; cache by blobHash/path so unchanged files don't re-walk.
+  - **RULED (Rob): the `repo` graph KEEPS its named-graph home** — it is Lane-1 in spirit ("return the repo.yml settings via RDF"). But it was tacked on unspecced: the git-lex ontology must DECLARE what it emits (`git:Repo` class exists; `genesisSha` + the repo.yml-field properties need declarations). Spec the repo-graph vocabulary as part of this pass.
+- **RULED (Rob, leaning-keep, pending verification):** `now` COEXISTS with the default graph — they will differ (now = extracted knowledge view; default = the purpose-built current-state view). Final confirm after the history↔now dependency check.
 - `ontology` graph stays named (deliberate scoping: `GRAPH <…/git-lex/ontology> { ?c a owl:Class }`), as shipped Day-50.
 - `commits`, `refs`, `filetree/`, `blame/` remain Lane-1 named graphs (generated when Lane 1 is invoked / config-gated at sync — exact wiring in build).
 
@@ -53,13 +53,13 @@ Started once, derailed by CoPIA. Scope for this pass, written against the POST-r
 5. **Query surface doc** — `git lex query`, the SPARQL endpoint (`git-lex-serve query`), Swagger pointer, prefix injection, worked examples against the default graph.
 6. **Kits doc** — pointer set; kits are documented in their own repos.
 
-Docs live in `git-lex/docs/` (naming per CLAUDE.md convention: `YYYY_MM_DD_ALL_CAPS.md` for design docs; user docs may warrant plain names — ⚖️ Rob's call).
+**RULED (Rob): public documentation ships via GitHub Pages** (robust docs site with how/when/why + examples per feature) plus a refreshed README. Design docs stay in `git-lex/docs/` per convention; the Pages site is the user-facing surface.
 
 ---
 
 ## Folded-in open items
-- **`o:` prefix review** (task #39): SHA-carrying `/ont/<sha8>/` vocab root, verified unused by stored predicates. Review during this respec; kill or stabilize — ⚖️ Rob.
-- **Machinery-kind capitalization residual**: `soul/commit/<sha>`, `soul/entity/…`, `soul/ann/…` are lowercase kinds; under the `<Class>` rule they'd be `Commit/` etc. — ⚖️ Rob (recorded as open in the naming law doc).
+- **`o:` prefix review** (task #39): examine as we walk the system during this respec (Rob: not a standalone decision, review in context).
+- **Machinery-kind capitalization — RESOLVED (Rob): Classes get Capitalized, everywhere, no exceptions** — it matches RDF class convention and makes Class-ness legible in the IRI. Machinery instances sweep to `Commit/`, `Entity/`, `Ann/`… during this respec build.
 - Second-sync display quirk ("Total sync graphs: 2") — fix in passing.
 
 ## Ordering
