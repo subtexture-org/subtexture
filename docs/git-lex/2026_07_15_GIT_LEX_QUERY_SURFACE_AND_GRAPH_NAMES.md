@@ -36,11 +36,17 @@ The Day-49 spec said "instance data untouched." **Rob revised this Day 50 after 
 **New instance-subject shape (standard, no exceptions):**
 ```
 was:  urn:soul:<sha>:Soul/Memory/some-file.md
-now:  https://repolex.ai/resource/soul/Memory/some-file.md
+now:  https://repolex.ai/soul/Memory/some-file.md
 ```
 
-**UPDATE (Rob + trip.lex, Day 50 evening) — two rulings on this shape:**
-1. **Instances live under `/resource/`, NOT `/ontology/`** (trip.lex flag, Rob confirmed: "instance data is typically labeled differently"). The a-box base is `https://repolex.ai/resource/...`; vocabulary (classes + predicates) stays under `https://repolex.ai/ontology/...`. Keep the two bases as SEPARATE constants in code — different lifecycles. Rob's ideal is a *visitable* instance IRI; the standard way to get there is Cool-URIs dereference (a resolver — Syrinx — answers GET on the stable IRI and redirects to where the asset lives), never baking a deployment URL into identity. Pan already ships this base (pan `26a6a0d`: `https://repolex.ai/resource/pan/image/<panId>`).
+**FINAL (Rob, Day 50 late) — the subtexture-wide instance shape:**
+```
+https://repolex.ai/<application>/<Class>/<instanceId>
+```
+NO base word (/resource/ and /data/ both rejected — the application slug does the work). Class CAPITALIZED, from the application's kit ontology; instances are typed (rdf:type) against it. Same shape for every subtexture application — Pan is not special: `https://repolex.ai/pan/Image/<panId>`, `https://repolex.ai/soul/Memory/some-file.md`. Root segments (`ontology`, `git-lex`, application slugs) are reserved words — kit-add should reject them (small validation, TODO). repolex-the-app's `/r/{org}/{repo}/...` scheme is PRIOR ART, explicitly not binding here (Rob). NAMING RULE: any name landing in stored data is Rob's call alone — options+evidence in, Rob picks, then it bakes.
+
+**Earlier rulings (Day 50 evening), still in force:**
+1. **Instances live under `/resource/`, NOT `/ontology/`** (trip.lex flag, Rob confirmed: "instance data is typically labeled differently"). The a-box base is `https://repolex.ai/<application>/...`; vocabulary (classes + predicates) stays under `https://repolex.ai/ontology/...`. Keep the two bases as SEPARATE constants in code — different lifecycles. Rob's ideal is a *visitable* instance IRI; the standard way to get there is Cool-URIs dereference (a resolver — Syrinx — answers GET on the stable IRI and redirects to where the asset lives), never baking a deployment URL into identity. Pan already ships this base (pan `26a6a0d`: `https://repolex.ai/pan/Image/<panId>`).
 2. **The `.md` suffix STAYS — ON HOLD, do not drop it** (trip.lex flagged identifier-≠-filepath; **Rob held it**: "we did that for a reason... I think changing it might break git-lex validation"). **The reason, recovered (trip.lex + code, Day 50 evening): joins are by FILENAME.** Instance subjects mint from the tracked file path verbatim, and the resolvers join back by filename/stem — `git-lex/src/nquad.rs:714-715` (wikilink resolution strips a trailing `.md` so the stem matches the slug index) and `nquad.rs:839` (object-IRI shape branches on `ends_with(".md")`); the copia chevron resolver (`pool/src/chevron.rs`) likewise builds its subject from the on-disk filename and exact-matches. The `.md` is load-bearing because identity is welded to the file that holds it — dropping it only from the mint side would make every join silently return nothing (the silent-pass class we keep fighting). Revisiting it is a RESOLVER change (mint + join, end-to-end), its own decision with Rob + trip.lex — not an IRI-string tweak in Task 2.
 
 **Conventions locked (Rob, Day 50 — "stick to whatever is most conventional"; pushed back on all non-standard cleverness):**
