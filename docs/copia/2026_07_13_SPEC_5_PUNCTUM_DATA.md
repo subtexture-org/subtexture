@@ -25,6 +25,20 @@ the calcification: "what we have AND what we might want, so we can get ahead of 
 >    from Punctum preference data; the set is just a set. A rationale, if any, is the
 >    set's DESCRIPTION. `punctum_set`'s per-row `rationale` column is dead; the
 >    "set-as-primary-object with per-image why" framing below is over-specced.
+> 6. **NO `user_id` on Punctum rows** — that's an account thing, and this store lives
+>    WITH the Familiar's repo: whose-crucible is answered by architecture (where the
+>    file sits), not a column. Rows carry **`actor`** instead — which hand/eye judged:
+>    `human` | `familiar` | `opus-4-8` (baseline) | future judges. (Reconcile: SPEC_4's
+>    migration already added user_id to PUNCTUM_AB_TEST — dead weight under this
+>    ruling; drop/ignore in the build spec.) The table sketches below read accordingly.
+> 7. **The shapes are different KINDS OF JUDGMENT — do not flatten them.** A pick is an
+>    ABSOLUTE judgment on one image (a node property); an A/B vote is a RELATIVE
+>    judgment between two (an edge — it induces a ranking, e.g. Bradley-Terry/Elo, and
+>    never says "good", only "over that one"); a steer is DIRECTIONAL (where to move
+>    next). They feed different estimators in the statistical derivation. OPEN: unify
+>    the CAPTURE (append-only preference-event log, kind-shaped payloads) vs. the
+>    SHAPES (one table per judgment kind). Deciding voice = the consumer (the
+>    training-set derivation). "Think this through more than 'stick it in a table'."
 **Related:** `2026_07_13_ARCHITECTURE_SPECS_INDEX.md`; Spec 4 (owner_id, WAL store);
 `../2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md` § "The query interface contract" (prefs OFF
 the graph interface — the designated CoPIA-SQLite slot); the review predicates in copia
