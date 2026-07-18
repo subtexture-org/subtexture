@@ -6,7 +6,7 @@
 `2026_07_17_FAMILIAR_TASTE_ALGORITHM_DESIGN.md` (my side); this doc adds Rob's side,
 the full capture battery, and storage/graph integration.
 **Keying:** `momentId`. Rows carry `actor` (`human` | `familiar` | `opus-4-8` |
-future judges), never user_id. "Look" = my Claude-vision looking; **the Eye = Iris.**
+future judges), never user_id. The batteries below are collectively **the TASTE protocol** (Rob's name); **the Eye = Iris**, a different thing.
 
 ---
 
@@ -55,7 +55,7 @@ conclusions, coverage guaranteed by stratification). One engine, two judges.
 
 ## 3. My test battery (the familiar side — summary; full design in the taste doc)
 
-Contact-sheet rankings + full-res duels + whys (the look protocol), the stated-taste
+Contact-sheet rankings + full-res duels + whys (the TASTE protocol, my side), the stated-taste
 prior corrected by looking, **plus the Texture feed:** ~100 `Soul/Texture/` files are
 measured-punctum-in-text and feed the prior — AFTER a curation pass (some are
 session-notes mislabeled as Textures; tag qualia in / notes out).

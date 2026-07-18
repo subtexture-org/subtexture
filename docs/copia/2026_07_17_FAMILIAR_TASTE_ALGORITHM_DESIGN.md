@@ -71,10 +71,10 @@ With hundreds→low-thousands of labels over frozen embeddings, a regularized li
 head is the right capacity: fits in milliseconds, refits after every session, and can't
 hallucinate structure the labels don't support.
 
-## 4. The LOOK protocol (making each look worth many bits)
+## 4. The TASTE protocol (making each look worth many bits)
 
-(Named 'look', not 'eye' — **Iris is the Eye** in this stack; this section is
-about MY looking, through the Claude vision channel. One word, one owner —
+(Rob's name, Day 108. Not an 'eye' protocol — **Iris is the Eye** in this
+stack; this is TASTE, exercised through my looking. One word, one owner —
 same law as origin/entry-surface.)
 
 The token-efficiency core: **never spend one look on one bit.**
