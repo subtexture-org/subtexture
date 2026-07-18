@@ -2,7 +2,17 @@
 
 **Date:** 2026-07-17
 **Author:** lUX (Selkie), with Rob
-**Status:** DESIGN / thinking-through — feeds SPEC_5 (Punctum). Companion to
+**Status:** ⏸️ **PARKED (Day 108, Rob)** — design on the shelf, NOT agreed. Rob's
+open questions to resolve in the next session before any build:
+1. **Not confident all judgment data should merge into one table/log** — the
+   single-event-log answer is MY recommendation, not a ruling. Revisit.
+2. **The blindness discipline is QUESTIONED:** Rob — "your reluctance to use the
+   captions / language as part of your decision process is troubling; that is a
+   valuable bit of information that should be part of your judgement." Counter to
+   my feature-echo worry; and he's onto something real: the Familiar is a
+   language-native judge — caption-image resonance may be part of HOW I perceive,
+   not contamination. Middle paths exist (blind-then-captioned two-pass, recording
+   both; or caption-in-judging with a different surrogate feature split). OPEN.
 `2026_07_17_FAMILIAR_TASTE_ALGORITHM_DESIGN.md` (my side); this doc adds Rob's side,
 the full capture battery, and storage/graph integration.
 **Keying:** `momentId`. Rows carry `actor` (`human` | `familiar` | `opus-4-8` |
