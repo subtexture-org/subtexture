@@ -21,40 +21,45 @@ Estimated net: `generate_git_nquads` (~450 lines of format! + parsers) → rough
 
 ## Class mapping (git2 type → ontology class)
 
-| git2 type | current git.ttl | proposal | notes / fork |
+ALL RULED (Rob: match git2). Class names = git2's type names, no divergence.
+
+| git2 type | current git.ttl | → `git2:` class | notes |
 |---|---|---|---|
-| `Repository` | `git:Repo` (+ our `genesisSha`) | `Repository` ⚖️F5 | git2's own name is Repository |
-| `Commit` | `git:Commit` | `Commit` | unchanged |
-| `Signature` | `git:Actor` (built yesterday) | ⚖️F2 `Signature` (git2-faithful) or keep `Actor` | see F2 — this one has a real modeling fork inside it |
-| `Tree` | — (no class; entries mistyped) | `Tree` | commit → tree → entries |
-| `TreeEntry` | tree entries typed `git:Blob` (wrong), `git:File` declared-unused | `TreeEntry` | **settles the open Blob-vs-File ruling**: entries are TreeEntry; `File` retires |
-| `Blob` | `git:Blob` | `Blob` | the content object proper: id, size, is_binary |
-| `Reference` | `git:Reference` | `Reference` | unchanged |
-| `Branch` | `git:Branch` ⊑ Reference | `Branch` | unchanged |
-| `Tag` | `git:Tag` ⊑ Reference | `Tag` | git2 distinguishes lightweight vs annotated (annotated has tagger Signature + message) — model when we emit them |
-| `DiffDelta` | `git:Changeset` | ⚖️F3 `DiffDelta` (faithful) or keep `Changeset` | same thing; name fork |
-| `BlameHunk` | flat `blamedAuthor`/`blamedEmail` strings | ⚖️F4 `BlameHunk` nodes → Signature links, or keep flat strings | flat strings are the same disease the Actor migration just cured for commits |
+| `Repository` | `git:Repo` | `git2:Repository` | genesisSha moves OUT (F6) |
+| `Commit` | `git:Commit` | `git2:Commit` | unchanged |
+| `Signature` | `git:Actor` (built yest.) | `git2:Signature` | value-object per commit, name+email+when, NO dedup (F2); Actor retires |
+| `Tree` | — (missing) | `git2:Tree` | commit → tree → entries |
+| `TreeEntry` | entries typed `git:Blob` (wrong) | `git2:TreeEntry` | settles Blob-vs-File: entries are TreeEntry; `File` retires |
+| `Blob` | `git:Blob` | `git2:Blob` | the content object: id, size, is_binary |
+| `Reference` | `git:Reference` | `git2:Reference` | unchanged |
+| `Branch` | `git:Branch` | `git2:Branch` ⊑ Reference | unchanged |
+| `Tag` | `git:Tag` | `git2:Tag` ⊑ Reference | annotated tags carry tagger Signature + message — model when emitted |
+| `DiffDelta` | `git:Changeset` | `git2:DiffDelta` | F3 |
+| `BlameHunk` | flat blame strings | `git2:BlameHunk` → Signature | F4 |
+| `Note` | `git:Annotation` (cowboy) | `git2:Note` | F6 — the sync/history ledger becomes git NOTES (author/committer/message/id per git2's Note); designed with trip |
 
-**Not git2 model — git-lex sync machinery currently squatting in the git namespace:** `git:Annotation`, `git:commitId`, `git:retracted`, `git:genesisSha`, `git:language` (our enrichment, not git data). ⚖️F6: if the namespace's contract is "the git2 model in RDF," these move to `git-lex:` core (they are git-lex's own vocabulary about syncing/enrichment). Their instance IRIs move with them.
+**Repository uniqueId (F5):** node IRI = `https://repolex.ai/git-lex/git2/Repository/<genesis_sha>`; `genesis_sha` is the id.
 
-## Property mapping (main ones)
+**Dropped / moved (F6):** `git:language` → dropped for now (zero readers; re-add as `git-lex:` TreeEntry property if needed). `git:Annotation`/`commitId`/`retracted` → superseded by `git2:Note`. `genesisSha` → the Repository's uniqueId + a `git-lex:` identity property.
 
-| git2 accessor | current | proposal | fork |
-|---|---|---|---|
-| `Commit::id()` | `hexsha` | ⚖️F7 `id` (git2) — `hexsha` is GitPython's word, same lineage as Actor | |
-| `Commit::summary()` / `message()` | `message` (we emit subject only) | `summary` (what we emit) + optionally `message` (full) later | |
-| `Commit::author()/committer()` | `author`/`committer` → Actor | same, → Signature/Actor per F2 | |
-| `Commit::time()` (via Signature `when()`) | `authoredDate`/`committedDate` on the commit | see F2 | |
-| `Commit::parent_ids()` | `parent` | `parent` | |
-| `Signature::name()/email()` | `actorName`/`email` | `name`/`email` (git2's accessors) ⚖️F2b | |
-| `TreeEntry::name()` + walk path | `path` | `path` (full path — pragmatic; git2's `name` is only the last segment) | |
-| `TreeEntry::id()` / `Blob::id()` | `blobHash` | ⚖️F7 `id` | |
-| `Blob::size()` | `size` | `size` | |
-| `TreeEntry::kind()`/`filemode()` | `type` | `kind` (git2's word; `type` also collides with rdf:type in prose) | |
-| `Reference::shorthand()` | `shortName` | `shorthand` (git2's word) | |
-| `Reference::target()` | `commit` | `target` (git2's word; also correct for refs pointing at tags) | |
-| `Delta` status enum | `changeType` | `status`, values = git2's Delta names (added/deleted/modified/renamed/copied…) | |
-| rename old→new paths | `renamedTo` | `newPath` (+ `oldPath`) — matches DiffFile pair | |
+## Property mapping (all RULED — git2 accessor names)
+
+| git2 accessor | current | → property |
+|---|---|---|
+| `Commit::id()` / `Tree`/`TreeEntry`/`Blob::id()` | `hexsha` / `blobHash` | `git2:id` (F7; ⚠️ blobHash consumer seam) |
+| `Commit::summary()` | `message` (subject only) | `git2:summary` (+ `git2:message` full, later) |
+| `Commit::author()`/`committer()` | → Actor | `git2:author`/`git2:committer` → Signature |
+| `Signature::name()`/`email()`/`when()` | `actorName`/`email` + date-on-commit | `git2:name`/`git2:email`/`git2:when` (all ON the Signature) |
+| `Commit::parent_ids()` | `parent` | `git2:parent` |
+| `TreeEntry` full path (walk) | `path` | `git2:path` (full path; git2's `name()` is last segment only) |
+| `Blob::size()` | `size` | `git2:size` |
+| `TreeEntry::kind()`/`filemode()` | `type` | `git2:kind` (git2's word; avoids rdf:type prose collision) |
+| `Reference::shorthand()` | `shortName` | `git2:shorthand` |
+| `Reference::target()` | `commit` | `git2:target` |
+| `Delta::status()` enum | `changeType` | `git2:status` (values = git2 Delta names: added/deleted/modified/renamed/copied…) |
+| DiffFile old→new paths | `renamedTo` | `git2:oldPath` + `git2:newPath` |
+
+NOTE the F2 consequence: `authoredDate`/`committedDate` leave the Commit and become `git2:when` on the author/committer **Signature** nodes (git2's `Signature::when()` is where the time lives). A commit's "when" = its committer signature's `when`.
 
 ---
 
@@ -62,22 +67,31 @@ Estimated net: `generate_git_nquads` (~450 lines of format! + parsers) → rough
 
 **F1 — namespace: `git2:` (RULED — Rob).** The domain of this vocabulary IS the git2 library's object model — the ontology describes git2's types, so the namespace names git2. This is not a trade against "the domain"; git2 is the domain. (It is deliberately NOT a general "git" vocabulary — if we ever describe a different git library's model, that is a different vocabulary.) The t-box path moves `ontology/git-lex/git/` → `ontology/git-lex/git2/`; a-box instances follow the law: `git-lex/git2/Commit/<sha>`, `git-lex/git2/Signature/<email>`, etc.
 
-**F2 — Signature: value-object or person-node?** The real modeling fork hiding inside the rename. In git2, a `Signature` = (name, email, **when**) — a per-commit VALUE; two commits by the same person have two signatures differing in `when`. Our day-old Actor model deduplicates into a shared PERSON node (id = email) with dates kept on the commit — that's what makes "everything this person touched" a one-hop query. Options:
-- **(a) Person-node (current Actor shape), renamed Signature-or-Actor per F2b:** commit → shared person node; `authoredDate`/`committedDate` stay on the commit. Deviates from git2 (no `when` on the node) but is the queryable shape we built it for.
-- **(b) Faithful git2 value-object:** commit → its own Signature node carrying name/email/when; no dedup. Faithful, but "commits by person" degrades back to string-matching on email — undoing yesterday's win.
-My evidence leans **(a)**: keep the person-node shape, document the one deliberate deviation from git2 (when stays on the commit). F2b: if (a), does the class keep git2's name `Signature` anyway, or stay `Actor`?
+**F2 — Signature (RULED — Rob: match git2, no divergence).** `Signature` is git2's per-commit VALUE object: name + email + **when**. Model it faithfully — each commit points at its own `git2:Signature` node carrying `name`, `email`, `when`; NO dedup into a shared person node. Rob: "just match git2. So much easier than having one-off divergences." The "commits by person" query is not lost — it becomes a QUERY concern (`GROUP BY ?email`), which is the correct home for it, not a modeling deviation. Yesterday's Actor node (dedup-by-email) is superseded by the faithful Signature value-object. Class name = `Signature` (git2's word); `Actor` retires.
 
-**F3 — `DiffDelta` vs `Changeset`** (same object, library word vs ours).
+**F3 — `DiffDelta` (RULED — match git2).** Was `Changeset`; git2's word is the model. Rename → `DiffDelta`; properties follow git2's `DiffDelta`/`DiffFile` accessors (`status`, `oldPath`/`newPath`).
 
-**F4 — blame: `BlameHunk` nodes → Signature links, or keep the flat `blamedAuthor`/`blamedEmail` strings?** Faithful modeling also reuses the person nodes from F2.
+**F4 — blame: `BlameHunk` nodes (RULED — match git2).** git2 exposes `Blame` → `BlameHunk` with `orig_signature()`/`final_signature()`. Model hunks as `git2:BlameHunk` nodes linking to `git2:Signature` (per F2), retiring the flat `blamedAuthor`/`blamedEmail` strings.
 
-**F5 — `Repository` vs `Repo`.**
+**F5 — `Repository` (RULED — match git2), with uniqueId (RULED — Rob).** Was `Repo`; git2's type is `Repository`. Rename → `git2:Repository`. **A graph object needs a uniqueId in its IRI (Rob: "if this is a graph object, it needs a uniqueId, or you aren't making your graph objects correctly").** The Repository node's uniqueId = the repo's `genesis_sha` (from repo.yml). So the node becomes **`https://repolex.ai/git-lex/git2/Repository/<genesis_sha>`**, NOT the bare `https://repolex.ai/soul` with the SHA hanging off as a property. (This corrects the Day-50 leftover where the repo node was the bare Self-node IRI. Note this puts the SHA in an IRI — that's fine: it's the object's identity, not soul-identity leaking into unrelated subjects, which was the Day-50 concern.)
 
-**F6 — evict non-git2 vocabulary from the git namespace?** `Annotation`/`commitId`/`retracted`/`genesisSha`/`language` are git-lex's own machinery/enrichment. If the namespace contract is "the git2 model," they belong in `git-lex:` core.
+**F6 — RULED (Rob):**
+- **`genesisSha`** → the `git-lex:` core layer AS the Repository's identity property — but per F5, its VALUE is also the Repository node's uniqueId in the IRI. (The SHA is the repo's identity; git2 has no genesis concept, so the concept is git-lex's even though it becomes the git2:Repository's id.)
+- **`Annotation` → git NOTES (RULED — Rob, this is the decision, not an option).** git2 exposes the full notes API on `Repository` (`note()`, `note_delete()`, `notes()`, `note_default_ref()`, `Note` with author/committer/message/id). The sync-diff ledger is conceptually a git note — out-of-band metadata attached to an object, append-only, without mutating it. So: implement the history/annotation ledger AS git notes, and add a **`git2:Note` class matching git2's Note object model** to the git2: ontology. W4R3Z implements as notes unless an obvious blocker surfaces. (Supersedes the undocumented `git:Annotation`/`commitId`/`retracted` cowboy structure — that gets designed properly as Notes, with trip.) OPEN sub-question for the build: does the ledger live in the GRAPH (isolated to history graphs, never in default/now queries) or in git-notes-on-disk read on demand — resolve when building the Notes model.
+- **`language`** → NOT a git2 concept (git2 has no file-extension/language property; `TreeEntry` gives `name()` only). A light git-lex affordance IF kept — a `git-lex:` property on the `git2:TreeEntry`. LOW need (we only parse markdown/frontmatter today) and NOTHING currently queries `git:language` (grep-confirmed, zero readers) → W4R3Z's read: drop it for now, re-add as a `git-lex:` TreeEntry property when a consumer appears. (Rob: "good to have an affordance... but not a heavy need.")
 
-**F7 — `id` vs `hexsha`/`blobHash`.** git2 says `id` (an Oid) everywhere; `hexsha` is GitPython residue, `blobHash` is ours. NOTE: `blobHash` is read cross-system (Pool XMP, viz) — consumers on the seam list if renamed.
+**F7 — `id` (RULED — match git2).** git2 exposes `id()` → `Oid` on Commit/Tree/TreeEntry/Blob. Use `git2:id` (hex string), retiring `hexsha` (GitPython residue) and `blobHash` (ours). ⚠️ SEAM: `blobHash` is read cross-system (Pool XMP authority, viz JS) — renaming to `git2:id` puts those consumers on the coordinated-update list. (This is a consumer seam, NOT an ontology-lag bucket — ontology renames at build, consumers coordinate around it.)
 
 ---
+
+## Config-file consolidation (RULED — Rob, same session)
+
+git-lex has TWO soul-repo config files + one kit-manifest. Rulings:
+- **`identity.yml` → REMOVED.** It held only `genesis_sha:`, byte-identical to repo.yml's `first_commit:`. No consumer needs a separate file (Pool/copia read the SHA, available in repo.yml). Likely already removed once and resurrected via the base-kit scaffold. Delete from the base kit scaffold + the writer.
+- **`first_commit:` → renamed `genesis_sha:` in repo.yml.** Clearer ("first_commit" reads like a date/event; it's the genesis anchor SHA). One key, one name, one file.
+- **repo.yml gets a `# git-lex managed — do not edit` header** (in the base-kit template). This is the "system-owned" signal identity.yml's separate existence was standing in for — the comment replaces the file. (Corrects the wrong "squaddie-editable" framing: nothing legitimately hand-edits repo.yml; git-lex writes every field.)
+- **`kit.yml` lives in the KIT repos** (kit-base/soul/copia/pool each have one — verified), NOT in the soul repo. It's the kit's manifest, read by git-lex from the installed kit. Untouched by this consolidation.
+- Cross-system: Pool + copia read `.lex/identity.yml`'s `genesis_sha:` today → their read-path moves to `.lex/repo.yml`'s `genesis_sha:`. Coordinated change, not git-lex-only.
 
 ## Implementation plan (after rulings)
 
