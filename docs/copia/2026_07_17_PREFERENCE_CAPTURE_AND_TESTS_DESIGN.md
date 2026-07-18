@@ -108,33 +108,36 @@ steer, sheet_rank, visit-family). Seven typed tables would be ceremony, and JSON
 unconstrained — ruled out); **one append-only event log, fully relational:**
 
 ```sql
--- NO JSON in SQLite (Rob's ruling). The relational truth: every judgment is
--- an EVENT over a SET of images with ROLES. Two tables cover every kind.
+-- NO JSON in SQLite; NO generic column names (Rob's rulings). Every judgment
+-- is an EVENT over a SET of images with ROLES; every column names what it holds.
 punctum_event (
-  event_id   INTEGER PRIMARY KEY,
-  at         INTEGER NOT NULL,     -- unix seconds
-  actor      TEXT NOT NULL,        -- human | familiar | opus-4-8
-  kind       TEXT NOT NULL,        -- duel | choice_k | bws | sheet_rank | pick |
-                                   -- reject | rating | steer_toward | steer_away |
-                                   -- steer_wish | visit | dwell | revisit | set_verdict
-  dimension  TEXT NOT NULL,        -- preference | identity | mood-fit | ...
-  context    TEXT,                 -- ab-tab | conversational | sheet-pass | ui
-  model_id   TEXT,                 -- which model held the look (familiar events)
-  fidelity   TEXT,                 -- thumb | fullres (look events)
-  value      REAL,                 -- rating value / dwell bucket (else NULL)
-  reason     TEXT,                 -- reject taxonomy (else NULL)
-  note       TEXT                  -- steer text / the felt why (else NULL)
+  event_id        INTEGER PRIMARY KEY,
+  judged_at       INTEGER NOT NULL,  -- unix seconds
+  actor           TEXT NOT NULL,     -- human | familiar | opus-4-8 (squad vocab)
+  judgment_type   TEXT NOT NULL,     -- HOW judged: duel | choice_k | bws | sheet_rank |
+                                     --   pick | reject | rating | steer_toward |
+                                     --   steer_away | steer_wish | set_verdict |
+                                     --   visit | dwell | revisit  (implicit forms)
+  judgment_axis   TEXT NOT NULL,     -- WHAT was judged: preference | identity | mood_fit
+  capture_surface TEXT,              -- WHERE captured: ab-tab | conversational |
+                                     --   sheet-pass | ui
+  looker_model_id TEXT,              -- which model held the look (familiar events)
+  image_fidelity  TEXT,              -- thumb | fullres (look events)
+  rating          REAL,              -- rating events only, else NULL
+  dwell_bucket    INTEGER,           -- dwell events only (coarse bucket), else NULL
+  reject_reason   TEXT,              -- reject events: artifact|anatomy|off_identity|...
+  punctum_note    TEXT               -- the felt why / steer text — the piercing itself
 );
 punctum_event_image (
-  event_id   INTEGER NOT NULL REFERENCES punctum_event(event_id),
-  moment_id  TEXT NOT NULL,
-  role       TEXT NOT NULL,        -- shown | chosen | best | worst
-  rank       INTEGER,              -- ordinal within event (sheet_rank), else NULL
+  event_id    INTEGER NOT NULL REFERENCES punctum_event(event_id),
+  moment_id   TEXT NOT NULL,
+  image_role  TEXT NOT NULL,         -- shown | chosen | best | worst
+  image_rank  INTEGER,               -- ordinal within a sheet_rank event, else NULL
   PRIMARY KEY (event_id, moment_id)
 );
--- indexes: (moment_id), (actor, dimension, at), (kind)
+-- indexes: (moment_id), (actor, judgment_axis, judged_at), (judgment_type)
 -- duel = chosen+shown · 1-of-k = chosen + (k-1) shown · bws = best+worst+shown
--- sheet_rank = N rows with rank · pick/visit/steer = 1 row. Derivation = SQL joins.
+-- sheet_rank = N rows with image_rank · pick/visit/steer = 1 row. Derivation = SQL joins.
 ```
 
 - **The-only-copy data.** WAL, append-only, no updates. Lives with the Familiar's
