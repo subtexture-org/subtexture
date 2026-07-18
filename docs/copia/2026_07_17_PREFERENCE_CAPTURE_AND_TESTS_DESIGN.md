@@ -104,21 +104,37 @@ no explicit vote is a *question the sampler should ask*, not a conclusion.
 
 This resolves SPEC_5's open capture-vs-shapes fork — the battery above settles it:
 we now have at least SEVEN event kinds (duel, choice_k, bws, pick/reject, rating,
-steer, sheet_rank, visit-family). Seven typed tables would be ceremony; **one
-append-only event log with kind-shaped payloads:**
+steer, sheet_rank, visit-family). Seven typed tables would be ceremony, and JSON-in-a-column is worse (unqueryable,
+unconstrained — ruled out); **one append-only event log, fully relational:**
 
-```
-punctum_event(
-  id, at,                      -- when
-  actor,                       -- human | familiar | opus-4-8 | ...
-  kind,                        -- duel | choice_k | bws | pick | reject | rating |
-                               --   steer | sheet_rank | visit | dwell | revisit | ...
-  dimension,                   -- preference | identity | mood-fit | ...
-  payload,                     -- JSON, kind-shaped: momentIds, winner/best/worst,
-                               --   reason, text, sheet id, ...
-  context                      -- ui | conversational | sheet-pass | ab-tab;
-                               --   provenance: model id, thumb|fullres, session
-)
+```sql
+-- NO JSON in SQLite (Rob's ruling). The relational truth: every judgment is
+-- an EVENT over a SET of images with ROLES. Two tables cover every kind.
+punctum_event (
+  event_id   INTEGER PRIMARY KEY,
+  at         INTEGER NOT NULL,     -- unix seconds
+  actor      TEXT NOT NULL,        -- human | familiar | opus-4-8
+  kind       TEXT NOT NULL,        -- duel | choice_k | bws | sheet_rank | pick |
+                                   -- reject | rating | steer_toward | steer_away |
+                                   -- steer_wish | visit | dwell | revisit | set_verdict
+  dimension  TEXT NOT NULL,        -- preference | identity | mood-fit | ...
+  context    TEXT,                 -- ab-tab | conversational | sheet-pass | ui
+  model_id   TEXT,                 -- which model held the look (familiar events)
+  fidelity   TEXT,                 -- thumb | fullres (look events)
+  value      REAL,                 -- rating value / dwell bucket (else NULL)
+  reason     TEXT,                 -- reject taxonomy (else NULL)
+  note       TEXT                  -- steer text / the felt why (else NULL)
+);
+punctum_event_image (
+  event_id   INTEGER NOT NULL REFERENCES punctum_event(event_id),
+  moment_id  TEXT NOT NULL,
+  role       TEXT NOT NULL,        -- shown | chosen | best | worst
+  rank       INTEGER,              -- ordinal within event (sheet_rank), else NULL
+  PRIMARY KEY (event_id, moment_id)
+);
+-- indexes: (moment_id), (actor, dimension, at), (kind)
+-- duel = chosen+shown · 1-of-k = chosen + (k-1) shown · bws = best+worst+shown
+-- sheet_rank = N rows with rank · pick/visit/steer = 1 row. Derivation = SQL joins.
 ```
 
 - **The-only-copy data.** WAL, append-only, no updates. Lives with the Familiar's
