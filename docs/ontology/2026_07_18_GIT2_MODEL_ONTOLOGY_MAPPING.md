@@ -3,13 +3,15 @@
 **Date:** 2026-07-18
 **Author:** W4R3Z (code owner) — for Rob to rule, trip.lex looped in as guardian
 **Trigger:** Rob, Day-52: git access should use git2 consistently (not shell), the git ontology should MATCH the git2 object model ("honestly the namespace should probably be git2:"), and emitters should build Quads directly. This sheet maps git2 0.20's public API onto the ontology so the names can be ruled once, then ontology + emitter land together (lockstep rule).
-**Principle:** the ontology IS the contract; making it mirror the library we actually call makes the contract checkable — every class/property traces to a git2 type/method.
+**Principle:** the domain of this vocabulary IS the git2 library's object model. The ontology describes git2's types 1:1, which makes the contract checkable — every class/property traces to a git2 type/accessor. `git2:` names that domain (F1, RULED).
+
+**Path confirmation (Rob asked, W4R3Z verified in code):** the CLI `query` path (`cmd_query`) and the persistent-store `sync` path (`cmd_sync`) both call the SAME `generate_git_nquads()` — there is only one git-reading implementation, shared by both. Rewriting it to git2 + direct `Quad`s covers both consumers at once; they cannot diverge because there is nothing to keep in sync. The two paths differ only in WHICH store the Quads land in (fresh in-memory for query vs. persistent RocksDB for sync) and WHEN — the git-reading logic underneath is identical, and git2's `Repository` is store-agnostic.
 
 ---
 
 ## The three-part change (ruled in intent, names pending)
 
-1. **git access via git2 everywhere** — kills all `Command::new("git")` shell-outs in the graph generators (log/ls-tree/branch/tag/name-status parsing) plus their cwd bugs, output parsing, and NUL-delimiter tricks. Blame already uses git2.
+1. **git access via git2 everywhere** — kills all `Command::new("git")` shell-outs in the graph generators (log/ls-tree/branch/tag/name-status parsing) plus their cwd bugs, output parsing, and NUL-delimiter tricks. Blame already uses git2. Applies to BOTH the query and sync paths via the shared generator (see Path confirmation above).
 2. **Ontology mirrors the git2 object model** — every emitted class/property corresponds to a git2 type/accessor.
 3. **Emitters build `Quad` objects directly** — no N-Quads string formatting, no `nq_escape`/`uri_encode_path` on this path, no serialize→reparse. `NamedNode::new()`/`Literal` validate at construction: the `100%.md` / quote-in-branch-name panic class becomes unrepresentable.
 
@@ -58,7 +60,7 @@ Estimated net: `generate_git_nquads` (~450 lines of format! + parsers) → rough
 
 ## The forks (⚖️ — Rob rules, numbered)
 
-**F1 — namespace: `git2:` vs `git:`.** Rob leans `git2:` ("the namespace should probably be git2:") — it makes "this vocabulary IS the git2 model" explicit and checkable. Trade: git2 names the *binding* (libgit2's Rust wrapper); `git:` names the domain and survives an implementation change (e.g. gitoxide). Either way the t-box path moves (`ontology/git-lex/git/` → `ontology/git-lex/git2/` if renamed) and a-box instances follow the law (`git-lex/git2/Commit/<sha>`).
+**F1 — namespace: `git2:` (RULED — Rob).** The domain of this vocabulary IS the git2 library's object model — the ontology describes git2's types, so the namespace names git2. This is not a trade against "the domain"; git2 is the domain. (It is deliberately NOT a general "git" vocabulary — if we ever describe a different git library's model, that is a different vocabulary.) The t-box path moves `ontology/git-lex/git/` → `ontology/git-lex/git2/`; a-box instances follow the law: `git-lex/git2/Commit/<sha>`, `git-lex/git2/Signature/<email>`, etc.
 
 **F2 — Signature: value-object or person-node?** The real modeling fork hiding inside the rename. In git2, a `Signature` = (name, email, **when**) — a per-commit VALUE; two commits by the same person have two signatures differing in `when`. Our day-old Actor model deduplicates into a shared PERSON node (id = email) with dates kept on the commit — that's what makes "everything this person touched" a one-hop query. Options:
 - **(a) Person-node (current Actor shape), renamed Signature-or-Actor per F2b:** commit → shared person node; `authoredDate`/`committedDate` stay on the commit. Deviates from git2 (no `when` on the node) but is the queryable shape we built it for.
