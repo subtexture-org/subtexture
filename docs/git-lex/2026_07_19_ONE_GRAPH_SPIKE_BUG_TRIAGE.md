@@ -253,6 +253,39 @@ mislabels as dead.
 
 ---
 
+## Open design question — commit data lives in a SECOND graph, joined by IRI
+
+**Not a bug — a shape decision to surface, not decide.**
+
+The `one` graph stores each commit ONLY as an IRI: the object of `assertedIn` /
+`retractedIn`. It holds ZERO triples describing the commit itself (verified: a
+`?p ?o` query on a commit IRI inside `<NamedGraph/one>` returns nothing).
+
+The actual commit records live in a SEPARATE graph, `<NamedGraph/commits>`,
+produced by `generate_git_nquads()` (the command-faithful `git:` producer, NOT
+the spike). There, each `git:Commit` carries `git:hexsha`, `git:message`,
+`git:author`/`git:committer` → `git:Actor`, `git:authoredDate`,
+`git:committedDate`, `git:parent`, and `git:changed` → Changeset nodes.
+
+So the current shape is **two graphs joined by the shared commit IRI**:
+- `<one>`  — temporal fact layer (references commits by IRI only)
+- `<commits>` — git machinery layer (the real commit data)
+
+**Consequence:** the `one` graph is self-contained for "what was asserted/retracted
+and in which commit-IRI," but any query needing commit AUTHOR/DATE/MESSAGE — e.g.
+the latest-state ordering query, which reads `?commit git:authoredDate ?d` — must
+ALSO read `<commits>`. A consumer given only the `one` graph cannot order events
+or attribute them to an author/date.
+
+**The question (for Rob, not decided):** is two-graphs-joined-by-IRI the intended
+final shape, or should the commit data (or at least the fields the temporal layer
+needs to function, like a commit ordinal / date) be folded INTO the one graph so
+it is self-contained? Trade-off: folding duplicates git-machinery data already in
+`<commits>` (and risks drift), but keeping them separate means the one graph is
+not independently queryable for "when/by-whom." No change made; flagging the fork.
+
+---
+
 ## Cross-cutting note: base-fact assertion (Option A vs B)
 
 Not a bug, a spec-conformance gap worth recording. The **committed** spike
