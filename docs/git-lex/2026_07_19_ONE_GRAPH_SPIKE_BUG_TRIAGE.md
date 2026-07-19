@@ -286,6 +286,57 @@ not independently queryable for "when/by-whom." No change made; flagging the for
 
 ---
 
+## FINDING — git2 ontology authored but NOT implemented; commit data still uses old `git:` slop
+
+**Severity:** MEDIUM (pre-existing, NOT introduced by the spike; the spike surfaced
+it because the one-graph joins to the commit layer).
+
+**What was expected:** the git2-model redesign was supposed to make the git
+machinery layer mirror the git2 LIBRARY object model under the `git2:` namespace
+(`git2:Commit`, `git2:Signature`, `git2:when`, `git2:IndexEntry`, etc.). Rob's
+recollection: an entire night was spent developing the `git2:` namespace intended
+for `git lex query`.
+
+**What actually shipped:** only the ONTOLOGY was authored. The kit-base has
+`ontology/git-lex/git2/git2.ttl` (trip, commits `6453793` + `8d213c2`) declaring
+the full `git2:` vocabulary (git2:Commit, git2:Signature, git2:author,
+git2:committer, git2:when, git2:IndexEntry, git2:path, git2:BlameHunk, …). But
+**NO git-lex code emits `git2:`.** Verified:
+- `grep` for an emitted `ontology/git-lex/git2` / `git2:` namespace across `src/`
+  → ZERO hits.
+- no branch (incl. remotes), no stash, no reflog entry, no dangling commit
+  contains a git2-emitter change.
+- `generate_git_nquads()` — the sole commit-layer producer — still shells out to
+  git COMMANDS (`git log`, `git branch`, `git tag`, `git ls-tree`) and emits the
+  OLD command-faithful `git:` namespace.
+
+**The old `git:` vocab still in production** (30 predicates emitted by
+`generate_git_nquads`): `git:Commit git:hexsha git:author git:committer
+git:authoredDate git:committedDate git:message git:parent git:Actor git:actorName
+git:email git:changed git:Changeset git:changeType git:Blob git:blobHash git:path
+git:Branch git:Tag git:shortName git:Repo git:genesisSha git:blamedAuthor …`.
+
+**Where this bites the one-graph:** the one graph's `assertedIn`/`retractedIn`
+objects point at `git:Commit` IRIs, and latest-state ordering reads
+`git:authoredDate` — i.e. the one-graph is currently coupled to the OLD `git:`
+commit layer. If/when the producer moves to `git2:`, the one-graph's commit IRIs
+and the ordering predicate change with it.
+
+**Status:** this is a gap between intent (git2 model) and shipped code (git:
+producer). The redesign landed as ONTOLOGY + design decisions, not as emitter
+code. Possible causes (undetermined): the emitter was planned/declared "done" but
+never written, or written in a working tree that was reset before commit. Either
+way the current, verifiable state is: **git2.ttl exists, no code uses it, commit
+data is still old `git:` triples.**
+
+**Fix direction (NOT applied):** re-implement `generate_git_nquads` (and blame)
+to read via the git2 LIBRARY and emit `git2:` per git2.ttl — the actual work that
+was intended. This is its own task, separate from the one-graph; recording it here
+because the one-graph rides on top of the commit layer and inherits whichever
+namespace it uses.
+
+---
+
 ## Cross-cutting note: base-fact assertion (Option A vs B)
 
 Not a bug, a spec-conformance gap worth recording. The **committed** spike
