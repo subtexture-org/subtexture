@@ -41,19 +41,34 @@ Grep confirms: **zero `spo` ontology files, zero `@prefix spo:` in any kit, `spo
 
 ---
 
-## The redundancy finding (verified)
+## CORRECTED by querying the live store (2026-07-18) — NOT redundant; three complementary roles
 
-Vocab A (history) and Vocab B (sync) are **two implementations of the same idea** — "which triple changed in which commit" — computed independently from the same source (.spo git-diff), stored in different graphs under different vocabularies. Neither reads the other. Rob's memory "sync graphs were necessary for the history graph" is **NOT what the code does** — history rebuilds directly from git-diffing sidecars per commit; it never reads the sync graphs.
+**An earlier draft of this doc called sync "redundant with history." Querying W4R3Z's actual persistent store (11k-triple history graph, 5k-triple sync graph, real data) DISPROVED that.** They diff the same source (.spo) but produce DIFFERENT, COMPLEMENTARY structures. Rob's instinct — "the sync graph is where an annotation links back to an actual file; the now graph can't do that" — is CORRECT, confirmed by the data.
 
-Differences:
-| | Vocab A (`history`) | Vocab B (`sync/<sha>`) |
+The three roles (all real, verified against store contents):
+
+| graph | holds | answers | consumer |
+|---|---|---|---|
+| **now** (`graphs/now`) | current facts only, no provenance | "what is true now" | queries, Pool |
+| **sync/<sha>** | the current facts, EACH reified + tagged `commitId` + `blobHash` + `filePath` | "this fact — what file/blob/commit did it come from?" (the provenance anchor) | none found (but it IS the file-linkage layer) |
+| **history** | temporal `spo:addedIn`/`removedIn`/`inFile` events per commit, reifying triples | "how did the graph evolve over time" | the viz (time-travel) |
+
+**Verified store facts (W4R3Z soul repo, synced 2026-07-18):**
+- history graph = 11,223 triples; predicates: `spo:addedIn`, `spo:removedIn`, `spo:inFile`, `rdf:reifies`.
+- sync graph = 5,118 triples; predicates: the FULL fm: frontmatter vocab (real facts) + `git:commitId` + `lex:blobHash` + `lex:filePath` + `rdf:reifies` (892 reified triples). Example annotation: `filePath "Soul/Memory/my-conversation-sessions.md"`, `blobHash "5d184863"`, `commitId "784d9b90…"`.
+- So sync = "facts WITH provenance"; history = "temporal events". Different jobs.
+
+**The real problem is NOT redundancy — it is that all three vocabularies are undeclared and INCONSISTENTLY named:** `spo:` (history), `git:Annotation`/`commitId` + `lex:blobHash`/`filePath` (sync — note it even mixes the cowboy `git:` AND the retired `lex:` namespaces in one annotation), and no ontology for any of it. The work is to DECLARE and NAME them coherently, not delete one.
+
+Differences (mechanism):
+| | history (`spo:`) | sync/<sha> |
 |---|---|---|
 | granularity | per-commit (vs parent) | per-sync (vs last sync) |
-| vocab | `spo:addedIn/removedIn/inFile` | `git:Annotation/commitId/retracted` |
+| content | events only (add/remove) | the facts themselves + provenance |
+| vocab | `spo:addedIn/removedIn/inFile` | `fm:*` facts + `git:commitId` + `lex:blobHash`/`filePath` |
 | IRI | `spo-ann/<hash>` | `ann/<hash>` |
-| consumer | the viz (time-travel) | none found |
-| rebuildable | yes (walks git) | (delta since last sync) |
-| ontology | none | none |
+| consumer | the viz | none found — but it's the provenance/file-linkage anchor |
+| ontology | none | none (mixes `git:` cowboy + retired `lex:`) |
 
 ---
 
@@ -68,17 +83,19 @@ Differences:
 - ✅ history is rebuildable if oxigraph deleted (walks git)
 - ✅ final state of history == now graph (the history-verify invariant)
 - ✅ sync graphs store DELTAS not full snapshots (smart — no per-sync full copies)
-- ❌ (corrected) sync graphs are NOT the source of the history graph — the two are independent
-- ❌ (corrected) blame is NOT part of history (spo_events.rs has zero blame refs)
+- ❌ (corrected) sync graphs are NOT the source of the history graph — the two are independent code paths
+- ❌ (W4R3Z self-correction) sync is NOT redundant/vestigial — querying the live store showed it's the PROVENANCE ANCHOR (facts + file/blob/commit), a distinct role from history's temporal events. Rob's "it's where annotations link to a file" was right.
+- ✅ blame is NOT part of history (spo_events.rs has zero blame refs)
 - 🔍 (Rob's insight) `spo:` is an undeclared namespace — never defined; three months of live data under a vocabulary with no ontology
 
 ---
 
 ## The open questions this map is FOR (Rob to rule — NOT answered here)
 
-1. **Kill Vocab B (the sync/<sha> `git:Annotation` graph)?** No consumer, cowboy vocab, redundant with the history graph. Deleting it erases the `git:Annotation/commitId/retracted` cowboy namespace and the per-sync-graph accumulation.
-2. **The history vocabulary (Vocab A + C) needs a declared ontology** — currently `spo:`, undefined. What namespace (git-lex core? a real `spo`/provenance ontology?), what the concept is CALLED (not "Annotation"), and the class/property model.
-3. **Does the history graph belong IN the persistent store**, isolated from now/default queries, or read-on-demand? (It's viz-consumed today, so it's materialized.)
-4. Preserve the rebuild-from-git invariant and the history-verify contract under any change.
+1. **The three roles (now / sync=provenance / history=temporal) are real — the work is to DECLARE and coherently NAME their vocabularies, not delete one.** Right now one sync annotation mixes `git:commitId` (cowboy) + `lex:blobHash`/`lex:filePath` (retired namespace) + `fm:*` facts; history uses undeclared `spo:`. Needs: one coherent provenance vocabulary, declared, consistently named (not "Annotation"), correct namespace (git-lex core? a real provenance ontology?).
+2. **What is the concept CALLED?** "Annotation" says nothing; the sync record is a *provenance-tagged fact*, the history record is a *change event*. Name both honestly.
+3. **Do we keep BOTH sync (provenance) and history (temporal), or can one shape serve both?** They overlap (both reify triples) but answer different questions. Open whether they merge or stay two.
+4. **Where does each live** — persistent store, isolated from now/default queries? (history is viz-consumed today, so materialized.)
+5. Preserve the rebuild-from-git invariant and the history-verify contract (final history state == now) under any change.
 
 *Nothing built or renamed until Rob rules. This is the foundation, not a proposal.*
