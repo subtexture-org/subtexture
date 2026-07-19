@@ -161,6 +161,98 @@ needed on which.
 
 ---
 
+## BUG 4 — Malformed source `.spo` lines are dropped; no completeness accounting
+
+**Severity:** MEDIUM (the graph does NOT fully reflect all source `.spo` data;
+the amount dropped is unmeasured).
+
+**Symptom:** a full-history spike build printed **361 loud warning/error
+messages** in a single run — each one a `.spo` line whose triple (or whose
+`rdf:type` triple) did not land. There are also SILENT drops (no message) on top
+of that count.
+
+**The drop paths (read from code, `emit_spo_line_nquads` in `nquad.rs` +
+`onegraph_event` in `spo_events.rs`):**
+
+| # | Condition | Behavior | Loud? |
+|---|-----------|----------|-------|
+| 1 | line doesn't split into exactly 3 ` \| `-delimited parts | whole line dropped (`return 0`) | silent |
+| 2 | object value empty/whitespace | whole line dropped (`return 0`) | silent |
+| 3 | `[[wikilink]]` in a non-`linksTo` frontmatter value | whole line dropped (`return 1`, error printed) | LOUD |
+| 4 | comma-split multi-value: an individual empty sub-value | that value skipped (`continue`) | silent |
+| 5 | ontology class-casing mismatch (e.g. `soul.decision` vs `soul.Decision`) | the `rdf:type` triple is skipped for that doc | LOUD (warning) |
+| 6 | spike-side: resolved S, P, or O is empty | event dropped (`return None`) | silent |
+
+Most of the 361 loud messages are #5 (casing mismatch → type triple skipped).
+
+**Why it matters:** for a temporal knowledge graph you need to know completeness —
+"how many source facts exist across history, how many landed, how many dropped
+and why." Right now the walker has `events_seen` (3355) and `events_emitted`
+(3661) counters, but those don't cleanly answer that question: one line can emit
+MULTIPLE triples (comma-split multi-values inflate `emitted`), and dropped lines
+aren't separately counted by reason. So the two numbers cannot be reconciled into
+a "N lines in, M facts out, K dropped (broken down by cause)" statement.
+
+**Scope note:** these drop paths live in the SHARED emitter `emit_spo_line_nquads`,
+which is also called by the now-graph builder (`generate_frontmatter_nquads`, used
+by `sync`), the history walker, `history-verify`, AND `git lex query` (which
+builds a fresh in-memory now-view from the working tree via
+`generate_frontmatter_nquads` on every call). So this is NOT spike-specific — the
+same malformed-line dropping affects `git lex query` output today. It predates the
+spike; the spike just surfaced it while querying for completeness.
+
+**Fix direction (NOT applied):** decide (a) which of the silent drops should be
+loud, (b) whether casing-mismatch type-skip (#5) should hard-fail or auto-correct,
+and (c) add a completeness ledger (lines-in / facts-out / dropped-by-reason) so a
+build can be trusted as complete. All three are decisions, not code defaults.
+
+---
+
+## Note: "latest state" query orders by authoredDate, not topological commit order
+
+**Not a bug in the data — a precision caveat on the LATEST-STATE query.**
+
+The agreed definition of "now/latest" (session-state doc, 2026-07-19) is: *per
+exact triple, the most-recent event by commit order is an assertedIn.* The
+working latest-state query implements "most-recent" by comparing the events'
+commits on `git:authoredDate`:
+
+```sparql
+SELECT ?s ?p ?o WHERE {
+  GRAPH <…/NamedGraph/one> { ?ra rdf:reifies <<( ?s ?p ?o )>> . ?ra git-lex:assertedIn ?ca }
+  GRAPH ?ga { ?ca git:authoredDate ?da }
+  FILTER NOT EXISTS {
+    GRAPH <…/NamedGraph/one> { ?rr rdf:reifies <<( ?s ?p ?o )>> . ?rr git-lex:retractedIn ?cr }
+    GRAPH ?gr { ?cr git:authoredDate ?dr }
+    FILTER(?dr >= ?da)
+  }
+}
+```
+
+On the W4R3Z copy this returns **1003 live facts** and verified correct on a
+spot-check (SOUL.md's retired `gitEmail "w4r3z@lex.local"` is correctly ABSENT;
+current role/soulEmail/soulId/substrate are present).
+
+**The caveat:** `authoredDate` is NOT the same as topological commit order. The
+build ITSELF walks commits in true topo order (`Revwalk` `Sort::TOPOLOGICAL |
+REVERSE`), which is correct. But this QUERY re-derives "most recent" from
+`authoredDate` timestamps, which can (a) tie when two commits share a second, and
+(b) mis-order on rebased/amended/cherry-picked commits where the author date does
+not match graph position. For linear soul-repo history the two agree, so the 1003
+is right here — but the query is not rigorous in general.
+
+**Options to record (decision, not applied):** either (a) materialize a
+monotonic commit-ordinal into the graph at build time (the walker already visits
+in topo order, so it could stamp an integer index per commit) and order by that,
+or (b) accept authoredDate as good-enough and document the rebase/amend caveat.
+Also note this query is the naive-report's counterpart: the spike's built-in
+report used "asserted AND never retracted at all" (784), which WRONGLY drops
+re-asserted facts; this authoredDate query (1003) is the correct definition and
+the 219-fact difference is exactly the assert→retract→assert facts the report
+mislabels as dead.
+
+---
+
 ## Cross-cutting note: base-fact assertion (Option A vs B)
 
 Not a bug, a spec-conformance gap worth recording. The **committed** spike
