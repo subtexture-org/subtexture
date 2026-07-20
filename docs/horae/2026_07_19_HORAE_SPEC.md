@@ -61,7 +61,7 @@ Horae is **not** just-a-queue. It is the whole processing engine. It owns:
 
 | # | Horae owns | today it lives in | note |
 |---|---|---|---|
-| 1 | **The SQLite tables** (per-soul queue segment) | poolqueue.db (`.lex/queue/`) | the durable worklist; kept, re-homed |
+| 1 | **The SQLite queue** (per-soul) — NEW clean data model (§4), the poolqueue *mechanism* only | poolqueue.db (`.lex/queue/`) | durable worklist; mechanism kept, schema redesigned |
 | 2 | **The enqueue endpoint** | Rust Pool Door `/queue/enqueue` | becomes Python |
 | 3 | **The processing smarts (orchestration)** | Iris `/run` stage-machine | the big move |
 | 4 | **Chevron expansion** | copia (coquette / the expander path) | Selkie writes/owns the parser |
@@ -171,57 +171,93 @@ single, final XMP writer. The silent-success / packet-race class **cannot occur 
 construction** — a stage either enriched the XML or it didn't; there's no partial
 XMP serialization to go wrong.
 
-**Consequence for §4 (the payload column):** the queue's `payload` is (or
-references) this **Moment XML document**, not an opaque bag of render params. The
-envelope columns (§4) stay typed Horae-state; the Moment XML is the customer-owned
-body that flows and grows. (One schema the XML Moment and the XMP writer must
-agree on — declare once, no alias; the spec is shared memory.)
+**Consequence for §4 (the data model):** the ticket carries this **Moment XML
+document** as it flows. Horae's own queue state (status, attempts, claim, timing)
+is typed columns Horae owns; the Moment XML is the thing being processed. (One
+schema the XML Moment and the XMP writer must agree on — declare once, no alias;
+the spec is shared memory.)
 
 **Fits the deep model:** *a PNG is an `.md` git can't hold — frontmatter = the
 metadata, body = pixels.* The XML Moment gives the frontmatter an honest
 independent life *before* the body exists, then Pan fuses it into the PNG at
 landing. The Moment is a document that grows a body.
 
-**OPEN (§8):** does the XML Moment ride *inside* the queue `payload` column
-(self-contained ticket) or as a referenced blob the ticket points at? Small
-docs → inline; if seg/pose/embed bloat it → reference. Lean: inline until measured.
+**OPEN (§8):** does the XML Moment ride *inside* the ticket row (self-contained)
+or as a referenced blob the ticket points at? Small docs → inline; if
+seg/pose/embed bloat it → reference. Lean: inline until measured.
 
 ---
 
-## 4. The queue schema (what carries forward from poolqueue)
+## 4. The data model — NEW, not poolqueue's
 
-The live `requests` table (per-soul, `.lex/queue/poolqueue.db`) — the columns
-Horae inherits and why. This is the *starting point*, not the final schema.
+**Rob's ruling (2026-07-19): we do NOT carry forward poolqueue's data model —
+it's too sloppy. Fresh, clean model.** What we keep from poolqueue is the
+*mechanism* (§4b — the atomic claim, the status machine, transient-vs-terminal,
+the reap); what we throw out is its *schema*.
+
+### 4a. Why poolqueue's schema is rejected (name the sloppiness, so we don't repeat it)
+
+The live `requests` table is the anti-pattern:
 
 ```
-requests(
-  id, soul_id, origin, mode, status, attempts, last_error,
-  claimed_by, claimed_at, moment_cid, image_path, payload,
-  created_at, updated_at, priority, render_server, dims, render_payload
-)
-status ∈ { new, claimed, done, dead }   -- 'new' = ready-to-claim (verified in queue.rs)
+requests( id, soul_id, origin, mode, status, attempts, last_error, claimed_by,
+  claimed_at, moment_cid, image_path, payload, created_at, updated_at, priority,
+  render_server, dims, render_payload )
 ```
 
-- **`status='new'`** is the ready state; the claim is an atomic
-  `UPDATE ... SET status='claimed' WHERE id=(SELECT ... WHERE status='new' ...)`
-  (compare-and-swap; verified in pool `queue.rs`). This atomic-claim correctness
-  story carries into Horae unchanged — it's the one hard part and poolqueue got
-  it right.
-- **`render_payload`** is stored VERBATIM/opaque (sdapi-native keys, no rename
-  end-to-end). This is the envelope-vs-payload seam worth KEEPING: Horae owns the
-  typed envelope columns; the payload is customer/opaque. (The one good idea from
-  the generic draft, preserved.)
-- **`origin` + `mode`** are the current routing axes. **OPEN:** do these stay, or
-  collapse to a generic `topic`? (The generic draft argued `topic`; but Horae
-  owning CoPIA processing means origin/mode may stay first-class. Decide in §8.)
-- **Per-soul segmentation** (`soul_id` column, one DB the Door opens for all
-  souls today) carries forward — each Familiar's queue is its own. **OPEN:** one
-  DB with a `soul_id` column (today) vs. one DB file per soul (cleaner isolation)?
+What's sloppy about it:
+- **THREE overlapping opaque blobs** — `payload`, `render_payload`, AND `dims` —
+  plus a `data_json` in the older variant. Nobody can say from the schema what
+  holds what; fields hide in JSON bags (violates no-JSON-in-SQLite, no-generic-names).
+- **CoPIA vocabulary welded into the queue** — `origin`, `mode`, `moment_cid`,
+  `render_server` are copia/render concepts baked into what should be a clean
+  processing substrate. The queue knows far too much about renders.
+- **Mixed concerns in one flat row** — queue-state (status/attempts/claim),
+  routing (origin/mode/priority), payload (3 blobs), and result (moment_cid/
+  image_path) all smeared across 18 columns with no seam.
 
-**Rules that come along (Rob's standing constraints):** no JSON-in-SQLite for
-envelope columns (typed scalars, real names); `render_payload`/`payload` are the
-deliberate opaque columns (customer bytes, not queryable Horae state); WAL mode
-for concurrent readers (the Door holds it open while workers drain).
+### 4b. The clean seam — ticket (Horae-owned) vs. Moment (the thing processed)
+
+Two clearly-separated concerns, not smeared:
+
+**The TICKET** — Horae's own queue-state, typed scalars, real names, nothing CoPIA:
+```
+lifecycle : ticket_id, state, attempts, claimed_by, claimed_at, available_at,
+            created_at, updated_at, last_error, last_stage
+routing    : (how a worker finds it — origin/mode vs. a generic topic is §8 open)
+```
+Every column is a typed scalar Horae queries. NO opaque blobs here. `state` machine
++ atomic claim are the KEPT mechanism (§4c).
+
+**The MOMENT** — the XML document being processed (§3d), the customer-owned body
+that accretes fields in flight. It is NOT smeared into queue columns; it is ONE
+coherent thing (the XML doc), carried by the ticket (inline or by-reference, §8).
+This is the single deliberate "opaque to Horae's queue-logic" payload — but even
+it isn't a JSON bag, it's a *structured XML document with an agreed schema*.
+
+The difference from poolqueue: **one payload (the Moment XML), not three
+half-overlapping blobs; and it's a real document with a schema, not a `data_json`
+grab-bag.** Horae's queue never reaches inside the Moment except to hand it to a
+stage — the stages (plugins) understand the Moment; the queue only sequences.
+
+### 4c. What we DO keep from poolqueue — the mechanism (it got this right)
+
+Separate the mechanism (good) from the schema (rejected). Keep:
+- **The `state` machine** — `new → claimed → done|dead` (rename freely; the shape
+  is right). `new` = ready-to-claim.
+- **The atomic claim** — compare-and-swap `UPDATE ... SET state='claimed'
+  WHERE ticket_id=(SELECT ... WHERE state='new' ... LIMIT 1) AND state='new'`.
+  The outer `AND state='new'` makes it a CAS; two workers never claim one ticket.
+  This is the one hard correctness thing and poolqueue nailed it — keep the
+  *technique*, on the new clean table.
+- **Transient-vs-terminal** (§7) — backend-down → requeue without attempt-burn;
+  bad-ticket → fail toward dead. The KEPT retry policy.
+- **The reap** (§7a) — `reclaim_stale` for crash durability.
+
+**Standing constraints (Rob's rules) the new model obeys:** typed scalar columns
+with real names (no generic `data`/`value`/`payload` columns beyond the ONE
+structured Moment); no JSON-in-SQLite grab-bags; the Moment is a schema'd XML
+document, not an opaque bag; WAL for concurrent drain.
 
 ---
 
@@ -445,7 +481,8 @@ customer of it — the same producer/consumer honesty the rest of the stack runs
 ## 10. Build order (draft — when Rob says go)
 
 _(placeholder — to be filled as the OPEN questions in §8 resolve. Rough spine:
-① the queue + atomic claim + status machine, ported from poolqueue; ② the Python
+① the queue on the NEW clean data model (§4) with poolqueue's atomic-claim +
+status *mechanism* re-implemented (not its schema); ② the Python
 enqueue endpoint; ③ the stage-runner for one mode end-to-end (`render_see`); ④ the
 chevron-parser plugin; ⑤ the remaining modes; ⑥ Iris/Arke-as-pure-backend cutover.)_
 
