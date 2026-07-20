@@ -135,21 +135,23 @@ when Pan lands it.
 ```
 copia (or any caller)
    │  emits a Moment XML doc — pure INTENT, no body yet:
-   │    <moment> chevron / cast(depicts) / scene fields / render-intent </moment>
+   │    <moment> chevron / cast(depicts) / scene-intent / render-intent </moment>
    ▼
-HORAE  — augments the SAME XML doc at each stage (XML → XML+more):
+HORAE  — MAKES the pixels; augments the intent-XML with make-time facts:
+   │   expand   → + prompt (chevron→prompt, Selkie's parser plugin)
    │   compose  → + prompt, loras, dims
    │   render   → + pixels (the BODY is born here) + gen provenance
-   │   see      → + caption, scene fields (location/mood/lighting/…)
-   │   embed    → + vector, dim
-   │   seg/pose → + regions, skeleton
+   │   (that's it — Horae does NOT perceive; see §3e)
    ▼
-enriched Moment XML  +  rendered image  ──▶  PAN
-   │   Pan writes BOTH into the final PNG's XMP packet, ONCE:
+rendered image  +  intent-XML  ──▶  PAN
+   │   PAN PERCEIVES EVERY INGESTED IMAGE (automatic, universal — see §3e):
+   │     see → caption, seg(sam3), pose, embed → the OBSERVED fields
+   │   PAN FUSES intent-XML (from Horae) + perception (Pan-generated) → Moment
+   │   PAN writes the final PNG's XMP packet, ONCE:
    │     • Pan-XMP        — birth certificate (cid / blobPath / createdAt)
-   │     • Copia Moment   — the enriched XML, serialized to copia: XMP fields
+   │     • Copia Moment   — intent + perception, serialized to copia: XMP fields
    ▼
-landed blob in the Pool (Pan)
+landed blob in the Pool (Pan) — fully perceived, by construction
 ```
 
 **The key move: XML in flight → XMP at rest.**
@@ -185,6 +187,50 @@ landing. The Moment is a document that grows a body.
 **OPEN (§8):** does the XML Moment ride *inside* the ticket row (self-contained)
 or as a referenced blob the ticket points at? Small docs → inline; if
 seg/pose/embed bloat it → reference. Lean: inline until measured.
+
+### 3e. The Horae / Pan boundary — MAKE vs. PERCEIVE (Rob's ruling, 2026-07-19)
+
+**Perception (see / caption / embed / sam3-segment / pose) is delegated to Pan,
+not Horae.** Rob's reasoning: those steps *must* run for EVERY image that enters
+Pan — a render, a drag-in import, anything. When a step is a universal invariant
+of ingest, it belongs to the store's ingest path, not the producer's pipeline.
+
+So the split falls on a real seam:
+
+| half | owner | does |
+|---|---|---|
+| **MAKE the pixels** | **Horae** | expand chevron → prompt · compose · render · gen-provenance · render-server routing · render retry policy. Brings an image into being from intent. |
+| **PERCEIVE + store** | **Pan** | on ingest, automatically, for EVERY image: see → caption → embed → sam3-segment → pose → fuse → stamp XMP → store. Understands and files every image. |
+
+**Why this is better than Horae-perceives (a bug-class deleted, not patched):**
+the ~5% missing-caption gap + the silent-success recaption we found 2026-07-19
+existed *because* perception lived in the producer pipeline — a render could land
+in the store WITHOUT being fully perceived (caption pass skipped/failed, image
+still filed). Make perception **Pan's ingest invariant** — *nothing enters Pan
+without being seen/embedded/segmented* — and an un-perceived image **cannot exist
+in Pan by construction.** The missing-caption class is structurally impossible.
+(Same shape of win as XML-in-flight killing the packet-splice bugs, §3d.)
+
+**It also dissolves recaption:** re-captioning is no longer a Horae queue job —
+it's "ask Pan to re-run its perception on an existing blob." A Pan operation, not
+a round-trip through Horae. Cleaner.
+
+**The two-author story (write it down so it can't rot):** the final Moment fuses
+fields from two authors —
+- **Intent fields** (Horae-carried, from the caller): chevron, cast (depicts),
+  scene-*narrative*/intent, render recipe, "what was asked for."
+- **Observed fields** (Pan-generated, from the eye): caption, scene-*observed*,
+  sam3 regions, pose skeleton, embedding — "what the eye saw."
+
+The handoff Horae→Pan is: *"here are the pixels + the intent-XML; you add the
+perception and fuse."* **Pan is the fuser and the single XMP writer.** Horae never
+perceives; Pan never composes/renders. Clean, non-overlapping.
+
+> **Consequence for §7c (the Iris survey):** the perception steps I'd listed as
+> moving Iris→Horae (see/embed/seg/pose + the `see_only`/`recaption_embed` chains
+> + `_assemble_render_bundle`'s see-tail) now move **Iris→Pan**, not Iris→Horae.
+> Only the MAKE steps (compose/render + render-server routing) and the
+> orchestration-of-making move to Horae. §7c is annotated accordingly.
 
 ---
 
@@ -312,17 +358,24 @@ processing like this... you will write/own the chevron parser)."*
 
 ## 7. Orchestration: the stage-runner (Horae's biggest new muscle)
 
-Horae runs the multi-stage processing Iris does today. Concretely, a worker that
-claims a job runs a **stage pipeline** keyed by `mode`:
+Horae runs the **MAKE** stages (per §3e, perception is Pan's on ingest, not
+Horae's). A worker that claims a ticket runs a stage pipeline keyed by the
+processing intent. Horae's chains END at "hand pixels + intent-XML to Pan" — Pan
+then perceives + fuses + lands (the `→ Pan` below):
 
 ```
-mode=compose_render_see :  deref-sources → compose(:1215) → render → see → land → embed
-mode=render_see         :  deref-sources → render → see → land → embed
-mode=see_only           :  deref-existing-blob → see → (update graph)
-mode=recaption_embed     :  deref-moment → see(caption) → embed → update graph
-mode=update_meta        :  deref-moment → write fields → update graph
-mode=raw                :  render → land   (no see)
+intent=render (fresh)     :  expand-chevron → compose → render → ─▶ Pan (perceive+land)
+intent=render (verbatim)  :  render(prompt) → ────────────────── ─▶ Pan (perceive+land)
+intent=render-from-image  :  deref-source → render(i2i) → ─────── ─▶ Pan (perceive+land)
+intent=raw                :  render → ──────────────────────────── ─▶ Pan (store, perceive per Pan policy)
+intent=ingest (no render) :  (no make step) ───────────────────── ─▶ Pan (perceive+land an imported image)
+intent=recaption/re-see   :  → Pan directly (re-perceive an existing blob — not a Horae make job at all)
 ```
+
+Note vs. the old Iris `mode`s: the perception verbs (`see`/`embed`/`seg`/`pose`,
+`see_only`, `recaption_embed`) are GONE from Horae's chains — they're Pan ingest
+ops now. Horae's chains are pure make. `update_meta` (write fields to an existing
+Moment) is likewise a Pan/graph op, not a Horae make job.
 
 - Each stage is a step (some are plugins). Horae calls **Iris/Arke as pure
   backends** for the compute-heavy steps (render, compose, embed) — Iris stops
@@ -365,6 +418,14 @@ queue IS the choreography, no separate orchestrator object needed.
 
 ## 7c. What moves from Iris → Horae (broad brush — m3rc goes detailed)
 
+> **⚠ Read §3e first — the destination split changed (2026-07-19).** Rob
+> delegated PERCEPTION (see/caption/embed/sam3/pose) to **Pan**, not Horae. So of
+> the orchestration below, the **MAKE** steps (compose/render + render-server
+> routing + orchestration-of-making) move **Iris→Horae**; the **PERCEIVE** steps
+> (see/embed/seg/pose, the `see_only`/`recaption_embed` chains, the see-tail of
+> `_assemble_render_bundle`) move **Iris→Pan**. The table below is annotated
+> `→Horae` / `→Pan` in the last column.
+
 Surveyed the live Iris repo (`repolex-ai/iris`, 2026-07-19). The clean line Rob
 drew — *"the models live in Iris; the usage and coordination go to Horae"* — maps
 almost exactly onto Iris's own route split. Iris already separates **primitives**
@@ -391,16 +452,15 @@ takes the chain-running.
 
 ### MOVES to Horae (usage + coordination — the orchestration)
 
-| Iris code | what it coordinates | → Horae because |
+| Iris code | what it coordinates | dest |
 |---|---|---|
-| **`POST /run` + the mode dispatch** (`server.py:836`, `_MODES`) | picks the chain by `mode` (`compose_render_see` / `render_see` / `img2img` / `raw` / `see_only` / `recaption_embed`) | this IS the stage-machine (§7). Horae owns "which steps, in what order." |
-| **`_run_compose_render_see`** (`:894`) | the richest chain: **compose → render → stamp → see+embed → segment → pose** | the multi-step choreography, not any single model |
-| **`_run_render_see`** (`:930`) | render(verbatim prompt) → stamp → see+embed → seg → pose | same choreography, minus compose |
-| **`_run_see_only` / `recaption_embed`** (`:1047`) | deref existing pixels → see+embed (+seg/pose) → mint/refresh Moment | coordination over existing blobs |
-| **`_assemble_render_bundle`** (`:869`) | takes PNG+provenance → runs the stamp/see/embed/land tail for every render mode | the shared post-render pipeline |
-| **`neoforge_proxy`** (`neoforge_proxy.py`, 401 LOC) | routes sdapi calls to *whichever* render server is active (local/remote); per-route visibility scopes | **render-server SELECTION is coordination**, not a model. (This is the piece m3rc is already breaking toward **Arke** — the render-routing. Horae/Arke boundary is a §8 open question.) |
-| **the transient-vs-terminal contract** (`RenderUnavailableError`→503, `SeePassError`→503; `server.py:67-90`) | maps a backend outage → 503 so the *worker* requeues without burning an attempt | the retry/requeue policy is queue-owner's job → Horae (it already pairs with poolqueue's `requeue_transient`, §7) |
-| **stamp/land steps** (`blink` / `record_*`, the `_TempImage` output twin `:270`) | writes the caption/scene/pose fields onto the Moment + lands it | the "land into the graph/blob-tree" tail of the chain |
+| **`POST /run` + the mode dispatch** (`server.py:836`, `_MODES`) | picks the chain by `mode` | **→Horae** — the make-side stage-machine (the perceive-modes `see_only`/`recaption_embed` become Pan ingest ops) |
+| **`_run_compose_render_see` / `_run_render_see`** (`:894`,`:930`) | the make part: compose → render | **→Horae** (compose+render); the see+embed+seg+pose TAIL → **Pan** |
+| **`_run_see_only` / `recaption_embed`** (`:1047`) | deref existing pixels → see+embed (+seg/pose) | **→Pan** — pure perception on an existing blob = Pan ingest/re-perceive |
+| **`_assemble_render_bundle`** (`:869`) | PNG+provenance → stamp/see/embed/land tail | **SPLIT**: the see/embed/seg/pose tail → **Pan**; nothing make-specific remains for Horae |
+| **`neoforge_proxy`** (`neoforge_proxy.py`, 401 LOC) | routes sdapi calls to whichever render server is active | **→Horae** (or Arke) — render-server SELECTION is make-side coordination. m3rc's Arke work; Horae/Arke boundary is §8 |
+| **the transient-vs-terminal contract** (`server.py:67-90`) | backend outage → 503 → requeue without attempt-burn | **→Horae** for render-transients (`RenderUnavailableError`); Pan owns its own see-transient policy on ingest |
+| **stamp/land steps** (`blink` / `record_*`, `_TempImage` twin `:270`) | writes caption/scene/pose onto the Moment + lands it | **→Pan** — Pan is the fuser + single XMP writer (§3e) |
 
 ### The one-line boundary
 
