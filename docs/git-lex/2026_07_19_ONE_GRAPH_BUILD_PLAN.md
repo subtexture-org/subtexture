@@ -1,0 +1,234 @@
+# One-Graph — Actionable Build Plan
+
+**Date:** 2026-07-19 (Day 53)
+**Author:** W4R3Z
+**Status:** SPEC ONLY — nothing built. Synthesizes the spike triage
+(`2026_07_19_ONE_GRAPH_SPIKE_BUG_TRIAGE.md`), the git2-namespace switchover, and
+the ontology-vs-emitted-vocab audit into one ordered build list.
+
+**Companion docs:** `…_ONE_GRAPH_SPIKE_BUG_TRIAGE.md` (the bug detail),
+`2026_07_19_ONE_GRAPH_SESSION_STATE.md` (the verified model + open questions).
+
+**Ground rules baked into this plan (Rob's, from the session):**
+- The ontology is the source of truth. Every predicate the code emits MUST be
+  declared. No emitting undeclared vocab.
+- No picking names for stored data / properties. Wherever a NAME is needed
+  (predicates, reifier IRI shape, class names) it is flagged **[ROB-NAME]** — the
+  plan proposes, Rob decides, then it bakes.
+- Don't hide malformed data behind clean output; drops must be measured, not
+  silently swallowed.
+
+---
+
+## Part 0 — What the one graph emits today (the audit that drives Part 1)
+
+Queried the built one graph for every distinct predicate. Three buckets:
+
+**A. Structural / temporal (from the spike code) — UNDECLARED:**
+- `rdf:reifies` (W3C, fine, no action)
+- `git-lex:assertedIn`  — **NOT declared** in kit-base. [ROB-NAME]
+- `git-lex:retractedIn` — **NOT declared** in kit-base. [ROB-NAME]
+- the reifier IRI itself: `soul:reifier/<hash16>` — placeholder shape. [ROB-NAME]
+
+**B. Frontmatter/content vocab (`git-lex/fm/*`, `git-lex/md/*`) — UNDECLARED:**
+- `fm.ttl` in kit-base declares **ZERO** properties. Every `fm/*` predicate the
+  emitter produces (`fm/title`, `fm/tags`, `fm/description`, `fm/solo.notes`,
+  `fm/identity.email`, `md/linksTo`, `md.externalLink`, …) is ad-hoc, minted
+  straight from the raw frontmatter key. None are in the ontology.
+- This is a large set (~40 real `fm/*` + `md/*` predicates in this one repo).
+
+**C. Kit vocab (`ontology/kit/<kit>/*`) — partially declared, MUCH is drift:**
+- Real kit props: `soul/soulDay`, `soul/emojimood`, `solo/notes`, `copia/beingId`,
+  `squad/author`, etc. — these SHOULD map to declared kit ontology props.
+- DRIFT / junk emitted right now (must not survive cleanup):
+  - `fm/@<filename>` predicates (e.g. `fm/@SOUL.md`, `fm/@Soul/Journal/…`) — the
+    retired `.md.spo` body-extract format. ~40 of these. (Triage BUG 3.)
+  - Cased duplicates: `solo/contact_type` AND `solo/contactType`,
+    `solo/research_status` AND `solo/researchStatus` — same field, two predicates,
+    from the lowercase→Capital prefix migration.
+  - `kit/@README/md` — malformed, same @filename family.
+
+**Takeaway:** the one graph currently emits a LOT of undeclared and drifted vocab.
+The ontology work in Part 1 is not "add 2 temporal props" — it's "declare the
+temporal vocab AND reconcile the frontmatter/content vocab AND stop emitting the
+junk families."
+
+---
+
+## Part 1 — Ontology (source of truth) — declare everything the one graph emits
+
+**Do this FIRST. Nothing emits until it's declared.**
+
+1. **Declare the temporal vocabulary.** New ontology (namespace + file TBD —
+   likely `git-lex/temporal/…` or fold into `git-lex.ttl`). Needs:
+   - `assertedIn`  : ObjectProperty, domain = the reifier, range = `git2:Commit`
+     (see Part 2 for the git→git2 range decision). [ROB-NAME]
+   - `retractedIn` : same shape. [ROB-NAME]
+   - a class/anchor for the reifier node, IF the reifier gets a type at all
+     (open: does the reifier need to be addressable/typed? nothing references it
+     by name today — queries bind via `rdf:reifies`). [ROB-DECISION]
+   - **Coordinate through Rob, NOT directly with trip.** (Undeclared-vocab and
+     peer-ontology-without-Rob are the two rules that caused prior pain.)
+   - **CANNOT be specific yet:** final property names, namespace, whether the
+     reifier is typed. Keep the step; Rob names.
+
+2. **Reconcile the frontmatter/content vocab (`fm/*`, `md/*`).** `fm.ttl` declares
+   nothing. Decide (Rob) whether frontmatter keys are:
+   - (a) declared as real `fm:` DatatypeProperties in `fm.ttl` (one per key), or
+   - (b) intentionally schemaless/open-world (in which case document that fm/* is
+     NOT ontology-governed and SHACL won't touch it).
+   This is a genuine fork, not a naming detail. **CANNOT decide for Rob.** Keep the
+   step; needs a ruling before the emitter can claim "all emitted vocab declared."
+
+3. **Audit kit vocab emission against the declared kit ontologies.** For every
+   `kit/<kit>/<prop>` the emitter produces, confirm it's declared in that kit's
+   `.ttl`. The dotted-key→predicate resolver currently mints predicates from keys
+   without checking the ontology — so drift (cased dupes, retired props) leaks in.
+   Output: a list of emitted-but-undeclared kit predicates to either declare or
+   stop emitting.
+
+4. **git2 ontology is already authored** (`git2.ttl`, trip) — no new authoring
+   needed for the git layer itself. Part 2 is the CODE to emit it.
+
+---
+
+## Part 2 — git: → git2: switchover (the commit layer the one graph joins to)
+
+Currently the commit layer (`generate_git_nquads`) emits the old command-faithful
+`git:` vocab; the `git2.ttl` ontology exists but NO code emits `git2:`. The one
+graph joins to `git:Commit` IRIs + `git:authoredDate`. (Triage: "git2 authored,
+not implemented.")
+
+1. **Reimplement `generate_git_nquads()` (and the blame path) to read via the
+   git2 LIBRARY and emit `git2:` per `git2.ttl`.** Commit/Signature/IndexEntry/
+   Blob/Branch/Tag/DiffDelta/BlameHunk. This replaces the shell-out-to-git-commands
+   approach with library reads.
+   - **Open (already parked in triage):** `git2:when` is declared `xsd:dateTime`
+     but git2's `Time` is `(seconds, offset_minutes)` — faithful vs pragmatic.
+     [ROB-DECISION]
+   - **Signature identity:** git2's `Signature` is `(name,email,when)`. Current
+     `git:Actor` is deduped by email. Decide the `git2:Signature` node IRI +
+     dedup rule (per-commit vs per-email). [ROB-NAME/DECISION]
+2. **Point the one graph's `assertedIn`/`retractedIn` at `git2:Commit` IRIs**
+   (was `git:Commit`). One-line target change in the annotation emitter once the
+   commit IRIs move to git2.
+3. **The performance decision (Rob raised it):** persist the git2 commit layer INTO
+   oxigraph (via sync) instead of regenerating it fresh from git on every
+   `git lex query`. This is what makes the one-graph↔commit JOIN a single in-store
+   SPARQL query rather than a per-query git passthrough. Decide: does sync own the
+   commit-layer build, and does query read the persisted copy? [ROB-DECISION]
+
+---
+
+## Part 3 — Build the one graph FOR REAL (wire into sync, not a spike command)
+
+Today it's `git lex spike-onegraph`, a standalone command that loads the git
+layer itself and does a full rebuild each run.
+
+1. **Move one-graph construction into the sync pipeline** so it's produced on
+   `git lex save`/`sync`, not a manual command. The spike's `onegraph_walk_engine`
+   is the starting point.
+2. **Adopt the agreed model shape (Option B), verified this session:**
+   - base fact asserted STANDALONE (`s p o .`) so "now" is a plain triple query,
+   - PLUS reified event: `<reifier> rdf:reifies <<( s p o )>>` +
+     `<reifier> assertedIn|retractedIn <commit>`.
+3. **Reifier IRI:** decide the final shape (currently `soul:reifier/<hash16>`,
+   content-addressed over `op|commit|s|p|o`). [ROB-NAME]
+4. **Incremental build:** the spike does a full rebuild every run. Sync needs
+   incremental (walk only new commits since last build). The old history walker
+   had a `lastHistorySync` marker for this — port the incremental idea (a marker
+   or equivalent) to the one graph. Note this replaces, doesn't reuse, the old
+   marker vocab.
+5. **Commit ordering:** the walker already uses `Revwalk TOPOLOGICAL|REVERSE`
+   (correct). But the "latest state" QUERY orders by `git2:authoredDate`, which is
+   NOT topo-rigorous (ties + rebase/amend). Decide: materialize a monotonic
+   commit-ordinal into the graph at build time and order by that, or accept the
+   authoredDate caveat. [ROB-DECISION] (Triage: latest-state ordering caveat.)
+
+---
+
+## Part 4 — Fix the data-correctness bugs (from triage), deliberately
+
+1. **BUG 1 — rename / raw-line-vs-resolved-triple no-op churn.** A `.spo` edit that
+   changes a raw line but resolves to the SAME triple (e.g. `soul.friend.` →
+   `soul.Friend.` prefix recase) currently emits a retract + assert of identical
+   resolved triples. Fix: diff RESOLVED triples, not raw `.spo` lines, so a
+   no-op-after-resolution produces no event. (This is the corrected, narrowed
+   BUG 1 — NOT a Thing-identity/person problem; that framing was retracted.)
+   - **Decision:** confirm "diff resolved triples" is the chosen rename→event
+     model. [ROB-DECISION]
+2. **BUG 2 — wikilink/slug objects resolve differently at walk-time vs now.** The
+   object of a `linksTo`/`source` slug can resolve to different IRIs depending on
+   the file index at resolution time. Decide: pin wikilink resolution to the
+   commit being walked, or exclude ambient-link facts from the temporal graph.
+   [ROB-DECISION] (Still a hypothesis — trace the exact resolver branch first.)
+3. **BUG 3 — junk `@filename` predicates from retired `.md.spo` body-extract
+   format.** Decide: (a) clean the historical `.spo` data, or (b) have the walker
+   skip/normalize the retired `@filename` format. Either way these must stop
+   appearing in the graph.
+4. **BUG 4 — malformed `.spo` lines dropped with no accounting.** Add a
+   completeness ledger to the build: lines-in / facts-out / dropped-by-reason
+   (the 6 drop paths). Decide which silent drops become loud, and whether the
+   casing-mismatch type-skip should hard-fail or auto-correct. NOTE: these drop
+   paths are in the SHARED emitter `emit_spo_line_nquads`, so changes here also
+   affect the now-graph builder and `git lex query` — scope the change
+   consciously.
+
+---
+
+## Part 5 — Remove the superseded code (history-graph + sync-graph)
+
+Not in use (history OFF by default; nothing consumes either). The one graph
+replaces them. Delete:
+- `sync_history_phase`, `build_history_on_sync` + `.lex/repo.yml` switch,
+  `HistoryVerify`/`cmd_history_verify`.
+- `history_walk_engine`, `history_annotation`, `spo:addedIn/removedIn/inFile`
+  emission, `lastHistorySync` marker.
+- `/sync/<sha>` delta builder + `git:Annotation` emission + the special-casing of
+  `NamedGraph/sync/` in the sync loop.
+- the `ontology/spo/*` undeclared vocab (9 src refs).
+
+**Carry over the INTENT of `history-verify`:** rebuild an equivalence check
+against the one graph (derived-now == working-tree-now) so we can trust the
+temporal layer reconstructs the current state.
+
+Sequencing: Part 3 (one graph built by sync) must land + verify parity BEFORE the
+`/sync/<sha>` delta builder is deleted, since that delta is the current
+persistent temporal artifact. History path can go anytime (unused).
+
+---
+
+## Part 6 — Verify + document
+
+1. **One-graph verify command** (the ported `history-verify`): derived-now vs
+   working-tree-now, symmetric diff, clean = faithful.
+2. **Completeness report** (from Part 4.4): every build prints lines-in/out/dropped.
+3. **Update the graph-model spec** (task #41) to describe the one-graph model as
+   shipped: the Option-B shape, the temporal vocab, the git2 commit join, the
+   removed history/sync graphs.
+4. **Re-run the full-history build on a soul-repo COPY** and spot-check known
+   lifecycles (e.g. `SOUL.md gitEmail` asserted→retracted; a tag added/removed)
+   against git ground truth before touching any live store.
+
+---
+
+## What's specific vs. what needs a Rob ruling (so nothing's lost)
+
+**Specific / ready to build once unblocked:** the git2 emitter reimplementation
+(git2.ttl exists), the Option-B one-graph shape (verified), wiring into sync,
+the BUG-1 resolved-triple-diff fix, the history/sync-graph deletion, the
+completeness ledger, the verify command.
+
+**Blocked on a Rob ruling [ROB-NAME / ROB-DECISION] — keep the step, don't guess:**
+- temporal property names (`assertedIn`/`retractedIn`) + their namespace/file
+- reifier IRI shape + whether it's typed
+- frontmatter vocab: declare in `fm.ttl` vs schemaless (Part 1.2)
+- `git2:Signature` node IRI + dedup rule; `git2:when` faithful vs pragmatic
+- persist-commit-layer-in-oxigraph vs passthrough (performance)
+- commit-ordinal materialization vs authoredDate ordering
+- rename→event model (diff resolved triples) confirmation
+- wikilink resolution time-pinning (BUG 2)
+- `@filename` junk: clean data vs walker-skip (BUG 3)
+- which silent drops become loud; casing-mismatch hard-fail vs auto-correct (BUG 4)
+
+**All ontology changes route through Rob, never directly to trip.**
