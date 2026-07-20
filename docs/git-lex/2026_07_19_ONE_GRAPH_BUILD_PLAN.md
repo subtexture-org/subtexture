@@ -198,6 +198,38 @@ persistent temporal artifact. History path can go anytime (unused).
 
 ---
 
+## Part 4.5 — Automated data-quality tests (build EARLY, run routinely)
+
+**Rob's direction:** stand these up early — having them in place would have caught
+the undeclared temporal vocab, the empty `fm.ttl`, and the `@filename` junk
+automatically instead of by hand. Not a final-polish step; a guardrail that runs
+from the start and on every build.
+
+Concrete checks (each is a query + an assertion, runnable against a built store):
+1. **Every predicate is declared in the ontology.** For every distinct predicate
+   emitted into the graph, assert it exists as a declared property in some loaded
+   `.ttl`. Fail loudly listing any undeclared predicate. (This ONE check catches
+   the whole class of bugs we hit: `assertedIn`/`retractedIn`, all `fm/*`, the
+   `@filename` junk, cased-dupe kit props.)
+2. **Every rdf:type object is a declared class.** Same idea for classes.
+3. **Structural integrity of the one graph:** every reifier has exactly one
+   `rdf:reifies` + exactly one event (`assertedIn` XOR `retractedIn`); every event
+   object is a commit IRI that EXISTS in the commit graph (no dangling join); no
+   triple-term appears as a subject.
+4. **Completeness ledger assertion** (ties to BUG 4): lines-in == facts-out +
+   dropped, and dropped is itemized by reason. Fail if anything is dropped
+   silently / unaccounted.
+5. **No known-junk families:** assert ZERO `fm/@<filename>` predicates and ZERO
+   cased-duplicate pairs survive (guards BUG 3 + the migration dupes).
+
+Where they live (decide): a `git lex` verify subcommand, a test suite run in CI,
+or both. At minimum they must be runnable on a built store on demand and wired
+into the build so a bad build fails LOUD rather than shipping drift. **[ROB-DECISION]**
+on placement (CLI vs CI vs test) and on whether an undeclared predicate is a hard
+build failure or a warning during migration.
+
+---
+
 ## Part 6 — Verify + document
 
 1. **One-graph verify command** (the ported `history-verify`): derived-now vs
