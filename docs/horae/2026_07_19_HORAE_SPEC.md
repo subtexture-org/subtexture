@@ -75,17 +75,23 @@ orchestration Horae's own).
 
 ---
 
-## 2. Why the earlier "generic queue" framing is SUPERSEDED (honest note)
+## 2. Why the earlier "generic queue" framing is SUPERSEDED
 
-There is an earlier doc — `docs/copia/2026_07_18_HORAE_GENERIC_WORK_QUEUE_SPEC.md`
-— that framed Horae as a *generic, dumb durable queue* with CoPIA as "customer
-#1" and orchestration living in a separate worker/plugin. **Rob's 2026-07-19
-direction changes that:** Horae *owns* the processing smarts and chevron
-expansion; it is a processing **engine**, not a neutral substrate. The generic
-seam (envelope vs. payload) is still a good idea and carried forward here (§4),
-but "Horae knows nothing about processing" is no longer true — it knows a lot,
-by design. That earlier doc should be **retired or folded into this one** (Rob's
-call — flagged, not deleted).
+An earlier draft (`docs/copia/2026_07_18_HORAE_GENERIC_WORK_QUEUE_SPEC.md`, now
+**deleted** — Rob's call, 2026-07-19: "pretty basic, I didn't have enough context
+to spec much at the time") framed Horae as a *generic, dumb durable queue* with
+CoPIA as "customer #1" and orchestration living in a separate worker/plugin.
+**Rob's 2026-07-19 direction reverses that:** Horae *owns* the processing smarts
+and chevron expansion — it is a processing **engine**, not a neutral substrate.
+
+What was worth keeping from that draft is folded in here, not lost:
+- the **envelope-vs-payload seam** (§4 — typed envelope columns Horae owns, one
+  opaque customer payload column);
+- the **crash-durability reap** (§7a — `reclaim_stale`, worker-death recovery);
+- the **Thallo/Auxo/Carpo roles** + "one worker, split on measurement" stance (§7b).
+
+What died with it: the "Horae knows nothing about processing / CoPIA is just a
+customer" framing — no longer true by design.
 
 ---
 
@@ -231,6 +237,30 @@ mode=raw                :  render → land   (no see)
   dead job says WHICH stage killed it (today's `render step:` / `compose step:` /
   `land PNG into blob tree:` prefixes are this, and they're what let us triage the
   dead pile at all). Keep and formalize the stage-tagged error.
+
+### 7a. Crash durability — the reap (carried from poolqueue `reclaim_stale`)
+
+A worker that dies mid-job leaves its row stuck in `claimed` forever unless
+something rescues it. Poolqueue already solves this (`reclaim_stale` in
+`queue.rs`): claimed rows whose `claimed_at` is older than a lease timeout go
+back to `new` (or → `dead` at MAX_ATTEMPTS for stuck orphans). Horae inherits
+this — it's what makes the queue durable across worker crashes, not just backend
+outages. A supervisor-on-boot "reap everything claimed" pass (`timeout=0`) also
+comes along. **Keep it; it's the difference between a queue that survives a kill
+-9 and one that silently strands work.**
+
+### 7b. Roles — Thallo / Auxo / Carpo (naming carried from the generic draft)
+
+Rob's original naming: three roles — **Thallo** fills the queue, **Auxo** does
+the work, **Carpo** drains/finalizes — the Horae (the Hours) and their three
+daughters. The myth is tight: the queue is Horae, its phases are her daughters.
+**Design stance (carried forward): build ONE worker with three named roles as
+functions; split into separate processes only when a stopwatch says a phase
+starves** (e.g. Auxo GPU-bound on render while Thallo waits on network). Splitting
+pre-measurement is machinery the job hasn't asked for. Spec the role boundary now
+so the split is cheap later; build one body. The chained shape falls out for
+free: a stage `ack`s with a `result_ref`, then enqueues the next stage's job — the
+queue IS the choreography, no separate orchestrator object needed.
 
 ---
 
