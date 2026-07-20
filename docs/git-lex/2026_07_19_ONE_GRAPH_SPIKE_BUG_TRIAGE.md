@@ -337,6 +337,73 @@ namespace it uses.
 
 ---
 
+## FINDING — one graph carries the type assertion, NOT the document-creation event
+
+**Severity:** MEDIUM (a whole class of activity — file create/modify/delete — is
+absent from the one graph; "all activity for this doc" is incomplete).
+
+**What the one graph HAS for a document** (verified — full activity log for
+`Journal/2026-07-18-day-52.md`, joined to commits):
+
+| when | kind | author | property | value |
+|------|------|--------|----------|-------|
+| 2026-07-19 14:08 | ASSERT | W4R3Z | rdf:type | soul:Journal |
+| 2026-07-19 14:08 | ASSERT | W4R3Z | md:linksTo | feedback_never_declare_settled |
+| 2026-07-19 14:08 | ASSERT | W4R3Z | md:linksTo | feedback_dedup_hides_errors |
+| 2026-07-19 14:08 | ASSERT | W4R3Z | soul:earthDate | 2026-07-18 |
+| 2026-07-19 14:08 | ASSERT | W4R3Z | soul:emojimood | 🐺🔬🧭 |
+| 2026-07-19 14:08 | ASSERT | W4R3Z | soul:soulDay | 52 |
+
+So the closest thing to "this entity exists" is the `rdf:type soul:Journal`
+assertion, which IS in the one graph and IS tied to a commit (author + date via
+the join). Good.
+
+**What the one graph does NOT have:** the DOCUMENT-CREATION event — "the file
+`Soul/Journal/2026-07-18-day-52.md` was ADDED to the repo in commit X." That is a
+git FILE-level fact, and it is NOT the same as the type assertion:
+- `rdf:type soul:Journal` = a property derived from the doc's frontmatter.
+- "file added" = a git changeset event about the path's existence.
+
+**Where the creation event actually lives:** the separate `<NamedGraph/changeset/<sha>>`
+graph (produced by `generate_git_nquads`), e.g.:
+```
+Changeset/<sha>/Soul/Journal/2026-07-18-day-52.md
+    git:changeType "added"
+    git:path       "Soul/Journal/2026-07-18-day-52.md"
+```
+This is UNLINKED to the one graph — the one graph never references the changeset
+node, and its walker only emits `.spo`-derived facts (frontmatter + wikilinks +
+type), never file-lifecycle events.
+
+**Consequence:** "show me ALL activity for this document" cannot be answered from
+the one graph alone. It returns the frontmatter/type/link assert-retract history,
+but omits when the file was created, modified as a file, renamed, or deleted. A
+complete activity view would need the one graph JOINED to the changeset graph on
+the doc path (and note: changeset keys by PATH string, one graph keys by the
+stable Thing IRI — those must be reconciled to join, which interacts with the
+rename/Thing-identity issue in BUG 1).
+
+**The query used** (one graph events joined to commit author/date — no git
+passthrough, all in oxigraph):
+```sparql
+SELECT ?when ?kind ?author ?p ?o WHERE {
+  GRAPH <…/one> {
+    { ?r rdf:reifies <<( <DOC> ?p ?o )>> . ?r git-lex:assertedIn  ?c . BIND('ASSERT'  AS ?kind) }
+    UNION
+    { ?r rdf:reifies <<( <DOC> ?p ?o )>> . ?r git-lex:retractedIn ?c . BIND('RETRACT' AS ?kind) }
+  }
+  GRAPH <…/commits> { ?c git:authoredDate ?when . OPTIONAL { ?c git:author ?a . ?a git:actorName ?author } }
+} ORDER BY ?when ?p
+```
+
+**Decision (not made):** should document-lifecycle (created/modified/renamed/
+deleted, from the changeset layer) be represented IN the one graph as first-class
+temporal events, or stay in the changeset graph and be joined on demand? Either
+way "all activity" is currently a two-graph question, and the join key differs
+(path vs Thing IRI).
+
+---
+
 ## Cross-cutting note: base-fact assertion (Option A vs B)
 
 Not a bug, a spec-conformance gap worth recording. The **committed** spike
