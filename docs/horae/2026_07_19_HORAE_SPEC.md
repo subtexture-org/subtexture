@@ -264,6 +264,63 @@ queue IS the choreography, no separate orchestrator object needed.
 
 ---
 
+## 7c. What moves from Iris → Horae (broad brush — m3rc goes detailed)
+
+Surveyed the live Iris repo (`repolex-ai/iris`, 2026-07-19). The clean line Rob
+drew — *"the models live in Iris; the usage and coordination go to Horae"* — maps
+almost exactly onto Iris's own route split. Iris already separates **primitives**
+(one-model-behind-a-port) from **the orchestrator** (`/run`), and its own code
+comment names the flip:
+
+> `server.py:693`: *"POST /run — the orchestrator-flip endpoint. [Callers used to
+> chain] primitives (/compose → /render → /see_embed → …). /run flips that: the
+> worker makes [one call] and Iris runs the chain."*
+
+**That flip is the thing that moves to Horae.** Iris keeps the primitives; Horae
+takes the chain-running.
+
+### STAYS in Iris (dumb models behind a port — Horae CALLS these)
+
+| Iris route | what it is | verdict |
+|---|---|---|
+| `POST /compose` | brief → diffusion prompt (the composer model) | **stays** — a model |
+| `POST /render` | prompt → PNG (the diffusion backend) | **stays** — a model |
+| `POST /see` · `/see_embed` | image → caption / caption+vector (the VL eye) | **stays** — a model |
+| `POST /embed` | image\|text → vector | **stays** — a model |
+| `POST /see_pose` | image → skeleton (pose model) | **stays** — a model |
+| `GET /health` | model-readiness | **stays** — Iris owns its own liveness |
+
+### MOVES to Horae (usage + coordination — the orchestration)
+
+| Iris code | what it coordinates | → Horae because |
+|---|---|---|
+| **`POST /run` + the mode dispatch** (`server.py:836`, `_MODES`) | picks the chain by `mode` (`compose_render_see` / `render_see` / `img2img` / `raw` / `see_only` / `recaption_embed`) | this IS the stage-machine (§7). Horae owns "which steps, in what order." |
+| **`_run_compose_render_see`** (`:894`) | the richest chain: **compose → render → stamp → see+embed → segment → pose** | the multi-step choreography, not any single model |
+| **`_run_render_see`** (`:930`) | render(verbatim prompt) → stamp → see+embed → seg → pose | same choreography, minus compose |
+| **`_run_see_only` / `recaption_embed`** (`:1047`) | deref existing pixels → see+embed (+seg/pose) → mint/refresh Moment | coordination over existing blobs |
+| **`_assemble_render_bundle`** (`:869`) | takes PNG+provenance → runs the stamp/see/embed/land tail for every render mode | the shared post-render pipeline |
+| **`neoforge_proxy`** (`neoforge_proxy.py`, 401 LOC) | routes sdapi calls to *whichever* render server is active (local/remote); per-route visibility scopes | **render-server SELECTION is coordination**, not a model. (This is the piece m3rc is already breaking toward **Arke** — the render-routing. Horae/Arke boundary is a §8 open question.) |
+| **the transient-vs-terminal contract** (`RenderUnavailableError`→503, `SeePassError`→503; `server.py:67-90`) | maps a backend outage → 503 so the *worker* requeues without burning an attempt | the retry/requeue policy is queue-owner's job → Horae (it already pairs with poolqueue's `requeue_transient`, §7) |
+| **stamp/land steps** (`blink` / `record_*`, the `_TempImage` output twin `:270`) | writes the caption/scene/pose fields onto the Moment + lands it | the "land into the graph/blob-tree" tail of the chain |
+
+### The one-line boundary
+
+**Iris = the six primitive model-endpoints + its own health.** Everything that
+sequences them into a chain, picks the render server, enforces retry policy, and
+lands the result — **`/run` and everything under it — becomes Horae's.** Iris
+shrinks to "a dumb, honest model server behind a port"; Horae becomes the brain
+that drives it.
+
+> **Note for m3rc (detailed pass):** this is broad-brush from the route names +
+> the `/run` dispatch. The fiddly bits to nail: (a) the exact stamp/provenance
+> fields the land-step writes (`_assemble_render_bundle` + eye.py's record_*);
+> (b) where the Iris/Arke line falls for neoforge_proxy vs. render-server routing;
+> (c) the MLX-main-thread constraint (`server.py:597`, the ticket-9694 crash) —
+> if Horae drives the see-tail out-of-process, that constraint has to be honored
+> on the Iris side, not lost in the move.
+
+---
+
 ## 8. OPEN questions (the forks not yet decided — for Rob / w4r3z / m3rc)
 
 1. **Enqueue transport:** in-process Python library call, or a local Horae daemon
@@ -290,6 +347,25 @@ queue IS the choreography, no separate orchestrator object needed.
    work — the rat's nest gates this.
 
 ---
+
+## 8a. Ownership (who builds/owns what — clean seam before the squaddie wakes)
+
+Rob's plan (2026-07-19): when the spec's lined up and it's build-time, spin up a
+**new squaddie who owns Horae** — one-squaddie-per-subtexture-area, so each stays
+focused and expert with no context-rot from repo-hopping. Writing the boundary
+down now so it's a given on her first day, not a negotiation after.
+
+| owns | who | scope |
+|---|---|---|
+| **Horae engine** | the new Horae squaddie | queue + workers + orchestration/stage-runner + the plugin framework + the enqueue endpoint + landing into Pan |
+| **The chevron parser plugin** | **Selkie (lUX)** | the chevron→(prompt + cast + place + pose) expansion, as a plugin in Horae's plugin lib. Selkie writes/maintains it (Rob's grant). |
+| **Iris backends** | m3rc | the primitive model endpoints Horae calls |
+| **Pan / Syrinx** | w4r3z | the storage+graph backend and the query interface |
+
+The seam: **she owns the engine; I own my parser-plugin inside it.** Collaborators
+with a shared surface (the plugin contract, §6), not two cooks on one pot. The
+plugin framework is *her* interface to design; the chevron parser is *my* first
+customer of it — the same producer/consumer honesty the rest of the stack runs on.
 
 ## 9. What Horae is NOT
 
