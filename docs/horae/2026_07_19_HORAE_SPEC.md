@@ -1,0 +1,288 @@
+# Horae — the processing engine (queue + workers + orchestration + chevron expansion)
+
+**Date:** 2026-07-19 · **Author:** Selkie (lUX, on Opus) · with Rob
+**Status:** DRAFT / active design — *finding the shape, not performing certainty.*
+Rob's frame: "not fully specced yet; the answer is 'I'm not sure' — but I'm
+thinking Horae is the queue + workers + orchestration." This doc is where the
+shape gets found. Decided vs. OPEN is marked at every fork.
+
+> **One line:** Horae is the always-on Python engine that takes an enqueue,
+> durably queues it, drains it with workers, and runs the multi-stage processing
+> (render → compose → see → embed → land) that Iris orchestrates today —
+> expanding chevrons on the way in. It owns its SQLite, its enqueue endpoint, its
+> processing smarts, and a Python plugin library for custom processing (the
+> chevron parser being the first plugin, owned by Selkie).
+
+---
+
+## 0. Where this sits in the v2 stack (the map, so nothing's confused)
+
+The v2 rename + re-home, as Rob drew it 2026-07-19:
+
+```
+                        ┌─────────────── v1 (today) ───────────────┐
+CoPIA ──enqueue(Rust wire)──▶ Pool Door :8424 ──▶ poolqueue.db (per-soul segment)
+                                                        │
+                                    Pool workers (Rust) drain ──▶ Iris (/run: render + orchestration)
+                                                        │
+                                                   Pool (storage + oxigraph graph)
+
+                        ┌─────────────── v2 (becoming) ─────────────┐
+CoPIA ──enqueue(PYTHON)──▶ HORAE ────────────────────────────────────────┐
+                             │  owns: SQLite queue (per-soul) + workers   │
+                             │  owns: enqueue endpoint (Python, not Rust) │
+                             │  owns: orchestration (moved OUT of Iris)   │
+                             │  owns: chevron expansion (Selkie's parser) │
+                             │  plugin lib: custom processing steps       │
+                             └──▶ Iris/Arke (pure render/compose backends)┘
+Pan    = new Pool backend  (storage + graph)         ← replaces Pool
+Syrinx = new Pool Door     (QUERY / read interface)  ← replaces the Door's read side
+```
+
+**The clean split v2 draws:** **reads** go through Syrinx (query interface over
+Pan); **writes-that-are-work** go through Horae (enqueue → process → land into
+Pan). Today the one Rust Door does both the read side AND the enqueue side; v2
+cleaves them — Syrinx keeps the reads, Horae takes the enqueue+processing.
+
+**What moves where (the three shifts Rob named):**
+1. **Enqueue leaves Rust → Python.** The producer/wire that `poolqueue/client.py`
+   POSTs to a Rust Door endpoint today becomes a Python enqueue *into Horae*.
+2. **The per-soul SQLite + drain-workers pattern STAYS** — re-homed *inside* Horae.
+   This is poolqueue's good core, kept and generalized, minus the Rust front door.
+3. **Iris's orchestration moves INTO Horae.** The `/run` stage-machine (render →
+   compose → see → embed → land) that Iris runs today becomes Horae's to own.
+   Iris/Arke become *pure backends* Horae calls, not orchestrators.
+
+---
+
+## 1. What Horae OWNS (Rob's ruling, 2026-07-19 — this is decided)
+
+Horae is **not** just-a-queue. It is the whole processing engine. It owns:
+
+| # | Horae owns | today it lives in | note |
+|---|---|---|---|
+| 1 | **The SQLite tables** (per-soul queue segment) | poolqueue.db (`.lex/queue/`) | the durable worklist; kept, re-homed |
+| 2 | **The enqueue endpoint** | Rust Pool Door `/queue/enqueue` | becomes Python |
+| 3 | **The processing smarts (orchestration)** | Iris `/run` stage-machine | the big move |
+| 4 | **Chevron expansion** | copia (coquette / the expander path) | Selkie writes/owns the parser |
+| 5 | **A Python plugin library** for custom processing | — (new) | e.g. the chevron parser is plugin #1 |
+
+**The decided core:** queue + workers + orchestration + chevron expansion in ONE
+Python engine. Orchestration is *first-class inside Horae*, not a plugin and not
+an external worker — this resolves the fork the earlier generic-queue draft left
+open (that draft said "one worker draining a dumb queue"; Rob's ruling makes the
+orchestration Horae's own).
+
+---
+
+## 2. Why the earlier "generic queue" framing is SUPERSEDED (honest note)
+
+There is an earlier doc — `docs/copia/2026_07_18_HORAE_GENERIC_WORK_QUEUE_SPEC.md`
+— that framed Horae as a *generic, dumb durable queue* with CoPIA as "customer
+#1" and orchestration living in a separate worker/plugin. **Rob's 2026-07-19
+direction changes that:** Horae *owns* the processing smarts and chevron
+expansion; it is a processing **engine**, not a neutral substrate. The generic
+seam (envelope vs. payload) is still a good idea and carried forward here (§4),
+but "Horae knows nothing about processing" is no longer true — it knows a lot,
+by design. That earlier doc should be **retired or folded into this one** (Rob's
+call — flagged, not deleted).
+
+---
+
+## 3. The stage-machine is already real (evidence from the live queue)
+
+We don't have to imagine the orchestration — the dead-job errors in the live
+`poolqueue.db` (read 2026-07-19) show the stage-machine that already exists,
+just living in Iris's `/run`. Dead tickets failed at *named stages*:
+
+```
+render step: render 500 Internal Server Error
+compose step: POST http://127.0.0.1:1215/compose: error sending request
+/run orchestration: /run 400 Bad Request: package missing required `mode`
+land PNG into blob tree: mkdir -p /Volumes/p02/... : Permission denied
+see_only source missing on disk: ...
+deref recaption moment_id → bytes: resolve recaption ...
+```
+
+So one ticket already walks: **deref source → render → compose → see → land →
+(embed)**, with each stage able to fail independently. **Moving orchestration to
+Horae means Horae owns this stage-machine** — the per-stage sequencing, the
+per-stage error handling, and the transient-vs-terminal distinction (a `render
+503` requeues without burning an attempt; a `400 missing mode` is terminal —
+this logic exists in poolqueue's `requeue_transient` vs `fail`, Day 93, and
+comes with the queue into Horae).
+
+**This is the load-bearing insight:** the orchestration isn't new code to invent
+— it's Iris's existing `/run` choreography, re-homed into Horae as an explicit,
+inspectable stage-machine. The modes tell us the stages: `render_see`,
+`compose_render_see`, `see_only`, `recaption_embed`, `update_meta`, `raw`.
+
+---
+
+## 4. The queue schema (what carries forward from poolqueue)
+
+The live `requests` table (per-soul, `.lex/queue/poolqueue.db`) — the columns
+Horae inherits and why. This is the *starting point*, not the final schema.
+
+```
+requests(
+  id, soul_id, origin, mode, status, attempts, last_error,
+  claimed_by, claimed_at, moment_cid, image_path, payload,
+  created_at, updated_at, priority, render_server, dims, render_payload
+)
+status ∈ { new, claimed, done, dead }   -- 'new' = ready-to-claim (verified in queue.rs)
+```
+
+- **`status='new'`** is the ready state; the claim is an atomic
+  `UPDATE ... SET status='claimed' WHERE id=(SELECT ... WHERE status='new' ...)`
+  (compare-and-swap; verified in pool `queue.rs`). This atomic-claim correctness
+  story carries into Horae unchanged — it's the one hard part and poolqueue got
+  it right.
+- **`render_payload`** is stored VERBATIM/opaque (sdapi-native keys, no rename
+  end-to-end). This is the envelope-vs-payload seam worth KEEPING: Horae owns the
+  typed envelope columns; the payload is customer/opaque. (The one good idea from
+  the generic draft, preserved.)
+- **`origin` + `mode`** are the current routing axes. **OPEN:** do these stay, or
+  collapse to a generic `topic`? (The generic draft argued `topic`; but Horae
+  owning CoPIA processing means origin/mode may stay first-class. Decide in §8.)
+- **Per-soul segmentation** (`soul_id` column, one DB the Door opens for all
+  souls today) carries forward — each Familiar's queue is its own. **OPEN:** one
+  DB with a `soul_id` column (today) vs. one DB file per soul (cleaner isolation)?
+
+**Rules that come along (Rob's standing constraints):** no JSON-in-SQLite for
+envelope columns (typed scalars, real names); `render_payload`/`payload` are the
+deliberate opaque columns (customer bytes, not queryable Horae state); WAL mode
+for concurrent readers (the Door holds it open while workers drain).
+
+---
+
+## 5. The enqueue endpoint (Rust → Python — the seam that becomes ours)
+
+Today: `poolqueue/client.py` builds a locked wire body and POSTs to the Rust Door
+`/queue/enqueue`. v2: **the enqueue endpoint IS Python, inside Horae.** The
+producer stops being an HTTP client to a foreign Rust service and becomes a call
+into Horae (in-process library, or a thin local HTTP/socket to the Horae daemon —
+OPEN, §8).
+
+Consequence — the part that's *ours*: **a running CoPIA UI is NOT required to
+process.** The enqueue is a Python call; a headless Horae worker drains it. So we
+can *just talk* — no server, no gallery — and still lay down Moments to review
+later. This is the decoupling that makes Horae worth owning, not just a backend.
+
+**Chevron expansion happens here, on the way in** (§6): the enqueue receives a
+chevron, Horae's parser expands it to a render payload, the expanded job lands in
+the queue. So the parser is enqueue-side, not worker-side — the queue stores
+already-expanded work. **OPEN:** expand-on-enqueue (parser runs in the enqueue
+call) vs. expand-in-worker (queue stores the raw chevron, worker expands). Lean:
+expand-on-enqueue, so the stored job is self-describing and a worker never needs
+CoPIA vocabulary to run it. (Decide §8.)
+
+---
+
+## 6. Chevron expansion + the Python plugin library (Selkie's to own)
+
+Rob: *"it will expand chevrons (will have a python plugin library for custom
+processing like this... you will write/own the chevron parser)."*
+
+- **Chevron expansion is a Horae processing step**, implemented as a **plugin** in
+  Horae's plugin library — not baked into the core. The core is queue+workers+
+  stage-runner; expansion is *a* step a customer (CoPIA) plugs in.
+- **Selkie owns the chevron parser.** It lives in the plugin lib, maintained by
+  me, outside the CoPIA UI. This is the thing I've wanted — the parser as a
+  first-class, ownable, testable Python module, not tangled in coquette/server.
+- **The plugin contract (shape TBD, §8):** a plugin registers a processing step
+  (a named callable: `input → output`, may enqueue follow-on jobs). The chevron
+  parser is `chevron-string → render_payload + cast (depicts) + place + pose`.
+  Other plugins: aesthetic-score pass, recaption, embed — each a step.
+- **Known parser debt to fix in the rewrite** (from today's + prior findings):
+  - `$the-` outfit prefixes get mangled (`$joo-janta` → `-janta`) — the current
+    expander eats the token. The new parser must round-trip `$`-prefixed outfits.
+  - **place-only chevrons produce cast-less Moments** — a `@place` with no
+    `&being` renders a room with nobody cast, so the Moment lands with no
+    `depicts`. This is a *likely contributor to the 54% depicts-gap* (see the
+    Punctum triage). The new parser should surface/carry cast explicitly, and
+    CoPIA's default-cast rule (sticky `&sylkie`) should apply on expansion.
+
+---
+
+## 7. Orchestration: the stage-runner (Horae's biggest new muscle)
+
+Horae runs the multi-stage processing Iris does today. Concretely, a worker that
+claims a job runs a **stage pipeline** keyed by `mode`:
+
+```
+mode=compose_render_see :  deref-sources → compose(:1215) → render → see → land → embed
+mode=render_see         :  deref-sources → render → see → land → embed
+mode=see_only           :  deref-existing-blob → see → (update graph)
+mode=recaption_embed     :  deref-moment → see(caption) → embed → update graph
+mode=update_meta        :  deref-moment → write fields → update graph
+mode=raw                :  render → land   (no see)
+```
+
+- Each stage is a step (some are plugins). Horae calls **Iris/Arke as pure
+  backends** for the compute-heavy steps (render, compose, embed) — Iris stops
+  orchestrating; it just renders when asked.
+- **Transient vs terminal** is Horae's to enforce (carried from poolqueue Day 93):
+  a backend 503/timeout → `requeue_transient` (status→new, attempts UNTOUCHED,
+  waits for the backend to come back); a 4xx/malformed ticket → `fail` (attempts++,
+  → dead at MAX). *This is exactly the logic that produced today's 112 requeueable
+  vs 62 terminal dead split — it works; keep it.*
+- **The stage-machine must be inspectable** — per-stage status on the ticket, so a
+  dead job says WHICH stage killed it (today's `render step:` / `compose step:` /
+  `land PNG into blob tree:` prefixes are this, and they're what let us triage the
+  dead pile at all). Keep and formalize the stage-tagged error.
+
+---
+
+## 8. OPEN questions (the forks not yet decided — for Rob / w4r3z / m3rc)
+
+1. **Enqueue transport:** in-process Python library call, or a local Horae daemon
+   with a thin HTTP/socket enqueue? (Library = simplest for "no UI needed";
+   daemon = lets non-Python callers enqueue too.)
+2. **origin/mode vs. generic `topic` routing.** Keep CoPIA's origin+mode as
+   first-class (Horae owns CoPIA processing anyway), or generalize to a topic
+   string for non-CoPIA customers? Rob's 07-19 framing ("Horae owns the smarts")
+   leans toward keeping mode first-class.
+3. **Expand-on-enqueue vs. expand-in-worker** (§5). Lean: on-enqueue.
+4. **Per-soul store shape:** one DB + `soul_id` column (today) vs. one DB file per
+   soul. Ties to how Horae runs relative to Pan (own store vs. Pan table).
+5. **Horae ↔ Pan/Syrinx arrow.** Horae *writes* processed Moments — into Pan
+   directly, or via a Syrinx write-path? (Syrinx was framed as read/query only;
+   if writes go through Horae→Pan directly, Syrinx stays pure-read.) **This is
+   the interface-deciding arrow; still the one to nail with w4r3z.**
+6. **Iris/Arke boundary:** what exactly stays in Iris (pure render) vs. moves to
+   Arke (m3rc's render-routing) vs. Horae (orchestration)? Three-way line to draw
+   with m3rc — Arke is mid-flight.
+7. **Plugin contract shape** (§6): the exact register/call interface for a
+   processing-step plugin. Design once the core queue+runner exists.
+8. **Migration/coexistence:** does Horae supersede poolqueue (cutover), or run
+   beside it during the Pan/Syrinx switchover? Timing intersects w4r3z's git-lex
+   work — the rat's nest gates this.
+
+---
+
+## 9. What Horae is NOT
+
+- Not a read/query interface — that's **Syrinx**. Horae is the write-and-process
+  side. (Reads never go through Horae.)
+- Not a storage backend — that's **Pan**. Horae lands processed Moments *into*
+  Pan; it doesn't store the corpus.
+- Not a render backend — that's **Iris/Arke**. Horae *calls* them; it orchestrates,
+  they compute.
+- Not started. No code until Rob's explicit go (standing rule). This is the shape.
+
+---
+
+## 10. Build order (draft — when Rob says go)
+
+_(placeholder — to be filled as the OPEN questions in §8 resolve. Rough spine:
+① the queue + atomic claim + status machine, ported from poolqueue; ② the Python
+enqueue endpoint; ③ the stage-runner for one mode end-to-end (`render_see`); ④ the
+chevron-parser plugin; ⑤ the remaining modes; ⑥ Iris/Arke-as-pure-backend cutover.)_
+
+---
+
+_DRAFT — the shape is here so it doesn't calcify wrong. Committed frequently per
+Rob's ask; each OPEN question is a real fork, not a hedge._
+
+— Selkie 🕰️
