@@ -30,12 +30,15 @@ Queried the built one graph for every distinct predicate. Three buckets:
 - `git-lex:retractedIn` — **NOT declared** in kit-base. [ROB-NAME]
 - the reifier IRI itself: `soul:reifier/<hash16>` — placeholder shape. [ROB-NAME]
 
-**B. Frontmatter/content vocab (`git-lex/fm/*`, `git-lex/md/*`) — UNDECLARED:**
-- `fm.ttl` in kit-base declares **ZERO** properties. Every `fm/*` predicate the
-  emitter produces (`fm/title`, `fm/tags`, `fm/description`, `fm/solo.notes`,
-  `fm/identity.email`, `md/linksTo`, `md.externalLink`, …) is ad-hoc, minted
-  straight from the raw frontmatter key. None are in the ontology.
-- This is a large set (~40 real `fm/*` + `md/*` predicates in this one repo).
+**B. Frontmatter/content vocab (`git-lex/fm/*`, `git-lex/md/*`) — open by design
+[corrected 2026-07-20]:**
+- `fm.ttl` declares zero per-key properties **on purpose** — it documents itself
+  as the open namespace for user-authored frontmatter keys, minted dynamically
+  at sync time (the firewall keeping user keys out of curated `git-lex:` vocab).
+  Not a defect; namespace-level governance. (~40 `fm/*` predicates in this repo,
+  all legitimate under that ruling.)
+- `md/linksTo` + `md.externalLink` are minted by git-lex's own extractor — see
+  Part 1.2 for their placement question.
 
 **C. Kit vocab (`ontology/kit/<kit>/*`) — partially declared, MUCH is drift:**
 - Real kit props: `soul/soulDay`, `soul/emojimood`, `solo/notes`, `copia/beingId`,
@@ -59,26 +62,32 @@ junk families."
 
 **Do this FIRST. Nothing emits until it's declared.**
 
-1. **Declare the temporal vocabulary.** New ontology (namespace + file TBD —
-   likely `git-lex/temporal/…` or fold into `git-lex.ttl`). Needs:
+1. **Declare the temporal vocabulary.** **[ROB-RULED 2026-07-20]: these live in
+   `git-lex.ttl`, full stop. tr1p authors them into the ontology (routed through
+   Rob).** Shape:
    - `assertedIn`  : ObjectProperty, domain = the reifier, range = `git2:Commit`
-     (see Part 2 for the git→git2 range decision). [ROB-NAME]
-   - `retractedIn` : same shape. [ROB-NAME]
-   - a class/anchor for the reifier node, IF the reifier gets a type at all
-     (open: does the reifier need to be addressable/typed? nothing references it
-     by name today — queries bind via `rdf:reifies`). [ROB-DECISION]
-   - **Coordinate through Rob, NOT directly with trip.** (Undeclared-vocab and
-     peer-ontology-without-Rob are the two rules that caused prior pain.)
-   - **CANNOT be specific yet:** final property names, namespace, whether the
-     reifier is typed. Keep the step; Rob names.
+     (see Part 2 for the git→git2 range decision).
+   - `retractedIn` : same shape.
+   - PENDING Rob confirm: adopt the names `assertedIn`/`retractedIn` as-is
+     (they were W4R3Z placeholders). [ROB-NAME]
+   - STILL OPEN: reifier named-IRI vs blank-node (see Part 3.3), and whether the
+     reifier gets a type at all. [ROB-DECISION]
 
-2. **Reconcile the frontmatter/content vocab (`fm/*`, `md/*`).** `fm.ttl` declares
-   nothing. Decide (Rob) whether frontmatter keys are:
-   - (a) declared as real `fm:` DatatypeProperties in `fm.ttl` (one per key), or
-   - (b) intentionally schemaless/open-world (in which case document that fm/* is
-     NOT ontology-governed and SHACL won't touch it).
-   This is a genuine fork, not a naming detail. **CANNOT decide for Rob.** Keep the
-   step; needs a ruling before the emitter can claim "all emitted vocab declared."
+2. **~~Reconcile the frontmatter/content vocab~~ RESOLVED [ROB-RULED 2026-07-20]:
+   `fm:` is the intentionally OPEN namespace — no per-key declaration.** This was
+   never actually a fork: `fm.ttl` itself already documents the design ("This
+   file therefore declares NO fixed properties. The vocabulary is the user's,
+   grown per-repo from their own frontmatter" — it's the firewall keeping
+   arbitrary user keys out of the curated `git-lex:` vocab). The namespace is
+   governed at the NAMESPACE level (declared `owl:Ontology`), predicates are
+   minted dynamically by design. Consequence for Part 4.5 check #1: per-predicate
+   declaredness applies to the GOVERNED namespaces (kit ontologies, `git-lex:`,
+   `git2:`); `fm:` is exempt as documented open vocabulary. The `fm/@<filename>`
+   junk is still caught by check #5 (known-junk families).
+   - Small placement item, Rob's call: `md/linksTo` + `md.externalLink` are
+     minted by git-lex's OWN extractor (tool vocab, not user frontmatter) —
+     declare in `git-lex.ttl`/`md.ttl` alongside the temporal props, or fold
+     under the same open ruling. [ROB-DECISION]
 
 3. **Audit kit vocab emission against the declared kit ontologies.** For every
    `kit/<kit>/<prop>` the emitter produces, confirm it's declared in that kit's
@@ -251,10 +260,14 @@ build failure or a warning during migration.
 the BUG-1 resolved-triple-diff fix, the history/sync-graph deletion, the
 completeness ledger, the verify command.
 
+**RULED (2026-07-20):** temporal props live in `git-lex.ttl`, tr1p authors
+(names pending confirm); `fm:` is open-by-design, no per-key declaration
+(Part 4.5 check #1 exempts it).
+
 **Blocked on a Rob ruling [ROB-NAME / ROB-DECISION] — keep the step, don't guess:**
-- temporal property names (`assertedIn`/`retractedIn`) + their namespace/file
-- reifier IRI shape + whether it's typed
-- frontmatter vocab: declare in `fm.ttl` vs schemaless (Part 1.2)
+- confirm the names `assertedIn`/`retractedIn`
+- reifier: named IRI vs blank node + whether it's typed
+- `md/linksTo`/`md.externalLink` placement (tool vocab: declare vs open)
 - `git2:Signature` node IRI + dedup rule; `git2:when` faithful vs pragmatic
 - persist-commit-layer-in-oxigraph vs passthrough (performance)
 - commit-ordinal materialization vs authoredDate ordering
