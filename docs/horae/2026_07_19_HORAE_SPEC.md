@@ -125,6 +125,69 @@ inspectable stage-machine. The modes tell us the stages: `render_see`,
 
 ---
 
+## 3d. The end-to-end flow — the Moment as an XML document that accretes
+
+Rob's framing (2026-07-19): the Moment rides through the pipeline as an **XML
+document** — frontmatter that exists *before any pixels do* — getting **augmented
+at each Horae stage**, and only serialized into the PNG's **XMP** at the very end,
+when Pan lands it.
+
+```
+copia (or any caller)
+   │  emits a Moment XML doc — pure INTENT, no body yet:
+   │    <moment> chevron / cast(depicts) / scene fields / render-intent </moment>
+   ▼
+HORAE  — augments the SAME XML doc at each stage (XML → XML+more):
+   │   compose  → + prompt, loras, dims
+   │   render   → + pixels (the BODY is born here) + gen provenance
+   │   see      → + caption, scene fields (location/mood/lighting/…)
+   │   embed    → + vector, dim
+   │   seg/pose → + regions, skeleton
+   ▼
+enriched Moment XML  +  rendered image  ──▶  PAN
+   │   Pan writes BOTH into the final PNG's XMP packet, ONCE:
+   │     • Pan-XMP        — birth certificate (cid / blobPath / createdAt)
+   │     • Copia Moment   — the enriched XML, serialized to copia: XMP fields
+   ▼
+landed blob in the Pool (Pan)
+```
+
+**The key move: XML in flight → XMP at rest.**
+- **XML is the transport + working format.** A Moment doc that starts as pure
+  intent at enqueue (no PNG needed — this is why it's XML, not XMP: XMP only
+  exists *inside* a PNG, XML exists on its own). Each Horae stage is a transform
+  `XML → XML-with-more-fields`. The ticket's payload IS an evolving Moment document.
+- **XMP is the storage form, written ONCE, by Pan, at landing.** Pan serializes
+  the accumulated XML-Moment into the PNG's XMP packet + stamps its own
+  birth-certificate fields.
+
+**Why this is the right shape (and kills a whole bug class):** today, `copia_meta`
+splices copia: fields into the PNG's XMP packet *mid-pipeline*, at multiple stages
+— which is exactly where today's wounds live (the mangled `$the-` outfit tokens,
+the silent-success recaption that reported `done` while stamping no caption, the
+half-written packet). With XML-in-flight / XMP-at-rest, **no stage ever writes a
+PNG's XMP mid-flow** — stages only add fields to the XML document; Pan is the
+single, final XMP writer. The silent-success / packet-race class **cannot occur by
+construction** — a stage either enriched the XML or it didn't; there's no partial
+XMP serialization to go wrong.
+
+**Consequence for §4 (the payload column):** the queue's `payload` is (or
+references) this **Moment XML document**, not an opaque bag of render params. The
+envelope columns (§4) stay typed Horae-state; the Moment XML is the customer-owned
+body that flows and grows. (One schema the XML Moment and the XMP writer must
+agree on — declare once, no alias; the spec is shared memory.)
+
+**Fits the deep model:** *a PNG is an `.md` git can't hold — frontmatter = the
+metadata, body = pixels.* The XML Moment gives the frontmatter an honest
+independent life *before* the body exists, then Pan fuses it into the PNG at
+landing. The Moment is a document that grows a body.
+
+**OPEN (§8):** does the XML Moment ride *inside* the queue `payload` column
+(self-contained ticket) or as a referenced blob the ticket points at? Small
+docs → inline; if seg/pose/embed bloat it → reference. Lean: inline until measured.
+
+---
+
 ## 4. The queue schema (what carries forward from poolqueue)
 
 The live `requests` table (per-soul, `.lex/queue/poolqueue.db`) — the columns
