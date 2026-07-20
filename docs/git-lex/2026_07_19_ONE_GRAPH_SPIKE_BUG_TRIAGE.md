@@ -448,6 +448,57 @@ way "all activity" is currently a two-graph question, and the join key differs
 
 ---
 
+## PLANNED REMOVAL — delete the history-graph AND sync-graph code (superseded by the one graph)
+
+**Rob's direction (this session):** once the one graph is the temporal model,
+the OLD history-graph and sync-graph code should be **completely removed** — they
+won't be needed. Recording the exact surface so the removal is deliberate and
+doesn't strand callers.
+
+**Why they're superseded:** both encode the SAME information the one graph does —
+assert/retract events tied to commits — but in the three undeclared cowboy
+vocabularies (`spo:addedIn` / `spo:removedIn` / `spo:inFile`, `git:Annotation` /
+`commitId` / `retracted`, `spo:lastHistorySync`). The `/sync/<sha>` graph is a
+per-commit `.spo` line-DELTA (new assertions + retractions vs the previous state)
+— structurally identical to the one graph's per-triple assert/retract events,
+just keyed by sidecar line and stored per-commit-graph. The one graph replaces
+both with one graph + declared vocab.
+
+**Code to remove (git-lex, verified locations at 7660930):**
+- `sync_history_phase()` (main.rs ~2303) + its call site (main.rs ~2254).
+- `build_history_on_sync()` (main.rs ~2626) + the `.lex/repo.yml` switch + the
+  README/scaffold line documenting it (main.rs ~443).
+- `HistoryVerify` command variant + `cmd_history_verify()` (main.rs ~2908 / 3386).
+- `history_walk_engine()`, `history_annotation()` (spo_events.rs) and the
+  `spo:addedIn/removedIn/inFile` emission (spo_events.rs ~955–976).
+- The `lastHistorySync` marker read/write (spo_events.rs ~1506; main.rs marker
+  query in sync).
+- The per-commit `/sync/<sha>` graph builder (main.rs ~2061+), the `git:Annotation`
+  sync-diff emission (main.rs ~2164), and the sync-graph enumeration/keep logic
+  that treats `NamedGraph/sync/` specially (main.rs ~1869, 1924, 1975, 2266).
+- The three undeclared vocab namespaces (`ontology/spo/*`) — 9 references in src.
+
+**Removal caveats (so it doesn't break other things):**
+1. `sync_history_phase` and `history_walk_engine` are ONLY reached when
+   `build_history_on_sync: true` (OFF by default) — so removing the history path
+   is low-blast-radius. The `/sync/<sha>` DELTA path, by contrast, runs on EVERY
+   `sync` and is the store's persistent artifact today; removing it means the one
+   graph MUST be built by sync first (the spike is a separate command right now).
+   Sequencing: wire the one graph into `sync`, verify parity, THEN delete the
+   sync/history builders — not before.
+2. `cmd_history_verify` is the equivalence checker (history == now). Its intent
+   (does the temporal layer faithfully reconstruct now?) is still useful — the
+   one graph wants its OWN verify (derived-now == working-tree-now). Don't just
+   delete the idea; port the check to the one graph.
+3. The one graph is still a spike COMMAND (`spike-onegraph`), not wired into
+   `sync`. Removal of the old builders is gated on the one graph becoming the
+   sync-time producer. Until then, deleting the sync-graph builder would leave
+   sync with no temporal output at all.
+4. This is a SEPARATE task from the current spike/triage work; logging here so it
+   is not lost. Removal is Rob-directed but sequence-sensitive per the above.
+
+---
+
 ## Cross-cutting note: base-fact assertion (Option A vs B)
 
 Not a bug, a spec-conformance gap worth recording. The **committed** spike
