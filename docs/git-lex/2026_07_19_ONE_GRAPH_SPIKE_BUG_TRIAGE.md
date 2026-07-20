@@ -94,6 +94,45 @@ diffing RAW lines vs diffing RESOLVED triples may give different results and the
 correct level is a real decision. **Rename→event mapping is a modeling decision
 for Rob, not a code default.**
 
+### BUG 1 — real-data proof + the deeper consequence: Thing-identity is fragmented
+
+Verified on `m4rq` (a squad contact) by dumping the FULL raw activity log for
+`soul:contact/m4rq.md` and following it. Two things surfaced:
+
+**(a) Same-commit assert+retract churn is real, caught on live data.** At
+2026-06-24 the folder-capitalization rename `friend/ → Friend/` produced, for
+`soul:Friend/m4rq.md`, **6 ASSERTs and 6 RETRACTs in the SAME commit** — the pure
+move churning every fact. Same shape at 2026-04-05 for `contact/m4rq.md` (2
+assert + 2 retract, one commit). This is BUG 1 with the working-tree patch
+reverted, i.e. the committed spike behavior.
+
+**(b) The deeper consequence — "everything about one Thing" is UNANSWERABLE by
+subject IRI.** m4rq is ONE person, but appears as **THREE distinct Thing IRIs** in
+the one graph because the file moved over history:
+- `soul:contact/m4rq.md`  — created 03-31, migrated, all facts RETRACTED 04-06 22:30
+- `soul:friend/m4rq.md`    — 11 facts ASSERTED 04-06 20:14 (the contact→friend move)
+- `soul:Friend/m4rq.md`    — the capitalized-folder version (04-06 → 06-24)
+
+A query for `soul:contact/m4rq.md` alone looks like the contact was DELETED on
+04-06 (all retracts, nothing after) — but it was MOVED to `friend/`, whose facts
+live under a DIFFERENT subject IRI. The subject IRI is path-derived, so every
+folder move mints a NEW IRI and SPLITS the entity's history. The graph does not
+know the three IRIs are one Thing.
+
+**Why this is the same root cause as BUG 1:** the subject is supposed to be the
+STABLE Thing, invariant across file moves (the SOUL.md-move principle). It is NOT
+— it is the path. So (i) pure moves churn (they retract at the old IRI and assert
+at the new IRI, which are different subjects), and (ii) no single subject holds a
+Thing's full life. Both are the missing stable-Thing-identity. Any "show me
+everything about X" or "current state of X" query is INCOMPLETE for any Thing that
+was ever moved/renamed — which, given the two mass-rename waves in soul history
+(`contact→friend`, lowercase→Capital), is a large fraction of Things.
+
+**Elevated severity note:** this makes BUG 1 not just "extra churn triples" but a
+CORRECTNESS hole in the core promise (per-Thing history/now). It should be fixed
+at the identity layer (a stable Thing IRI that survives path changes), not merely
+by de-duping rename churn. Identity scheme is a Rob decision.
+
 ---
 
 ## BUG 2 — Wikilink/slug objects resolve differently at walk-time vs now-emit
