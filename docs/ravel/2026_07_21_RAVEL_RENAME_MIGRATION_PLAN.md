@@ -80,7 +80,13 @@ famous, same-space projects).
 ### Per-soul dirs + neighbors
 - **`.weave/` → `.ravel/`** in each soul repo (spaceGOAT: 27M store — re-ingest, don't
   copy) + `.gitignore` line (spaceGOAT `.gitignore:14-18`).
-- **souls.toml:** clean (zero weave refs). **Kit repo:** clean. **Pool:** one comment.
+- **souls.toml:** clean (zero weave refs). **Kit repo (soul):** clean. **Pool:** one comment.
+- **ravel-kit (ADDED 2026-07-21, via nug3):** "ravel-kit" is Rob's ruled NAME in the
+  four-kit chart (soul/pool/ravel/copia → git-lex); the concrete artifact does not
+  exist yet — it is the rename/supersession of the **claude-code / claude-export
+  kits** in trip.lex's registry, and it rides WITH this migration. Coordinate with
+  trip.lex (registry owner) when the kit rename is cut; until then the name is
+  chart-only (README 219c6e6 marks it name-not-artifact).
 - **subtexture/docs/:** 10 dated docs mention weave — historical record, do NOT sweep.
   Future docs (and nug3's structure work → `subtexture/docs/ravel/`) use ravel.
 - **Blog:** the build-in-public post shipped under "weave" — stands as history; the
