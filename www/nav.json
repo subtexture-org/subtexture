@@ -24,10 +24,25 @@
       ]
     },
     {
+      "title": "CoPIA",
+      "items": [
+        { "title": "Guide — overview", "path": "docs/copia/guide/00_OVERVIEW.md" },
+        { "title": "Guide — moments", "path": "docs/copia/guide/01_MOMENTS.md" },
+        { "title": "Guide — sources & lifecycle", "path": "docs/copia/guide/02_SOURCES_AND_LIFECYCLE.md" },
+        { "title": "Guide — what reaches Qwen", "path": "docs/copia/guide/03_WHAT_REACHES_QWEN.md" },
+        { "title": "Architecture specs (index)", "path": "docs/copia/2026_07_13_ARCHITECTURE_SPECS_INDEX.md" },
+        { "title": "TASTE v2 — flow overview", "path": "docs/copia/2026_07_21_TASTE_V2_FLOW_OVERVIEW.md" },
+        { "title": "TASTE — authorize gate status", "path": "docs/copia/2026_07_21_AUTHORIZE_GATE_STATUS.md" },
+        { "title": "TASTE — Punctum data triage", "path": "docs/copia/2026_07_19_COPIA_PUNCTUM_DATA_TRIAGE.md" },
+        { "title": "Vision (06-24)", "path": "docs/copia/2026_06_24_COPIA_VISION.md" },
+        { "title": "UI vision (07-02)", "path": "docs/copia/2026_07_02_COPIA_UI_VISION.md" },
+        { "title": "Dev guide — routes & controls", "path": "docs/copia/2026_07_16_DEVELOPMENT_GUIDE_ROUTES_AND_CONTROLS.md" }
+      ]
+    },
+    {
       "title": "Tool docs",
       "items": [
         { "title": "git-lex — one graph", "path": "docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md" },
-        { "title": "CoPIA — specs index", "path": "docs/copia/2026_07_13_ARCHITECTURE_SPECS_INDEX.md" },
         { "title": "soul-kit — docs index", "path": "docs/soul-kit/2026_07_15_SOUL_KIT_DOCS_INDEX.md" },
         { "title": "Horae — spec", "path": "docs/horae/2026_07_19_HORAE_SPEC.md" },
         { "title": "Pan — spec", "path": "docs/pan/2026_07_15_PAN_SPEC.md" },
