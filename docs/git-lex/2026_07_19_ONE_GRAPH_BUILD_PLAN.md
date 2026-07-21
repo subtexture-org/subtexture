@@ -210,12 +210,21 @@ not implemented.")
    persistence. Open: git2.ttl declares DiffDelta/BlameHunk/IndexEntry — leave
    declared-but-unemitted, or trim the ontology to what's emitted? [ROB-DECISION]
    This replaces the shell-out-to-git-commands approach with library reads.
-   - **Open (already parked in triage):** `git2:when` is declared `xsd:dateTime`
-     but git2's `Time` is `(seconds, offset_minutes)` — faithful vs pragmatic.
-     [ROB-DECISION]
-   - **Signature identity:** git2's `Signature` is `(name,email,when)`. Current
-     `git:Actor` is deduped by email. Decide the `git2:Signature` node IRI +
-     dedup rule (per-commit vs per-email). [ROB-NAME/DECISION]
+   - **[ROB-RULED 2026-07-21] `git2:when`:** emit BOTH — the raw git2 values
+     (seconds + offset_minutes) AND the converted `xsd:dateTime`, all declared
+     in git2.ttl with the derived value CLEARLY MARKED as derived in the
+     ontology. (tr1p authors the ttl addition, routed through Rob.)
+   - **[ROB-RULED 2026-07-21] Signature:** use git2's exact class structure —
+     per-commit `git2:Signature` records, faithful to the library. NO invented
+     shared person-node; if an authors rollup is ever wanted, it's a derived
+     view/graph created later. The old email-deduped `git:Actor` dies with
+     `git:`. Signature instance id derives from its identity: owning commit +
+     role (author|committer) — pending light confirm on that derived shape.
+   - **[ROB-RULED 2026-07-21] git2.ttl trim rule:** declared-but-unemitted
+     classes STAY if they are legit git2 library types (DiffDelta, BlameHunk,
+     IndexEntry are — keep). Anything that does NOT match the git2 library AND
+     is unused gets removed. Note: `Changeset` was NEVER a git2 type — it was
+     invented in code (old `git:` vocab); already ruled dead.
 2. **Point the one graph's `assertedIn`/`retractedIn` at `git2:Commit` IRIs**
    (was `git:Commit`). One-line target change in the annotation emitter once the
    commit IRIs move to git2.
@@ -241,16 +250,21 @@ layer itself and does a full rebuild each run.
      `<reifier> assertedIn|retractedIn <commit>`.
 3. **Reifier IRI:** decide the final shape (currently `soul:reifier/<hash16>`,
    content-addressed over `op|commit|s|p|o`). [ROB-NAME]
-4. **Incremental build:** the spike does a full rebuild every run. Sync needs
-   incremental (walk only new commits since last build). The old history walker
-   had a `lastHistorySync` marker for this — port the incremental idea (a marker
-   or equivalent) to the one graph. Note this replaces, doesn't reuse, the old
-   marker vocab.
-5. **Commit ordering:** the walker already uses `Revwalk TOPOLOGICAL|REVERSE`
-   (correct). But the "latest state" QUERY orders by `git2:authoredDate`, which is
-   NOT topo-rigorous (ties + rebase/amend). Decide: materialize a monotonic
-   commit-ordinal into the graph at build time and order by that, or accept the
-   authoredDate caveat. [ROB-DECISION] (Triage: latest-state ordering caveat.)
+4. **Incremental build — [ROB-RULED 2026-07-21]: NO stored marker property.**
+   The commits graph is persisted into oxigraph at sync and receives EVERY
+   walked commit (including no-change commits), so "last commit synced" =
+   newest commit in the store — a QUERY over data that already exists, not an
+   invented fact. The old `lastHistorySync` marker vocab dies unreplaced.
+   Staleness model (Rob): sync → oxigraph (stale between syncs);
+   `git lex query` → straight from git, always current regardless of sync
+   (verified live 2026-07-21: newest commit served from the working repo in
+   one call). Incremental sync = walk commits newer than the store's newest.
+5. **Commit ordering — [ROB-RULED 2026-07-21]: (b) materialize a sequence
+   number.** Sync already walks `Revwalk TOPOLOGICAL|REVERSE`; stamp each
+   commit with a monotonic ordinal as walked; the now-view orders by that,
+   never by authoredDate (ties + rebase/amend carry stale dates). DOCUMENT IN
+   CODE clearly, including the WHY of the choice (Rob explicit). Needs one
+   declared property + name (tr1p, routed through Rob). [ROB-NAME]
 
 ---
 
@@ -269,10 +283,19 @@ layer itself and does a full rebuild each run.
    the file index at resolution time. Decide: pin wikilink resolution to the
    commit being walked, or exclude ambient-link facts from the temporal graph.
    [ROB-DECISION] (Still a hypothesis — trace the exact resolver branch first.)
-3. **BUG 3 — junk `@filename` predicates from retired `.md.spo` body-extract
-   format.** Decide: (a) clean the historical `.spo` data, or (b) have the walker
-   skip/normalize the retired `@filename` format. Either way these must stop
-   appearing in the graph.
+3. **BUG 3 — junk `@filename` predicates. [ROB-RULED 2026-07-21]: walker-side
+   validation, and the retired-format rejection is a QUARANTINED LEGACY SHIM.**
+   - A validation layer rejects malformed `.spo` lines from git history
+     (counted in the completeness ledger, never silent).
+   - Rob's broader point, adopted: validation is TWO-SIDED — rules for what
+     may be WRITTEN INTO `.spo` going forward, and rules for what is a valid
+     spo COMING OUT of history. The write-side prevents the next generation
+     of this bug.
+   - The retired-`@filename`-format skip specifically is an IMPLEMENTATION
+     DETAIL of our squad's own history (~10 repos in existence will ever hit
+     it; new users never will). It must be clearly demarcated in code as
+     DEPRECATED legacy-history handling, isolated (own module/fn with a
+     banner comment), and eventually removed from the codebase.
 4. **BUG 4 — malformed `.spo` lines dropped with no accounting.** Add a
    completeness ledger to the build: lines-in / facts-out / dropped-by-reason
    (the 6 drop paths). Decide which silent drops become loud, and whether the
