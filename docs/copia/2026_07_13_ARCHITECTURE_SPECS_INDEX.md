@@ -35,17 +35,17 @@ user points at hosted perception/render with config") applied to CoPIA's own sur
 
 ## The six docs
 
-1. **`SPEC_1_IDENTITY_AND_AUTH`** — one `authorize() → Identity(owner_id, actor)` gate every
+1. **[`SPEC_1_IDENTITY_AND_AUTH`](2026_07_13_SPEC_1_IDENTITY_AND_AUTH.md)** — one `authorize() → Identity(owner_id, actor)` gate every
    write passes through; returns identity, never trusts a claimed actor. CoPIA's write-path
    instance of the **boundary-identity principle** (server-minted + validated, never
    carried/asserted). Local token now, session-lookup web-day = swap the gate body only.
-2. **`SPEC_2_ROUTE_NAMESPACES`** — `/ui/*` (browser + cosee = all CoPIA) vs `/api/*`
+2. **[`SPEC_2_ROUTE_NAMESPACES`](2026_07_13_SPEC_2_ROUTE_NAMESPACES.md)** — `/ui/*` (browser + cosee = all CoPIA) vs `/api/*`
    (external clients — empty today, reserved and real). Every route classified.
-3. **`SPEC_3_REPO_STRUCTURE`** — `server/` (needs the server running) vs `lib/` (standalone
+3. **[`SPEC_3_REPO_STRUCTURE`](2026_07_13_SPEC_3_REPO_STRUCTURE.md)** — `server/` (needs the server running) vs `lib/` (standalone
    Door-thing/store clients) vs `web/` (static UI), with a `lib/ ↛ server/` import guard.
-4. **`SPEC_4_DEPLOYMENT_AND_DATA`** — bind/cert/host in machine config; `owner_id` in the
+4. **[`SPEC_4_DEPLOYMENT_AND_DATA`](2026_07_13_SPEC_4_DEPLOYMENT_AND_DATA.md)** — bind/cert/host in machine config; `owner_id` in the
    store from row one; **the implementation plan + deployment plan**.
-5. **`SPEC_5_PUNCTUM_DATA` (DRAFT/THINKING)** — CoPIA's preference/review/affect data: shape,
+5. **[`SPEC_5_PUNCTUM_DATA`](2026_07_13_SPEC_5_PUNCTUM_DATA.md) (DRAFT/THINKING)** — CoPIA's preference/review/affect data: shape,
    quantity, storage, and how it reads soul/weave/pool through the shared query surface. The
    designated CoPIA-SQLite slot per the decomposition doc.
 

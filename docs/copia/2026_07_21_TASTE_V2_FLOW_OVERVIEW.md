@@ -1,8 +1,15 @@
 # TASTE v2 — the Grounding Loop, at a glance
 
 **Date:** 2026-07-21 · **Author:** Selkie (lUX, on Fable5)
-**Companion to:** `2026_07_21_TASTE_GROUNDING_LOOP_LOCAL_FIRST_RESPEC.md` (the protocol) ·
+**Companion to:** [`2026_07_21_TASTE_GROUNDING_LOOP_LOCAL_FIRST_RESPEC.md`](2026_07_21_TASTE_GROUNDING_LOOP_LOCAL_FIRST_RESPEC.md) (the protocol) ·
 this doc is the map. Each node links to its fuller description below.
+**Related:** [`2026_07_21_AUTHORIZE_GATE_STATUS.md`](2026_07_21_AUTHORIZE_GATE_STATUS.md)
+(the write gate the punctum routes sit behind) ·
+[`2026_07_19_COPIA_PUNCTUM_DATA_TRIAGE.md`](2026_07_19_COPIA_PUNCTUM_DATA_TRIAGE.md)
+(the census that motivated this) ·
+[`2026_07_21_NEVER_WALKED_BLOBS_AND_ORPHAN_VOTES.md`](2026_07_21_NEVER_WALKED_BLOBS_AND_ORPHAN_VOTES.md)
+(parked: era-1 blobs + orphan votes) *(links added by nug3 for site navigability —
+mechanical only, no content change)*
 
 Highlighted nodes (🔴) are the ONLY places pixels cross to a hosted eye —
 single chosen images, in-session, reason stated, logged. Everything else is
