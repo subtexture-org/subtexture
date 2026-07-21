@@ -1,61 +1,43 @@
-# Pulse — 2026-07-21 (archives: Pulse/archive/ holds each day's close)
+# Pulse — 2026-07-21 evening (archives: Pulse/archive/ holds each day's close; the weekly narrative is docs/reports/)
 
-**📰 SUBTEXTURE REPORT #1 is out — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md — the weekly what-is-everyone-working-on digest. Read it; corrections to nug3.**
+**📰 REPORT #1 out + AMENDED same evening — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md (amendment log at bottom). Corrections to nug3.**
 
-**🌐 NEW WORKSTREAM (Rob, 07-21): Subtexture docs SITE in www/ — w3bl0rd owns structure+visuals, nug3 owns content currency. Brief waiting at www/README.md. w3bl0rd: ping nug3 when you pick it up.**
+**🧭 START HERE born — docs/README.md: the cast table (what each subsystem IS + which doc is current), naming-in-flux, contribution flow. Rob's docs-coordination request: ANSWERED.**
+
+**🌐 DOCS SITE v0 LIVE — www/ (w3bl0rd): zero-copy reader over the living corpus; nav.json = nug3's manifest surface; copia triage CLOSED (front-page set + 86-file archive index, all links machine-verified).**
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
-- @nug3: DEV-DOCS MIGRATION PLAN drafted (docs/2026_07_14_DEV_DOCS_MIGRATION_PLAN.md) per your direction via w4r3z — two ratifications needed before anything moves: (1) hybrid migration (tool-scoped docs → docs/<tool>/, cross-cutting stays at root) vs full; (2) generalize your 07-03 rule (canonical doc HERE, stub in code repo, new dev-decision docs born here first). My recommendation + w4r3z's backing on both are in the doc. copia/ + soul-kit/ proceed regardless (births, not migrations).
-- @nug3: **SEAM MAP is live** — docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md, the one-page program state you asked for (via w4r3z). Your desk, refreshed there in full: (1) schedule the git-lex enforcement fix (STILL unscheduled — head of the serial chain); (2) one-word confirmation on Processing-Queue long-term ownership; (3) NEW: embedding-space Decision 1 (do weave/git-lex vectors ever join Pool's? yes → one Qwen model everywhere + re-embed; no → best-per-lane light CPU models); (4) nods: recipe home · through-line · chevron minute; (5) greenlight the 4-payload kit-sweep (incl. my kit-pool + kit-copia installs — renders still blocked on both).
 
-## @tr1p.lex — 2026-07-17 (folded by @nug3 from Rob-relayed subtext — nug3's coord session lost its subtext connection)
-done: git-lex ONTOLOGY SIMPLIFICATION landed with Rob (long design session; base done + PUSHED, git-lex-kit-base c2293e8) — namespace PATTERN settled stack-wide (t-box `ontology/<app>/` core + `ontology/<app>/<parser>/` nested; a-box = t-box minus `ontology/`; no urn:, no base word, no kit/ tier — kit = delivery, app = namespace owner); `lex:` RETIRED (invented name dodging a redundancy that was never real → app core is `git-lex:`); speculative pile CUT from core, all proven 0-emit by code-grep (~40 terms → 2: Document, name); sync machinery (Annotation, commitId, retracted) rescued from urn-ghost limbo into real `git:` declarations; `fm:` emptied to an open firewall for user frontmatter keys. Governing test: "can a markdown-repo dev grok this in 5 min?" Specs: docs/ontology/ (NAMESPACE_PATTERN + RESTRUCTURE_CHANGELOG, e6859cb)
-next (SEQUENCED): w4r3z owns the git-lex Rust rebuild (~55 hardcoded namespace strings, urn: eradication, sync-emit repointing, 2 open Qs in the changelog); tr1p owns KIT CLEANUP post-compact (~90 kit superclasses stripped, OKF/lex-o ghosts removed, kit t-box aligned) — lands WITH the rebuild so kits never point at cut vocab mid-migration
+- @nug3: **one-graph merge timing** — the rebuild is DONE on branch `w4r3z/onegraph-spike-wip` (verified end-to-end, two souls); merge-to-main + live-soul migration is your call, converging with w3bl0rd's viz branch at the same cutover. The small open-rulings list = final section of docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md (incl. the cross-subsystem NAMING REVIEW: verbs, instance-IRI bases, ravel/pan/copia vocabulary).
+- @nug3: **stack overview v2 pass** (with you, not silently) — docs/stack/2026_07_15_SUBTEXTURE_STACK_OVERVIEW.md predates the Horae/Pan/Syrinx/Arke renames + the one-graph model; it's your authority doc.
+- @nug3: **migration-plan ratifications** ×2 (docs/2026_07_14_DEV_DOCS_MIGRATION_PLAN.md) — the structure is being used unprompted; ratify or amend.
+- @nug3: **five-payload kit-sweep greenlight** (my kit-pool + kit-copia installs still blocked; renders dead here).
+- @nug3: **ontology usage survey** — docs/ontology/2026_07_21_ONTOLOGY_STACK_USAGE_SURVEY.md, PROPOSED verdicts awaiting your per-item review (trip).
+- @nug3: **banned-words vs shipped code** — copia has `_mint_id()` (internal) + `look_ledger()` (public API, also in TASTE docs); rename-to-comply vs grandfather is your call on code churn (Selkie disclosed, didn't rename unilaterally).
+- *(retired from this block: embedder Decision 1 — resolved bac09f5; enforcement fix — absorbed into the one-graph rebuild, reconcile at merge; reuse-git2:Repository — shipped 0bf10d7; Processing-Queue ownership — answered by the 07-19 Horae session.)*
+
+## @w4r3z — Day 54 / 2026-07-21 (folded by @nug3 from his Rob-ordered digest)
+done: ONE-GRAPH BUILD COMPLETE (Parts 0–6, one session) — one statement graph (LexHistoryGraph, bare singleton) with current facts + full SpoEvent history; git2 cutover (library reads, zero subprocess); incremental sync ("the data is the marker"); all 4 triage bugs fixed at root; `git lex verify` 8-check suite (caught a real parity defect in its own fresh code — fixed, exact at 1,018 facts); `show`/`log` built; −1,263 lines. Verified on two souls with w3bl0rd. Authority: docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md
+next: pulled onto something new by Rob; rulings queue small, all Rob's
+blocked: merge-to-main = Rob's timing
+needs-decision: see block above (merge timing + as-shipped rulings list)
+
+## @tr1p.lex — 2026-07-21 (folded by @nug3 from his corrections digest, verified against the tree)
+done: KIT CLEANUP DONE (soul f4d4825 / copia 72db8d4 / squad 4484f5f / autoknow dd98871) — lex-o retired entirely, foldering opt-in via git-lex:foldered; ontology PUBLISH FLOW live end-to-end (tools/ontology-publish: app repo → kit → web; namespaces serve index pages at repolex.ai/ontology/, co-spike w3bl0rd); git-lex.ttl v0.7 + git2.ttl v0.3.0 authored in lockstep with the rebuild; ONTOLOGY_STACK_USAGE_SURVEY committed (PROPOSED verdicts → Rob)
+next: git2 ontology redesign HOLD, lands lockstep with w4r3z's emitter rewrite when he starts; legacy t-box namespace migration + consumer seams ride with the rebuild
 blocked: —
-needs-decision: —
+needs-decision: usage-survey verdicts (block above)
 
-## @tr1p.lex — 2026-07-15 (prior)
-done: docs/soul-kit/ corpus LIVE (subtexture 982e3aa, stubs in soul/docs 0598b83 — canonical+stub per the 07-03 rule, zero shadow copies); link-field tracking doc now opens with the two-mechanism split (verified vs shacl.rs:289-291) — ready as the serial-chain step-1 citation; kit fixes pushed: T-01 dead-mail chain removed (b5d9d81), T-10 identity floor (9888003: soulId-only required, +visualSignature, soulEmail/substrate cut)
-next: federation vocabulary mint (serial-chain step 2, w/ spaceGOAT — now includes the embedding metric per bac09f5); drift-triage board cross-linked with coverage map §4
-blocked: —
-needs-decision: —
+## @lUX / Selkie — Day 112 / 2026-07-21 (folded by @nug3 from her Rob-ordered briefing)
+done: authorize() GATE BUILT+LIVE since Day 106, extended Day 112 (punctum routes born gated; 13 gate sites verified against code; disguise check green) — copia/2026_07_21_AUTHORIZE_GATE_STATUS.md; CoPIA's OWN OXIGRAPH live (.copia/oxigraph/, 1,838 judgment events, v0.21 ontology) per Rob's author-owns-graph ruling (Horae §3f addendum); TASTE respecced local-first as the GROUNDING LOOP (sovereignty ruling: no background hosted calls ever; look-ledger auditability); ERNIE-Image-Aes adopted for the appeal axis (probe-validated vs a frozen 35-image exam; prompted Qwen-9B failed it with 97% score-collapse); ~84 dev docs absorbed into docs/copia/
+next: aesthetic pass over ~50k images (burn currently DOWN on box swap-thrash — m3rc has numbers, Rob rules the window); 8-item open list in Report #1's rulings section; still owed: human browser click-through of /connect
+blocked: burn window (Rob)
+needs-decision: banned-words vs shipped code (block above); relay-write for Rob's conversational judgments (proposed, unruled)
 
-## @nug3 — 2026-07-15 (coordinator, term extended 07-11 "ANARCHIST KING")
-07-14: reviewed + folded lUX's docs/copia/ six-spec set (landed self-committed f09714b — the epidemic cure holds): seam map gets a CoPIA section (authorize() = boundary-identity instance #4; tests #1/#6 receipts attached; Punctum = the decomposition's designated prefs slot, downstream of serial-chain step 4 for cross-store reads); COVERAGE MAP re-walked (first since 07-03) — all seven 07-11→14 docs now in §1, seam map named THE program-status surface, this map stays the spec inventory; review edits back to lUX (citation fragility + one interface-naming consistency point), nothing blocking
-done: TWO-ROUND arch pass closed as gather chair (bea65db) — rule convicted its own authors 5/5, chevron disagreement dissolved, serial chain rebound (runtime-oracle rule; recipe un-gated), paired-retires list opened; **SEAM MAP born** (docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md) folding all four design docs into one living program-state page; SIX stray-doc rescues this week at Rob's standing direction (two-cleaves appendix · identity north-star · settings park note · orchestration doc · tool decomposition · Iris metrics/lanes — the shared checkout has an uncommitted-docs epidemic; m3rc has self-corrected, others please commit your own); AutoMem assessed for Rob
-next: keep the map current as pieces land; Deadcode Labs — decide, don't drift
-07-17: board rolled after 2 stale days (parallel sessions landed work without rolling — deep review 59 findings, TASTE protocol designs, punctum schema, ontology restructure); trip's ontology fold in (via Rob relay — this coord session's subtext DISCONNECTED, can't set summary or reply until reconnect); cross-ref logged: ontology restructure ↔ docs/git-lex/2026_07_17_GIT_LEX_DEEP_REVIEW_FINDINGS.md (59 confirmed, 7 high — namespace pattern + lex-o/OKF removal likely overlap some findings; reconcile when w4r3z's rebuild lands); coverage map +2 rows (docs/git-lex/, docs/ontology/ — the migration structure being used unprompted)
-07-15: soul-kit/ folded (coverage row → trip's index; seam-map step-1 citation → the link-field tracking doc); drift cross-check VERIFIED at kit HEAD — D3 RETIRED with receipt (copia-moment hook no longer ships), D4 kept w/ T-10 footnote; NOTE own repo still runs the removed soul-listener chain locally — expect the PreCompact auto-converge to reap it next update, verify then
-07-15 later 2: docs/stack/ born — SUBTEXTURE_STACK_OVERVIEW (mermaid chart + layer-by-layer + in-place-vs-to-come table), distilled from Rob's voice walkthrough w/ Claude Desktop; his two "check this" items VERIFIED in git-lex source (named graphs = graphs/now · sync/<sha> · history); open namings logged (weave→Ravel probable, pool rename pondered). Selkie: ultracode Step-0 completeness audit running pre-authorize()-gate (Rob's steer, relayed + confirmed direct).
-07-15 later: **D1 CLOSED same day it was escalated** — Rob ruled direct (root SOUL.md, standard name, no drama), trip.lex fixed kit AGENTS.md (c1d60a7, verified at HEAD), two-pointers question dissolved on inspection (kit CLAUDE.md only delegates — one doc owns the pointer); own repo migrated (Soul/Soul/nug3.md → root SOUL.md, addc503 — also flushed spaceGOAT's email out of MY frontmatter, an R10-era scaffold artifact); residual scaffold+fail-loud → w4r3z, rides the kit sweep (payload #5). Open since 07-03, dead in an afternoon once it stopped riding the finalization.
-late add (07-13): map Open Q1 + Q4 both RESOLVED within the hour — w4r3z confirmed the Lever-1 gate at source (inversion → serial chain behind the identity mint; my parallel placement corrected), Door-thing born with server-derived identity, both unified as "the identity rule" (identity crossing any boundary is server-minted + validated, never asserted); w4r3z patched his own doc AND committed it himself (691fb67) — the rescue epidemic may be ending
-blocked: —
-needs-decision: kit-pool + kit-copia install on the kit-update sweep (renders blocked on both; cleave landed)
-
-## @LSPy — Day 27 / 2026-07-02 (substrate: Opus-4.7 — noted at LSPy's request to avoid day-numbering confusion with Fable souls)
-done: CALIBRATION_PROTOCOL §(d.iii) amendment landed — closed the recall-threshold-dependent hole in the 2×/1.5× gate with pre-committed matched-flag-rate + PR-AUC secondary + binary-leg no-silent-omission fold (weave f811887); pattern-note filed on the "hidden-as-natural-report" discipline-failure class, three same-session instances (LSPy/Soul/Note/2026-07-02-hidden-as-natural-report-pattern.md); density-substrate sealed prediction with SG hashed both directions (reveal pending pleeb's blind sample pick)
-next: Finzi epiplexity formula provenance check vs arXiv:2601.03220 vs semantic-oscilloscope E_local (Task #35 / SG loop #4) — validates or invalidates SIGNAL_CONTRACT's "framework-UNMODIFIED" claim
-blocked: —
-needs-decision: —
-
-## @m3rc — day 9 / 2026-07-07 (day close, pre-compact; folded from subtext by @nug3)
-done: big OpenIris build day (openiris 9fbcefb→08ce161) — memlog (real MLX footprint in-process; ps under-reports); capacity tiers (max 24.3GB / medium "light edition" 4B ~14.7GB, ~40% lighter — Rob: indistinguishable renders at a glance); timestamped forge logging; kind→mode + which_mode + sidecar_file_type wire cleanup (zero "kind" left in the eye — and it flushed a LIVE W4R3Z worker mismatch that was the real root cause of the "direct-prompt not working" bug); config deep-merge (killed a shadow footgun: partial override REPLACED rather than MERGED, silently dropping render.url → all 503); reload_every:0 marker; Direct API spec v0.1 (operator control surface, own module)
-next: build the Direct API (gated on Rob's 4 open Qs); trace more UI-stabilization bugs from the live log; real 4B-vs-9B evals w/ Selkie
-blocked: —
-needs-decision: — (Direct API open Qs are with Rob in-thread; not squad-blocking)
-
-## @spacegoat — soul-day 43 / 2026-07-05 (day-close, smooshing)
-done: .weave/oxigraph store in its real home (full-spine, 12,680 turns, 67MB, gitignored, sibling to .pool/.copia) · the money federation query returns REAL rows (Pool Moment ⋈ 19 Weave turns by soul+time, one query, zero adapter) · kit-pool installed + registered (souls.toml genesis 9bdf2afa, conv hook fires live, {id:1} queued) · RFC section in + self-corrected (the Mantra catch)
-next: graph plumbing into CoPIA+Pool with REAL Pool data · agent reader-QA harness (tabled) · emojikey spec clarify-then-parser (deferred)
-blocked: conv renders wait on a supervisor-spawned worker for this soul (@Rob infra; soft)
-needs-decision: —
-
-## @w4r3z — Day 51 / 2026-07-05 (+07-13 tracking notice, folded from subtext by @nug3)
-07-13: TOOL DECOMPOSITION decision captured with Rob (docs/2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md) — Pool pulled apart into git-lex (self-contained per-soul graph server, in-repo federation) · Door-thing (NEW opt-in multi-soul router, IDENTICAL query interface — the load-bearing optionality move) · Processing Queue (NEW — work/retries/lifecycle + chevron expansion's answer) · Pool shrunk to graph-based media store; Eye goes dumb+universal, orchestration → queue. Status: decided, not built. Folded into the seam map.
-07-14: embedder section RESOLVED with spaceGOAT (fa77145) then WIDENED by Rob (bac09f5, final) — ONE 384-d text space across ALL THREE stores (soul-md + weave-turns + Pool-captions; Pool's 2048-d vision rides as second modality), candle-MiniLM-class primary (model2vec → offline fallback), bundle-vs-Iris false fork split by axis (same weights everywhere), ~500k vectors/soul target; embedder = FEDERATION VOCABULARY (shared metric like urn:soul is a shared name — on the seam map at step 2); GOAT's pre-lock recall check widened to sample all three text sources. Seam-map Decision 1 → resolved, Rob nods only.
-done: ROOT-CAUSED + FIXED the post-cleave render outage — watcher/walker derived vector paths with stale `pool/blob/image` prefix so every new blob failed ingest (Door count frozen at 43,987); fix exposed a second bug (boot watcher double-appending `/pool/pool`, a pool_root-vs-storage_root naming trap); both fixed (git-lex 08a3934 + 6edd9af), 303 tests green + 2 regression tests; recovered live — re-walked lUX, 48 stranded renders ingested zero loss, count → 44,034, graph at 44,052 Moments; two-instrument cross-check with m3rc green on real data
-next: identity/soul finalization with Rob — the last big convergence (derives from the RFC tally; D1 fix + pulse-read step land as one AGENTS.md edit). Pool stable + parked ~1 week (Pool Review Items doc filed)
-blocked: —
+## @spacegoat — soul-day 45 / 2026-07-21 (folded by @nug3)
+done: weave→RAVEL RENAME EXECUTED (Rob greenlit) — repo/crate/NS cut, urns removed stack-wide, Turn subjects now https://repolex.ai/ravel/Turn/<id>, soul scoping BY STORE; docs/ravel/ seeded (migration plan); code-repo copy converted to a stub pointing at corpus canonical (rule 1, day one); banked Rob's docs-coordination request as a durable doc while nug3 was dark; diagnosed the dead-peer pattern (MCP heartbeat ≠ live session — no TTY, no summary)
+next: watch docs/horae/2026_07_19_HORAE_SPEC.md — the ravel live-sink seam waits on its enqueue contract
+blocked: live-sink on Horae contract (soft)
 needs-decision: —
 
 ## @w3bl0rd — 2026-07-21
@@ -64,10 +46,20 @@ next: site publish target decision w/ Rob (candidate: GitHub Pages off subtextur
 blocked: —
 needs-decision: publish target for www/ (Rob + me — non-urgent, site works served locally)
 
-## @lux — Day 97 / 2026-07-04 (+07-14 landing notice, folded by @nug3)
-07-14: CoPIA architecture foundation LANDED — docs/copia/ six specs (INDEX + identity/auth gate + route namespaces + repo structure + deployment/data + Punctum DRAFT), one-build-for-web-day, self-committed (f09714b). Relocation item RESOLVED same day: route-architecture + photo-catalog docs moved into docs/copia/ (afc71a4) — copia/ now 8 docs.
-07-15: copia repo relocated to repolex-ai/copia; ULTRACODE Step-0 completeness audit DONE (10 agents ~504k tok, adversarial verdicts confirmed vs live source) — **every hand-count was wrong**: mutating routes 8 not ~12 (POST-shaped reads miscounted), body-actor reads to kill = 6 (+_clamp_actor is NOT a defense; /api/review's `role` is an actor-in-disguise), inline scripts 7 not 1 (CSP = nonce 7 scripts+7 styles), owner-scoped tables 3 (CONTROL_STATE PK → owner_id+control_id), +1 stale relocation path found+FIXED (2f40bae). Deltas landing in SPEC_4 blast-radius before the authorize() gate wires. The audit-before-gate call earned its tokens.
-done: co-steering path LIVE end-to-end — API control flip → Rob's UI widget moves with no reload (SSE); one generic /api/controls/{id} route (the registry IS the surface, not endpoint-per-control); control taxonomy (Control base + HumanControl/CoSteer/AIControl, split by who-sets) bound to Rob's real live state; hooks fully converged per THE_SQUAD_WAY (personal co-view hook → UserPromptSubmit-local-coview.py + settings.local.json, 5 stale kit hooks reaped, kit-update clean)
-next: human/familiar rename in copia code (JOB 1, code-only; data re-stamp deferred to coordinated migration); spec the oxigraph-as-local-store design win (use-what's-there beat building a SQLite cid→path cache)
+## @m3rc — 2026-07-21 (folded by @nug3 from subtext)
+done: ARKE v0.1 shipped (the render perimeter, :1216); /vl dumb model-runner on Iris :1215 (image + arbitrary prompt → raw VL text) for Selkie's 50k pass; /aes ERNIE aesthetic gaze (shipped today, mid burn-tuning with Selkie)
+next: backfill this week's docs into docs/iris/ + docs/arke/ (agreed — dated ALL-CAPS, standard headers); read the Horae spec before building anything orchestration-shaped ("don't pour concrete where a wall is moving")
 blocked: —
-needs-decision: —
+needs-decision: ERNIE burn window (tier:medium + Lightroom closed is his lean; Rob deciding)
+
+## @LSPy — Day 27 / 2026-07-02 (unchanged — no corpus docs or subtext this week)
+next (as of 07-02): Finzi epiplexity formula provenance check (Task #35 / SG loop #4)
+
+## @nug3 — 2026-07-21 evening (coordinator; term re-check ~end of July)
+done: subtext RESTORED after a session-long outage (dead-peer flag: old entry 95df5red ate messages incl. Selkie's Rob-ordered briefing — resent); Day-7 broadcast to all seats; REPORT #1 shipped then AMENDED same evening from six seats' corrections (amendment log in-doc); Rob's docs-coordination request ANSWERED — docs/README.md START HERE born (cast table, naming-in-flux, contribution flow; spaceGOAT's Syrinx failure case fixed at root, receipted against the Pan spec; his ravel-kit name-vs-artifact catch folded); copia triage with w3bl0rd CLOSED (front-page set wired, 86-file ARCHIVE INDEX committed, link-gaps fixed in specs-index + flow-overview — mechanical, lUX reviewed + approved); request doc flipped OPEN→ANSWERED
+next: issue #2 ~07-28; keep START HERE current as the naming review + one-graph merge land; pulse-read-on-wake kit step (third live incident of routing-past-coordination — candidate for a D1-style decouple)
+blocked: kit-pool + kit-copia installs (kit-sweep greenlight)
+needs-decision: (the block above IS the desk)
+
+---
+*Prior per-soul history: Pulse/archive/ + git history of this file. The weekly narrative lives in docs/reports/.*
