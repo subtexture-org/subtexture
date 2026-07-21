@@ -222,10 +222,18 @@ not implemented.")
    end-to-end on the soul-repo copy (SpoEvent → git2:Commit join via
    git2:author→git2:when). Killed with it (Rob-ruled, consumer-less,
    receipts checked): Changesets, blame strings, git:language, git:Actor.
-   REMAINING for Part 2 close-out: repo-node facts (genesisSha, repo.yml
-   fields) need declared `git-lex:` homes — W4R3Z proposal: reuse
-   `git2:Repository` as the node's class, git-lex: props attach to it
-   (no invented second Repo class). [ROB-DECISION → then tr1p authors]
+   **PART 2 COMPLETE (2026-07-21, branch `b35b998`).** Repo node RULED +
+   BUILT: `git-lex:Repo ⊑ git2:Repository` (git-lex.ttl v0.6, kit-base
+   `0bf10d7`), node dual-typed at `git2/Repository/<genesisSha>`, one
+   property per repo.yml key (camelCase; lists one-triple-per-value;
+   `first_commit` ignored — it IS the computed genesisSha; unknown keys
+   warned loudly, never emitted undeclared). Signature IRI ruled final:
+   `Signature/<full-40-sha>-<role>`. Time = seconds + offsetMinutes +
+   xsdDateTimeDerived (git2:when retired). All verified on the soul-repo
+   copy; 142 tests green.
+   NOTE for Part 3 naming round: SpoEvent id currently truncates its
+   content-hash to 16 hex (spike-era); rule the id length explicitly
+   alongside slug + ordinal (no-truncation principle may reach it). [ROB-NAME]
    - **[ROB-RULED 2026-07-21] `git2:when`:** emit BOTH — the raw git2 values
      (seconds + offset_minutes) AND the converted `xsd:dateTime`, all declared
      in git2.ttl with the derived value CLEARLY MARKED as derived in the
