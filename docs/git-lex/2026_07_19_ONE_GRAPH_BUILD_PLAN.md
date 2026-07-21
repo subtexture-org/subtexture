@@ -17,6 +17,13 @@ the ontology-vs-emitted-vocab audit into one ordered build list.
   plan proposes, Rob decides, then it bakes.
 - Don't hide malformed data behind clean output; drops must be measured, not
   silently swallowed.
+- **[ROB 2026-07-20] Kit-independence:** this is PURE git-lex. `soul` is a kit
+  layered ON TOP; base git-lex must function completely without it. Anything
+  `soul:`-flavored in core code is suspect — call it out.
+- **[ROB 2026-07-20] v1.0 framing:** this is the last big structural push before
+  open-sourcing. Everything VERY clear, VERY understandable, VERY well
+  documented; no cruft. The spike is NOT conclusive — it showed "this could
+  work," nothing more; everything gets rebuilt deliberately.
 
 ---
 
@@ -114,6 +121,19 @@ junk families."
 4. **git2 ontology is already authored** (`git2.ttl`, trip) — no new authoring
    needed for the git layer itself. Part 2 is the CODE to emit it.
 
+5. **FINDING (2026-07-20, from Rob's kit-independence rule): the a-box base in
+   CORE git-lex is soul-flavored.** `git.rs:53`:
+   `const SOUL_RESOURCE_BASE = "https://repolex.ai/soul"` — every instance
+   subject base git-lex mints (docs, entities) lives under `…/soul/…`,
+   regardless of whether the soul kit is installed. The `Soul/`
+   scaffold-root stripping and the "Self node" concept are also in core
+   (`git.rs:64-84`), and the base is hardcoded in `resolve.rs:153`,
+   `nquad.rs:663,1094`, `main.rs:1158,2569`. Under "git-lex functions
+   completely without Soul," the kit-neutral a-box base is a genuine open
+   question: what does a pure git-lex repo mint its Thing IRIs under, and does
+   the soul kit then overlay/configure the base? [ROB-NAME/DECISION] — flagged,
+   not changed.
+
 ---
 
 ## Part 2 — git: → git2: switchover (the commit layer the one graph joins to)
@@ -123,10 +143,28 @@ Currently the commit layer (`generate_git_nquads`) emits the old command-faithfu
 graph joins to `git:Commit` IRIs + `git:authoredDate`. (Triage: "git2 authored,
 not implemented.")
 
-1. **Reimplement `generate_git_nquads()` (and the blame path) to read via the
-   git2 LIBRARY and emit `git2:` per `git2.ttl`.** Commit/Signature/IndexEntry/
-   Blob/Branch/Tag/DiffDelta/BlameHunk. This replaces the shell-out-to-git-commands
-   approach with library reads.
+0. **[ROB-RULED 2026-07-20]: Changeset GOES AWAY.** It was invented in code with
+   no ontology backing; its purpose (surface changes between syncs) is subsumed
+   by the one graph — new commits just add new SpoAssertions. Receipts on blast
+   radius: the entire Changeset feature is ONE emit block
+   (`nquad.rs:288-330`) and **nothing in src/ reads changeset graphs** (zero
+   non-emit references) — clean kill. Consequences:
+   - The `<NamedGraph/changeset/<sha>>` graphs + `git:changed`/`git:Changeset`
+     vocab are not carried into the git2 emitter (scope below shrinks).
+   - The "document-creation event" finding in the triage RESOLVES by
+     definition: a doc's lifecycle IS its one-graph record — creation = the
+     commit its first facts (incl. `rdf:type`) were asserted, deletion = the
+     commit all its facts were retracted, rename = correctly a no-op (stable
+     Thing IRI). No separate file-lifecycle layer.
+   - What survives from the old purpose: **tracking the last commit the graph
+     was updated to** (the incremental marker, Part 3.4) — Rob confirmed this
+     is needed; it must be ontology-declared this time. [ROB-NAME]
+1. **Reimplement `generate_git_nquads()` to read via the git2 LIBRARY and emit
+   `git2:` per `git2.ttl`.** Scope after the Changeset ruling: Commit/Signature/
+   refs (Branch/Tag) — the layer the one graph joins to. NOT DiffDelta/Changeset
+   persistence. Open: git2.ttl declares DiffDelta/BlameHunk/IndexEntry — leave
+   declared-but-unemitted, or trim the ontology to what's emitted? [ROB-DECISION]
+   This replaces the shell-out-to-git-commands approach with library reads.
    - **Open (already parked in triage):** `git2:when` is declared `xsd:dateTime`
      but git2's `Time` is `(seconds, offset_minutes)` — faithful vs pragmatic.
      [ROB-DECISION]
@@ -277,11 +315,20 @@ completeness ledger, the verify command.
 
 **RULED (2026-07-20):** temporal props live in `git-lex.ttl`, tr1p authors
 (names pending confirm); `fm:` is open-by-design, no per-key declaration
-(Part 4.5 check #1 exempts it).
+(Part 4.5 check #1 exempts it); event node = first-class typed Thing
+(working label `SpoAssertion`), class-path IRI per the universal law, no blank
+nodes; **Changeset removed entirely** (one graph subsumes it; only the
+last-synced-commit marker survives, ontology-declared); kit-independence is a
+standing review rule (soul is an overlay; core must run without it).
 
 **Blocked on a Rob ruling [ROB-NAME / ROB-DECISION] — keep the step, don't guess:**
 - confirm the names `assertedIn`/`retractedIn`
-- reifier: named IRI vs blank node + whether it's typed
+- bake `SpoAssertion` as the class name; one class for both directions or a
+  sibling class for retraction events
+- the incremental-marker property name (Part 3.4 / Part 2.0)
+- kit-neutral a-box base (the `SOUL_RESOURCE_BASE` finding, Part 1.5)
+- git2.ttl: trim declared-but-unemitted classes (DiffDelta/BlameHunk/IndexEntry)
+  or leave declared
 - `md/linksTo`/`md.externalLink` placement (tool vocab: declare vs open)
 - `git2:Signature` node IRI + dedup rule; `git2:when` faithful vs pragmatic
 - persist-commit-layer-in-oxigraph vs passthrough (performance)
