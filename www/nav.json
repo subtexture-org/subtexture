@@ -32,11 +32,10 @@
         { "title": "Guide — what reaches Qwen", "path": "docs/copia/guide/03_WHAT_REACHES_QWEN.md" },
         { "title": "Architecture specs (index)", "path": "docs/copia/2026_07_13_ARCHITECTURE_SPECS_INDEX.md" },
         { "title": "TASTE v2 — flow overview", "path": "docs/copia/2026_07_21_TASTE_V2_FLOW_OVERVIEW.md" },
-        { "title": "TASTE — authorize gate status", "path": "docs/copia/2026_07_21_AUTHORIZE_GATE_STATUS.md" },
-        { "title": "TASTE — Punctum data triage", "path": "docs/copia/2026_07_19_COPIA_PUNCTUM_DATA_TRIAGE.md" },
         { "title": "Vision (06-24)", "path": "docs/copia/2026_06_24_COPIA_VISION.md" },
         { "title": "UI vision (07-02)", "path": "docs/copia/2026_07_02_COPIA_UI_VISION.md" },
-        { "title": "Dev guide — routes & controls", "path": "docs/copia/2026_07_16_DEVELOPMENT_GUIDE_ROUTES_AND_CONTROLS.md" }
+        { "title": "Dev guide — routes & controls", "path": "docs/copia/2026_07_16_DEVELOPMENT_GUIDE_ROUTES_AND_CONTROLS.md" },
+        { "title": "Archive (June–July dailies)", "path": "docs/copia/2026_07_21_COPIA_DOCS_ARCHIVE_INDEX.md" }
       ]
     },
     {
