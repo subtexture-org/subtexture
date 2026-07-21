@@ -2,7 +2,8 @@
 
 **Date:** 2026-07-19 (Day 53)
 **Author:** W4R3Z
-**Status:** SPEC ONLY — nothing built. Synthesizes the spike triage
+**Status:** ✅ EXECUTED 2026-07-20→21 (Parts 0–6 complete; see
+`2026_07_21_ONE_GRAPH_AS_SHIPPED.md` for what IS). Originally: Synthesizes the spike triage
 (`2026_07_19_ONE_GRAPH_SPIKE_BUG_TRIAGE.md`), the git2-namespace switchover, and
 the ontology-vs-emitted-vocab audit into one ordered build list.
 
@@ -478,6 +479,16 @@ build failure or a warning during migration.
 ---
 
 ## Part 6 — Verify + document
+
+**✅ COMPLETE (2026-07-21).** The verify command shipped as Part 4.5 (`git
+lex verify`, incl. the base==derived parity check that carries the old
+history-verify intent, stronger). Completeness accounting prints on every
+walk. The as-shipped model documentation is
+`2026_07_21_ONE_GRAPH_AS_SHIPPED.md` — supersedes the temporal sections of
+the 07_17 respec + both 07_18 docs. Companion designs:
+`2026_07_21_CURATED_VIEW_DESIGN.md`, `2026_07_21_CONSTRUCTS_FOR_AGENT_RECALL.md`.
+**ALL SIX PARTS OF THIS PLAN ARE COMPLETE.** Open rulings tracked in the
+as-shipped doc's final section.
 
 1. **One-graph verify command** (the ported `history-verify`): derived-now vs
    working-tree-now, symmetric diff, clean = faithful.

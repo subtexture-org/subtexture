@@ -4,6 +4,12 @@
 **Status:** the first two are BUILT (CLI wrappers, branch `dc96b97`); the rest
 are design sketches. Not a build spec.
 
+> **NAMING REVIEW REQUIRED [ROB]:** every construct name in this doc is a
+> placeholder. Before any of these bake, the names need a cross-subsystem
+> consistency/disambiguation pass against ravel/pan and possibly copia (Rob,
+> 2026-07-21 — undecided which subsystems participate). One vocabulary across
+> the stack; no two subsystems using the same word for different retrievals.
+
 ## The use case
 
 An agent's recall hook fires (on prompt, on wake, on save) and needs memory
