@@ -83,8 +83,14 @@ junk families."
      unusable for retractions; bare-reifier form uniformly, both directions.
    - Multivalue contract is IN the class comment: multivalued frontmatter =
      SET of independent facts, diffed as RESOLVED sets per commit.
-   - Graph-typing class (`git-lex:HistoryGraph ⊑ git-lex:NamedGraph`) is
-     DEFERRED to the rebuild wave; no graphContents property (Rob rejected).
+   - Graph-typing class **RULED + AUTHORED [kit-base `4b53902`, v0.7]:
+     `git-lex:LexHistoryGraph ⊑ git-lex:NamedGraph`** — "the one graph: a
+     repo's statement history … base facts alongside the SpoEvents; 'now' is
+     a view derived from it." Lex- prefix disambiguates from the retired
+     legacy history graph (which let it land early instead of waiting for the
+     rebuild wave). No graphContents property (Rob rejected). Instance slug +
+     IRI shape still Part-3 naming (class-in-path vs stay under /NamedGraph/
+     dual-typed — the Repo precedent went dual-typed).
    - **SEAM RULED [ROB 2026-07-21, kit-base `2ef6928`]: ONE graph, Option B.**
      Base facts asserted standalone ALONGSIDE their SpoEvents in the single
      one graph (the verified 7496-quad spike shape). **THE NOW GRAPH DIES
@@ -112,10 +118,17 @@ junk families."
      in the new world — is an OPEN ruling. Shared implementation (one
      producer) is settled; do not assume the path's fate in the build.
      [ROB-DECISION]**
-   - STILL OPEN: the one graph's NAME/slug. `NamedGraph/one` is a
-     PLACEHOLDER (do not bake); ttl's `history` example is also not the
-     ruling. Need the ruled slug BEFORE Part 3 emits; flag tr1p when
-     approaching. [ROB-NAME]
+   - **GRAPH IRI RULED [ROB 2026-07-21]:
+     `https://repolex.ai/git-lex/LexHistoryGraph`** — bare singleton,
+     class-in-path, NO tail, no trailing slash. Same IRI in every git-lex
+     repo, so canned/kit-shipped/documented queries work verbatim everywhere
+     (the genesisSha-tail variant was considered and BACKED OUT — it would
+     force per-repo query rewrites or a discovery preamble on every query;
+     which-repo provenance is already a FACT on the Repo node, one join away).
+     Instance dual-typed in the default graph for zero-knowledge discovery:
+     `a git-lex:LexHistoryGraph, git-lex:NamedGraph` (store does no
+     inference). Class authored at kit-base `4b53902` (v0.7). The old
+     `NamedGraph/one` placeholder retires when Part 3 emits the real graph.
    Original step (superseded):
    - `assertedIn`  : ObjectProperty, domain = the reifier, range = `git2:Commit`
      (see Part 2 for the git→git2 range decision).
