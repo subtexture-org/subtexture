@@ -106,6 +106,12 @@ junk families."
      `git lex query` and neither replaces the other. Part 5's now-graph
      removal must not touch the query passthrough (shared producer functions
      get re-scoped consciously — BUG 4's shared-emitter caveat applies).
+     **AMENDED [Rob, via tr1p-confirmed ttl amendment 2026-07-21]: the
+     "now graph dies" ruling is scoped to THE STORE. The direct path's
+     DISPOSITION — whether `git lex query` survives v1.0 and what it emits
+     in the new world — is an OPEN ruling. Shared implementation (one
+     producer) is settled; do not assume the path's fate in the build.
+     [ROB-DECISION]**
    - STILL OPEN: the ledger graph's NAME/slug. `NamedGraph/one` is a
      PLACEHOLDER (do not bake); ttl's `history` example is also not the
      ruling. Need the ruled slug BEFORE Part 3 emits; flag tr1p when
