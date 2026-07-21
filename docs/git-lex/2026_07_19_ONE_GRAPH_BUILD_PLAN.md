@@ -73,9 +73,15 @@ junk families."
    - **[ROB-RULED 2026-07-20]: the event node is NOT a "reifier" (mechanism
      word) — it is a first-class Thing with a class (working label:
      `SpoAssertion`).** Named IRI (no blank nodes — Rob dislikes them, and the
-     dup/ASK demo settled it), typed, IRI under the class path in house style:
-     `<resource/SpoAssertion/<id>>`. The id tail = the Thing's composite
-     identity (triple + commit + direction), encoded — not an arbitrary mint.
+     dup/ASK demo settled it), typed. IRI shape follows the EXISTING Rob-ruled
+     universal law (instance IRI = t-box IRI minus `ontology/`, trip's
+     namespace-pattern doc — same law as `git/Commit/<sha>`):
+     class `https://repolex.ai/ontology/git-lex/SpoAssertion` →
+     instance `https://repolex.ai/git-lex/SpoAssertion/<id>`. (NOT
+     "resource/…" — that segment never existed; it was W4R3Z shorthand from
+     the internal `resource_uri` fn name, corrected 2026-07-20.) The id tail =
+     the Thing's composite identity (triple + commit + direction), encoded —
+     not an arbitrary mint.
      Unexpected duplicate events = LOUD FAIL, never silent dedup.
    - PENDING Rob: (a) bake `SpoAssertion` as the class name or rename;
      (b) does ONE class cover both directions (asserted + retracted events),
