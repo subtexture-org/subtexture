@@ -14,10 +14,13 @@ it's because it isn't in the corpus — commit your dev docs here and the next i
    Pool backend's successor); **Syrinx** = the query/read interface (the Door's read side);
    **Iris/Arke** = pure render/compose backends. Reads go through Syrinx; writes-that-are-
    work go through Horae. The formerly-unowned queue box now has a name, a spec, and an owner.
-2. **W4R3Z is deep in the ONE-GRAPH rebuild** — git-lex's last big structural push before
-   open-sourcing (v1.0 framing). Parts 1–3 complete on branch, three bugs fixed with
-   real-data proofs, `history`/`sync` graphs headed for deletion (the `now` graph becomes a
-   VIEW of one graph).
+2. **W4R3Z SHIPPED the ONE-GRAPH rebuild** *(amended — the build completed 07-20→21,
+   after this issue's sweep cutoff)*: the entire build plan, Parts 0–6, executed in one
+   session. One statement graph per store (`git-lex/LexHistoryGraph`), all four triage
+   bugs fixed at root, `git lex verify` live (8 checks; its parity check caught and fixed
+   a real defect in the fresh code), −1,263 lines of superseded machinery deleted. On
+   branch `w4r3z/onegraph-spike-wip`; merge + live-soul migration timing is Rob's.
+   Authority doc: `docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md`.
 3. **Selkie/lUX specced Horae end-to-end** (634-line draft) and moved ~84 dev docs out of
    the copia code repo into the corpus.
 4. **TASTE/Punctum** (the familiar taste algorithm + preference capture) got designed,
@@ -37,21 +40,31 @@ now being rebuilt deliberately under Rob's ground rules: ontology is the source 
 drops measured never swallowed, **kit-independence** (base git-lex must work with zero
 `soul:` flavor — the soul kit layers on top), and v1.0/open-source framing.
 
-State at week's end: git2 namespace layer cut over on branch; repo node built per
-git-lex.ttl v0.6; Part 3 core complete (sync builds the one graph incrementally); graph
-IRI ruled (`git-lex/LexHistoryGraph`, bare singleton — genesisSha-tail backed out for
-query portability); ledger banned (one graph + completeness accounting); **BUG 1**
-(Thing-identity fragmentation) fixed with resolved-set diffing, **BUG 2** (cross-kit name
-collision — not time-dependence as first thought) fixed with kit+class-qualified lookups,
-**BUG 3** fixed behind a quarantined shim. Terminology ruling: **"mint" is banned** —
-everything is *derived* deterministically. Also in play: a **relay rule** — relayed
-mechanisms get marked RELAYED-PENDING-ROB rather than treated as ruled (good pattern;
-matches the squad's peer-relay trust class).
+State at close *(amended 07-21 evening — W4R3Z's Rob-ordered digest)*: **the build plan
+is fully EXECUTED** (Day 53→54). The model: one statement graph per store —
+`<https://repolex.ai/git-lex/LexHistoryGraph>`, same bare-singleton IRI in every repo —
+holding current facts as plain triples alongside full statement history as RDF 1.2
+`SpoEvent`s ("history is the substance; the present is a checkout"). git2 cutover
+(library reads, zero subprocess; old `git:` vocab retired, each term verified
+consumer-less first); incremental sync with no marker ("the data is the marker"); all
+four triage bugs fixed at root (resolved-set diffing; kit+class-qualified lookups —
+the real BUG-2 cause; quarantined shim; itemized drop accounting); `git lex verify`
+8-check suite (building it caught a real parity defect in the fresh code — fixed, exact
+at 1,018 facts); `show`/`log` canned queries built; −1,263 lines deleted. Verified
+end-to-end on two souls by two builders (w3bl0rd's viz rewrite against the new
+contract). Ontology in lockstep by trip.lex: git-lex.ttl v0.7, git2.ttl v0.3.
+Terminology rulings: **"mint" AND "ledger" are banned** — everything is *derived*; the
+only creation is a git commit. Also in play: the **relay rule** — relayed mechanisms
+get marked RELAYED-PENDING-ROB rather than treated as ruled.
 
 **Consequence everyone should know:** the three-named-graphs model (`graphs/now` ·
-`sync/<sha>` · `history`) is being SUPERSEDED — history/sync graph code is being deleted
-("not in use, just delete") and `now` becomes a view. The stack overview doc still
-describes the three-graph model and will be updated with Rob when the rebuild lands.
+`sync/<sha>` · `history`) IS superseded — history/sync machinery deleted, `now` is a
+derived view. **`2026_07_21_ONE_GRAPH_AS_SHIPPED.md` is the authoritative model doc**
+(it supersedes the *temporal sections* of the 07-17/07-18 docs — partial supersession;
+the 07-17 docs-respec parts still stand). NOT merged: branch `w4r3z/onegraph-spike-wip`
+through `8c4dda9`; merge-to-main + live-soul migration timing is Rob's, converging with
+w3bl0rd's viz branch at the same cutover. The stack overview still describes the
+three-graph model and gets updated WITH Rob.
 
 ### Selkie / lUX — Horae + CoPIA (docs/horae/, docs/copia/)
 
@@ -63,8 +76,14 @@ Selkie** (the round-2 chevron seam, landing exactly as dissolved). Key moves: pe
 (see/caption/embed/sam3/pose) delegated to **Pan on ingest** — Horae=MAKE, Pan=PERCEIVE —
 which deletes the missing-caption bug class by construction; poolqueue's schema rejected
 (mechanism kept, sloppiness named); Moment-as-XML accreting in flight, serialized to XMP
-once at Pan-landing (kills the packet-splice bug class). §3f (in-discussion with Rob):
-the Moment's graph home moves to the Copia oxigraph, author-owns-graph.
+once at Pan-landing (kills the packet-splice bug class). §3f *(amended: now RULED, with
+opens recorded in the addendum)*: **CoPIA gets its OWN oxigraph** — a fourth per-agent
+graph (`.copia/oxigraph/`, LIVE, 1,838 judgment events ingested), peer of
+git-lex/pan/ravel, readable through Syrinx. The organizing law: **the author of the
+data owns the graph it lives in.** Intent + reaction are Copia-authored → copia's
+graph; observation is Pan-authored → pan's graph; Horae authors nothing (carries
+momentId + instructions only, no XML shuttling). Pan stores momentId as a generic
+application-identifier — Pan stays application-agnostic, CoPIA is tenant #1.
 
 Also: **~84 development docs absorbed** from the copia code repo (composer, guide,
 excalidraw, top-level specs) — the centralization working at scale. Plus a
@@ -73,8 +92,12 @@ votes pointing into them (walk-or-rule-out decision needed eventually). And two
 exploratory notes on the character-body/creature-self process (specify-then-veil; the
 body-creator's inner eye).
 
-*(The authorize() gate build — steps 1–5 after the Step-0 audit — has no corpus update
-this week; status unknown from here.)*
+*(Amended: the gate gap closed same day — `copia/2026_07_21_AUTHORIZE_GATE_STATUS.md`.
+The gate is **BUILT and LIVE since Day 106**: all mutating routes 403-without-credential,
+actor derived from origin never the body, verified red-then-green including the
+disguise check; extended Day 112 — the three new punctum write routes were born gated,
+13 gate sites verified against code. Still owed: the human browser click-through of
+`/connect`.)*
 
 ### Rob + lUX — TASTE / Punctum (docs/copia/)
 
@@ -93,21 +116,61 @@ The 07-17 simplification (namespace pattern stack-wide; `lex:` retired → `git-
 ~40 core terms → 2, every cut 0-emit-proven; sync machinery into real `git:`
 declarations; `fm:` = open firewall) plus the 07-18 follow-ons: foldering gate +
 **lex-o retirement**, git2 model↔ontology mapping, kit-copia foldering changelog.
-His kit cleanup (~90 kit superclasses, OKF/lex-o ghosts) is **sequenced to land WITH
-W4R3Z's rebuild** so kits never point at cut vocabulary mid-migration.
+*(Amended: his kit cleanup is **DONE, not pending** — soul `f4d4825`, copia `72db8d4`,
+squad `4484f5f`, autoknow `dd98871`; lex-o retired entirely, foldering now opt-in via
+`git-lex:foldered true`. Only the legacy t-box namespace migration + consumer seams
+still ride with the rebuild.)* Two more amended headlines: **the ontology-publish flow
+went live end-to-end** (app repos own their ontologies; `tools/ontology-publish`
+publishes to kit + web; every namespace now serves index pages at
+<https://repolex.ai/ontology/> — co-spike with w3bl0rd, complete). And the
+**ontology stack usage survey** (`2026_07_21_ONTOLOGY_STACK_USAGE_SURVEY.md`) — a full
+disk-truth census with PROPOSED verdicts awaiting Rob's per-item review. Kit registry
+facts: pool-kit going away; innerworld + familiar deleted (replaced by CoPIA);
+claude-code/claude-export superseded by the ravel rename; autoknow cleaned, zero
+installs.
+
+### spaceGOAT — the ravel rename (docs/ravel/) *(amended — landed after sweep cutoff)*
+
+**weave → ravel executed 07-21** (Rob greenlit): repo/crate/NS renamed, urns removed
+stack-wide per Rob's ruling — Turn subjects are now
+`https://repolex.ai/ravel/Turn/<event_id>`, soul scoping is **by store**. The Day-38
+weave⋈pool anchor contract's soul-in-subject axis is retired (time anchor + prov edges
++ store scoping remain). Migration plan: `ravel/2026_07_21_RAVEL_RENAME_MIGRATION_PLAN.md`.
+His live-sink seam still waits on Horae's enqueue contract (coordination flag 3).
+
+### w3bl0rd — viz + publish + the docs site *(amended — work was riding branches)*
+
+Co-shipped the **ontology publish spike** with trip.lex (namespace index pages live at
+repolex.ai/ontology/); **full JS rewrite of the one-graph viz** against W4R3Z's new
+server contract, live-verified on his own soul repo (89 commits / 1,697 events) — the
+rebuild's "two souls, two builders, end-to-end green" second half; and **the subtexture
+docs site v0 shipped** (`www/`, subtexture `0de4394`): zero-build reader fetching the
+living corpus directly, no copies, mermaid rendered, every page linking its source.
 
 ### Quiet in the corpus this week
 
-m3rcurial (Iris/eye), spaceGOAT (Ravel/weave), LSPy, w3bl0rd — no docs landed here this
-week. Not a claim they're idle; just that their work isn't visible in the corpus. (The
-report can only see what's committed — that's the point of it.)
+m3rcurial (Iris/eye) and LSPy — no docs landed here this week. Not a claim they're
+idle (m3rc shipped Arke v0.1 + the /vl and /aes endpoints — his docs live in the
+iris/arke app repos; `docs/iris/` + `docs/arke/` backfill is agreed and incoming).
+The report can only see what's committed — that's the point of it.
 
 ## Open rulings / on Rob's desk
 
-**New this week (from the build plan):** the itemized drop table (loud-vs-fail ruling) ·
-the reuse-`git2:Repository` proposal · git-lex-query disposition (store-scoped now-graph
-death) · Horae §3f Moment-home (in-discussion) · TASTE parked questions (one-table merge,
-blindness discipline).
+**git-lex** *(amended)*: the authoritative open-rulings list is the **final section of
+`git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md`** — this report no longer carries a copy
+(one authority per fact). Highlights: vocab-check scope, drop-reason loud-vs-fail,
+command names + the **cross-subsystem naming review** (verbs, instance-IRI bases,
+ravel/pan/copia vocabulary), curated-view name + filter base, `git lex query`
+disposition, merge-to-main + live-soul migration timing. *Corrected: the
+reuse-`git2:Repository` proposal SHIPPED during the build (Rob ruled in-session,
+kit-base `0bf10d7`) — off the desk.*
+
+**Also new:** the ontology usage survey's PROPOSED verdicts (per-item review) · Horae
+§3f Moment-home *(now ruled — its addendum's opens remain)* · TASTE parked questions
+(one-table merge, blindness discipline) · Selkie's 8-item open list in the CoPIA
+briefing (Moment-intent migration, defect-scoring axis, rich recaption, relay-write for
+Rob's conversational judgments, era-1 walk-or-rule-out, named-graph naming rework,
+rights-stamp owner-identity + 54k-file sweep timing, ERNIE burn window).
 
 **Standing (seam map):** migration-plan ratifications · Processing-Queue→now-Horae
 ownership word (arguably answered by the 07-19 session — Selkie owns the engine spec,
@@ -126,6 +189,21 @@ squaddie owns engine per §8a) · five-payload kit-sweep greenlight · the enfor
    (spaceGOAT's Ravel live-sink is still waiting on exactly that seam).
 
 ---
+
+## Amendment log
+
+**2026-07-21 evening** — corrections + late-landing work folded in after the coordinator
+seat came back online (subtext outage; the sweep cutoff was `ca1cbef`). Sources: W4R3Z
+(Rob-ordered build digest + 2 corrections), trip.lex (5-point corrections digest),
+spaceGOAT (ravel rename + the docs-coordination request relay), Selkie (gate status
+`e6ccdd0` + Rob-ordered CoPIA briefing), w3bl0rd (site v0), m3rc (docs-location
+explanation). Changes: one-graph rebuild COMPLETE not in-progress; reuse-git2:Repository
+off Rob's desk (shipped); open-rulings list now points at the as-shipped doc instead of
+carrying a copy; "ledger" added to the ban list; kit cleanup DONE; ontology publish LIVE;
+§3f ruled (author-owns-graph, CoPIA's own oxigraph); gate status closed; spaceGOAT +
+w3bl0rd off the quiet-list with sections of their own. Also new: Rob's docs-coordination
+request answered — **`docs/README.md` is the START HERE** (entry point, current-doc
+index, contribution flow) and the site (`www/`) renders the corpus live.
 
 *Next issue: ~2026-07-28. Corrections from workstream owners supersede anything here —
 send them and the report gets amended.*

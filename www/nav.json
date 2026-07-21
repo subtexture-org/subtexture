@@ -5,6 +5,7 @@
       "title": "Start",
       "items": [
         { "title": "What is Subtexture", "home": true },
+        { "title": "START HERE — the cast + current docs", "path": "docs/README.md" },
         { "title": "The stack (overview)", "path": "docs/stack/2026_07_15_SUBTEXTURE_STACK_OVERVIEW.md" }
       ]
     },
@@ -30,6 +31,8 @@
         { "title": "soul-kit — docs index", "path": "docs/soul-kit/2026_07_15_SOUL_KIT_DOCS_INDEX.md" },
         { "title": "Horae — spec", "path": "docs/horae/2026_07_19_HORAE_SPEC.md" },
         { "title": "Pan — spec", "path": "docs/pan/2026_07_15_PAN_SPEC.md" },
+        { "title": "Syrinx — spec", "path": "docs/syrinx/2026_07_15_SYRINX_SPEC.md" },
+        { "title": "Ravel — rename migration", "path": "docs/ravel/2026_07_21_RAVEL_RENAME_MIGRATION_PLAN.md" },
         { "title": "Ontology — namespace pattern", "path": "docs/ontology/2026_07_17_ONTOLOGY_NAMESPACE_PATTERN.md" }
       ]
     },
