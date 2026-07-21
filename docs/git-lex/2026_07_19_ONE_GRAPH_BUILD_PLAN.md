@@ -418,6 +418,22 @@ persistent temporal artifact. History path can go anytime (unused).
 
 ## Part 4.5 — Automated data-quality tests (build EARLY, run routinely)
 
+**✅ BUILT (2026-07-21, branch `e8a7a2f`): `git lex verify`** (command name =
+W4R3Z proposal, renameable). Read-only, exit-1-on-failure. Checks 0/1/2/3a-d/
+5a-b live; check 4 (completeness accounting) is walk-side and already loud.
+Check 3d is new beyond the spec: base layer == derived-now EXACT PARITY —
+building it exposed and fixed a real contract defect (base facts were
+emitted for both directions and never removed; retracted values lingered as
+plain triples; now the base layer is the true materialized now — parity at
+1018 facts on the copy). FIRST FULL AUDIT of the W4R3Z copy: 15 undeclared
+predicates (git-lex/foldered emitted-undeclared; squad kit vocab unvouched —
+kit not in installed set; soul title/tags/day/mood/date/references/
+writtenFrom/substrate/soulEmail/resourceUrl emitted-but-undeclared = the
+Part-1.3 audit, automated), 1 undeclared class (squad:Brief), 2 fm
+cased-dupe families (both living in the DYING sync/ graph — Part 5 erases
+them). PENDING Rob: declare-vs-stop-emitting for the 15+1 (routes tr1p);
+placement (CLI-only vs also CI/build gate) + hard-fail-vs-warn per check.
+
 **Rob's direction:** stand these up early — having them in place would have caught
 the undeclared temporal vocab, the empty `fm.ttl`, and the `@filename` junk
 automatically instead of by hand. Not a final-polish step; a guardrail that runs
