@@ -396,6 +396,19 @@ layer itself and does a full rebuild each run.
 
 ## Part 5 — Remove the superseded code (history-graph + sync-graph)
 
+**✅ COMPLETE (2026-07-21, branch `191a773`): −1,263 lines, +38.** Everything
+listed below is deleted: the history subsystem (walker, annotation, spo:
+vocab, marker, HistoryVerify), the sync/<sha> delta builder (git:Annotation),
+and the now-graph STORE LOAD (extraction still runs — sidecars are the one
+graph's source; the derived now-view text is discarded pending the direct
+query path's disposition). Fast path re-anchored to HEAD-in-commits-graph.
+Keep-list = one graph + repo-ontology; the Phase-1 sweep removes all retired
+graph families from pre-cutover stores automatically. Copy verified: store =
+exactly 6 graphs, fossils gone, cased-dupe finding vanished with the sync
+graphs, base==derived parity held through an incremental append. The
+history-verify INTENT is carried by verify check 3d (structural, on-demand,
+stronger: exact parity, not sampled diff).
+
 Not in use (history OFF by default; nothing consumes either). The one graph
 replaces them. Delete:
 - `sync_history_phase`, `build_history_on_sync` + `.lex/repo.yml` switch,
