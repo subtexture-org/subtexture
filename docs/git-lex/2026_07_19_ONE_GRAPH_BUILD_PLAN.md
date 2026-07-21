@@ -91,11 +91,21 @@ junk families."
      as a separately-maintained first-class graph** — "now" is a VIEW: a
      query, or a materialized graph, of the latest unretracted assertions,
      derived from the one graph (either implementation allowed). Verified the
-     amended ttl sentence directly. Rob's frame: git's own architecture —
-     history is the substance, the present is a checkout. Consequence for
-     Part 5: the now-graph build as an independent product is superseded;
-     `generate_frontmatter_nquads`'s role becomes feeding the ledger emitter /
-     the materialized view, scoped in Part 3.
+     amended ttl sentence directly; **Rob confirmed the view ruling DIRECT
+     2026-07-21.** Rob's frame: git's own architecture — history is the
+     substance, the present is a checkout.
+   - **DISTINCTION Rob pinned (2026-07-21) so old confusion doesn't return:
+     `git lex query` is a SEPARATE mechanism that does not use oxigraph at
+     all** — it derives git info as RDF on demand (fresh in-memory derivation
+     per call, verified in `cmd_query`: `generate_git_nquads` +
+     `generate_frontmatter_nquads`, no persisted store read). The
+     now-graph-dies ruling governs the PERSISTED store product only. Three
+     lanes, kept separate: (1) `git lex query` = git→RDF passthrough, no
+     store; (2) the one graph = persisted ledger, built at sync; (3) "now" =
+     a view OF THE ONE GRAPH (SPARQL or materialized). The now-VIEW is not
+     `git lex query` and neither replaces the other. Part 5's now-graph
+     removal must not touch the query passthrough (shared producer functions
+     get re-scoped consciously — BUG 4's shared-emitter caveat applies).
    - STILL OPEN: the ledger graph's NAME/slug. `NamedGraph/one` is a
      PLACEHOLDER (do not bake); ttl's `history` example is also not the
      ruling. Need the ruled slug BEFORE Part 3 emits; flag tr1p when
@@ -161,10 +171,13 @@ junk families."
    completely without Soul," the kit-neutral a-box base is a genuine open
    question: what base does a pure git-lex repo derive its Thing IRIs under, and does
    the soul kit then overlay/configure the base?
-   **[ROB-RULED 2026-07-21, via tr1p]: git-lex is PRIOR to souls — the base
-   tool must not know souls exist. Subject-IRI base derives from the installed
-   kit's config at runtime; no-kit repos → `git-lex/Document/<path>`.**
-   Rebuild alignment item.
+   **RELAYED-PENDING-ROB (tr1p relay 2026-07-21, NOT yet Rob-direct): git-lex
+   is PRIOR to souls — the base tool must not know souls exist. Subject-IRI
+   base derives from the installed kit's config at runtime; no-kit repos →
+   `git-lex/Document/<path>`.** The direction matches Rob's kit-independence
+   rule (Rob-direct), but the specific mechanism (kit-config-derived base +
+   the `Document/<path>` fallback shape) needs Rob's direct confirm before it
+   bakes. Rebuild alignment item.
 
 ---
 
