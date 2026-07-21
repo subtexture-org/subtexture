@@ -87,7 +87,7 @@ junk families."
      DEFERRED to the rebuild wave; no graphContents property (Rob rejected).
    - **SEAM RULED [ROB 2026-07-21, kit-base `2ef6928`]: ONE graph, Option B.**
      Base facts asserted standalone ALONGSIDE their SpoEvents in the single
-     ledger graph (the verified 7496-quad spike shape). **THE NOW GRAPH DIES
+     one graph (the verified 7496-quad spike shape). **THE NOW GRAPH DIES
      as a separately-maintained first-class graph** — "now" is a VIEW: a
      query, or a materialized graph, of the latest unretracted assertions,
      derived from the one graph (either implementation allowed). Verified the
@@ -101,7 +101,7 @@ junk families."
      `generate_frontmatter_nquads`, no persisted store read). The
      now-graph-dies ruling governs the PERSISTED store product only. Three
      lanes, kept separate: (1) `git lex query` = git→RDF passthrough, no
-     store; (2) the one graph = persisted ledger, built at sync; (3) "now" =
+     store; (2) the one graph = persisted one graph, built at sync; (3) "now" =
      a view OF THE ONE GRAPH (SPARQL or materialized). The now-VIEW is not
      `git lex query` and neither replaces the other. Part 5's now-graph
      removal must not touch the query passthrough (shared producer functions
@@ -112,7 +112,7 @@ junk families."
      in the new world — is an OPEN ruling. Shared implementation (one
      producer) is settled; do not assume the path's fate in the build.
      [ROB-DECISION]**
-   - STILL OPEN: the ledger graph's NAME/slug. `NamedGraph/one` is a
+   - STILL OPEN: the one graph's NAME/slug. `NamedGraph/one` is a
      PLACEHOLDER (do not bake); ttl's `history` example is also not the
      ruling. Need the ruled slug BEFORE Part 3 emits; flag tr1p when
      approaching. [ROB-NAME]
@@ -310,7 +310,7 @@ layer itself and does a full rebuild each run.
 3. **BUG 3 — junk `@filename` predicates. [ROB-RULED 2026-07-21]: walker-side
    validation, and the retired-format rejection is a QUARANTINED LEGACY SHIM.**
    - A validation layer rejects malformed `.spo` lines from git history
-     (counted in the completeness ledger, never silent).
+     (counted in the completeness accounting, never silent).
    - Rob's broader point, adopted: validation is TWO-SIDED — rules for what
      may be WRITTEN INTO `.spo` going forward, and rules for what is a valid
      spo COMING OUT of history. The write-side prevents the next generation
@@ -321,7 +321,7 @@ layer itself and does a full rebuild each run.
      DEPRECATED legacy-history handling, isolated (own module/fn with a
      banner comment), and eventually removed from the codebase.
 4. **BUG 4 — malformed `.spo` lines dropped with no accounting.** Add a
-   completeness ledger to the build: lines-in / facts-out / dropped-by-reason
+   completeness accounting to the build: lines-in / facts-out / dropped-by-reason
    (the 6 drop paths). Decide which silent drops become loud, and whether the
    casing-mismatch type-skip should hard-fail or auto-correct. NOTE: these drop
    paths are in the SHARED emitter `emit_spo_line_nquads`, so changes here also
@@ -370,7 +370,7 @@ Concrete checks (each is a query + an assertion, runnable against a built store)
    `rdf:reifies` + exactly one event (`assertedIn` XOR `retractedIn`); every event
    object is a commit IRI that EXISTS in the commit graph (no dangling join); no
    triple-term appears as a subject.
-4. **Completeness ledger assertion** (ties to BUG 4): lines-in == facts-out +
+4. **completeness accounting assertion** (ties to BUG 4): lines-in == facts-out +
    dropped, and dropped is itemized by reason. Fail if anything is dropped
    silently / unaccounted.
 5. **No known-junk families:** assert ZERO `fm/@<filename>` predicates and ZERO
@@ -403,7 +403,7 @@ build failure or a warning during migration.
 **Specific / ready to build once unblocked:** the git2 emitter reimplementation
 (git2.ttl exists), the Option-B one-graph shape (verified), wiring into sync,
 the BUG-1 resolved-triple-diff fix, the history/sync-graph deletion, the
-completeness ledger, the verify command.
+completeness accounting, the verify command.
 
 **RULED (2026-07-20):** temporal props live in `git-lex.ttl`, tr1p authors
 (names pending confirm); `fm:` is open-by-design, no per-key declaration
