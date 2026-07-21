@@ -85,17 +85,21 @@ junk families."
      SET of independent facts, diffed as RESOLVED sets per commit.
    - Graph-typing class (`git-lex:HistoryGraph ⊑ git-lex:NamedGraph`) is
      DEFERRED to the rebuild wave; no graphContents property (Rob rejected).
-   - **OPEN SEAM before Part 3 can emit — [ROB-DECISION]: where do base facts
-     live?** The ttl reads events-only ledger ("instances live in the history
-     graph, never the now graph"; latest-event-wins = current state) + the
-     existing now graph staying the live product — while the Rob-verified
-     spike was Option B (base fact standalone IN the same graph as its
-     events; "now" = plain triple query there). Different emitters. Events-only
-     also has the declare-once virtue (no fact duplicated across graphs;
-     derived-now == now-graph becomes the verify check). Asked tr1p+Rob
-     2026-07-21; do not build Part 3 until ruled.
-   - Also pin: the ledger graph's NAME (ttl example says `NamedGraph/history`;
-     spike placeholder was `NamedGraph/one`). [ROB-NAME]
+   - **SEAM RULED [ROB 2026-07-21, kit-base `2ef6928`]: ONE graph, Option B.**
+     Base facts asserted standalone ALONGSIDE their SpoEvents in the single
+     ledger graph (the verified 7496-quad spike shape). **THE NOW GRAPH DIES
+     as a separately-maintained first-class graph** — "now" is a VIEW: a
+     query, or a materialized graph, of the latest unretracted assertions,
+     derived from the one graph (either implementation allowed). Verified the
+     amended ttl sentence directly. Rob's frame: git's own architecture —
+     history is the substance, the present is a checkout. Consequence for
+     Part 5: the now-graph build as an independent product is superseded;
+     `generate_frontmatter_nquads`'s role becomes feeding the ledger emitter /
+     the materialized view, scoped in Part 3.
+   - STILL OPEN: the ledger graph's NAME/slug. `NamedGraph/one` is a
+     PLACEHOLDER (do not bake); ttl's `history` example is also not the
+     ruling. Need the ruled slug BEFORE Part 3 emits; flag tr1p when
+     approaching. [ROB-NAME]
    Original step (superseded):
    - `assertedIn`  : ObjectProperty, domain = the reifier, range = `git2:Commit`
      (see Part 2 for the git→git2 range decision).
