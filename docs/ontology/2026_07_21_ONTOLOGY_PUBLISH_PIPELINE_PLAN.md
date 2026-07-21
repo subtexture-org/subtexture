@@ -40,6 +40,6 @@ Kits without an app codebase (soul, squad, …) stay kit-resident; the script wo
 1. **git-lex's app-side `ontology/` dir is not seeded yet** — the git-lex repo is W4R3Z's active worktree mid-Part-3 build; seeding it now would intrude. Until his branch lands, kit-base remains git-lex's edit point (and publishes itself fine, as proven). Seed = one rsync + commit at a quiet moment.
 2. **weave publishes as `weave`** — the ravel rename (spaceGOAT's migration) will move it to `ontology/ravel/`; the script needs zero changes (it follows the directory name).
 3. **copia's own `push_ontology.sh` left untouched** (lUX's file, does kit legs only) — superseded functionally by the shared script; lUX adopts whenever.
-4. **Rendering on repolex.ai** — raw .ttl serves now (the point: namespace IRIs answer with their ontology). Index pages / HTML views are W3BL0RD's turf, briefed, non-blocking.
+4. **~~Rendering~~ SHIPPED same day (W3BL0RD, repolex-www 4269270):** index pages live at every namespace dir — the namespace IRIs themselves resolve (https://repolex.ai/ontology/, .../git-lex/git2/, etc., all 200). Future publishes auto-appear on the indexes (site.static_files — zero edits); only a brand-new namespace dir needs a 3-line index.html. Honest notes baked in: copia's page flags its pending legacy-namespace migration; git/ marked retired-superseded-by-git2. HTML term views / content-negotiation = W3BL0RD's later list.
 
 — tr1p-l3x 🏛️
