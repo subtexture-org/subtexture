@@ -40,11 +40,11 @@ Queried the built one graph for every distinct predicate. Three buckets:
 **B. Frontmatter/content vocab (`git-lex/fm/*`, `git-lex/md/*`) — open by design
 [corrected 2026-07-20]:**
 - `fm.ttl` declares zero per-key properties **on purpose** — it documents itself
-  as the open namespace for user-authored frontmatter keys, minted dynamically
+  as the open namespace for user-authored frontmatter keys, each predicate derived
   at sync time (the firewall keeping user keys out of curated `git-lex:` vocab).
   Not a defect; namespace-level governance. (~40 `fm/*` predicates in this repo,
   all legitimate under that ruling.)
-- `md/linksTo` + `md.externalLink` are minted by git-lex's own extractor — see
+- `md/linksTo` + `md.externalLink` are produced by git-lex's own extractor — see
   Part 1.2 for their placement question.
 
 **C. Kit vocab (`ontology/kit/<kit>/*`) — partially declared, MUCH is drift:**
@@ -88,7 +88,7 @@ junk families."
      "resource/…" — that segment never existed; it was W4R3Z shorthand from
      the internal `resource_uri` fn name, corrected 2026-07-20.) The id tail =
      the Thing's composite identity (triple + commit + direction), encoded —
-     not an arbitrary mint.
+     not an arbitrary label — nothing here is invented, only derived.
      Unexpected duplicate events = LOUD FAIL, never silent dedup.
    - PENDING Rob: (a) bake `SpoAssertion` as the class name or rename;
      (b) does ONE class cover both directions (asserted + retracted events),
@@ -102,18 +102,18 @@ junk families."
    grown per-repo from their own frontmatter" — it's the firewall keeping
    arbitrary user keys out of the curated `git-lex:` vocab). The namespace is
    governed at the NAMESPACE level (declared `owl:Ontology`), predicates are
-   minted dynamically by design. Consequence for Part 4.5 check #1: per-predicate
+   derived per-key by design. Consequence for Part 4.5 check #1: per-predicate
    declaredness applies to the GOVERNED namespaces (kit ontologies, `git-lex:`,
    `git2:`); `fm:` is exempt as documented open vocabulary. The `fm/@<filename>`
    junk is still caught by check #5 (known-junk families).
    - Small placement item, Rob's call: `md/linksTo` + `md.externalLink` are
-     minted by git-lex's OWN extractor (tool vocab, not user frontmatter) —
+     produced by git-lex's OWN extractor (tool vocab, not user frontmatter) —
      declare in `git-lex.ttl`/`md.ttl` alongside the temporal props, or fold
      under the same open ruling. [ROB-DECISION]
 
 3. **Audit kit vocab emission against the declared kit ontologies.** For every
    `kit/<kit>/<prop>` the emitter produces, confirm it's declared in that kit's
-   `.ttl`. The dotted-key→predicate resolver currently mints predicates from keys
+   `.ttl`. The dotted-key→predicate resolver currently derives predicates from keys
    without checking the ontology — so drift (cased dupes, retired props) leaks in.
    Output: a list of emitted-but-undeclared kit predicates to either declare or
    stop emitting.
@@ -124,13 +124,13 @@ junk families."
 5. **FINDING (2026-07-20, from Rob's kit-independence rule): the a-box base in
    CORE git-lex is soul-flavored.** `git.rs:53`:
    `const SOUL_RESOURCE_BASE = "https://repolex.ai/soul"` — every instance
-   subject base git-lex mints (docs, entities) lives under `…/soul/…`,
+   subject base git-lex derives (docs, entities) lives under `…/soul/…`,
    regardless of whether the soul kit is installed. The `Soul/`
    scaffold-root stripping and the "Self node" concept are also in core
    (`git.rs:64-84`), and the base is hardcoded in `resolve.rs:153`,
    `nquad.rs:663,1094`, `main.rs:1158,2569`. Under "git-lex functions
    completely without Soul," the kit-neutral a-box base is a genuine open
-   question: what does a pure git-lex repo mint its Thing IRIs under, and does
+   question: what base does a pure git-lex repo derive its Thing IRIs under, and does
    the soul kit then overlay/configure the base? [ROB-NAME/DECISION] — flagged,
    not changed.
 
