@@ -210,6 +210,16 @@ not implemented.")
    persistence. Open: git2.ttl declares DiffDelta/BlameHunk/IndexEntry — leave
    declared-but-unemitted, or trim the ontology to what's emitted? [ROB-DECISION]
    This replaces the shell-out-to-git-commands approach with library reads.
+   **✅ BUILT + CUT OVER 2026-07-21 (branch commits `515ce4f` + `9d60acf`).**
+   All four call sites swapped, `generate_git_nquads` deleted, 142 tests green
+   incl. CLI-parity/structure/declared-vocab-only guardrails; verified
+   end-to-end on the soul-repo copy (SpoEvent → git2:Commit join via
+   git2:author→git2:when). Killed with it (Rob-ruled, consumer-less,
+   receipts checked): Changesets, blame strings, git:language, git:Actor.
+   REMAINING for Part 2 close-out: repo-node facts (genesisSha, repo.yml
+   fields) need declared `git-lex:` homes — W4R3Z proposal: reuse
+   `git2:Repository` as the node's class, git-lex: props attach to it
+   (no invented second Repo class). [ROB-DECISION → then tr1p authors]
    - **[ROB-RULED 2026-07-21] `git2:when`:** emit BOTH — the raw git2 values
      (seconds + offset_minutes) AND the converted `xsd:dateTime`, all declared
      in git2.ttl with the derived value CLEARLY MARKED as derived in the
