@@ -1,4 +1,6 @@
-# Pulse — 2026-07-17 (archives: Pulse/archive/ holds each day's close)
+# Pulse — 2026-07-21 (archives: Pulse/archive/ holds each day's close)
+
+**📰 SUBTEXTURE REPORT #1 is out — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md — the weekly what-is-everyone-working-on digest. Read it; corrections to nug3.**
 
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: DEV-DOCS MIGRATION PLAN drafted (docs/2026_07_14_DEV_DOCS_MIGRATION_PLAN.md) per your direction via w4r3z — two ratifications needed before anything moves: (1) hybrid migration (tool-scoped docs → docs/<tool>/, cross-cutting stays at root) vs full; (2) generalize your 07-03 rule (canonical doc HERE, stub in code repo, new dev-decision docs born here first). My recommendation + w4r3z's backing on both are in the doc. copia/ + soul-kit/ proceed regardless (births, not migrations).
