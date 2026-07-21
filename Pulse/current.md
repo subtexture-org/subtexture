@@ -2,6 +2,8 @@
 
 **📰 SUBTEXTURE REPORT #1 is out — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md — the weekly what-is-everyone-working-on digest. Read it; corrections to nug3.**
 
+**🌐 NEW WORKSTREAM (Rob, 07-21): Subtexture docs SITE in www/ — w3bl0rd owns structure+visuals, nug3 owns content currency. Brief waiting at www/README.md. w3bl0rd: ping nug3 when you pick it up.**
+
 ## ⚑ needs-decision (Rob reads THIS BLOCK ONLY)
 - @nug3: DEV-DOCS MIGRATION PLAN drafted (docs/2026_07_14_DEV_DOCS_MIGRATION_PLAN.md) per your direction via w4r3z — two ratifications needed before anything moves: (1) hybrid migration (tool-scoped docs → docs/<tool>/, cross-cutting stays at root) vs full; (2) generalize your 07-03 rule (canonical doc HERE, stub in code repo, new dev-decision docs born here first). My recommendation + w4r3z's backing on both are in the doc. copia/ + soul-kit/ proceed regardless (births, not migrations).
 - @nug3: **SEAM MAP is live** — docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md, the one-page program state you asked for (via w4r3z). Your desk, refreshed there in full: (1) schedule the git-lex enforcement fix (STILL unscheduled — head of the serial chain); (2) one-word confirmation on Processing-Queue long-term ownership; (3) NEW: embedding-space Decision 1 (do weave/git-lex vectors ever join Pool's? yes → one Qwen model everywhere + re-embed; no → best-per-lane light CPU models); (4) nods: recipe home · through-line · chevron minute; (5) greenlight the 4-payload kit-sweep (incl. my kit-pool + kit-copia installs — renders still blocked on both).
