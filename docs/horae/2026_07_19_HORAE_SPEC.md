@@ -293,10 +293,14 @@ Horae's ticket = typed queue-state columns (now WITHOUT an XML payload blob).
    markdown/blobs/transcripts). Covered by backups; optional cheap habit: periodic
    N-Quads dump (a text file, git-trackable) restores corpus→graph parity with the
    arrow reversed. Decide: habit or ceremony?
-2. **Does the landed PNG still get an intent SNAPSHOT stamped into XMP** (a
-   derived courtesy copy for image portability — the original "the image carries
-   its story" romance), with authority staying in the copia graph? Or is the image
-   Pan-XMP-only? OPEN.
+2. **Intent snapshot in the landed PNG's XMP — RULED (Rob, 2026-07-20):
+   maybe-nice-to-have, BACKUP-ONLY, not v1.** If ever built: an after-landing
+   transform (Moment → MomentXML → send to Pan → stamp), Lightroom-catalog→DNG
+   style. Never read as reference — disaster-recovery redundancy only. Rob
+   dislikes the Copia↔Pan coupling it adds. **The only thing Pan MUST store is
+   the momentId — and as a GENERIC `application identifier` field, not a
+   copia-specific one** (Pan is application-agnostic; other apps may sit where
+   Copia sits).
 3. **momentId minting moves to Copia** (the Moment exists before any pixels or
    queue ticket — Copia mints; Pan's panId stays internal behind Syrinx).
 4. **Existing ~50k Moments** (intent currently in image-XMP/pool graph): backfill
