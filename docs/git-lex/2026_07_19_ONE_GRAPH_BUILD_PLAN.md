@@ -275,6 +275,21 @@ not implemented.")
 
 ## Part 3 — Build the one graph FOR REAL (wire into sync, not a spike command)
 
+**✅ PART 3 CORE COMPLETE (2026-07-21, branch `d1612f4`).** Sync now builds
+`<https://repolex.ai/git-lex/LexHistoryGraph>`: incremental append (resume =
+MAX git2:ordinalDerived in the previous commits graph — no marker, the data
+is the marker), LOUD full rebuild on first build / invalid resume,
+persistent + append-only (Phase-1 keep-list), fast-path falls through when
+the one graph is absent (migration), discovery dual-typing in the default
+graph, structural integrity check every build (one-statement/one-direction,
+id collisions fail loud). Verified on the soul-repo copy: full rebuild via
+sync (159 commits / 3355 events), incremental append of a real frontmatter
+edit (retract+assert pair, correct commits), stale graph families
+(changeset/blame/old-one) swept by Phase 1. All naming ruled: graph IRI,
+git2:ordinalDerived (ttl v0.3.0), SpoEvent id 16-hex collision-checked.
+REMAINING in Part 3 scope: nothing — BUG fixes are Part 4, deletion Part 5,
+verify command Part 6.
+
 Today it's `git lex spike-onegraph`, a standalone command that loads the git
 layer itself and does a full rebuild each run.
 
