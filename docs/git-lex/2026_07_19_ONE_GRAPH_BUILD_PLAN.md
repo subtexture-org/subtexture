@@ -345,7 +345,16 @@ layer itself and does a full rebuild each run.
    the file index at resolution time. Decide: pin wikilink resolution to the
    commit being walked, or exclude ambient-link facts from the temporal graph.
    [ROB-DECISION] (Still a hypothesis — trace the exact resolver branch first.)
-3. **BUG 3 — junk `@filename` predicates. [ROB-RULED 2026-07-21]: walker-side
+3. **✅ BUG 3 FIXED (2026-07-21, branch `9a497be`).** `src/legacy_spo.rs` —
+   quarantined DEPRECATED shim exactly as ruled; walker skips retired
+   `@filename` lines counted, never silently. Copy rebuild: ZERO junk
+   predicates in the graph (was ~40 families), 256 junk events gone
+   (3248→2992). Itemized drop accounting live (walker-side; shared emitter
+   untouched): 5419 lines read → 458 retired-body-extract, 31 empty-object,
+   0 malformed-shape, 0 resolver-other. PENDING Rob (BUG 4): which reasons
+   hard-fail vs warn, over these real numbers.
+   Original ruling:
+   **BUG 3 — junk `@filename` predicates. [ROB-RULED 2026-07-21]: walker-side
    validation, and the retired-format rejection is a QUARANTINED LEGACY SHIM.**
    - A validation layer rejects malformed `.spo` lines from git history
      (counted in the completeness accounting, never silent).
