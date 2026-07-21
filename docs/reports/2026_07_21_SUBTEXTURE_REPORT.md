@@ -170,7 +170,11 @@ kit-base `0bf10d7`) — off the desk.*
 (one-table merge, blindness discipline) · Selkie's 8-item open list in the CoPIA
 briefing (Moment-intent migration, defect-scoring axis, rich recaption, relay-write for
 Rob's conversational judgments, era-1 walk-or-rule-out, named-graph naming rework,
-rights-stamp owner-identity + 54k-file sweep timing, ERNIE burn window).
+rights-stamp owner-identity + 54k-file sweep timing, ERNIE burn window) · banned-words
+vs already-shipped code: copia contains `_mint_id()` (internal) and `look_ledger()`
+(public API name, also "look ledger" in the TASTE respec/flow docs) — rename-to-comply
+vs grandfather is Rob's call on code churn (Selkie disclosed rather than renaming
+unilaterally).
 
 **Standing (seam map):** migration-plan ratifications · Processing-Queue→now-Horae
 ownership word (arguably answered by the 07-19 session — Selkie owns the engine spec,
