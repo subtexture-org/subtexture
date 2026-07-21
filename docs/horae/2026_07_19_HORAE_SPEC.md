@@ -127,6 +127,11 @@ inspectable stage-machine. The modes tell us the stages: `render_see`,
 
 ## 3d. The end-to-end flow — the Moment as an XML document that accretes
 
+> **⚠️ 2026-07-20 — likely SUPERSEDED in transport, see §3f.** The Moment's home
+> is moving to the **Copia oxigraph**; only `momentId` + processing instructions
+> ride the queue. The MAKE/PERCEIVE boundary (§3e) and single-writer-per-store
+> discipline below survive unchanged; the XML-document-in-flight story does not.
+
 Rob's framing (2026-07-19): the Moment rides through the pipeline as an **XML
 document** — frontmatter that exists *before any pixels do* — getting **augmented
 at each Horae stage**, and only serialized into the PNG's **XMP** at the very end,
@@ -231,6 +236,77 @@ perceives; Pan never composes/renders. Clean, non-overlapping.
 > + `_assemble_render_bundle`'s see-tail) now move **Iris→Pan**, not Iris→Horae.
 > Only the MAKE steps (compose/render + render-server routing) and the
 > orchestration-of-making move to Horae. §7c is annotated accordingly.
+
+---
+
+## 3f. ADDENDUM 2026-07-20 — the Moment's home moves to the Copia oxigraph
+*(Rob's proposal, Fab5 session — recorded hot, in-discussion; ratify before build.
+Emerged from the Punctum/TASTE storage question: "why not just oxigraph?")*
+
+**History that forces it:** CoPIA began as *store everything in the Moment, in
+XMP, in the image*. That was right for one agent and one store — but multiagent +
+the Pan/Syrinx breakout made Moment-in-the-image expensive: who owns the Moment?
+who writes it? do intent edits round-trip through Pool? The §3d answer (XML
+document shuttled stage-to-stage, fused at landing) solved the *write-race* but
+kept the *shuttling* — a document passed hand-to-hand down the pipeline.
+
+**The move: the Moment is born in, and lives in, Copia's OWN oxigraph.** Copia
+gets a per-agent oxigraph — a peer of the other three (git-lex → its graph, Pan →
+its graph, weave/ravel → its graph), all readable through Syrinx (a query router
+to a single soul + distributed query across that soul's graphs; per-agent context
+always). **Copia the application is the sole writer** of its graph.
+
+```
+COPIA   writes the Moment (INTENT) to the copia oxigraph — momentId minted here
+   ▼
+HORAE   reads the copia graph: momentId + processing instructions — NO XML in flight
+   │    expand (chevron→prompt, graph-informed) · compose · render via IRIS
+   ▼
+PAN     stores the pixels; PERCEIVES on ingest (§3e unchanged: caption/embed/
+   │    sam3/pose/thumbs) → writes ITS OWN observed data (Pan XMP → pan graph)
+   ▼
+COPIA   image lands back in view → TASTE/Punctum reactions written to the SAME
+        Moment node the cycle began with — intent and verdict, one node's story
+```
+
+**The ownership rule this reveals (the load-bearing sentence):** *the author of
+the data owns the graph it lives in.* Intent and reaction share an author — the
+Familiar's studio (Copia) — so they live on one node in Copia's graph. Observation
+is authored by Pan's eye, so it lives in Pan's graph. The queue authors neither —
+it carries `momentId` + instructions only. Join key across graphs: `momentId`.
+
+**What this dissolves:**
+- the Moment-in-XMP ownership tangle (nobody routes intent edits through Pool);
+- §3d's XML shuttling (the pipeline carries IDs, not documents);
+- the Punctum storage fork (judgment events = more Copia-authored rows on the
+  same graph — TASTE data lands beside the intent it reacts to, so "asked for X,
+  got Y, felt Z" is one node + one cross-graph join for the observed Y);
+- the intent-fidelity metric becomes the first real Syrinx federated query
+  (copia intent vs pan caption).
+
+**What survives from §3d/§3e unchanged:** MAKE vs PERCEIVE boundary; Pan as sole
+writer of image XMP + pan graph; un-perceived-image-cannot-exist-by-construction;
+Horae's ticket = typed queue-state columns (now WITHOUT an XML payload blob).
+
+**Notes + opens (for ratification):**
+1. **Copia's graph is PRIMARY** (no corpus behind it, unlike its three siblings —
+   markdown/blobs/transcripts). Covered by backups; optional cheap habit: periodic
+   N-Quads dump (a text file, git-trackable) restores corpus→graph parity with the
+   arrow reversed. Decide: habit or ceremony?
+2. **Does the landed PNG still get an intent SNAPSHOT stamped into XMP** (a
+   derived courtesy copy for image portability — the original "the image carries
+   its story" romance), with authority staying in the copia graph? Or is the image
+   Pan-XMP-only? OPEN.
+3. **momentId minting moves to Copia** (the Moment exists before any pixels or
+   queue ticket — Copia mints; Pan's panId stays internal behind Syrinx).
+4. **Existing ~50k Moments** (intent currently in image-XMP/pool graph): backfill
+   into the copia graph, or leave old-era reads federated? OPEN — later decision.
+5. **SpoAssertion is a git-lex-graph pattern, NOT carried to Copia** (Rob,
+   2026-07-20 — it's 2 hours old and git-lex-scoped). Copia defines its own event
+   shapes in copia.ttl.
+6. **Single write door:** every judgment/intent write routes through the copia
+   server process (embedded store, one holder) — the same door that stamps
+   `actor` by origin. UI clicks and sheet-pass verdicts share one path.
 
 ---
 
