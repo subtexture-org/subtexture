@@ -340,7 +340,24 @@ layer itself and does a full rebuild each run.
    BUG 1 — NOT a Thing-identity/person problem; that framing was retracted.)
    - **Decision:** confirm "diff resolved triples" is the chosen rename→event
      model. [ROB-DECISION]
-2. **BUG 2 — wikilink/slug objects resolve differently at walk-time vs now.** The
+2. **✅ BUG 2 FIXED (2026-07-21, branch `469b8b8`) — real root cause was NOT
+   time-dependence.** The trace found a cross-kit property-name collision:
+   soul:source (Datatype, prose citation) vs copia:source (ObjectProperty,
+   Moment lineage edge), pooled by BARE NAME in the lookup tables
+   (last-writer-wins — the code's own comment said to document that contract
+   before introducing a collision; copia:source v0.15 introduced it). soul
+   prose was comma-split + slug-resolved into fragments/garbage IRIs in the
+   now view; the one graph's single literal was the CORRECT side. FIX
+   (Rob-ruled: kit+class scoping): tables key {kit}/{Class}/{prop}; all four
+   builders + every lookup site qualified; used-on-undeclared-class = plain
+   literal + LOUD warn when behavior-affecting. Verified on the copy:
+   soul:source intact single literal, one-graph stream byte-stable (2992),
+   innerworld/copia beingStatus collision also neutralized. The remedies
+   proposed below (time-pinning / excluding link facts) are MOOT — wrong
+   diagnosis. Test gap: positive object-prop resolution path uncovered (no
+   current data reaches it) — closes with Part 4.5.
+   Original statement:
+   **BUG 2 — wikilink/slug objects resolve differently at walk-time vs now.** The
    object of a `linksTo`/`source` slug can resolve to different IRIs depending on
    the file index at resolution time. Decide: pin wikilink resolution to the
    commit being walked, or exclude ambient-link facts from the temporal graph.
