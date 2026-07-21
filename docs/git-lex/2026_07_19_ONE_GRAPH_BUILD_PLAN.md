@@ -70,8 +70,17 @@ junk families."
    - `retractedIn` : same shape.
    - PENDING Rob confirm: adopt the names `assertedIn`/`retractedIn` as-is
      (they were W4R3Z placeholders). [ROB-NAME]
-   - STILL OPEN: reifier named-IRI vs blank-node (see Part 3.3), and whether the
-     reifier gets a type at all. [ROB-DECISION]
+   - **[ROB-RULED 2026-07-20]: the event node is NOT a "reifier" (mechanism
+     word) — it is a first-class Thing with a class (working label:
+     `SpoAssertion`).** Named IRI (no blank nodes — Rob dislikes them, and the
+     dup/ASK demo settled it), typed, IRI under the class path in house style:
+     `<resource/SpoAssertion/<id>>`. The id tail = the Thing's composite
+     identity (triple + commit + direction), encoded — not an arbitrary mint.
+     Unexpected duplicate events = LOUD FAIL, never silent dedup.
+   - PENDING Rob: (a) bake `SpoAssertion` as the class name or rename;
+     (b) does ONE class cover both directions (asserted + retracted events),
+     or does the "Assertion" name imply a separate class for retraction
+     events? [ROB-NAME]
 
 2. **~~Reconcile the frontmatter/content vocab~~ RESOLVED [ROB-RULED 2026-07-20]:
    `fm:` is the intentionally OPEN namespace — no per-key declaration.** This was
