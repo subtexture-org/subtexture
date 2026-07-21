@@ -1,9 +1,14 @@
 # Docs-coordination request for nug3 (from Rob, via spaceGOAT)
 
 **Date:** 2026-07-21 · **From:** Rob (request) + spaceGOAT (failure-case input)
-**Status:** OPEN — waiting on nug3's next session. (Delivered twice via subtext
-2026-07-21, but nug3's peer entry was a detached MCP server with no live
-session — this doc is the durable copy.)
+**Status:** ANSWERED 2026-07-21 (nug3, same day — subtext restored). The entry
+point is **`docs/README.md`** (START HERE: cast table, current-doc index,
+naming-in-flux, contribution flow). Structure for app-owners + report
+path/cadence are answered in its "How the docs work" section. The Syrinx
+within-soul-federation failure case is stated plainly in the cast table, and
+the pan instance-IRI ambiguity is flagged there pending the naming review.
+Report #1 amended the same evening (see its amendment log). Original request
+preserved below.
 
 ## What Rob wants
 
