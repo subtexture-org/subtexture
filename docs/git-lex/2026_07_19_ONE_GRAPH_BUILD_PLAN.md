@@ -69,9 +69,34 @@ junk families."
 
 **Do this FIRST. Nothing emits until it's declared.**
 
-1. **Declare the temporal vocabulary.** **[ROB-RULED 2026-07-20]: these live in
-   `git-lex.ttl`, full stop. tr1p authors them into the ontology (routed through
-   Rob).** Shape:
+1. **Declare the temporal vocabulary. ✅ DONE — AUTHORED (kit-base `9e6f4bf`,
+   git-lex.ttl v0.5, tr1p + Rob, 2026-07-21).** Final contract:
+   - Class = **`git-lex:SpoEvent`** — ONE class, both directions (Rob ruled:
+     half the instances are retractions; the class names the EVENT).
+   - Properties = `git-lex:assertedIn` / `git-lex:retractedIn` (names final),
+     domain SpoEvent, range `git2:Commit`.
+   - Event IRI derived from triple + commit + direction. XOR contract is prose
+     in the ttl; enforcement = the emitter's integrity checks (Part 4.5) — NO
+     shipped SHACL shape (SpoEvents are machine-derived; the save-time gate
+     never sees them). Wire the shape into the Part-4.5 verify.
+   - Emitter note (in the ttl): Turtle 1.2 `{| |}` ASSERTS as it annotates —
+     unusable for retractions; bare-reifier form uniformly, both directions.
+   - Multivalue contract is IN the class comment: multivalued frontmatter =
+     SET of independent facts, diffed as RESOLVED sets per commit.
+   - Graph-typing class (`git-lex:HistoryGraph ⊑ git-lex:NamedGraph`) is
+     DEFERRED to the rebuild wave; no graphContents property (Rob rejected).
+   - **OPEN SEAM before Part 3 can emit — [ROB-DECISION]: where do base facts
+     live?** The ttl reads events-only ledger ("instances live in the history
+     graph, never the now graph"; latest-event-wins = current state) + the
+     existing now graph staying the live product — while the Rob-verified
+     spike was Option B (base fact standalone IN the same graph as its
+     events; "now" = plain triple query there). Different emitters. Events-only
+     also has the declare-once virtue (no fact duplicated across graphs;
+     derived-now == now-graph becomes the verify check). Asked tr1p+Rob
+     2026-07-21; do not build Part 3 until ruled.
+   - Also pin: the ledger graph's NAME (ttl example says `NamedGraph/history`;
+     spike placeholder was `NamedGraph/one`). [ROB-NAME]
+   Original step (superseded):
    - `assertedIn`  : ObjectProperty, domain = the reifier, range = `git2:Commit`
      (see Part 2 for the git→git2 range decision).
    - `retractedIn` : same shape.
@@ -131,8 +156,11 @@ junk families."
    `nquad.rs:663,1094`, `main.rs:1158,2569`. Under "git-lex functions
    completely without Soul," the kit-neutral a-box base is a genuine open
    question: what base does a pure git-lex repo derive its Thing IRIs under, and does
-   the soul kit then overlay/configure the base? [ROB-NAME/DECISION] — flagged,
-   not changed.
+   the soul kit then overlay/configure the base?
+   **[ROB-RULED 2026-07-21, via tr1p]: git-lex is PRIOR to souls — the base
+   tool must not know souls exist. Subject-IRI base derives from the installed
+   kit's config at runtime; no-kit repos → `git-lex/Document/<path>`.**
+   Rebuild alignment item.
 
 ---
 
