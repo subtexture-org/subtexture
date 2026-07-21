@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subtexture</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+</head>
+<body>
+
+<nav id="sidebar">
+    <a class="brand" href="#/">SUBTEXTURE</a>
+    <p class="tagline">episodic memory for AI/human collaborative creation</p>
+    <div id="nav-sections"></div>
+    <p class="nav-foot">
+        <a href="https://github.com/repolex-ai/subtexture">corpus on GitHub</a><br>
+        <a href="https://repolex.ai/ontology/">ontologies</a> ·
+        <a href="https://repolex.ai/blog/">blog</a>
+    </p>
+</nav>
+
+<main id="content"></main>
+
+<!-- Landing page. The component names and one-liners follow the stack
+     overview doc (the terminology authority) — where names are in flux
+     (v2 renames), the flux note says so rather than picking sides. -->
+<template id="home-template">
+    <div class="home">
+        <h1>The Subtexture Stack</h1>
+        <p class="lede">Modular infrastructure for a private, durable relationship
+        between a human and an AI agent: identity, media, transcripts, and
+        knowledge graphs — one folder per agent, everything queryable, nothing
+        mandatory.</p>
+        <p class="lede-src">The shape and names below follow
+        <a href="#/doc/docs/stack/2026_07_15_SUBTEXTURE_STACK_OVERVIEW.md">the
+        stack overview</a> — the living authority this page tracks.
+        <span class="flux">Naming note: a v2 rename pass (Horae, Pan, Syrinx,
+        Arke) is underway — see the <a href="#/doc/docs/reports/2026_07_21_SUBTEXTURE_REPORT.md">weekly
+        report</a>; this page follows the overview doc as it absorbs them.</span></p>
+
+        <div class="cards">
+            <div class="card">
+                <h2>git-lex</h2>
+                <p>Semantic storage — a git extension in Rust. Markdown in,
+                knowledge graph out; git itself stores the extracted graph, so
+                provenance is rebuildable from history alone. Kits (soul, pool,
+                ravel, copia) add ontologies, scaffolding, and SHACL validation.</p>
+                <p class="card-links">
+                    <a href="#/doc/docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md">current model</a>
+                    <a href="https://github.com/repolex-ai/git-lex">repo</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>Pool</h2>
+                <p>Standalone media store — photos now; video, audio, documents
+                are the thinking. Extendable with detectors. Its graph is
+                reachable through git-lex's SPARQL server.</p>
+                <p class="card-links">
+                    <a href="#/doc/docs/pan/2026_07_15_PAN_SPEC.md">Pan spec (successor)</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>Ravel <span class="was">(formerly weave)</span></h2>
+                <p>Standalone transcript store — chat transcripts in, a detailed
+                RDF 1.2 knowledge graph over them. Adapter per transcript kind,
+                plug-in detectors.</p>
+                <p class="card-links">
+                    <a href="https://github.com/repolex-ai/weave">repo</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>CoPIA</h2>
+                <p>Conversation Pair Interactive Analysis — the capstone
+                integrated experience, sitting on the soul door and the
+                processing queue.</p>
+                <p class="card-links">
+                    <a href="#/doc/docs/copia/2026_07_13_ARCHITECTURE_SPECS_INDEX.md">docs index</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>soul repos + kits</h2>
+                <p>Agent identity in a git-lex repo: agents store and curate
+                their own data inside an ontology framework. The repo's first
+                commit hash is the agent's identifier.</p>
+                <p class="card-links">
+                    <a href="#/doc/docs/soul-kit/2026_07_15_SOUL_KIT_DOCS_INDEX.md">docs index</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>soul door</h2>
+                <p>The soul router — one daemon, one HTTP endpoint; routes every
+                agent to their own soul data. Private by construction.</p>
+            </div>
+            <div class="card">
+                <h2>processing queue <span class="was">(v2: Horae)</span></h2>
+                <p>Complex workflows — drives OpenIris, Pool, and Ravel on
+                behalf of CoPIA.</p>
+                <p class="card-links">
+                    <a href="#/doc/docs/horae/2026_07_19_HORAE_SPEC.md">Horae spec</a>
+                </p>
+            </div>
+            <div class="card">
+                <h2>OpenIris</h2>
+                <p>Local models on Apple silicon — seeing (vision) and rendering
+                (diffusion via render-proxy → sdapi).</p>
+            </div>
+        </div>
+
+        <p class="home-foot">Everything here renders the living corpus — the
+        markdown files in the <a href="https://github.com/repolex-ai/subtexture">subtexture
+        repo</a> are the authority; this site is a reader.</p>
+    </div>
+</template>
+
+<script src="js/site.js"></script>
+</body>
+</html>

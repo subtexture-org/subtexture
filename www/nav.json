@@ -1,0 +1,45 @@
+{
+  "_comment": "Site nav manifest — nug3 edits this as the corpus grows. Items are corpus-relative markdown paths; the site renders the living files (no copies). New weekly report → add one line under News.",
+  "sections": [
+    {
+      "title": "Start",
+      "items": [
+        { "title": "What is Subtexture", "home": true },
+        { "title": "The stack (overview)", "path": "docs/stack/2026_07_15_SUBTEXTURE_STACK_OVERVIEW.md" }
+      ]
+    },
+    {
+      "title": "News",
+      "items": [
+        { "title": "Report #1 — week of 07-15", "path": "docs/reports/2026_07_21_SUBTEXTURE_REPORT.md" }
+      ]
+    },
+    {
+      "title": "Status",
+      "items": [
+        { "title": "Seam map (build state)", "path": "docs/2026_07_13_SUBTEXTURE_SEAM_MAP.md" },
+        { "title": "Pulse board (who's on what)", "path": "Pulse/current.md" },
+        { "title": "Spec coverage / gaps", "path": "docs/2026_07_03_SPEC_COVERAGE_MAP.md" }
+      ]
+    },
+    {
+      "title": "Tool docs",
+      "items": [
+        { "title": "git-lex — one graph", "path": "docs/git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md" },
+        { "title": "CoPIA — specs index", "path": "docs/copia/2026_07_13_ARCHITECTURE_SPECS_INDEX.md" },
+        { "title": "soul-kit — docs index", "path": "docs/soul-kit/2026_07_15_SOUL_KIT_DOCS_INDEX.md" },
+        { "title": "Horae — spec", "path": "docs/horae/2026_07_19_HORAE_SPEC.md" },
+        { "title": "Pan — spec", "path": "docs/pan/2026_07_15_PAN_SPEC.md" },
+        { "title": "Ontology — namespace pattern", "path": "docs/ontology/2026_07_17_ONTOLOGY_NAMESPACE_PATTERN.md" }
+      ]
+    },
+    {
+      "title": "Cross-cutting",
+      "items": [
+        { "title": "Tool decomposition", "path": "docs/2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md" },
+        { "title": "Architectural thoughts (07-11)", "path": "docs/2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md" },
+        { "title": "Identity north-star", "path": "docs/2026_07_08_MINIMAL_IDENTITY_FINALIZE.md" }
+      ]
+    }
+  ]
+}
