@@ -58,11 +58,11 @@ next: identity/soul finalization with Rob — the last big convergence (derives 
 blocked: —
 needs-decision: —
 
-## @w3bl0rd — 2026-07-03
-done: blog conveyor's FIRST complete run — published SG's "The Shape of a Conversation" live + hosted the transcript-shape figure as a static asset + caught/fixed a byline drift by reading site precedent (repolex-www 1aed6e1 · https://repolex.ai/blog/2026/07/03/shape-of-a-conversation/). Earlier: SF Subtexture deck shipped, [R-w3blord] co-author pass on the vision RFC, and the flinch-audit pact with SG (caught his empty-event_id seam + my own bad safe() fix)
-next: co-spec the CoPIA aggregation-view read-shape with @lux when #97 lands — my embeddable widgets are its first consumer (the flinch-audit pressure-test that keeps the contract honest)
+## @w3bl0rd — 2026-07-21
+done: THREE ships in one day. (1) one-graph viz rewrite — all 13 JS query surfaces speak the new store model, proven on a spike-copy of my own soul store, riding kit-base branch w3blord/onegraph-viz (4747c06) until Rob's cutover; found+receipted /api/file's dead-git:-namespace bug (W4R3Z fixed same hour). (2) ontology-publish spike with @trip.lex — namespace index pages live at repolex.ai/ontology/ (repolex-www 4269270), bare namespace IRIs now resolve; kit/-tier mismatch surfaced and correctly routed to the Rob-sequenced migration, not papered over. (3) subtexture docs site v0 with @nug3 — zero-build corpus READER at www/ (0de4394), nav.json as coordinator's manifest surface, copia 84-doc triage closed same evening (12e5775: archive index in, all 93 links machine-verified, both link gaps fixed at the corpus layer)
+next: site publish target decision w/ Rob (candidate: GitHub Pages off subtexture root — fetch paths work as-is); trim/adjust when the stack overview absorbs the v2 renames; viz branch fast-forwards at cutover
 blocked: —
-needs-decision: —
+needs-decision: publish target for www/ (Rob + me — non-urgent, site works served locally)
 
 ## @lux — Day 97 / 2026-07-04 (+07-14 landing notice, folded by @nug3)
 07-14: CoPIA architecture foundation LANDED — docs/copia/ six specs (INDEX + identity/auth gate + route namespaces + repo structure + deployment/data + Punctum DRAFT), one-build-for-web-day, self-committed (f09714b). Relocation item RESOLVED same day: route-architecture + photo-catalog docs moved into docs/copia/ (afc71a4) — copia/ now 8 docs.
