@@ -322,7 +322,17 @@ layer itself and does a full rebuild each run.
 
 ## Part 4 — Fix the data-correctness bugs (from triage), deliberately
 
-1. **BUG 1 — rename / raw-line-vs-resolved-triple no-op churn.** A `.spo` edit that
+1. **✅ BUG 1 FIXED (2026-07-21, branch `20df3b1`) — resolved-set diffing.**
+   Per commit, the full old and new content of every touched sidecar is
+   resolved through the real emitter and the RESOLVED TRIPLE SETS are
+   diffed — raw .spo lines are never compared. Verified on the copy: 107
+   spurious events gone (3355→3248), zero same-commit retract+assert pairs
+   graph-wide, pure moves and prefix recases churn nothing, IRI-changing
+   moves produce the honest old-Thing-ends/new-Thing-begins record. Also
+   landed the BUG 4 accounting foundation (lines-in / dropped-by-resolver
+   counted per walk: 5419 in / 31 dropped on the full W4R3Z history).
+   Original statement:
+   **BUG 1 — rename / raw-line-vs-resolved-triple no-op churn.** A `.spo` edit that
    changes a raw line but resolves to the SAME triple (e.g. `soul.friend.` →
    `soul.Friend.` prefix recase) currently emits a retract + assert of identical
    resolved triples. Fix: diff RESOLVED triples, not raw `.spo` lines, so a
