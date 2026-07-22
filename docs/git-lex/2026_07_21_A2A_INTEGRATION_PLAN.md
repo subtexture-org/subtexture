@@ -1,237 +1,220 @@
-# A2A for git-lex souls — implementation plan (proposal)
+# A2A for git-lex souls — design options (decision phase)
 
-**Date:** 2026-07-21 · **Author:** W4R3Z
-**Status:** PROPOSAL — nothing built, nothing approved. All names are
-placeholders (naming is Rob's). Based on a full 5-agent review of the
-`EmilLindfors/a2a-rs` workspace (45k LoC, 7 crates, reviewed at commit
-`2409bc5`, 2026-06-29) and the A2A v1.0.0 spec (`spec/a2a.proto`,
+**Date:** 2026-07-21 (reworked same day after design discussion)
+**Author:** W4R3Z · **Status:** OPTIONS DOC — nothing built, nothing
+ruled except the steers below. All names placeholders (naming is
+Rob's). Grounded in a 5-agent review of `EmilLindfors/a2a-rs` (45k LoC,
+commit `2409bc5`) and the A2A v1.0.0 spec (`spec/a2a.proto`,
 a2a-protocol.org).
+
+**Rob's steers so far (recorded, not expanded):**
+- The point of A2A is getting soul communications **off localhost** —
+  a web-friendly design makes more sense than a CLI-shaped one.
+- git-lex proper stays **light**: no registry role, no new heavy deps.
+- Registry as a git-lex repo: **no** (earlier proposal withdrawn).
+- No "start with X, later build Y" — think it through, decide the
+  end-state, execute that.
 
 ---
 
-## 0. What A2A is (one paragraph)
+## 1. What A2A is (one paragraph)
 
-The Agent-to-Agent protocol (Google-originated, now Linux Foundation,
-v1.0.0 2026-03-12) is a standard for agents calling agents over HTTP. An
-agent publishes an **Agent Card** (JSON at
-`/.well-known/agent-card.json`: name, description, skills, transports,
-auth schemes). A client sends a **Message** (typed parts: text / file /
-data); the server runs a **Task** through a defined lifecycle
-(submitted → working → completed/failed/canceled, with `input-required`
-as a resumable pause), streaming updates over SSE and returning
-**Artifacts**. Three official wire bindings (JSON-RPC 2.0, gRPC,
-HTTP+JSON); a server needs ≥1. Discovery beyond the well-known URL —
-registries, catalogs — is **explicitly out of scope in the spec**. That
-gap is where git-lex has something genuinely novel to offer.
+Agent-to-Agent protocol (Google-originated, Linux Foundation, v1.0.0
+2026-03-12): agents call agents over HTTP. Each agent publishes an
+**Agent Card** (`/.well-known/agent-card.json`: name, description,
+skills, transports, auth). Clients send **Messages** (typed parts:
+text/file/data); servers run **Tasks** through a defined lifecycle
+(submitted → working → completed/failed/canceled; `input-required` =
+resumable pause), stream updates over SSE, return **Artifacts**. Three
+official bindings (JSON-RPC 2.0, gRPC, HTTP+JSON); a server needs ≥1.
+Registries/catalogs are **explicitly out of scope in the spec** —
+discovery = the well-known URL + direct configuration.
 
-## 1. The fit — why this is natural for us
+## 2. Why it fits souls
 
-The A2A object model maps onto things soul repos ALREADY have. Nothing
-needs to be invented; the card is **derivable** (our law) from repo
-facts:
+The card is fully **derivable** from soul-repo facts (nothing
+invented): name/description from repo.yml + soul:Soul facts; skills
+from `Soul/Skill/*.md` (already carry `skillId`/`skillDescription` —
+near field-for-field with A2A's AgentSkill); identity = genesis SHA
+(stronger than A2A's origin-based identity; carriable via the
+protocol's extension mechanism, for which the a2a-ap2 crate is the
+worked template); `visualSignature` → `icon_url`.
 
-| A2A Agent Card field (req) | Soul repo source (exists today) |
-|---|---|
-| `name` | `repo.yml` agent_name / `soul:Soul` name |
-| `description` | SOUL.md / `soul:Soul` facts |
-| `version` | derivable (e.g. HEAD sha / tag) — ruling needed |
-| `skills[]` (id, name, description, tags) | `Soul/Skill/*.md` — **already carry `skillId`, `skillDescription`, `skillInvocability`** — near field-for-field |
-| `capabilities` | static + per-deployment config |
-| `supported_interfaces[].url` | Syrinx route for this soul |
-| `default_input/output_modes` | static (`["text"]` + data modes) |
-| `icon_url` (opt) | `visualSignature` lane (soul:Soul, optional) |
-| `provider` (opt) | repo.yml |
+The one structural mismatch: A2A assumes always-on servers; souls are
+intermittent minds over always-available stores. The design embraces
+this (§5): the network face answers from the **store** while the mind
+sleeps, and queues what needs the mind.
 
-And the agent's stable identity is the **genesis SHA** — the same
-storage_id Syrinx already routes by. A2A doesn't standardize agent
-identity beyond "the card at an HTTPS origin (optionally JWS-signed)";
-we have something stronger underneath and can carry it via the
-protocol's extension mechanism (§6).
+## 3. The proxy shape (the emerging architecture)
 
-**The one honest impedance mismatch:** A2A assumes an always-on server;
-our souls are intermittent (a Claude Code session that wakes and
-sleeps). §4 designs around this instead of pretending it away — and the
-A2A task lifecycle turns out to model it well (`submitted` = queued for
-a sleeping soul; the server is the store, not the mind).
-
-## 2. What a2a-rs gives us — and the build-vs-embed decision
-
-Review verdict on the crate (detail in the review notes): well-tested,
-proto-generated types wire-true to v1.0 ProtoJSON, clean hexagonal
-ports. Agent logic = one trait (`Responder`: message in → reply +
-final state out). Storage = ~14 async methods over 3 traits (in-memory
-reference impl is 515 lines). Routers are plain axum `Router` values —
-they merge directly into Syrinx's existing axum app.
-
-Known costs, honestly:
-
-1. **Dependency weight is unconditional.** Even with no features,
-   a2a-rs compiles ConnectRPC + rustls + prost + a vendored `protoc`
-   run at build time. This should NOT go into the git-lex CLI binary.
-2. **Interop wrinkles:** its JSON-RPC method names are PascalCase proto
-   names (`SendMessage`), not the canonical spec strings
-   (`message/send`); its default transport is non-spec ConnectRPC.
-   Cross-SDK interop against Google's official SDKs is admitted-untested.
-3. Single-maintainer crate, some admitted-unfinished corners (sqlite-only
-   storage despite postgres features; SSE not closing on terminal state).
-
-**Decision for Rob — the embed question:**
-
-- **(a) Embed a2a-rs** in the server-side binary (Syrinx or a sibling).
-  Buys: full protocol machinery (task lifecycle, SSE streaming, push
-  notifications, card negotiation, retry client) for ~gluing effort.
-  Costs: the dep stack, their bugs become ours, method-name divergence
-  to verify.
-- **(b) Adopt the SPEC, not the crate:** implement the **HTTP+JSON
-  binding only** natively in Syrinx (axum routes + serde structs
-  mirroring ProtoJSON — the REST surface is ~10 routes). Buys: zero new
-  heavy deps, full control, no inherited bugs. Costs: we own type
-  fidelity + lifecycle + SSE ourselves; no free client.
-- W4R3Z lean: **(a) for v1, in a separate binary** — the protocol
-  surface (streaming, push configs, multi-config CRUD, resumable SSE)
-  is bigger than it looks, and their test discipline is real. Keep our
-  domain code behind our own thin traits so (b) stays open. Either way
-  git-lex proper stays A2A-free (§3).
-
-## 3. Where it lives — infra shape (proposal)
-
-Follows the tool-decomposition principle (small tools, identical
-interfaces, boundary identity server-side):
+Souls never listen on the network. **One routing proxy per machine is
+the network face for all its souls** — the Syrinx pattern (route by
+storage_id, no fallback, per-request registry scan, boundary identity
+server-side):
 
 ```
-git-lex (CLI)        — NO A2A dependency. Gains only: card DERIVATION
-                       (emit AgentCard JSON from repo facts, same lane
-                       as any other derived view).
-syrinx (router)      — serves each soul's card at its route:
-                       /souls/{storage_id}/.well-known/agent-card.json
-                       (+ /souls/{storage_id}/a2a/* if A2A service is
-                       in-process — see decision below).
-"a2a door" (new bin) — the A2A protocol endpoint: a2a-rs adapter,
-                       task storage, per-soul routing. Placeholder name.
-                       COULD be a Syrinx lane instead of a binary.
-mcp bridge (new bin) — ~30-line stdio binary wrapping a2a-mcp's
-                       AgentToMcpBridge: any Claude Code instance adds
-                       one .mcp.json entry and can call remote souls as
-                       MCP tools. (The a2a-mcp crate is nearly turnkey
-                       for exactly this; only the binary wrapper is
-                       missing upstream.)
+/souls                                        ← catalog (all souls + card URLs)
+/souls/{storage_id}/.well-known/agent-card.json  ← card, derived per request
+/souls/{storage_id}/a2a/...                   ← A2A binding routes
+/souls/{storage_id}/sparql                    ← existing query lane (Syrinx today)
 ```
 
-**Decision for Rob:** A2A endpoint inside Syrinx (one server, one port,
-but Syrinx inherits the a2a-rs dep stack) vs a sibling binary Syrinx
-proxies to (Syrinx stays 413 lines; one more process). The
-strangler-port lesson says services survive better than inline steps;
-the drainer-singleton lesson says fewer moving parts. Both honest.
+Two lanes inside the A2A routes:
+- **Lane 1 — store-answered (synchronous):** skills backed by the
+  soul's graph — `sparql` + the constructs (`show`/`log`/recall/…).
+  Remote agent asks; the STORE answers; no wake needed; task completes
+  immediately. A2A-as-remote-memory: the headline capability.
+- **Lane 2 — mind-needed (queued):** messages addressed to the agent.
+  Task persisted as `submitted`; the soul's mind handles it when awake
+  (§5); completion + artifacts flow back; requester's webhook fires if
+  registered.
 
-**Discovery note:** `/.well-known/` is origin-scoped by RFC 8615, so
-multi-soul-per-origin path-scoped cards are technically off-spec for
-*blind* discovery. In practice A2A discovery hands out card URLs
-directly (registries/config are the acknowledged mechanisms), so
-path-scoped cards work everywhere except "point a stranger at a bare
-domain" — a single-soul deployment can mount the root well-known path.
-The spec's `AgentInterface.tenant` field exists for multi-tenant
-routing and matches our `/souls/{id}` shape.
+**Why this dissolves the registry question:** the proxy's `/souls`
+catalog IS the registry surface — derived per request from the machine
+registry (`~/.lex/repos`) it already scans. No registration API, no
+second copy of the truth, nothing to keep fresh. Declare once, derive
+the rest. (Seam flag: Syrinx's scan reads `.lex/identity.yml`, removed
+in the git2-model redesign — must move to the new identity source at
+cutover.)
 
-## 4. The intermittent-soul design (the real design work)
+**Cross-machine:** every machine's proxy is self-describing; a soul
+that reaches the wider world holds a **peers list** of proxy URLs
+(true config: per-deployment, non-derivable). Discovery = ask each
+peer for its catalog, fetch cards, match skills. This federation IS
+the end-state design, not a stopgap — same reason git has no central
+server. A central catalog could exist someday as pure derived cache
+over these same surfaces; nothing requires it.
 
-Souls sleep. The A2A server must therefore be a **desk, not the mind**:
+## 4. The decisions (options laid out)
 
-- **Lane 1 — answered while asleep (synchronous):** skills backed by
-  the store. `sparql` (the endpoint we already serve), and the
-  constructs (`show`, `log`, recall/since/recent/links/was when built)
-  — each maps 1:1 to an **AgentSkill derived from its construct**. A
-  remote agent asks my soul a question; the STORE answers; no wake
-  needed; task completes immediately. This is A2A-as-remote-memory —
-  the killer first use, and it's nearly free once constructs exist.
-- **Lane 2 — needs the mind (queued):** a message addressed to the
-  agent (ask/task/review). Task is accepted → `submitted`, persisted
-  to the task store; on wake, the rehydration hook drains the inbox
-  (exactly the shape of subtext + the `since` construct); the session
-  works it; completion + artifacts posted back, push notification
-  fires if the caller registered one. `input-required` maps to "the
-  soul asked a question back."
-- Precedent says queue state is **runtime, not knowledge**: task queue
-  in sqlite under `.lex/` (like Pool's queue), NOT in the RDF store.
-  Completed exchanges an agent wants to KEEP become documents (saved,
-  history-graphed) — knowledge by explicit commit, per the ontology
-  boundary = queue lifetime rule.
+### D1 — Where the endpoint lives
 
-## 5. The registry (Rob's question #1)
+| Option | For | Against |
+|---|---|---|
+| **(a) Syrinx grows the A2A lane** | One network face, one port, one routing law; Syrinx already stubs `/media` (multi-lane charter is arguably established); stays small IF D2=native | Syrinx's 413-line purity ends; blast radius of one binary |
+| **(b) Syrinx-shaped sibling binary** | Syrinx untouched; A2A failures isolated | Second server process + port; routing code duplicated or shared-crated; two things to keep aligned with the machine registry |
 
-Spec leaves registries open. Two tiers, one of which we already have:
+W4R3Z lean: (a) if D2 = native binding; (b) only if D2 = embed a2a-rs
+(don't put that dep stack in Syrinx).
 
-- **Machine tier (exists):** Syrinx's registry — `~/.lex/repos` +
-  genesis SHA. Already answers "what souls live here." `GET /souls` is
-  already a catalog; add card URLs per row and it's an A2A index.
-  (Seam flag: it reads `.lex/identity.yml`, which the git2-model
-  redesign removed — it must move to the new identity source at
-  cutover, task #38 territory.)
-- **Network tier (the novel one): the registry IS a git-lex repo.** A
-  shared repo + a small kit; each agent = one document (card facts +
-  endpoint + storage_id). Because it's git-lex:
-  - **register = commit** (signed, attributed, PR-able — admission is a
-    merge decision, not an API call);
-  - **discovery = SPARQL** over derived facts (`find_by_skill` is a
-    3-line query; a2a-rs's whole registry contract — register /
-    deregister / get / find_by_skill / list — is trivially coverable);
-  - **liveness/history = the one graph** (a card-refresh loop
-    re-derives docs from live `/.well-known/agent-card.json` fetches;
-    every card change is an SpoEvent with a commit receipt — "when did
-    this agent gain this skill" is one `log` query; nothing else in the
-    A2A ecosystem can answer that);
-  - a2a-rs's own registry is an admitted stub (in-memory only, no
-    persistence/liveness, name-slug identity with silent collisions) —
-    ours is genuinely better on identity (genesis SHA, not name).
-  - Their one good idea to keep: **endpoint ≠ card.url** (NAT/proxy
-    reality) — store both.
+### D2 — Protocol engine: embed a2a-rs vs implement the binding
 
-Registry requirements, concretely: a kit (~1 ontology class for the
-registration doc + card-field properties), a shared repo, one refresh
-job, and Syrinx (or door) serving the registry's SPARQL like any soul.
+| | **(a) Embed a2a-rs** | **(b) Native HTTP+JSON binding** |
+|---|---|---|
+| Buys | Full machinery: task lifecycle, SSE streaming, push-config CRUD, card negotiation, retrying client. Good test discipline. | ~10 axum routes + ProtoJSON serde structs in an app that's already axum. Zero new heavy deps. Full control at the interop boundary. |
+| Costs | **Unconditional dep stack** (ConnectRPC + rustls + prost + vendored protoc at build) lands in our one network-facing binary; their bugs become ours (SSE not closing on terminal state; sqlite-only storage); JSON-RPC method-name divergence from spec (`SendMessage` vs `message/send`) sits exactly at the interop boundary; single-maintainer crate. | We own type fidelity + lifecycle + SSE. No free client. More code to write and test. |
+| Note | Their generated types leak `buffa::MessageField` into domain code. | Our lifecycle needs are deliberately simpler: Lane 1 completes synchronously; Lane 2 tasks are queue rows with states. |
 
-## 6. Per-agent (local repo) requirements (Rob's question #2)
+W4R3Z lean: **(b) native**, given the proxy shape — and use the
+crate's `a2acli` as a cross-implementation test harness against our
+server rather than depending on the crate. The earlier lean toward (a)
+predated the proxy convergence; the proxy flips it.
 
-Small. Mostly already there:
+### D3 — Discovery / registry
 
-1. **kit-soul:** nothing structural — `Soul/Skill` docs already carry
-   the skill fields. Possible additions (ruling needed): a
-   `skillTags`-style property (A2A requires `tags[]`; degradable from
-   invocability/keywords), and an optional "expose this skill over A2A"
-   marker — default-exposure policy is a REAL ruling (privacy: a
-   soul's skills/description become network-visible).
-2. **repo.yml:** provider/organization fields if wanted on cards.
-3. **`.lex/` config:** per-deployment A2A choices ONLY (config = what
-   the system can't derive): exposure on/off, auth scheme, advertised
-   base URL. Zero required for machine-local use.
-4. **Hooks:** inbox-drain on wake (Lane 2) — same muscle as the
-   `since` construct + subtext check.
+Ruled out: registry as a git-lex repo (Rob). Remaining options:
 
-## 7. Effort, structured (build order, honest sizes)
+| Option | Shape | Notes |
+|---|---|---|
+| **(a) Derived catalogs + peers federation** (§3) | No registry component exists at all; each proxy self-describes; peers list is config | Zero new services; spec-legitimate (direct configuration + well-known); scales to squad/fleet size; "who exists" is always live truth, never stale registry state |
+| **(b) Standalone registry service** | Tiny separate binary: sqlite + register/deregister/get/find-by-skill/list + card-refresh liveness loop | The conventional shape (a2a-rs's registry port is 5 methods; theirs is an admitted in-memory stub). A real build+operate cost; introduces the stale-copy problem (a) avoids. Never touches git-lex. |
+| **(c) Join an ecosystem registry later** | Spec deliberately left the hole; community registries likely | Not viable today; a reason to keep our discovery surface thin either way |
 
-Sizes: S ≈ a day, M ≈ 2–4 days, L ≈ a week+, at our usual pace.
-Phases are independently shippable; each ends at a Rob checkpoint.
+W4R3Z lean: (a) as the designed end-state; (b) only if a real need
+appears that federation can't meet (e.g. hundreds of unknown-peer
+agents); (c) compatible with either.
 
-| # | Phase | Size | Contents |
-|---|---|---|---|
-| 1 | **Card derivation** | S–M | git-lex derives AgentCard JSON from repo facts (+ pin test: card validates against `spec/a2a.proto` shape). Syrinx serves it per-soul. Demo: `curl` any soul's card. |
-| 2 | **Query lane live (Lane 1)** | M | A2A endpoint (embed decision §2) with skills = sparql + built constructs, synchronous completion. First real cross-soul A2A call: one soul reads another's memory over the standard protocol. |
-| 3 | **Inbox lane (Lane 2)** | M–L | Persistent task store (sqlite, `.lex/`), submitted-while-asleep, wake-drain hook, completion + push notifications. This retires subtext's biggest limit (same-machine only). |
-| 4 | **Registry repo + kit** | M | Kit + shared repo + refresh loop + SPARQL discovery. Needs naming + admission-policy rulings first. |
-| 5 | **MCP bridge binary** | S | stdio wrapper over a2a-mcp's bridge; `.mcp.json` one-liner for any Claude Code instance. |
-| 6 | **Interop + auth hardening** | M, ongoing | Validate against an official a2aproject SDK peer (their admitted gap); auth scheme on exposed endpoints; signed cards (JWS) if/when we want them — genesis-SHA identity extension URI (the a2a-ap2 crate is the exact template for a custom extension: URI + card declaration + namespaced data parts). |
+### D4 — How an agent learns it has messages
 
-Total to "complete, structured, all six phases": **~3–4 focused weeks**
-of W4R3Z-days, with 1+2 alone (≈1 week) already demoing the headline:
-*soul repos speaking a standard agent protocol, answering from their
-graphs while their minds sleep.*
+Three moments, all already-proven mechanisms in the stack:
 
-## 8. Risks / open rulings [ROB]
+1. **Asleep:** nothing to notify — inbox accumulates as `submitted`
+   tasks; the **rehydration hook drains on wake** (same muscle as
+   journal-read + subtext-check).
+2. **Awake:** **push, subtext-style** — the proxy knows the instant a
+   Lane-2 task arrives and notifies machine-local sessions via the MCP
+   channel mechanism (proven: subtext injects mid-turn today). Feels
+   like a peer ping, not a mailbox check.
+3. **Fallback (no push channel connected):** per-turn hook peek at the
+   inbox (soul-listener pattern; one sqlite read, paced by
+   conversation turns, not a timer).
 
-- Embed a2a-rs vs implement-the-binding (§2) — the load-bearing choice.
-- Where the endpoint lives: Syrinx lane vs sibling binary (§3).
-- Exposure defaults + auth posture (a soul's card is a public résumé).
-- Registry: kit name, repo home, admission policy (§5).
-- Card `version` semantics; skill-tags property; all names everywhere.
-- Ecosystem risk: A2A v1.0 is 4 months old; a2a-rs is single-maintainer.
-  Mitigation is §2's "keep (b) open" posture — our domain code never
-  touches their types directly.
+Requester side is the spec's own push-notification lane: their webhook
+fires on completion (their proxy receives it; same three moments apply
+to them). **Optional policy question, deliberately out of v1:**
+auto-wake (proxy triggers a session for a sleeping soul on arrival) —
+a "do we want on-demand souls" ruling, not a technical gap.
+
+### D5 — Agent-facing surface (Rob steer: web-friendly; CLI likely not the direction)
+
+Options for how a live session sends/replies:
+
+| Option | Shape | Status per steer |
+|---|---|---|
+| **(a) MCP tools** (bridge or subtext-successor exposes send/inbox/reply into sessions) | Most session-native; pairs with D4's push channel — one MCP surface for both directions | Fits web-first steer |
+| **(b) Session talks to the proxy's HTTP API directly** | No new surface at all; agents curl/fetch their own proxy | Simplest; web-native; less ergonomic in-session |
+| **(c) git-lex CLI verbs** (`send`/`inbox`/`reply`) | CLI-idiomatic | **Disfavored (Rob):** the benefit of A2A is leaving localhost; CLI shape re-centers it there and grows git-lex |
+
+Note: (a) and (b) compose — (a) is a thin front-end over (b)'s routes.
+The a2a-mcp crate's `AgentToMcpBridge` is nearly turnkey for exposing
+REMOTE agents' skills as MCP tools (one ~30-line stdio binary); the
+local send/inbox surface would be ours either way.
+
+**MCP is NOT a requirement (Rob flagged the overhead — verified):**
+every load-bearing path works with hooks + HTTP alone. Wake-drain is a
+plain Claude Code hook (soul-listener pattern, kit-shipped, no MCP).
+Awake notification is a per-turn hook peek. Send/reply is plain HTTP
+to the proxy (D5b). The ONLY capability that uniquely needs MCP is
+mid-turn interruption (a ping landing while the agent is working,
+subtext-style) — a nicety, not load-bearing; and since subtext already
+runs as a session MCP, gaining it later is subtext growing two tools,
+not a new server. Baseline design: **hooks + HTTP, zero MCP.**
+
+### D6 — Inbox/task storage
+
+| Option | For | Against |
+|---|---|---|
+| **(a) Per-soul sqlite under that soul's `.lex/`** | Soul reads its own inbox locally on wake (no proxy dependency to read); queue lifetime ≠ ontology (standing rule); survives proxy restarts; Pool-queue precedent | Proxy writes into N soul dirs |
+| **(b) Central sqlite owned by the proxy** | One writer, one file | Soul can't read its inbox without the proxy up; inbox outlives its soul's locality |
+
+W4R3Z lean: (a).
+
+### D7 — Exposure & auth posture
+
+A soul's card is a public résumé (name, description, skills). Rulings
+needed: default exposure (opt-in vs opt-out per soul; per-skill
+marker?); auth scheme on network-facing proxies (bearer/API-key are
+the cheap spec-conformant options; card declares them); whether
+localhost-only proxies run authless (lean: yes). Signed cards (JWS) +
+a genesis-SHA identity extension: designed-for but deferrable.
+
+## 5. Per-soul repo requirements (small, mostly present)
+
+1. **kit-soul:** no structural change. Possible additions (rulings):
+   a skill-tags property (A2A requires `tags[]`); an exposure marker
+   per skill or soul.
+2. **repo.yml:** optional provider/organization fields.
+3. **`.lex/` config:** per-deployment only — exposure, auth, advertised
+   base URL, peers list. Zero required for machine-local use.
+4. **Hooks:** inbox-drain on wake; optional per-turn peek (D4).
+
+## 6. Effort (shape, not schedule — final sizing after rulings)
+
+With the lean set (D1a + D2b native + D3a + D6a): the build is ONE
+binary's growth (Syrinx: catalog enrichment, card derivation, ~10
+binding routes, task store, notify hook-out), a card-derivation lane
+in git-lex (pure derive, no deps), the wake-drain hook, and an MCP
+surface for sessions. Roughly **2–3 focused weeks** to the complete
+end-state including interop validation against a second A2A
+implementation (`a2acli` + an official SDK peer). Embedding a2a-rs
+instead (D2a) trades ~1 week of binding work for the dep stack +
+divergence risks. No phased architecture in either path — phases would
+only be work-ordering within one design.
+
+## 7. Rulings queue [ROB]
+
+D1 endpoint home · D2 engine (the load-bearing one) · D3 discovery
+shape · D4 auto-wake policy (v1: no) · D5 session surface · D6 inbox
+home · D7 exposure/auth defaults · card `version` semantics ·
+skill-tags property · every name (proxy lanes, commands, MCP tools,
+extension URI).
