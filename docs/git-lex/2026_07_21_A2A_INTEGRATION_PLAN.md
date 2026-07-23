@@ -1,8 +1,10 @@
 # A2A for git-lex souls — design options (decision phase)
 
 **Date:** 2026-07-21 (reworked same day after design discussion)
-**Author:** W4R3Z · **Status:** OPTIONS DOC — nothing built, nothing
-ruled except the steers below. All names placeholders (naming is
+**Author:** W4R3Z · **Status:** OPTIONS DOC, **PAUSED** (Rob,
+2026-07-22: too many open questions to proceed; no design direction to
+be driven from partial information). Nothing built, nothing ruled
+except the steers below. All names placeholders (naming is
 Rob's). Grounded in a 5-agent review of `EmilLindfors/a2a-rs` (45k LoC,
 commit `2409bc5`) and the A2A v1.0.0 spec (`spec/a2a.proto`,
 a2a-protocol.org).
@@ -144,6 +146,24 @@ fires on completion (their proxy receives it; same three moments apply
 to them). **Optional policy question, deliberately out of v1:**
 auto-wake (proxy triggers a session for a sleeping soul on arrival) —
 a "do we want on-demand souls" ruling, not a technical gap.
+
+**D4-open — mid-turn delivery across harnesses (follow-up required;
+no direction chosen).** Context: A2A is aimed at replacing subtext,
+and subtext's core UX is mid-turn channel push. Facts as of
+2026-07-22: mid-turn injection is a HARNESS capability, not an MCP or
+model one — the model only sees new content at inference boundaries,
+and the harness decides whether server notifications reach the model's
+context. Claude Code implements this (subtext channels work). Gemini
+CLI does not: surfacing MCP server notifications to the session is an
+open p3 backlog request (google-gemini/gemini-cli#3052); only
+`tools/list_changed` is handled (#13850), and its "notifications"
+feature is OS alerts to the human, not the model. Known portable
+approximations (facts, not recommendations): piggybacking inbox
+notices on tool results; a blocking `wait`-style long-poll tool;
+per-turn hook injection where hooks exist; wake-drain. What the
+cross-harness delivery story should be is an OPEN QUESTION for Rob —
+it interacts with D5 and with whether subtext-parity is a v1
+requirement per harness.
 
 ### D5 — Agent-facing surface (Rob steer: web-friendly; CLI likely not the direction)
 
