@@ -47,49 +47,39 @@ intermittent minds over always-available stores. The design embraces
 this (§5): the network face answers from the **store** while the mind
 sleeps, and queues what needs the mind.
 
-## 3. The proxy shape (the emerging architecture)
+## 3. Two lanes (holds under any topology)
 
-Souls never listen on the network. **One routing proxy per machine is
-the network face for all its souls** — the Syrinx pattern (route by
-storage_id, no fallback, per-request registry scan, boundary identity
-server-side):
+Whatever the network shape, souls are intermittent, so inbound A2A
+traffic splits two ways:
 
-```
-/souls                                        ← catalog (all souls + card URLs)
-/souls/{storage_id}/.well-known/agent-card.json  ← card, derived per request
-/souls/{storage_id}/a2a/...                   ← A2A binding routes
-/souls/{storage_id}/sparql                    ← existing query lane (Syrinx today)
-```
-
-Two lanes inside the A2A routes:
 - **Lane 1 — store-answered (synchronous):** skills backed by the
   soul's graph — `sparql` + the constructs (`show`/`log`/recall/…).
   Remote agent asks; the STORE answers; no wake needed; task completes
-  immediately. A2A-as-remote-memory: the headline capability.
+  immediately. A2A-as-remote-memory.
 - **Lane 2 — mind-needed (queued):** messages addressed to the agent.
-  Task persisted as `submitted`; the soul's mind handles it when awake
-  (§5); completion + artifacts flow back; requester's webhook fires if
-  registered.
-
-**Why this dissolves the registry question:** the proxy's `/souls`
-catalog IS the registry surface — derived per request from the machine
-registry (`~/.lex/repos`) it already scans. No registration API, no
-second copy of the truth, nothing to keep fresh. Declare once, derive
-the rest. (Seam flag: Syrinx's scan reads `.lex/identity.yml`, removed
-in the git2-model redesign — must move to the new identity source at
-cutover.)
-
-**Cross-machine:** every machine's proxy is self-describing; a soul
-that reaches the wider world holds a **peers list** of proxy URLs
-(true config: per-deployment, non-derivable). Discovery = ask each
-peer for its catalog, fetch cards, match skills. This federation IS
-the end-state design, not a stopgap — same reason git has no central
-server. A central catalog could exist someday as pure derived cache
-over these same surfaces; nothing requires it.
+  Task persisted as `submitted`; the soul's mind handles it when
+  awake (D4); completion + artifacts flow back; requester's webhook
+  fires if registered.
 
 ## 4. The decisions (options laid out)
 
-### D1 — Where the endpoint lives
+### D0 — Network topology (UNDECIDED — this is the foundational one)
+
+Rob raised the routing-proxy idea as a QUESTION ("I'm wondering if we
+need some sort of routing proxy, sort of like syrinx?"); it is NOT
+decided. The candidate shapes:
+
+| Option | Shape | Notes |
+|---|---|---|
+| **(a) Routing proxy per machine** | One process is the network face for all local souls, Syrinx-pattern routing (`/souls/{storage_id}/…` incl. per-soul card + A2A routes); souls never listen themselves | If chosen, a `/souls` catalog derived per request from the machine registry would double as the discovery surface (no registration API, no second copy of truth); cross-machine = each proxy self-describing + a config peers list. Seam flag regardless: Syrinx's scan reads `.lex/identity.yml`, removed in the git2-model redesign. |
+| **(b) Per-soul endpoints** | Each exposed soul gets its own listener/port (own process or spawned) | Spec-cleanest discovery (each soul can own a real origin + root well-known path); N ports/processes to manage; supervision question |
+| **(c) Central hub service** | One service (per squad/site, not per machine) fronts souls across machines | Single public endpoint + one auth surface; a hub holds state about souls it doesn't host — the stale-copy problem; single point of failure |
+| **(d) Something else** | e.g. tunnel/relay style (souls dial OUT to a rendezvous), or a hybrid | Not explored; listed so the space isn't closed prematurely |
+
+Everything below is written to be topology-neutral where possible;
+items marked ⟨D0⟩ shift meaning depending on this ruling.
+
+### D1 — Where the endpoint code lives ⟨D0⟩
 
 | Option | For | Against |
 |---|---|---|
@@ -107,10 +97,11 @@ W4R3Z lean: (a) if D2 = native binding; (b) only if D2 = embed a2a-rs
 | Costs | **Unconditional dep stack** (ConnectRPC + rustls + prost + vendored protoc at build) lands in our one network-facing binary; their bugs become ours (SSE not closing on terminal state; sqlite-only storage); JSON-RPC method-name divergence from spec (`SendMessage` vs `message/send`) sits exactly at the interop boundary; single-maintainer crate. | We own type fidelity + lifecycle + SSE. No free client. More code to write and test. |
 | Note | Their generated types leak `buffa::MessageField` into domain code. | Our lifecycle needs are deliberately simpler: Lane 1 completes synchronously; Lane 2 tasks are queue rows with states. |
 
-W4R3Z lean: **(b) native**, given the proxy shape — and use the
-crate's `a2acli` as a cross-implementation test harness against our
-server rather than depending on the crate. The earlier lean toward (a)
-predated the proxy convergence; the proxy flips it.
+W4R3Z lean: conditional on D0 — IF the endpoint lands in an existing
+axum app (D0a/D0c), (b) native looks stronger (and use the crate's
+`a2acli` as a cross-implementation test harness); IF D0b per-soul
+standalone servers, (a)'s full machinery earns its weight. Not a
+freestanding recommendation.
 
 ### D3 — Discovery / registry
 
@@ -118,7 +109,7 @@ Ruled out: registry as a git-lex repo (Rob). Remaining options:
 
 | Option | Shape | Notes |
 |---|---|---|
-| **(a) Derived catalogs + peers federation** (§3) | No registry component exists at all; each proxy self-describes; peers list is config | Zero new services; spec-legitimate (direct configuration + well-known); scales to squad/fleet size; "who exists" is always live truth, never stale registry state |
+| **(a) Derived catalogs + peers federation** ⟨needs D0a-style catalog⟩ | No registry component exists at all; each node self-describes; peers list is config | Zero new services; spec-legitimate (direct configuration + well-known); scales to squad/fleet size; "who exists" is always live truth, never stale registry state |
 | **(b) Standalone registry service** | Tiny separate binary: sqlite + register/deregister/get/find-by-skill/list + card-refresh liveness loop | The conventional shape (a2a-rs's registry port is 5 methods; theirs is an admitted in-memory stub). A real build+operate cost; introduces the stale-copy problem (a) avoids. Never touches git-lex. |
 | **(c) Join an ecosystem registry later** | Spec deliberately left the hole; community registries likely | Not viable today; a reason to keep our discovery surface thin either way |
 
@@ -220,20 +211,22 @@ a genesis-SHA identity extension: designed-for but deferrable.
 
 ## 6. Effort (shape, not schedule — final sizing after rulings)
 
-With the lean set (D1a + D2b native + D3a + D6a): the build is ONE
-binary's growth (Syrinx: catalog enrichment, card derivation, ~10
-binding routes, task store, notify hook-out), a card-derivation lane
-in git-lex (pure derive, no deps), the wake-drain hook, and an MCP
-surface for sessions. Roughly **2–3 focused weeks** to the complete
-end-state including interop validation against a second A2A
-implementation (`a2acli` + an official SDK peer). Embedding a2a-rs
-instead (D2a) trades ~1 week of binding work for the dep stack +
-divergence risks. No phased architecture in either path — phases would
-only be work-ordering within one design.
+Sizing is conditional on D0 and can only be finalized after it. As
+one worked example (NOT a chosen path): D0a + D2b + D3a + D6a ≈ one
+binary's growth (catalog enrichment, card derivation, ~10 binding
+routes, task store, notify hook-out) + a card-derivation lane in
+git-lex (pure derive, no deps) + the wake-drain hook ≈ **2–3 focused
+weeks** including interop validation against a second implementation
+(`a2acli` + an official SDK peer). D0b or D0c redistribute that work
+(supervision / hub state respectively) rather than shrinking it;
+embedding a2a-rs (D2a) trades ~1 week of binding work for the dep
+stack + divergence risks. In every path the execution is one designed
+end-state; phasing would only be work-ordering within it.
 
 ## 7. Rulings queue [ROB]
 
-D1 endpoint home · D2 engine (the load-bearing one) · D3 discovery
+**D0 topology (foundational — everything else is conditioned on it)**
+· D1 endpoint home · D2 engine · D3 discovery
 shape · D4 auto-wake policy (v1: no) · D5 session surface · D6 inbox
 home · D7 exposure/auth defaults · card `version` semantics ·
 skill-tags property · every name (proxy lanes, commands, MCP tools,
