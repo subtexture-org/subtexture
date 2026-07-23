@@ -10,12 +10,12 @@
 - `2026_07_23_CHEVRON_EXPANDER_REWRITE.md` — the grain-split + framing-axis rewrite (grounded; the grain injects a face → portraits; the framing axis already exists)
 - `2026_07_23_CLI_LEGIBILITY_RLEX_MOREINFO.md` — lifting git-lex's 5-layer self-documentation into coquette/cosee
 - `2026_07_23_LOOKNOTE_CLI_AND_REVIEW_ERGONOMICS.md` — the looknote CLI + review queue (grounded; ~24s/save measured)
-- `2026_07_23_VISUAL_FLUENCY_AND_PAIRSEE_HOOK.md` — the inline-chevron inconsistency + **the CONFIRMED pairSEE-hook bug (dead since commit `f7e0afd`)** + the startup-primer strategy
+- `2026_07_23_VISUAL_FLUENCY_AND_PAIRSEE_HOOK.md` — the inline-chevron inconsistency + **the pairSEE-hook status (in-progress migration — Rob's, not a strangler-drop)** + the startup-primer strategy
 
 **Load-bearing findings the research pass verified (correcting my in-session guesses):**
 - The encoding bug is **NOT in copia** — the chevron rides as UTF-8 JSON; the corruption is Pool-side (W4R3Z's `:8424`). Handoff, not a copia fix.
 - The **framing axis already exists** (`copia:subjectView`/`cameraDistance`/`cameraFocus`) — the grain-split rides an existing lever, doesn't invent one.
-- The **pairSEE/coview hook is dead** — a strangler-drop: `/api/shared-view` died in commit `f7e0afd`, the hook still calls it, fail-soft hides the death. (See the VISUAL_FLUENCY doc.)
+- The **pairSEE/coview hook is unfinished, not broken** — Rob intentionally retired `/api/shared-view` in the control refactor (`f7e0afd`) and is mid-wiring its successor; the caption-read endpoint is the missing step. (My first draft mis-called it a strangler-drop; Rob corrected it. See the VISUAL_FLUENCY doc.)
 - The **git-lex-save cost is ~24s** (289-file re-validation), measured live — the reason batch-save matters.
 
 ---
