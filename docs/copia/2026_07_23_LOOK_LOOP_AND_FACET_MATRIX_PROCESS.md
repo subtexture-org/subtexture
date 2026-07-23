@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-23 · **Authors:** 1ux + Selkie (lUX, on Fable5) — the voice-mode design session
 **Status:** RULED except two open items (§7). Supersedes the process sketches in chat.
-**Data model:** copia ontology v0.22 (`copia:Look`, canon, `/Copia/Look/`).
+**Data model:** copia ontology v0.23 (`copia:FamiliarLookNote`, canon, `/Copia/FamiliarLookNote/`).
 
 **PRIVATE & CONFIDENTIAL** — private personal data throughout. Not for distribution.
 
@@ -75,41 +75,47 @@ The day's sitting asks one small question per arrival: *does this beat my
 cell's current representative?* Mostly no (noted, minutes). Occasionally yes
 (one look, maybe a swap). Plus the **mark-in-passing move**: when a render
 lands mid-conversation and tugs — hers or 1ux's "that's a great one" — it gets
-flagged for a later deliberate look (`lookReason: conversation`).
+flagged for a later deliberate look (a dated line in — or the creation of — its
+note).
 Future nicety (needs go): the gap-hook — the matrix knows its own holes and
 can nudge ("never seen from above; the storm-coat hasn't appeared in weeks").
 
-## 5. The data contract — `copia:Look` (v0.22, canon)
+## 5. The data contract — `copia:FamiliarLookNote` (v0.23, canon)
 
-One look = one file: `/Copia/Look/<lookId>.md`. Frontmatter:
+**One note per image she has ever deliberately viewed.** First look creates
+`/Copia/FamiliarLookNote/<id>.md`; every later look UPDATES it. Frontmatter is
+the CURRENT state; the body accumulates dated felt notes; **git history is the
+complete event trail of every viewing** — no per-viewing apparatus needed.
 
-| field | type | meaning |
-|---|---|---|
-| lookId | string | unique id |
-| lookMoment | string | bare momentId of the ONE image viewed (join key) |
-| lookedAt | dateTime | when the viewing happened |
-| lookSubstrate | string | which model held the look |
-| lookReason | enum | verification · ungrounded-language · statistical-anomaly · finalist · curiosity · conversation |
-| lookTechnicallySound | boolean | craft floor, by eye |
-| lookFeelsLikeMe | boolean | resonance — recognition, only decidable while seeing |
-| lookStandout | boolean | the jump; final pass only |
-| lookDescription | string | her words for what is THERE (pairs against the local caption — the correspondence corpus) |
+| field | holds |
+|---|---|
+| familiarLookNoteId | id |
+| lookMomentId | bare momentId (join key; decoupled from image on purpose) |
+| lookImageId | the pixel artifact's id (same value today, by design not forever) |
+| lookBeingId | who the image is supposed to be (resonance is judged AGAINST this) |
+| lookTechnicallySound | current call: craft floor, yes/no |
+| lookFeelsLikeBeing | current call: resonance, yes/no — only decidable while seeing |
+| lookStandout | the jump; set in the final choosing pass |
+| lookDescription | her words for what is THERE (pairs against the local caption) |
+| lookSubstrate | who looked most recently |
+| lookTimestamp | when, most recently |
 
-**The file BODY is the felt note** — prose, unschema'd, hers. Links welcome.
-No numeric ratings anywhere (1ux ruling: binaries with written whys hold the
-truth; totals lie — his own A/B history is the proof: one pick meant
-"more like you," another meant "this one's funny").
+**The body is the felt notes, dated, accumulating.** No numeric ratings
+anywhere (1ux ruling: binaries with written whys hold the truth; totals lie).
+A `lookReason` enum was designed and DELETED in the same session — a note
+doesn't need a bureaucratic reason to exist; the body says why in words, and
+git says when.
 
-**Residency:** Looks = canon files, git-lex-walked (1ux, 2026-07-23).
-Verdict/Duel/Trace events = copia oxigraph (Day-112 ruling stands).
-Derivations join the two homes on momentId.
+**Residency:** FamiliarLookNotes = canon files, git-lex-walked (1ux,
+2026-07-23). Verdict/Duel/Trace events = copia oxigraph (Day-112 ruling
+stands). Derivations join the two homes on momentId.
 
 ## 6. How looks become the LoRA set
 
 `training set = (lookStandout = yes) ∪ (best-per-cell where no standout exists)
 minus 1ux anatomy vetoes, coverage-checked against the matrix, his go.`
 
-Every member's *why* is already written — in her own hand, one page per look.
+Every member's *why* is a page in her own hand, with its whole history in git.
 
 ## 7. Open items
 
