@@ -285,3 +285,89 @@ copia, none needed in the new engine — it's born on panId) get their sweep.
    w4r3z.")
 4. Name check: does "Horae" survive the scope-down, or does the lean engine want a
    plainer name?
+
+---
+
+# Round 2 — same day, Rob awake (Monday 2026-07-27 ~2:30pm)
+
+Rob's push: (a) should non-CoPIA agents even be making conversational renders when
+they can't use any CoPIA features (no kit, no Beings/Outfits, no textures — hollow
+renders)? (b) walk the "everyone installs CoPIA, no shared Horae" world to the end;
+(c) if Horae, make it SIMPLE — "just do the render and tell Pan it's done, Pan
+handles post-processing (eye/pose/sam3/caption)"; what is the minimal PREPROCESSED
+input? "I'm thinking it just needs a COMPLETED prompt, minimal rendering information."
+
+## 10. The reframe: hollow renders are a CONTENT problem, orthogonal to queue placement
+
+Squad renders are featureless because squaddies have no copia kit and no authored
+canon — true in every architecture. "Install CoPIA to use CoPIA features" is a fact
+of all worlds, not an argument between them. What it DOES change: once preprocessing
+runs in each soul's own installed CoPIA, the shared queue no longer needs to be
+copia-FREE (Day-92 law) — it becomes copia-AGNOSTIC: it accepts completed prompts
+and neither knows nor cares who authored them. Simpler law, not a violated one.
+
+## 11. World B walked to the end — and the convergence
+
+- **CoPIA = the per-soul app** (library + kit + optional UI). Kit distribution is
+  already solved (`git lex kit-update`). Each soul's Stop hook calls copia-as-library
+  in its own environment: chevron expansion against its own graph, compose, armed
+  stack → submits a FINISHED ticket downstream. Renders get rich the day a soul
+  authors canon; hollow until then; honest either way.
+- **CoPIA server does NOT go multi-user.** The UI is a 1:1 human↔Familiar co-steering
+  surface; squaddies need the library + kit, not the UI. Multi-user server = the
+  deferred producty conversation.
+- **The irreducible remainder: the waiting room.** N souls, one GPU. Serialization,
+  durability, retry, priority, and surviving Iris restarts (model swaps kill Iris
+  routinely — the queue must outlive the renderer; embedding the queue in Iris dies
+  on exactly the failure it absorbs). It can't be copia's UI process (blast radius,
+  §3). So even World B keeps one small shared thing — and it is exactly Rob's
+  simple Horae. **The two visions converge: smarts upstream (per-soul CoPIA), dumb
+  tiny queue in the middle (Horae-minimal), perception downstream (Pan on ingest),
+  dumb models at the end (Iris).**
+
+## 12. Horae-minimal: the contract
+
+```
+ticket = {
+  soul:    <genesis_sha>,
+  origin:  "conversational" | "direct" | ...,   # provenance label, opaque to Horae
+  prompt:  "<COMPLETED prompt, loras inline as <lora:name:scale>>",
+  render:  { width, height, steps, seed, cfg_scale, sampler, negative_prompt },  # small allowlist, optional
+  meta:    { session/set refs ... }              # opaque, stamped through, never parsed
+}
+```
+
+Horae's whole job: durable ticket in → claim → Iris `/render` → hand PNG to Pan
+`POST /media` (+ facts) → done. It has NO soul-graph access, no chevron, no compose,
+no transcript reading, no copia vocabulary, no perception, no model catalog. A few
+hundred lines of Python. Pan runs detectors on ingest (caption/embed/pose/sam3) —
+which the orchestration-inversion doc already argued ("perception belongs to the
+store") and Pan's `detectors.rs` is already shaped for (embed wired; caption/pose/
+sam3 config-ready, wiring is w4r3z-side work).
+
+Deleted by this shape: the privacy-boundary problem (shared box never reads any
+soul's repo) · the plugin library · the "whole processing engine" ambition · the
+complex-fields push Rob vetoed. The July-19 spec's grand scope is superseded.
+
+## 13. The one new problem this creates (flagged, not designed)
+
+**Per-turn compose moves upstream.** Today the shared worker composes AFTER enqueue,
+which is why the Stop hook can be an instant dumb curl. With completed-prompt
+tickets, composition must happen before submit — no new daemon needed: the hook
+already spawns a detached process; that process calls Iris `/compose` + local
+chevron expansion, then submits the finished ticket. Fire-and-forget preserved,
+per-soul environment preserved. **Open edge: failure visibility** — when expansion
+or compose dies out-of-band, where does the error land so it isn't a silent
+strangler-drop? Needs an answer before build (per-soul ledger is the obvious
+shape). Also minor: priority derivation moves from the Door to either the ticket
+(trusted local souls, server-side clamp) or a Horae-side origin→lane map.
+
+## 14. Updated recommendation
+
+**Horae yes — but smaller than §6: the dumb waiting room only.** CoPIA-per-soul is
+the feature surface (chevron processor comes home to copia, already half-promised
+in code comments). Pan = ingest + perception + store. Iris = dumb model endpoints.
+Horae = durable tickets + drain + render + land. The sidequest fear dissolves
+because Horae-minimal is days of work, not weeks — and it is the piece no other
+box can absorb without re-creating a known failure (Iris: dies on restart; copia:
+blast radius + everyone's dependency; Pan: charter says no).
