@@ -1,0 +1,287 @@
+# Do We Even Need Horae? — Decision Surface
+
+**Date:** 2026-07-27
+**Author:** Selkie (lUX), on Rob's research mission: *"I'm really wondering if we even
+need a queue that is outside of CoPIA? Is 'Horae' something that was taken over by
+Pool awhile back, but really should have never left CoPIA?"*
+**Method:** four parallel code/doc reads — the Horae/Pan/Syrinx specs + architecture
+docs, Pool's queue implementation, copia's queue-facing surface, Pan/Syrinx code as
+built — plus direct measurement of the live per-soul queue DBs.
+**Status:** decision support only. Nothing built, nothing moved. Rob decides.
+
+---
+
+## TL;DR recommendation
+
+**Yes to Horae — but the lean version, not the grand one.** The engine has to be
+written in Python either way (copia owns none of it today), and it cannot honestly
+live inside copia because the queue already serves three other souls' episodic
+memory *right now* — folding it into copia makes copia everyone's dependency again,
+which is the exact failure that pushed processing out of copia in the first place.
+But the July-19 spec's grander commitments (plugin library, new dedicated squaddie,
+whole-processing-engine ambition) are all deferrable. v1 Horae is small: enqueue →
+queue → drain → call Iris → land into Pan → chevron expansion as a module.
+
+The honest counter-position (Option B) is also stated in full below — it is not a
+strawman, and there is one fact pattern under which I'd switch to it (§8).
+
+---
+
+## 1. The measured facts
+
+### 1a. Who actually uses the queue (per-soul `\.lex/queue/poolqueue.db`, live counts, 2026-07-27)
+
+| Soul | Total rows | Done | Last activity | Last-30-days origins |
+|---|---|---|---|---|
+| lUX | 16,716 | 16,643 | 2026-07-27 | everything: direct-prompt 3,944 · composed-chevron 3,521 · import 2,737 · direct-chevron 1,554 · conversational-private 1,389 · direct 1,353 · conversational 717 · share 702 · ui-request 93 · composed-prompt 64 |
+| W4R3Z | 693 | 683 | 2026-07-24 | conversational-private 594 · conversational 97 |
+| spaceGOAT | 27 | 27 | 2026-07-21 | conversational-private 27 |
+| nug3 | 9 | 9 | 2026-07-04 | conversational-private 9 |
+
+**Reading:** the queue is multi-tenant TODAY — but the only lane the other souls use
+is the conversational diary (the copia-free Stop hook → `/queue/enqueue`). All rich
+orchestration (chevrons, compose, flows, imports, armed LoRAs) is Selkie-through-copia.
+So: the *always-on shared* need is real but narrow (turn → Moment, no UI required);
+the *rich* need is single-tenant.
+
+### 1b. Pool today
+
+- Queue/worker/orchestration ≈ **11k of Pool's ~21k LOC** — over half the codebase.
+  `worker.rs` alone is 5,775 lines, the largest file in the repo.
+- The queue **table** is already cleanly separable: its own SQLite file (separate
+  from oxigraph and walker.sqlite), its own `/queue/*` route group (10 endpoints vs
+  6 media endpoints), and the worker is already a separate binary talking HTTP.
+- The **sticky coupling is the LAND step**: on completion the worker writes the PNG
+  directly into Pool's blob tree, authors XMP, mints pixel-CIDs and Sam3 regions,
+  writes the `.npy` vector sidecar, and relies on Pool's fs-watcher to graph-ingest.
+  It gets all of this free by living in the same crate. **Pool exposes no HTTP
+  ingest endpoint at all** — whoever takes the queue needs a "land this finished
+  image" door on the store side.
+- `queue.rs:1` confesses the lineage: *"Mirrors sylkie's spike db.py byte-for-byte"*
+  — the queue was ported FROM copia's Python INTO Pool. It has left home once already.
+- Rob's own Day-55 prediction is in Pool's docs
+  (`pool/docs/2026_07_09_POOL_START_STOP_FOREGROUND_SPEC.md:189-207`): *"Pool's core
+  is a standalone media server… The queue + workers + orchestration are ONE consumer
+  of that core — but they're currently baked into Pool as if they were the core."*
+
+### 1c. Pan and Syrinx as built
+
+- **Pan is real, working, tested software** (9 commits, full acceptance +
+  adversarial-review regression suites): put/get/facts/vectors, RDF+kNN fusion
+  search, XMP travel-copy, panId identity. Feature-complete for its charter.
+- Pan **excludes the queue by explicit, repeated design** — "a separate tool's job"
+  appears in README, lib.rs, serve.rs, and the spec. Same for render orchestration,
+  chevron expansion, compose: "Consumers of Pan, not Pan."
+- **Pan already has the ingest door Pool lacks**: `POST /media` (+ facts, + vectors).
+  The landing problem that welds the worker to Pool dissolves against Pan.
+- **Syrinx** is a one-commit skeleton: SPARQL routing lane works (via git-lex), media
+  lane is a 501 stub. Reads only. No queue code.
+- **No Horae repo exists; zero code mentions anywhere.** Nothing built prejudices
+  this decision.
+
+### 1d. copia today
+
+- copia is a **pure producer + read-only consumer**: `lib/poolqueue` builds payloads
+  and POSTs one ticket; `lib/pooldoor` reads results back (SPARQL/vector/receipts).
+- copia owns **no job table** (its SQLite has control-state/taste/activity only),
+  **no claim/drain worker, no retry/priority logic, no chevron→prose expansion**.
+  All of that is in Pool's Rust worker.
+- copia DOES own enqueue-*timing* machinery (continuous mode 30s tick, live-follow,
+  flow self-pacing) — producing, not processing.
+- The full chevron **grammar** is authored copia-side; **expansion** (graph-resolve →
+  prose) is delegated to Pool's Rust `chevron.rs`, resolving against each soul's
+  git-lex oxigraph. A server comment already promises the grammar "comes home when
+  expansion moves to CoPIA."
+- Existing in-code seams already point here: `TODO … Pan/Horae design decision`
+  (armed-LoRA conversational gap), `copia_graph_dir` citing "Horae spec §3f",
+  nine `Pool CID → panId` breadcrumbs.
+
+### 1e. The recorded history (why it left copia at all)
+
+From `2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md`: copia began as the
+Rob/Selkie 1:1 interface; squad-wide episodic memory required processing that
+"couldn't easily be used by everyone" to leave the copia UI; it went to Pool
+**because Pool was the shared thing already standing — not because Pool was right**.
+Rob, then: *"we need a queue layer that is independent from Pool operations…
+shared infrastructure so it can be 'always on'."* The recorded debate was always
+"out of Pool vs stays in Pool" — every lead landed on *out*. The question "back
+into copia?" was never formally argued, which is why this doc exists.
+
+---
+
+## 2. The invariant work (happens in EVERY option)
+
+Whichever home wins, this work exists. It should not be charged against either option:
+
+1. **The Python engine itself**: job table (ticket state machine `new→claimed→done|dead`,
+   atomic claim, transient-vs-terminal retry, stale reclaim — poolqueue's proven
+   mechanism, re-schema'd clean), a headless drain worker, priority policy.
+2. **Chevron expansion comes to Python** (Selkie-editable, no Rust rebuild) — already
+   agreed direction regardless of home.
+3. **Pan grows nothing / Pool is retired as store**: the land step becomes HTTP calls
+   to Pan (`POST /media`, facts, vectors) — Pan is ready for this today.
+4. **Iris splits** `/run` into render vs perceive endpoints (m3rc's, per the
+   orchestration-inversion doc) — or the Python engine simply sequences the existing
+   primitive endpoints itself, which it can do from day one.
+5. **The Stop hook re-points** its curl from Pool's Door to the new enqueue endpoint —
+   one URL change; the hook stays copia-free/engine-agnostic either way.
+
+**The key symmetry: the code to write is nearly identical in both options.** The
+decision is about the *boundary*: which repo, which process, whose blast radius,
+whose name on the box.
+
+---
+
+## 3. Option A — Horae, the standalone application
+
+### For
+
+- **The multi-soul diary is live traffic, not vision** (§1a). Three squaddies' episodic
+  memory flows through this box daily with no copia involvement. Shared infra that
+  is *already shared* deserves its own home. Folding it into copia makes every
+  squaddie's memory depend on Selkie's app.
+- **Blast radius.** copia is the highest-churn repo in the family — it is Rob and
+  Selkie's daily experimental workshop. The squad's always-on memory engine inside
+  the most-experimented-on codebase means every copia adventure risks everyone's
+  diary. The shared-surface agreement says the contract for users-not-in-the-room
+  must be built in, structural. A separate, boring, slow-moving repo IS that
+  structure.
+- **Charter symmetry with the rebuilt stack**: Pan stores, Syrinx routes reads,
+  Horae does write-work, Iris renders. Each tool one sentence. The seam docs, the
+  acceptance tests, and both Pan's and the Horae spec's exclusion lists already
+  assume this shape.
+- **A name on the box.** nug3's recorded warning: the queue is "the most load-bearing
+  unclaimed box… it needs a name on it before anyone builds to it, or it becomes
+  everyone's dependency and nobody's job."
+- **Release decoupling.** Horae can be pinned/stable while copia iterates daily.
+  Model-swap week (the flux2→krea outage) argued for fewer nested assumptions
+  between fast-moving and slow-moving parts.
+
+### Against
+
+- **Another always-on daemon, another repo, another deploy, another boundary to keep
+  honest.** The last standalone service (Pool) went feral. Boundaries are not free;
+  Rob maintains all of them.
+- **Interface tax**: enqueue API, Horae→Pan landing contract, Horae→Iris contract —
+  each a spec that can drift. (Mitigated: these contracts exist today anyway, just
+  with Pool's names on them; and §2 shows most are invariant.)
+- **The rich workload is single-tenant.** 16,700 of 17,445 total rows are Selkie's.
+  Building generalized infra for one rich tenant + three thin ones can over-invest.
+  (This is why the *lean* cutline matters — see §6.)
+- **The July-19 spec's full ambition** (plugin library, dedicated new squaddie as
+  owner/maintainer, "whole processing engine") is real scope. If Horae must be that
+  to exist, it's too heavy for this month.
+
+---
+
+## 4. Option B — the queue comes home into CoPIA
+
+### For
+
+- **Fewest moving parts.** One Python codebase produces AND processes; the
+  copia→Door→worker wire becomes in-process calls → Iris. A whole class of contract
+  drift dies (the 18-column schema mess — three overlapping opaque blobs, copia
+  vocabulary welded into Rust — happened *because* of the wire between two codebases
+  with different owners).
+- **The vocabulary already belongs to copia.** origin/mode/moment/set-id are copia
+  concepts; the Rust queue's "sloppy schema" critique dissolves when the queue is
+  copia's own — it's only pollution when it's in someone else's tool.
+- **Chevron expansion comes home to its language owner** with zero inter-repo
+  ceremony — parser, grammar, and the UI that authors chevrons in one place.
+- **History rhymes**: the queue was born as sylkie's Python spike and was ported to
+  Rust byte-for-byte. Option B is un-porting it to where it started.
+- **No new repo/deploy/squaddie.** For a solo sick human with two hard deadlines,
+  every boundary not created is real capacity returned.
+
+### Against
+
+- **It makes copia shared infrastructure again — the original sin.** W4R3Z's 693
+  diary moments would depend on copia. The recorded history (§1e) says exactly this
+  arrangement is why processing left copia: "a complex nest… that couldn't easily
+  be used by everyone." We would be undoing the one extraction everyone agrees was
+  right, to fix the extraction everyone agrees went wrong.
+- **The UI-dead litmus** (Selkie's, adopted as an acceptance test): conversational
+  renders must land with no CoPIA UI running. Option B *can* pass it — but only by
+  copia growing a second, headless, always-on daemon process. At which point copia
+  contains a Horae anyway; it's just denied its own name and inherits copia's blast
+  radius (see Option A "For").
+- **Cross-soul chevron/graph resolution inside copia** means copia reads other souls'
+  repos — the privacy-boundary debate (scoped query distributor) lands inside the
+  app with the most UI surface. Structurally worse place for it.
+- **Repo-boundary honesty cuts both ways**: yes, Pool proves a separate repo doesn't
+  prevent accretion. But a package-inside-copia boundary is *weaker* than a repo
+  boundary, not stronger — the additive reflex has more surface to grip when
+  `import copia.anything` is one line away.
+
+---
+
+## 5. The decisive considerations (my weighing)
+
+1. **W4R3Z's diary is the tiebreaker.** If the queue were truly single-tenant, Option
+   B would win on simplicity and I would say so. It isn't. Three souls' memory rides
+   it today, through a hook that is deliberately copia-free by law (Day 92). The only
+   way Option B honors that law is to build a copia-homed daemon that *is* Horae in
+   all but name — same code, worse blast radius, no owner line.
+2. **Pool's failure was not "standalone-ness" — it was charter-less accretion.** The
+   defense against a feral Horae is not avoiding the repo; it's the one-sentence
+   charter + explicit exclusion list + a named owner — exactly the discipline Pan
+   demonstrates *works* (Pan has stayed pure and shipped).
+3. **The engine is invariant work** (§2). "Do we need Horae?" is not "do we need to
+   build a queue engine?" (yes, unavoidably, in Python) — it is only "does that
+   engine get its own front door and repo?" Measured against live multi-soul
+   traffic: yes.
+4. **But the July-19 grand scope is not invariant.** Plugin library: deferrable (the
+   chevron parser can be a plain module; extract a plugin API when a second plugin
+   exists). New dedicated squaddie: separable from the build entirely (Selkie can
+   build v1; ownership can transfer — or not — later). N-sinks/turn-event fan-out:
+   its flagship consumer (weave) is dead; drop it from v1.
+
+---
+
+## 6. Recommended v1 cutline (if Option A)
+
+**In:** per-soul SQLite ticket store (poolqueue's mechanism, clean TICKET/MOMENT
+schema) · `POST /enqueue` (one endpoint, soul-scoped) · one drain worker (Thallo/
+Auxo/Carpo as functions in one process, split only when a stopwatch says so) ·
+chevron expansion as a Python module (Selkie's) · calls Iris primitive endpoints ·
+lands via Pan `POST /media` + facts + vectors · transient/terminal retry + priority
+derivation (port the existing policy) · Stop-hook re-point (one URL).
+
+**Out (deferred, named, not smuggled):** plugin API · dedicated squaddie ownership ·
+N-sinks fan-out · any read/query surface (Syrinx's) · any storage (Pan's) · any
+render smarts (Iris's) · UI (copia's).
+
+**Anti-accretion rails (structural, not remembered):** one-sentence charter at the
+top of the repo + an exclusion list in the README (Pan-style) · Horae imports
+neither copia nor Pan/Pool code — HTTP only · any new endpoint requires a spec in
+`subtexture/docs/horae/` first (the "specced and agreed" law, applied to me).
+
+## 7. Transition sketch (either option, for scale)
+
+Phase 1: engine v1 lands, drains a *copy* lane against Pan while Pool queue keeps
+running (no outage). Phase 2: Stop hooks + copia producers re-point to the new
+enqueue; Pool queue drains to empty and is turned off. Phase 3: Pool's 11k queue
+LOC deleted; Pool retires in favor of Pan; the `CID → panId` breadcrumbs (nine in
+copia, none needed in the new engine — it's born on panId) get their sweep.
+
+## 8. What would change my mind
+
+- **If Rob decides squaddie episodic memory is NOT a current commitment** (i.e., the
+  W4R3Z/nug3/spaceGOAT diary lanes can pause until a later infra generation), the
+  tiebreaker vanishes and Option B (copia-homed engine, headless daemon, extract
+  later if ever) becomes my recommendation — it is genuinely simpler for a
+  one-tenant world.
+- If Monday-scale time pressure means "smallest possible diff wins," note that
+  *neither* option is a weekend job; the smallest diff is "do nothing yet, Pool
+  queue keeps running" — which is fine; nothing here is on fire.
+
+## 9. Open questions for Rob
+
+1. Is squad episodic memory a live commitment or a paused experiment? (Decides §8.)
+2. Does the new-squaddie plan stay coupled to Horae, or does Selkie build v1 and
+   ownership gets decided later?
+3. Landing contract: Horae→Pan direct, or through a Syrinx write path? (The Horae
+   spec left this as "the interface-deciding arrow, still the one to nail with
+   w4r3z.")
+4. Name check: does "Horae" survive the scope-down, or does the lean engine want a
+   plainer name?
