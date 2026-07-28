@@ -67,14 +67,12 @@ One row = one Moment intent, from enqueue to receipt. The row IS the receipt.
 |---|---|---|---|
 | `moment_id` | TEXT PK | enqueue | Created at insert. THE identity, birth-to-archive. **[RULING 2]** format: proposal = 12-char lowercase base32 (no lookalike chars), e.g. `m7k2p9qw4xzr`. UUID4 is the boring alternative. |
 | `soul` | TEXT | enqueue | The soul's genesis sha. Technically implied by which DB the row sits in; carried explicitly anyway so every row is self-describing and a mis-homed row fails LOUD at claim instead of being silently processed as the wrong soul. **[RULING 3]** keep explicit (recommended) or drop as redundant? |
-| `kind` | TEXT | enqueue | `prompt` \| `chunk`. `prompt` = render-ready, Horae touches nothing. `chunk` = conversational text; Horae extracts + expands chevrons (read-only against this soul's graph) and composes via the compose URL, at claim time. |
-| `origin` | TEXT | enqueue | Provenance label (controlled vocabulary: `conversational`, `direct`, …). Opaque to Horae's logic except priority mapping; stamped through to delivery. **[RULING 4]** vocabulary list — port the existing origin set or prune it? |
-| `priority` | INTEGER | enqueue (clamped) | Lane number, 0 = most urgent. Horae clamps to the allowed range and may override by origin policy. Within a lane: FIFO (pending Rob's TBD on #4). |
+| `priority` | INTEGER | enqueue (clamped) | Lane number, 0 = most urgent. Horae clamps to the allowed range. Within a lane: FIFO (pending Rob's TBD on scan policy). |
 | `status` | TEXT | Horae only | `queued → claimed → rendered → delivered → done`, terminal `dead`. See §5 for exact meanings. Agents never write this column after insert. |
 | `attempts` | INTEGER | Horae only | Failed processing attempts. Terminal `dead` at max (proposed 3). Backend-down bounces do NOT burn an attempt. |
 | `error` | TEXT | Horae only | Last failure, specific and loud (includes validation rejections). |
-| `prompt` | TEXT | enqueue (`prompt` kind) / Horae (`chunk` kind, after compose) | The COMPLETED prompt actually sent to render, loras inline. For `chunk` tickets Horae fills this at claim — so the receipt always shows exactly what rendered. |
-| `chunk` | TEXT | enqueue (`chunk` kind) | The conversational text as extracted by the hook. Never parsed by anything but Horae's claim-time pipeline. |
+| `prompt` | TEXT | enqueue OR Horae (post-compose) | The COMPLETED prompt actually sent to render, loras inline. No "kind" column — FIELD PRESENCE is the signal: enqueued with `prompt` = render-ready; enqueued with `chunk` only = Horae composes at claim and writes `prompt`, so the receipt always shows exactly what rendered. Exactly one of the two present at enqueue, validated loudly. |
+| `chunk` | TEXT | enqueue | The conversational text as extracted by the hook. Never parsed by anything but Horae's claim-time pipeline. |
 | `render` | TEXT (JSON) | enqueue | Override-only render settings: `width, height, steps, seed, cfg_scale, sampler, negative_prompt` (allowlist, closed). Missing fields filled from the soul's `defaults.toml` at claim; ticket values always win. |
 | `meta` | TEXT (JSON) | enqueue | Opaque envelope (session refs, set ids). Stamped through to delivery, never parsed by Horae. |
 | `image_path` | TEXT | Horae only | Spool path while `rendered` but not yet `delivered`. Cleared after delivery confirms. |
@@ -125,7 +123,7 @@ without burning an attempt, with backoff — outages are not the ticket's fault.
   (`PRAGMA user_version` or a one-row `schema` table) so Horae refuses to
   process a DB newer than itself, loudly.
 - **DELIVERY** — when a render completes, Horae POSTs to a configured URL:
-  the image bytes + `{moment_id, soul, origin, prompt, render(as-sent), meta,
+  the image bytes + `{moment_id, soul, prompt, render(as-sent), meta,
   timestamps}`. The receiver returns `{ref}` (→ `delivered_ref`) and, if
   lookback is in v1, exposes a status Horae can poll for `looked_at`. This
   contract is authored in Horae's docs; any store implements it. Provenance
@@ -141,18 +139,18 @@ The contract above is DECLARED at `horae/ontology/horae/horae.ttl` (v0 draft,
 same red pen as this doc). The ontology is the single source: the SQLite table
 and the claim-time validator derive from it, so definitions can't drift — the
 Pool lesson (started without an ontology, got ugly) applied at birth. Scope
-law inside the ttl: Horae declares ONLY what it owns (Ticket, Delivery,
-status/kind vocabularies); origin VALUES stay the producer's vocabulary,
-deliberately undeclared. Naming law: lowerCamel property <-> snake_case
-column, 1:1 (which is why the kind individuals are promptKind/chunkKind — the
-prompt/chunk IRIs belong to the payload properties; Rob's veto welcome).
+law inside the ttl: Horae declares ONLY what it owns (Ticket, Delivery, the
+status vocabulary). No origin, no kind (Rob, 07-28: "don't bake in old
+assumptions") — field presence of prompt-vs-chunk replaces the kind enum, and
+provenance a producer cares about rides in opaque `meta`. Naming law:
+lowerCamel property <-> snake_case column, 1:1.
 
 ## 7. Open rulings, gathered
 
 1. Dotdir name `.horae/`.
 2. `moment_id` format (base32-12 vs UUID4).
 3. `soul` column explicit (recommended) vs implied-by-location.
-4. `origin` vocabulary — port or prune.
+4. ~~`origin` vocabulary~~ RESOLVED 07-28 (Rob): no origin, no kind — nothing baked in on old assumptions. Field presence (prompt vs chunk) replaces the kind enum; provenance, if a producer wants it, rides in opaque `meta`.
 5. `looked_at` in v1 vs deferred with the delivery-status readback.
 6. Defaults home: per-soul `defaults.toml`.
 7. (Carried from pre-flight) scan policy within a lane: FIFO recommended; Rob
