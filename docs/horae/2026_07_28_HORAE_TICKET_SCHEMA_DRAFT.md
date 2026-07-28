@@ -81,14 +81,13 @@ One row = one Moment intent, from enqueue to receipt. The row IS the receipt.
 | `claimed_at` | TEXT | Horae | Worker picked it up (compose/expansion happen inside this window). |
 | `rendered_at` | TEXT | Horae | Image bytes received from the render URL and written to spool. |
 | `delivered_at` | TEXT | Horae | Delivery target accepted the image + metadata. |
-| `looked_at` | TEXT | Horae | Delivery target reports post-processing ("the look") complete. Requires the delivery contract to include a status readback — see §6. |
-| `done_at` | TEXT | Horae | Receipt closed. With `looked_at` if lookback is enabled, else with `delivered_at`. |
+| `done_at` | TEXT | Horae | Receipt closed. |
 
-Rob's four tracked moments (sent → completed → sent-to-store → look-complete →
-receipt) map to `claimed_at → rendered_at → delivered_at → looked_at → done_at`.
-
-**[RULING 5]** is `looked_at` in v1, or does v1 close receipts at `delivered_at`
-and lookback arrives with the delivery-status contract later?
+Rob's tracked moments map to `claimed_at → rendered_at → delivered_at →
+done_at`. `looked_at` (look-complete at the delivery target) is CUT from v0 —
+it encoded the receiver's behavior in Horae's schema; it returns only if Rob
+rules lookback into a later delivery-status contract (RULING 5, resolved-out
+for the minimal build).
 
 ## 4. Defaults ownership (the orphan Iris left behind)
 
@@ -135,15 +134,13 @@ Backends Horae calls are all just config URLs: `render_url`, `compose_url`,
 
 ## 6b. The declared source (added 07-28, Rob's call: ontology from day one)
 
-The contract above is DECLARED at `horae/ontology/horae/horae.ttl` (v0 draft,
-same red pen as this doc). The ontology is the single source: the SQLite table
-and the claim-time validator derive from it, so definitions can't drift — the
-Pool lesson (started without an ontology, got ugly) applied at birth. Scope
-law inside the ttl: Horae declares ONLY what it owns (Ticket, Delivery, the
-status vocabulary). No origin, no kind (Rob, 07-28: "don't bake in old
-assumptions") — field presence of prompt-vs-chunk replaces the kind enum, and
-provenance a producer cares about rides in opaque `meta`. Naming law:
-lowerCamel property <-> snake_case column, 1:1.
+`horae/ontology/horae/horae.ttl` — literal descriptions of the sqlite fields,
+one line each, nothing more (Rob, 07-28, after two rounds of cuts: no origin,
+no kind, no status vocabulary class, no Delivery class, no render-key
+enumeration, no lookedAt). Field presence of prompt-vs-chunk signals
+render-ready vs needs-compose; provenance rides in opaque `meta`; the render
+allowlist is validation's business, not the ontology's. Naming law: lowerCamel
+property <-> snake_case column, 1:1.
 
 ## 7. Open rulings, gathered
 
