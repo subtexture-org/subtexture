@@ -26,8 +26,9 @@ whenever CoPIA isn't running. Horae expands chevrons and composes at claim time.
   ticket. Enforcement lives where it can't be routed around.
 - **Hooks stay dumb**: extract text, insert one row, exit. No libraries, no
   model calls, no expansion at hook time.
-- **MomentId is minted at enqueue** — identity born at intent-time, not
-  pixel-time. Retries keep the same momentId (a re-render is the same Moment
+- **MomentId is created at enqueue** — identity born at intent-time, not
+  pixel-time, fully independent of any store id (panId is panId; momentId is
+  momentId; they meet only in the delivery record). Retries keep the same momentId (a re-render is the same Moment
   trying again). The pixel-hash, if kept at all, becomes a derived fact stamped
   later, never the identity.
 
@@ -62,7 +63,7 @@ One row = one Moment intent, from enqueue to receipt. The row IS the receipt.
 
 | column | type | who writes | meaning |
 |---|---|---|---|
-| `moment_id` | TEXT PK | enqueue | Minted at insert. THE identity, birth-to-archive. **[RULING 2]** format: proposal = 12-char lowercase base32 (no lookalike chars), e.g. `m7k2p9qw4xzr`. UUID4 is the boring alternative. |
+| `moment_id` | TEXT PK | enqueue | Created at insert. THE identity, birth-to-archive. **[RULING 2]** format: proposal = 12-char lowercase base32 (no lookalike chars), e.g. `m7k2p9qw4xzr`. UUID4 is the boring alternative. |
 | `soul` | TEXT | enqueue | The soul's genesis sha. Technically implied by which DB the row sits in; carried explicitly anyway so every row is self-describing and a mis-homed row fails LOUD at claim instead of being silently processed as the wrong soul. **[RULING 3]** keep explicit (recommended) or drop as redundant? |
 | `kind` | TEXT | enqueue | `prompt` \| `chunk`. `prompt` = render-ready, Horae touches nothing. `chunk` = conversational text; Horae extracts + expands chevrons (read-only against this soul's graph) and composes via the compose URL, at claim time. |
 | `origin` | TEXT | enqueue | Provenance label (controlled vocabulary: `conversational`, `direct`, …). Opaque to Horae's logic except priority mapping; stamped through to delivery. **[RULING 4]** vocabulary list — port the existing origin set or prune it? |

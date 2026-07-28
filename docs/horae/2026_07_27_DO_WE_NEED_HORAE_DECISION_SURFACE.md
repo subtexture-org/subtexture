@@ -362,7 +362,45 @@ strangler-drop? Needs an answer before build (per-soul ledger is the obvious
 shape). Also minor: priority derivation moves from the Door to either the ticket
 (trusted local souls, server-side clamp) or a Horae-side origin→lane map.
 
-## 14. Updated recommendation
+## 14. Round 3 (2026-07-28) — Rob's dependency map, the gem
+
+Rob's crystallization, recorded near-verbatim:
+
+- **Horae: required for CoPIA.**
+- **Pan: required for CoPIA.**
+- **Ravel (weave's successor, spaceGOAT's): probably required — will integrate
+  into the CoPIA UI when finished.**
+- **Soul-kit: required for CoPIA.**
+- **CoPIA kit: required to use ANY of this.** The claude-code-share hook and the
+  copia hooks ship IN the copia kit — no kit installed, no hooks, no moments.
+  This is the structural fix for hollow renders: capability arrives with the
+  kit, not with the app.
+- **CoPIA app: NOT required to make moments.** Front-end only — viewing,
+  editing, reviewing, Punctum gathering. The window, not the pipeline.
+- **Syrinx: optional.** Single-port routing convenience for multi-agent setups;
+  a lone agent talks to Pan + soul repo directly. Rob still finishing this
+  thought; expected to evolve.
+- **Iris (Selkie's placement note, for completeness): required for *rendered*
+  moments only** — imports/shares land without it. It's the render_url in
+  Horae's config, nothing more.
+- **Ownership (Rob re-ratified): a dedicated squaddie owns Horae whole,
+  chevron parser included** — complex enough to distract anyone else; Selkie
+  stays on CoPIA proper with Rob; w4r3z carries git-lex/Pan/Syrinx; spaceGOAT
+  carries ravel. Selkie helps train her (standing assignment).
+
+**The kit-carries-the-contract corollary (Selkie):** if hooks ship in the copia
+kit, then the blessed `enqueue` library and the ticket-schema version ship in
+the kit too — `git lex kit-update` becomes the ONE way enqueue behavior
+changes, for every soul in lockstep. The governance answer of §0 (append-only,
+claim-time validation) gets its distribution mechanism for free.
+
+**Migration moment to schedule (not decided):** W4R3Z/nug3/spaceGOAT currently
+run diary lanes WITHOUT the copia kit (the hollow renders). Under the kit law
+their current hooks are grandfathered violations: either they install the copia
+kit (and gain the feature surface over time) or their lanes pause at cutover.
+Rob's call, one soul at a time.
+
+## 15. Updated recommendation
 
 **Horae yes — but smaller than §6: the dumb waiting room only.** CoPIA-per-soul is
 the feature surface (chevron processor comes home to copia, already half-promised
