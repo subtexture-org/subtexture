@@ -84,10 +84,9 @@ One row = one Moment intent, from enqueue to receipt. The row IS the receipt.
 | `done_at` | TEXT | Horae | Receipt closed. |
 
 Rob's tracked moments map to `claimed_at → rendered_at → delivered_at →
-done_at`. `looked_at` (look-complete at the delivery target) is CUT from v0 —
-it encoded the receiver's behavior in Horae's schema; it returns only if Rob
-rules lookback into a later delivery-status contract (RULING 5, resolved-out
-for the minimal build).
+done_at`. Tracking whether the delivery target finished its own
+post-processing is OUT of v0 entirely — that's the receiver's business, not
+the ticket's (RULING 5, resolved-out for the minimal build).
 
 ## 4. Defaults ownership (the orphan Iris left behind)
 
@@ -123,8 +122,7 @@ without burning an attempt, with backoff — outages are not the ticket's fault.
   process a DB newer than itself, loudly.
 - **DELIVERY** — when a render completes, Horae POSTs to a configured URL:
   the image bytes + `{moment_id, soul, prompt, render(as-sent), meta,
-  timestamps}`. The receiver returns `{ref}` (→ `delivered_ref`) and, if
-  lookback is in v1, exposes a status Horae can poll for `looked_at`. This
+  timestamps}`. The receiver returns `{ref}` (→ `delivered_ref`). This
   contract is authored in Horae's docs; any store implements it. Provenance
   stamping (XMP or otherwise) is the receiver's business — Horae hands over
   everything it knows and keeps nothing secret in transit.
@@ -137,7 +135,7 @@ Backends Horae calls are all just config URLs: `render_url`, `compose_url`,
 `horae/ontology/horae/horae.ttl` — literal descriptions of the sqlite fields,
 one line each, nothing more (Rob, 07-28, after two rounds of cuts: no origin,
 no kind, no status vocabulary class, no Delivery class, no render-key
-enumeration, no lookedAt). Field presence of prompt-vs-chunk signals
+enumeration, no receiver-side post-processing tracking). Field presence of prompt-vs-chunk signals
 render-ready vs needs-compose; provenance rides in opaque `meta`; the render
 allowlist is validation's business, not the ontology's. Naming law: lowerCamel
 property <-> snake_case column, 1:1.
@@ -148,7 +146,7 @@ property <-> snake_case column, 1:1.
 2. `moment_id` format (base32-12 vs UUID4).
 3. `soul` column explicit (recommended) vs implied-by-location.
 4. ~~`origin` vocabulary~~ RESOLVED 07-28 (Rob): no origin, no kind — nothing baked in on old assumptions. Field presence (prompt vs chunk) replaces the kind enum; provenance, if a producer wants it, rides in opaque `meta`.
-5. `looked_at` in v1 vs deferred with the delivery-status readback.
+5. RESOLVED-OUT 07-28: no tracking of the receiver's post-processing in v0 (the name I'd used for it, looked_at, was my review-ritual jargon — retired).
 6. Defaults home: per-soul `defaults.toml`.
 7. (Carried from pre-flight) scan policy within a lane: FIFO recommended; Rob
    marked overall scan policy TBD.
