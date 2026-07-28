@@ -135,6 +135,18 @@ without burning an attempt, with backoff — outages are not the ticket's fault.
 Backends Horae calls are all just config URLs: `render_url`, `compose_url`,
 `delivery_url`. No service names in code.
 
+## 6b. The declared source (added 07-28, Rob's call: ontology from day one)
+
+The contract above is DECLARED at `horae/ontology/horae/horae.ttl` (v0 draft,
+same red pen as this doc). The ontology is the single source: the SQLite table
+and the claim-time validator derive from it, so definitions can't drift — the
+Pool lesson (started without an ontology, got ugly) applied at birth. Scope
+law inside the ttl: Horae declares ONLY what it owns (Ticket, Delivery,
+status/kind vocabularies); origin VALUES stay the producer's vocabulary,
+deliberately undeclared. Naming law: lowerCamel property <-> snake_case
+column, 1:1 (which is why the kind individuals are promptKind/chunkKind — the
+prompt/chunk IRIs belong to the payload properties; Rob's veto welcome).
+
 ## 7. Open rulings, gathered
 
 1. Dotdir name `.horae/`.
