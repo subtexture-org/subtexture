@@ -34,8 +34,10 @@ whenever CoPIA isn't running. Horae expands chevrons and composes at claim time.
 
 ## 1. Where the queue lives
 
-`<soul_repo>/.horae/queue.db` (SQLite, WAL). One DB per soul, inside the soul's
-own repo dotdir. Spool for rendered-but-undelivered images:
+`<soul_repo>/.horae/render.db` (SQLite, WAL). One DB per soul per QUEUE TYPE,
+inside the soul's own repo dotdir — "render" is the first queue type (Rob,
+07-28: Horae may later manage other types, e.g. video processing, each with
+its own sqlite schema; nothing named just "queue"). Spool for rendered-but-undelivered images:
 `<soul_repo>/.horae/spool/`. Per-soul render defaults (see §4):
 `<soul_repo>/.horae/defaults.toml`.
 
@@ -144,3 +146,12 @@ Backends Horae calls are all just config URLs: `render_url`, `compose_url`,
 7. (Carried from pre-flight) scan policy within a lane: FIFO recommended; Rob
    marked overall scan policy TBD.
 8. Max attempts = 3, stale-claim reap timer — port existing values or revisit.
+9. **Parser explainability (Rob's stated pain: current Rust chevron handling —
+   "we just don't know when things are working or not and why/why not").**
+   Proposal: the chevron parser (Selkie's plugin) writes an expansion TRACE
+   onto the ticket at claim — which chevrons were found, what each resolved to
+   (or why it didn't), what went into the composed prompt — so "why did/didn't
+   my chevron work" is answerable from the receipt alone, no agent poking
+   required. Needs a home: a `trace` column vs folded into delivery metadata —
+   Rob's call on both the yes/no and the home.
+10. DB filename per queue type: `render.db` (proposed above) vs another scheme.

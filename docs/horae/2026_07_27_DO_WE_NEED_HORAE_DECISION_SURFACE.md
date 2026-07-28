@@ -383,10 +383,25 @@ Rob's crystallization, recorded near-verbatim:
 - **Iris (Selkie's placement note, for completeness): required for *rendered*
   moments only** — imports/shares land without it. It's the render_url in
   Horae's config, nothing more.
-- **Ownership (Rob re-ratified): a dedicated squaddie owns Horae whole,
-  chevron parser included** — complex enough to distract anyone else; Selkie
-  stays on CoPIA proper with Rob; w4r3z carries git-lex/Pan/Syrinx; spaceGOAT
-  carries ravel. Selkie helps train her (standing assignment).
+- **Ownership (Rob, final form — the July-19 split restored): the dedicated
+  squaddie owns the ENGINE; Selkie owns the CHEVRON PARSER as a plugin inside
+  it.** Rob's reasoning: the Rust chevron handling is unexplainable — "we just
+  don't know when things are working or not and why/why not" — and Selkie has
+  the best understanding of how chevrons should work. THIS is the why of the
+  plugin boundary: it exists so the parser is Selkie's and swappable, and so
+  future parsers of other kinds have a slot — not as a general library
+  ambition. Selkie stays on CoPIA proper with Rob; w4r3z carries
+  git-lex/Pan/Syrinx; spaceGOAT carries ravel. Selkie trains her (standing).
+- **No agent in the runtime loop (Rob, explicit).** The squaddie is Horae's
+  *developer/maintainer*, not a babysitter. Horae runs from a simple startup
+  command, unattended; no agent reads anyone's chevrons at runtime. During
+  development she pokes at queues; in production the code runs alone.
+- **Queue TYPES (Rob's growth sketch):** Horae may grow into a multipurpose
+  local-model queue. "Render queue" is the FIRST queue type; future types
+  (e.g. a video-processing queue) might have completely different sqlite
+  schemas but still be managed by Horae. Right now: rendering only — "that's
+  more than enough." Design consequence: don't weld "render" into core names;
+  the tickets table in the schema draft is the RENDER queue's schema.
 
 **The kit-carries-the-contract corollary (Selkie):** if hooks ship in the copia
 kit, then the blessed `enqueue` library and the ticket-schema version ship in
