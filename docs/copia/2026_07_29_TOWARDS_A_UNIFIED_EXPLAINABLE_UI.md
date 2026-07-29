@@ -69,7 +69,28 @@ Namespaces: `urn:sha256:` cids (store, broadcasts, gallery rows) vs file relpath
 (strip, paint, iframe messages) vs bare stems (killed at the CLI tonight, still the
 human-facing name). Every seam between them is a place a lookup can silently miss.
 
-## 3. The model — seven rules
+## 2b. Exhibit C — the time-namespace disease (caught live, same session)
+
+Symptom (1ux): *"sometimes old images jump to the front (far left) of the filmstrip
+... it feels like it is updating the order ... some random organization based on
+???"* Verified in the graph for the exact frame on screen:
+
+```
+filename:   20260729-072549-8950c3a2.png   → rendered 00:25 local (stem = UTC)
+createdAt:  2026-07-29T08:23:48Z           → 01:23 local — stamped 58 min later
+```
+
+**`pool:createdAt` is walk-ingest time, not creation time.** The strip sorts by
+`createdAt DESC`; walk batches stamp many rows in the same seconds → ties → an
+unstable ORDER BY reshuffles tied rows on every refresh. The order really is
+partially random, re-rolled per query. Three time namespaces exist (filename
+render-time / walk-time `createdAt` / file mtime — the Day-89 "share flip" was
+mtime-vs-filename, same family), mirroring the three id namespaces. Same root,
+same fix: **rule 5 corollary — one chronology, stamped at INTENT time, carried
+whole; never walker-dependent, never filesystem-dependent.** momentId-at-intent
+(the ratified Horae direction) fixes id and chronology in the same stroke; until
+then the walker should stamp `createdAt` from the render's own timestamp, and the
+gallery ORDER BY needs a deterministic tiebreaker (cid) so ties can't shuffle.
 
 *This is the [Elm/Redux] architecture: single store, unidirectional flow, views as
 pure functions of state, gestures as the only actions. Named so we know we're not
