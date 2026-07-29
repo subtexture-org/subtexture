@@ -87,6 +87,18 @@ harder.
 A tight riso portrait under-uses the medium; riso sings when it fills the frame
 with flat graphic environment (`7559042f`, the hothouse scene).
 
+### B9. Riso × dimensional realism DOES fuse (Rob's question)
+Rob asked: can riso keep its sparse two-ink look but gain 3D dimensionality /
+realism? Sounds opposite; it isn't. **Recipe: keep the two-ink palette + halftone
+grain + paper/registration artifacts, but assign one ink to LIGHT and one to
+SHADOW so they build volumetric form instead of flat vector shapes** (pink = key
+light / warm planes, teal = shadow / cool tones = a dimensional duotone). Result
+`20260729-213909-201c97fd` went further than asked — a *bas-relief riso*, moss in
+sculpted relief casting shadow onto the paper: the graphic punch of riso + the
+presence of a rendered portrait. A genuine third register. Heterochromia landed
+(pink-amber eye / teal eye). The flatness is what you drop; the sparse palette
+and grain are what you keep.
+
 ### B8. Note-plumbing gotcha
 `cosee look note` only accepts images already in `LOOKLOOP_FACET`; tonight's
 fresh renders are too new, so they can't take look-notes until a
