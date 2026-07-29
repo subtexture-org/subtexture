@@ -54,7 +54,7 @@ elif [ "$KIT" = "$APPROOT" ]; then
     echo "kit: app repo IS the kit repo — skipping kit copy."
 else
     mkdir -p "$KIT/ontology/$APP"
-    rsync -a --delete "$SRC/" "$KIT/ontology/$APP/"
+    rsync -a --delete --exclude index.html "$SRC/" "$KIT/ontology/$APP/"
     if [ -n "$(git -C "$KIT" status --porcelain -- "ontology/$APP")" ]; then
         git -C "$KIT" add "ontology/$APP"
         git -C "$KIT" commit -m "$MSG"
@@ -67,7 +67,9 @@ fi
 
 # ── leg 3: website ───────────────────────────────────────────────────────────
 mkdir -p "$WWW/ontology/$APP"
-rsync -a --delete "$SRC/" "$WWW/ontology/$APP/"
+# --exclude index.html: the site's namespace index pages (W3BL0RD's) live inside
+# these dirs and are not part of any app's ontology source — never delete them.
+rsync -a --delete --exclude index.html "$SRC/" "$WWW/ontology/$APP/"
 if [ -n "$(git -C "$WWW" status --porcelain -- "ontology/$APP")" ]; then
     git -C "$WWW" add "ontology/$APP"
     git -C "$WWW" commit -m "$MSG"
