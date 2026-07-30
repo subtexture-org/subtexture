@@ -211,8 +211,12 @@ they ride change).
 
 ## 4. Open questions for tr1p
 
-1. Does the two-node model (File + Thing + fileId property) break any
-   assumption in the autoclassifier pipeline?
+1. Subjects re-anchor: Thing facts move from path-derived IRIs to
+   `<ns>/<Class>/<id>`, File facts to `git-lex/File/<path>`. Does anything
+   you maintain (kit tooling, autoknow, queries, docs) read or assume the
+   OLD subject shape? ("autoclassifier" in an earlier draft of this
+   question was W4R3Z's made-up word for autoknow-style class assignment —
+   ignore it, this is the real question.)
 2. ~~The id-property naming decision~~ — RULED 2026-07-30: per-class
    `<class>Id`. (soul already conforms; pan renames.)
 3. urn:soul: → https migration — RULED 2026-07-30: urns are dead. soul-kit
