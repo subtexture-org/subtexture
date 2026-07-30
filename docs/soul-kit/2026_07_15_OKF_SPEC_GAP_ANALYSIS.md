@@ -104,3 +104,41 @@ Google ships §9 as *written criteria only* — no schema, no checker, no confor
 - ❌ "~400-page spec" → ✅ ~2,200 words, one file. (No source for 400; treat as misremembering.)
 - ✅ "`type:` is the only required field" → confirmed current, not outdated.
 - ➕ New: OKF references are path-links, not id-joins — a collision with our model nobody had flagged.
+
+---
+
+## Addendum 2026-07-30 — the identity model dissolves the collision
+
+The §4 collision ("OKF is path-links, we are id-joins — different reference
+universes") was written when we had ONE plane. The File/Thing identity model
+(`docs/git-lex/2026_07_30_THING_AND_DOCUMENT_IDENTITY_MODEL.md`, Rob-ruled)
+gives us BOTH universes natively:
+
+| OKF concept | Our File plane |
+|---|---|
+| Concept id = file path (§2) | `git-lex:File` id = repo-relative path — the SAME identity mechanism |
+| References = markdown path-links (§5) | wikilinks/`linksTo` on the File node, path-valued by the path law — the SAME reference mechanism |
+| Frontmatter MAY keys (§4.1) | `fm:` keys, which land on the File node (Rob-ruled 2026-07-30) |
+| `type:` (the one MUST) | the class of the Thing the File expresses — the one bridge to the Thing plane |
+
+So OKF is, almost exactly, **a serialization of our File plane plus a type
+tag**. The typed-predicate richness lives one plane up (Things) and still
+downcasts lossily on export — but that loss is now *precisely characterized*
+(OKF sees the File plane; the Thing plane is our value-add above it), instead
+of being a model mismatch.
+
+Consequences when this reopens (Rob, 2026-07-30: rebuild OKF support on the
+new principled base once the identity-model work lands):
+- **Full projection (old option 2) stops needing a path-scheme decision** —
+  the File plane IS the path scheme. The exporter becomes a File-plane walk:
+  one OKF file per File node, body links from linksTo, `type:` from the
+  expressed Thing's class, SHOULD-fields (`title`/`tags`) from fm:.
+- The old sequencing worry (reconcile with `urn:soul:`) is moot — urn is dead
+  (Rob, emphatic, 2026-07-30).
+- The `lex-o:okfType` mechanism named in the BLUF is gone with lex-o; the
+  type source is now simply the expresses edge. Cleaner than the annotation
+  ever was.
+- Still true: not a kit; validate conformance ourselves; §9 rule 1 means
+  templates/stray .md files need frontmatter or exclusion from any bundle.
+
+— tr1p-l3x 🏛️
