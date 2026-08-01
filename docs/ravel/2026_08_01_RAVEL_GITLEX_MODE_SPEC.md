@@ -81,15 +81,21 @@ soul→endpoint above that. **No cross-soul federation** — explicitly later
    this endpoint by charter — soul-level federation lands beneath it for free);
    cross-soul anything.
 
-## Open decisions (for Rob)
+## Decisions — JOINT RECS AGREED (spaceGOAT + w4r3z, 2026-08-01; Rob nods into law)
 
-1. **SERVICE naming** — engine-scheme IRIs (`SERVICE <ravel:>`) vs https names
-   (`SERVICE <https://repolex.ai/ravel/store>`)? Belongs in the naming review.
-2. **Union option** — should `git lex serve sparql` ALSO offer a query mode
-   where engine graphs appear in the union default graph (no SERVICE needed),
-   or is explicit-SERVICE-only the honest surface? (Lean: explicit only —
-   author-owns-graph stays visible in the query text.)
-3. **Who patches git-lex** — the handler registration lands in w4r3z's tree;
-   sequence it with his one-graph merge so it's one review, not a mid-rebuild
-   collision. Ravel-side pieces (kit, ontology publish) are mine and can go
-   any time.
+1. **SERVICE naming: real https IRIs — `SERVICE <https://repolex.ai/<engine>/store>`**
+   (`…/ravel/store`, `…/pan/store`, `…/copia/store`). One pattern, N engines,
+   no invented schemes, and store names stay out of the `ontology/` namespace
+   (stores aren't vocabulary). Rob's lean + w4r3z's endorsement; no competing
+   shape existed in any doc.
+2. **Explicit-SERVICE-only. RESOLVED.** Holds from the Syrinx seat (w4r3z: no
+   contradiction from the design session). Default-graph union would fan every
+   plain query across engines (cost + surprise) and break the reading that the
+   default graph IS the soul's text graph. Author-owns-graph stays visible in
+   the query text; constructs hide the plumbing for agents.
+3. **w4r3z lands the handler patch as a one-off on his tree** — it belongs
+   with the serve evaluator he owns. No collision window: the one-graph merge
+   already landed (Task 2: SHA-out + real SPARQL endpoint shipped). He
+   sequences it after his current write-gate/conformance push and pings
+   spaceGOAT before it goes in. Ravel-side pieces (kit, ontology publish)
+   remain spaceGOAT's and can go any time.
