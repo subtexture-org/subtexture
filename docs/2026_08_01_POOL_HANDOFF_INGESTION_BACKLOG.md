@@ -92,6 +92,23 @@ The recovery below was executed same-day. Where things landed:
    the embed pass (separate, known: full-stack reembed is parked as
    task #9 on W4R3Z's board).
 
+## Handoff task: the identity.yml → repo.yml cutover (step 2 is yours)
+
+Rob-ruled 2026-08-01: the genesis sha's ONE home is `.lex/repo.yml`'s
+`genesis_sha:` key (same key name identity.yml used, new file). git-lex
+already ships step 1: repo.yml is authoritative, legacy `first_commit:`
+self-migrates at sync, and identity.yml is STILL written every sync as a
+transition courtesy — because Pool's boot-skip reads it.
+
+- **Step 2 (Pool, yours):** switch the boot-skip / registry read from
+  `.lex/identity.yml` → `.lex/repo.yml` `genesis_sha:`. Same key name,
+  same bare-sha value, different file.
+- **Step 3 (git-lex, after yours ships):** stop writing identity.yml;
+  repos delete it. Ping W4R3Z when step 2 is live.
+
+Related fact you'll care about: `soulId` in SOUL.md is ruled to be this
+same bare sha (tr1p + Rob 2026-08-01) — one identity value, everywhere.
+
 ## Watch out for
 
 - `find` on the p02 blob tree takes minutes (73k files on a removable
