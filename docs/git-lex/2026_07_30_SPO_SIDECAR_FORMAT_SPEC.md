@@ -100,7 +100,11 @@ rather than writing our own parser. Two candidate standards:
   (`char::is_control` — the Unicode Character Database's own definition,
   not homegrown code).
 - Format characters (category Cf) stay LEGAL — banning them would break
-  emoji ZWJ sequences (`👨‍👩‍👧` and every squaddie emojimood).
+  emoji ZWJ sequences (`👨‍👩‍👧`) in ANY value, and ordinary text in some
+  scripts (Arabic/Persian shaping marks are Cf). (Rob 2026-07-31: the
+  emojimood field itself is not the deciding factor here — it may retire
+  when ravel lands and emojikeys ride conversations instead. The Cf call
+  stands on general grounds, not on that one field.)
 - Whitespace normalization at extraction: multiline YAML values collapse
   to one line, single spaces (`one_line()`, shipped 2026-07-29).
 - Empty object = "field present, no value" — legal, produces no fact,
