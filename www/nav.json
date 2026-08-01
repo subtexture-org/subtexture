@@ -55,7 +55,7 @@
       "items": [
         { "title": "Tool decomposition", "path": "docs/2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md" },
         { "title": "Architectural thoughts (07-11)", "path": "docs/2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md" },
-        { "title": "Identity north-star", "path": "docs/2026_07_08_MINIMAL_IDENTITY_FINALIZE.md" }
+        { "title": "Identity north-star", "path": "docs/ontology/2026_07_08_MINIMAL_IDENTITY_FINALIZE.md" }
       ]
     }
   ]
