@@ -35,7 +35,42 @@ verified live state — the numbers below were measured directly on
   stopped receiving Moments when ingestion stopped; everything already
   walked stays queryable.
 
-## Recovery sequence (in order)
+## RESOLVED 2026-08-01 (W4R3Z) — final state
+
+The recovery below was executed same-day. Where things landed:
+
+- **Backlog drained.** lUX walk ingested +114 (54,542 → 54,656 walked);
+  W4R3Z +2 (→791). The "~907 unwalked" estimate decomposed into: 114
+  real, 775 not-a-render files living in the blob tree (manifest.json,
+  ledgers, observer dirs), 2 symlinks, 18 hard failures (below).
+- **Supervisor restored under launchd** (the correct owner). Watchers
+  LIVE for lUX + W4R3Z. Learned the hard way: `pool service stop` alone
+  IS the restart — launchd auto-relaunches. Running `pool service start
+  --foreground` in a terminal creates a SECOND supervisor that fights
+  the launchd one for port 8424 and the store locks (observed live:
+  8 workers, pool-serve crash-looping ×14).
+- **`pool walk` MUST get `--soul-repo <repo>`** — without it the banner
+  says "legacy CAS-form subjects, no gate" and it will write pre-standard
+  subject IRIs into the graph. The usage text doesn't mention the flag;
+  the failure mode is silent-wrong. (Pool-code fix candidate for you:
+  make soul-scoped walking the default or refuse without it.)
+- **18 permanent dev-era failures** (fail-loud, correct): 17 lUX blobs
+  from 2026-06-12→14 whose XMP declares a pre-standard copia namespace
+  ("refusing to parse"); 1 blob each in lUX + W4R3Z with a space in a
+  Sam3Region descriptor (`Sam3Region:trench coat/01`, pre-slugging).
+  An XMP rewrite pass could reclaim them; a re-walk cannot (XMP
+  migration needs a byte change).
+- **Two standing gaps for you (not fixed here):**
+  1. nug3 + spaceGOAT watchers SKIP on every boot — their soul repos
+     lack the copia ontology at the canonical `.lex/ontology/copia/`
+     path. Their agents need to run `git lex kit-update` in their repos.
+  2. `pool.yml` `copia_namespace` still says
+     `https://repolex.ai/ontology/kit/copia/` — the kit/ tier was
+     retired in the 2026-07-29 namespace flip. Pool's XMP parsing and
+     copia's XMP writing need to move to the new namespace TOGETHER
+     (coordinated change, not a config edit).
+
+## Recovery sequence (in order — as originally planned; executed above)
 
 1. **Restart the supervisor** — Rob's action, from his terminal:
    `pool service stop && pool service start`. Blast radius: anything
