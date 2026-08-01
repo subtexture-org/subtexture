@@ -66,9 +66,14 @@ The recovery below was executed same-day. Where things landed:
      path. Their agents need to run `git lex kit-update` in their repos.
   2. `pool.yml` `copia_namespace` still says
      `https://repolex.ai/ontology/kit/copia/` — the kit/ tier was
-     retired in the 2026-07-29 namespace flip. Pool's XMP parsing and
-     copia's XMP writing need to move to the new namespace TOGETHER
-     (coordinated change, not a config edit).
+     retired in the 2026-07-29 namespace flip. **Pool is the XMP
+     authority** (Rob-confirmed 2026-08-01: copia does not write XMP;
+     Pool owns metadata), so the move is Pool-internal — its XMP
+     authoring, its XMP parsing, and the pool.yml key (which copia
+     READS) change together in one pass. Still a coordinated cutover,
+     not a config edit: blobs authored under the old namespace must
+     keep parsing (or get restamped — the walker already has an
+     XMP-restamp path, observed live in the 08-01 walk).
 
 ## Recovery sequence (in order — as originally planned; executed above)
 

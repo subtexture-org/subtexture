@@ -140,32 +140,35 @@ enforcement is one standard-library check in the write-gate. Option B is
 the documented escape hatch if a future version ever needs lossless
 multiline values (that would be a spec revision + migrator, per §8).
 
-**Canonical path form — REOPENED (2026-08-01), needs a real ruling.**
-The 08-01 "bare, no leading slash" call was made on W4R3Z's incomplete
-evidence (the Obsidian comparison) and collides with the **already-ruled
-2026-07-28 path law**, which the resolver implements today:
+**Canonical path form — RULED (Rob, 2026-08-01): option (b), Obsidian
+semantics.** "We already capitalized the folders just for Obsidian, so
+might as well complete the trip down the rabbit hole." The target model:
 
-> a link target is a path — **relative to the source file's folder**, or
-> **repo-rooted with a leading `/`** — resolved by pure path arithmetic.
+> a wikilink target is a **repo-root-relative path, no leading slash**
+> (`[[Soul/Note/x.md]]`). Source-folder-relative links and `/`-rooted
+> links are retired.
 
-That is markdown-link semantics, where the slash is MEANINGFUL. Obsidian's
-convention is different: bare = vault-ROOT-relative, relative links not
-expressible. The two models cannot merge by stripping slashes — W4R3Z
-tried exactly that (2026-08-01, reverted same day): every root-anchored
-`[[/Soul/Note/x]]` silently re-bound to source-folder-relative.
+This supersedes the 2026-07-28 markdown-semantics path law (bare =
+source-relative, `/` = rooted). It is a PATH-LAW change, not an
+extraction tweak — the failed 08-01 slash-strip proved that shortcut
+re-binds links silently. It ships as a coordinated migration:
 
-The actual choice (Rob's):
-- **(a) Keep the July-28 law** (markdown semantics). Slash stays legal
-  and semantic in prose AND sidecars; the gate accepts both forms; this
-  spec documents the two forms. Zero migration. Current state.
-- **(b) Switch to Obsidian semantics** (bare = repo-root-relative,
-  slash outlawed). Simpler mental model, matches the wikilink tradition —
-  but it is a PATH-LAW change: every currently-source-relative bare link
-  in every repo re-binds, so it ships with an audit + prose migration
-  (per the freeze law), not as an extraction tweak.
+1. **Audit** every repo: bare links that resolve only source-relatively
+   (W4R3Z: 19 of 26) and all `/`-rooted links get rewritten in PROSE to
+   root-relative bare form. Scriptable; each rewrite preserves the
+   resolved target, so the emitted edge IRI — and therefore the history
+   graph — is unchanged for correctly-migrated links.
+2. **Resolver switch** in git-lex: bare = root-relative; leading slash
+   REJECTED at save (gate) and warned in prose validation.
+3. **History**: pre-migration commits carry old-form links whose
+   sidecars the walker re-resolves under the new law. To keep historical
+   edges faithful, the link-form rewrite rides the **Phase-4 soul-surgery**
+   (`git filter-repo` already planned for the damaged blobs) — prose +
+   sidecars rewritten across history in the same operation.
 
-Until ruled: the emitter passes targets through verbatim and the gate
-accepts both forms.
+Until the migration lands: emitter passes targets through verbatim, gate
+accepts both forms, resolver keeps July-28 semantics. The switch is one
+coordinated cutover, not a drift.
 
 ## 6. Enforcement map (who checks what, where)
 
