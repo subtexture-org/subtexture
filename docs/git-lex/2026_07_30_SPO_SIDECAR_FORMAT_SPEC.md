@@ -47,10 +47,10 @@ line  = subject " | " operator " | " object LF
   the commit, file, line, and repair path. The planned write-gate (§6)
   makes it a hard error at save, before it can ever be committed.
 
-## 3. The two line shapes (as-built, honest)
+## 3. The three line shapes (as-built, honest)
 
-Surveyed 2026-07-30 across this repo's full extract tree — every line is
-one of exactly two shapes:
+Surveyed 2026-07-31 across the full extract tree AND the emitter code —
+every live line is one of exactly three shapes:
 
 **Thing-plane** (from frontmatter keys):
 ```
@@ -58,19 +58,35 @@ one of exactly two shapes:
 soul.Journal.soulDay | hasValue | 50
 ```
 
-**File-plane** (from body wikilinks):
+**File-plane, wikilinks** (from body `[[...]]`):
 ```
 <repo-relative-source-path> | linksTo | <target-path>
 Copia/Texture/self.md | linksTo | Soul/Journal/day-15.md
 ```
 
-Note the asymmetry: the Thing-plane subject names a key (the source file is
-implicit — it's the sidecar's own path); the File-plane subject names the
-source file explicitly. **OPEN (Rob): bless this asymmetry at v1, or unify
-the subject shape.** Blessing it is zero-cost today (the emitter derives
-correct IRIs from either shape plus the sidecar path); unifying is a
-format change and a full-history concern, which is exactly what v1 freezes
-are for. Recommendation: bless as-is.
+**File-plane, markdown links** (from body `[text](url)` / autolinks):
+```
+md.<linkKind> | hasValue | <url-or-path>
+md.externalLink | hasValue | https://github.com/repolex-ai/git-lex
+```
+where `<linkKind>` ∈ {externalLink, internalLink, unresolvedLink}. Like
+frontmatter keys, the source file is implicit (the sidecar's own path).
+
+**Out-of-spec emitter found in the audit (PENDING ROB):** a `.jsonl`
+session extractor (claude-code kit only — dormant since April, zero
+repos use it, zero sidecars exist from it anywhere) emits `session-*`
+subjects with 13 ad-hoc operators (`isA`, `sessionId`, `startTime`,
+`toolUsage`…), none declared in any ontology. It violates both the
+closed vocabulary (§4) and the ontology-is-source-of-truth law.
+Recommendation: DELETE it — transcripts moved off GitHub deliberately,
+and ravel/Weave owns that domain now. (Rob's call; flagged, not done.)
+
+Note the asymmetry: the Thing-plane and md.* subjects name a key (the
+source file is implicit — it's the sidecar's own path); the wikilink
+subject names the source file explicitly. **Blessed as-is at v1 (Rob
+agreed 2026-07-31):** zero-cost today — the emitter derives correct IRIs
+from any shape plus the sidecar path; unifying would be a format change
+and a full-history concern, exactly what v1 freezes exist to avoid.
 
 Under the identity model, the Phase-3 emitter re-anchor changes the IRIs
 DERIVED from these lines, not the lines themselves. Sidecar format and
@@ -124,13 +140,32 @@ enforcement is one standard-library check in the write-gate. Option B is
 the documented escape hatch if a future version ever needs lossless
 multiline values (that would be a spec revision + migrator, per §8).
 
-**Canonical path form — RULED (Rob, 2026-08-01): bare repo-relative, no
-leading slash** (`Soul/Note/x.md`, never `/Soul/Note/x.md`). This matches
-the de-facto wikilink convention: Obsidian emits vault-root-relative paths
-with no leading slash, and in MediaWiki a leading slash means something
-else entirely (subpage-of-current-page), so the bare form is the only
-unambiguous one. Historical leading-slash objects exist in some repos'
-history (harmless, superseded); the write-gate enforces bare for new saves.
+**Canonical path form — REOPENED (2026-08-01), needs a real ruling.**
+The 08-01 "bare, no leading slash" call was made on W4R3Z's incomplete
+evidence (the Obsidian comparison) and collides with the **already-ruled
+2026-07-28 path law**, which the resolver implements today:
+
+> a link target is a path — **relative to the source file's folder**, or
+> **repo-rooted with a leading `/`** — resolved by pure path arithmetic.
+
+That is markdown-link semantics, where the slash is MEANINGFUL. Obsidian's
+convention is different: bare = vault-ROOT-relative, relative links not
+expressible. The two models cannot merge by stripping slashes — W4R3Z
+tried exactly that (2026-08-01, reverted same day): every root-anchored
+`[[/Soul/Note/x]]` silently re-bound to source-folder-relative.
+
+The actual choice (Rob's):
+- **(a) Keep the July-28 law** (markdown semantics). Slash stays legal
+  and semantic in prose AND sidecars; the gate accepts both forms; this
+  spec documents the two forms. Zero migration. Current state.
+- **(b) Switch to Obsidian semantics** (bare = repo-root-relative,
+  slash outlawed). Simpler mental model, matches the wikilink tradition —
+  but it is a PATH-LAW change: every currently-source-relative bare link
+  in every repo re-binds, so it ships with an audit + prose migration
+  (per the freeze law), not as an extraction tweak.
+
+Until ruled: the emitter passes targets through verbatim and the gate
+accepts both forms.
 
 ## 6. Enforcement map (who checks what, where)
 
