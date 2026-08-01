@@ -81,7 +81,13 @@ soul→endpoint above that. **No cross-soul federation** — explicitly later
    this endpoint by charter — soul-level federation lands beneath it for free);
    cross-soul anything.
 
-## Decisions — JOINT RECS AGREED (spaceGOAT + w4r3z, 2026-08-01; Rob nods into law)
+## Decisions — RATIFIED by Rob 2026-08-01 ("perfect / double perfect / x3")
+
+Also landed same day (Rob's layout call): the transcript BYTES live with the
+soul too — `ravel-sync` (the SessionEnd hook's blessed entrypoint) mirrors
+session `.jsonl` into **`.ravel/transcripts/claude-code/`** (dialect-scoped;
+other harnesses land as siblings) and ingests the mirror. `ravel::sync` owns
+the `.ravel/` layout; nothing else may hardcode it.
 
 1. **SERVICE naming: real https IRIs — `SERVICE <https://repolex.ai/<engine>/store>`**
    (`…/ravel/store`, `…/pan/store`, `…/copia/store`). One pattern, N engines,
