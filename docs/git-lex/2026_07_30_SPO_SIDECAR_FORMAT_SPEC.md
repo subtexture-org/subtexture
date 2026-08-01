@@ -124,10 +124,13 @@ enforcement is one standard-library check in the write-gate. Option B is
 the documented escape hatch if a future version ever needs lossless
 multiline values (that would be a spec revision + migrator, per §8).
 
-**Also OPEN (found in the survey):** some historical `linksTo` objects are
-root-anchored with a leading slash (`/Soul/Note/...`) while current ones
-are bare (`Soul/Note/...`). The path law should pick ONE canonical form;
-the write-gate enforces it for new saves.
+**Canonical path form — RULED (Rob, 2026-08-01): bare repo-relative, no
+leading slash** (`Soul/Note/x.md`, never `/Soul/Note/x.md`). This matches
+the de-facto wikilink convention: Obsidian emits vault-root-relative paths
+with no leading slash, and in MediaWiki a leading slash means something
+else entirely (subpage-of-current-page), so the bare form is the only
+unambiguous one. Historical leading-slash objects exist in some repos'
+history (harmless, superseded); the write-gate enforces bare for new saves.
 
 ## 6. Enforcement map (who checks what, where)
 
