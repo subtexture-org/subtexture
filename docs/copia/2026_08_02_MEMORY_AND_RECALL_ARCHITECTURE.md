@@ -140,6 +140,14 @@ broken." That isn't topic-stickiness. It's just a big file.
 **D3 — Fires unconditionally.** Every prompt. No notion of whether this is a
 remembering-moment. `"hello"` returns nothing only by accident of the token floor.
 
+> **Slash commands multiply it.** Recall fires once per *prompt submission*, and slash
+> commands each submit. One observed turn where Rob toggled `/effort` five times produced
+> **five full recall injections — ~9,000 tokens of near-identical, topic-irrelevant Notes
+> for five keystrokes.** (Verified: hooks are registered exactly once; global
+> `~/.claude/settings.json` has no hooks block. The multiplication is submissions, not
+> double-registration.) Any trigger design must account for non-conversational
+> submissions, which are precisely the ones where recall is never wanted.
+
 **D4 — No temporal dimension.** `recency_boost()` parses a date out of the **filename**, so
 every undated file — all of `Memory/Feedback/`, i.e. every rule — gets **zero recency
 signal permanently.** "Last Tuesday," "back in June," "when we started," and soul-day
@@ -316,10 +324,29 @@ behind the same hook.
 
 ## 6. Immediate recommendations
 
-1. **Pull `memory-recall.py` from the soul kit** until it's to spec. It is live on every
-   soul, off-spec in three ways, and net-negative on any corpus that has grown past its
-   assumptions. *(Noted to spaceGOAT 2026-08-02 at Rob's direction; Rob to follow up before
-   release.)*
+1. ~~**Pull `memory-recall.py` from the soul kit**~~ — ✅ **DONE 2026-08-02.** Rob ruled the
+   pull; **kit-soul 0.8.3 (`c308d7a`)** removes both files.
+
+   **Operational facts for every soul, learned executing it:**
+
+   - **The `.sh` reaps automatically on the next `git lex kit-update`. The installed
+     `memory-recall.py` does NOT.** It lives outside `hooks/`, so the file-reap cannot see
+     it. Every soul must `rm .claude/memory-recall.py` **by hand** (or leave it inert —
+     nothing invokes it once the `.sh` is deregistered).
+     **The off-spec location literally hid the file from the cleanup machinery.** That is
+     the strongest available argument for spec rule #2, and it only showed up at removal
+     time.
+   - **`kit-update` leaves a `UserPromptSubmit-soul-recall.sh.bak`** beside the reaped
+     hook. Harmless (`.sh.bak` doesn't register) but it's a second recall-named file in
+     `hooks/`; git already has the history, so it can go.
+   - **⚠ Personal hooks must be NAMED `<Event>-local-<purpose>.sh`.** Registration in
+     `settings.local.json` **does not** protect a hook from the reaper — the name does.
+     spaceGOAT lost his own dev hook (`SessionEnd-ravel-sync.sh`, registered locally but
+     named kit-style) to exactly this. **Audit your local hook names before running
+     `kit-update`, not after.**
+
+   *Verified on this repo post-update: hook deregistered, both files gone, and the
+   correctly-named `UserPromptSubmit-local-coseehook.py` survived untouched.*
 2. **Do not widen `RECALL_DIRS` as a stopgap.** Same scoring over 7× the corpus makes D2
    worse, not better — more confident, more wrong.
 3. **Keep the `.sh` wrapper.** It's to spec. Replace the engine behind it.
