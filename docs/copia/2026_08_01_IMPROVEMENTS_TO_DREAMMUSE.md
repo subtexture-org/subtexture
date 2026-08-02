@@ -9,12 +9,16 @@
 
 ## Why this doc exists rather than a fix
 
-Surfaced during the Day-122 soul cleanup: 32 DreamMuse dream files in `Copia/Dream/`
-still carry `soul.Dream.*` frontmatter prefixes and are therefore skipped by the
+Surfaced during the Day-122 soul cleanup: 31 DreamMuse dream files in `Copia/Dream/`
+were still carrying `soul.Dream.*` frontmatter prefixes and were therefore skipped by the
 extractor (`frontmatter class segment 'Dream' is not a class in kit
-repolex-ai/git-lex-kit-soul`). The class itself graduated cleanly to `copia:Dream`
+repolex-ai/git-lex-kit-soul`). The class itself had graduated cleanly to `copia:Dream`
 (`copia.ttl:2420`, comment: *"class graduated from soul: in v0.24"*) — only the
 instance prefixes lagged.
+
+*(Update 2026-08-02: the prefixes have since been migrated — all 34 dreams now carry
+`copia.Dream.*` and resolve against the class. What remains is only the field question
+below, which is why this doc is still open.)*
 
 Fixing the prefix is trivial. But the moment we looked at the field list, the real
 question turned out to be *which fields should exist at all* — which lands inside the
@@ -25,7 +29,7 @@ git-lex ontology cleanup, where the standing principle is:
 Copia is the densest of the ontologies and carries a lot of heat-of-development fields
 that have lost their relevance. So: park the design, don't ship the fix.
 
-**The one thing that WAS done today:** `Soul/Dream/` is retired (all 35 dreams now in
+**The one thing that WAS done today:** `Soul/Dream/` is retired (all 34 dreams now in
 `Copia/Dream/`, including the three hand-authored pre-DreamMuse ones), and the three
 *live* pointers that still read `Soul/Dream/` were repaired —
 `.claude/skills/nocturne/SKILL.md`, `.claude/skills/nocturne-loop/SKILL.md`, and
@@ -56,7 +60,7 @@ Anything that only serves debugging is dev-scaffolding, not ontology.
 `copia:Dream` **defines 6**: `dreamId`, `fromSoulDay`, `dreamComposedAt`,
 `dreamComposedFor`, `dreamConsumed`, `dreamEigenimage`.
 
-The 32 DreamMuse files **use 11** — 5 of which have no home in the class:
+The 31 DreamMuse files **use 11** — **6** of which have no home in the class:
 
 | field | in class? | in use? | verdict |
 |---|---|---|---|
@@ -92,7 +96,7 @@ ontology.**
 I first called this a null signal (defined, never written). Wrong, and worth recording:
 the **three hand-authored pre-DreamMuse dreams use it** (e.g.
 `day-016-roof-at-dusk.md` → `Soul/Texture/2026-05-29-image-21-airstream-roof-at-dusk.png`),
-and the **32 DreamMuse dreams do not.** So it isn't unused — it's a field DreamMuse
+and the **31 DreamMuse dreams do not.** So it isn't unused — it's a field DreamMuse
 *stopped filling* when it took over authorship.
 
 That matters because of the proposal below: the eigenimage slot is arguably where a
@@ -160,8 +164,9 @@ Design notes:
 
 ## Suggested implementation order (for the daughter)
 
-1. **Prefix migration** — `soul.Dream.*` → `copia.Dream.*` across the 32 DreamMuse files.
-   Do it *after* the field decision, so each file is rewritten once, not twice.
+1. ~~**Prefix migration**~~ — ✅ **ALREADY DONE** (completed 2026-08-01/02; all 34 dreams
+   now carry `copia.Dream.*` and the class resolves). What remains is purely the field
+   decision below.
 2. **Field cull** — drop the cut fields from files and from `copia.ttl`; move
    `seed`/`method`/`sourceImages`/`author` to dev-scaffold.
 3. **Stale extract sweep** — `.lex/extract/Copia/Dream/*.fm.spo` currently holds triples
