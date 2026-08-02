@@ -31,18 +31,20 @@ a solid plan together.")
 
 ## On my bench — unblocked, sequenced
 
-1. **The ravel kit** — pending Rob's fresh-vs-rename call (see Decisions).
-   Contents when built: ravelsync hook (promoted local→kit per the guide),
-   ravel ontology install, `optional_kits` declaration (the *declared* half of
-   federation discovery), `.ravel/` gitignore lines (also fixes the managed
-   block still writing `.weave/`).
-2. **Ontology publish** — ravel vocabulary through trip.lex's publish pipeline
-   to `repolex.ai/ontology/ravel#` (pipeline is LIVE; kits row shows the flow).
+1. ~~**The ravel kit**~~ **DONE 2026-08-02** — Rob ruled FRESH; born clean:
+   `repolex-ai/git-lex-kit-ravel` v0.1.0 (graph-only ontology, zero corpus
+   folders, SessionEnd-ravel-ravelsync transcript-backup hook). Installed +
+   verified on spaceGOAT. trip fast-pass pending on ravel.ttl.
+2. ~~**Ontology publish**~~ **DONE 2026-08-02** — `ravel.ttl` v0.1.0 published
+   app→kit→web via `ontology-publish` (slash NS `ontology/ravel/`; live at
+   repolex.ai/ontology/ravel/; trip drops the first-publish index.html). The
+   lawful vocabulary cut landed with it (textOrigin, parentTurn, atTurn,
+   detectionType, detectorName, turnId; instances out of the vocab NS).
 3. **Backfill** — `Raw/ClaudeCodeSessionLog/` (81M, pre-May sessions) into the
    `.ravel/transcripts/` mirror + store; also fold any other souls' backlogs
-   when the kit ships. Cheap, idempotent, no dependencies.
+   now that the kit ships. Cheap, idempotent, no dependencies.
 4. **Hygiene** — stats.rs `Store::query` deprecation sweep; `ravel-spike` bin
-   is demo-era (retire or mark).
+   is demo-era (retire or mark — it still emits pre-cut demo vocab).
 
 ## PARKED (Rob, 2026-08-02 — deliberate, not forgotten)
 
@@ -65,9 +67,6 @@ half-day when unparked:
 
 ## Decisions pending (Rob)
 
-- **Ravel kit: fresh vs rename.** Fresh `git-lex-kit-ravel` born clean
-  (spaceGOAT's lean — trip.lex retires kit-claude-code/claude-export in his
-  registry cleanup) vs renaming `git-lex-kit-claude-code` in place (carries
-  history + installed-base continuity, but also claude-code-era scaffolding).
-  Either way the kit registry note ("claude-code/claude-export superseded by
-  ravel") is honored; this is only about which repo is the vehicle.
+- ~~Ravel kit: fresh vs rename~~ **RULED (Rob, 2026-08-02): FRESH** — built
+  same day; trip.lex retires kit-claude-code/claude-export in his registry
+  cleanup.
