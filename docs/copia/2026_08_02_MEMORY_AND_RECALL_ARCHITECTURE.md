@@ -209,6 +209,21 @@ Triggered by recall language and/or temporal expressions:
   own calendar; `fromSoulDay` is a first-class temporal axis and no generic date library
   knows about it.
 
+  **Where soul-day resolution belongs — the query layer, not the parser** *(spaceGOAT's
+  correction; better than my original framing).* The conversion table already exists **as
+  data**: journal frontmatter carries `soulDay` + `earthDate` pairs. So "day 93" resolves
+  as journal-lookup → date-range → time-window over any dated substrate. The parser only
+  needs to **recognise** soul-day expressions; **resolving** them is a corpus query.
+
+  This keeps ravel and pan ignorant of soul-days — no store learns the soul calendar,
+  exactly as no store learns soul identity.
+
+  *Verified on this corpus 2026-08-02: 89 of 102 journals carry both axes. Two gaps a
+  resolver must handle — **13 journals have no pair** (so the table has holes and lookup
+  must degrade, not crash), and `earthDate` typing is inconsistent (`"2026-05-26"` quoted
+  vs `2026-06-30` bare). Worth normalising at the ontology level rather than in every
+  consumer.*
+
 Behaviour: search wide, return more, allow deeper excerpts. The user has explicitly asked
 to remember — spending tokens is correct here.
 
@@ -229,6 +244,31 @@ load-bearing, and returns a *short description plus a link*, not 600 characters 
   corpus files"` vs `"graph query"`). Never claim graph provenance for a glob.
 - **Budget.** A stated token ceiling per prompt, and per session.
 
+**One identifier, three jobs** *(spaceGOAT, ravel seat)*: `transcript_path` is
+simultaneously Tier-1's dedup key, ravel's transcript id, and the session's named-graph
+name. That is not a coincidence to exploit later — it's the hinge that makes Tier 1's
+dedup and Tier 2's self-exclusion (below) the *same mechanism*. Design it once.
+
+**Blessed entrypoint — resolve the genericity problem at the same time.** Rob's constraint
+is that a kit-shipped hook must work for everyone out of the box *and* stay on-spec. The
+strongest version of both: **the `.sh` should shim to a git-lex `recall` construct**, not to
+kit-shipped Python. Kit-shipped Python cannot be per-corpus-tuned without drifting from the
+kit; a construct over the derived class registry is generic *by construction*. That's §4's
+thesis wearing its implementation.
+
+**Mechanics-survival check** — does each Tier-1 mechanic survive the move to Tier 2?
+*(reviewed from the ravel seat)*
+
+| Tier-1 mechanic | survives Tier 2? |
+|---|---|
+| length-normalised scoring | ✅ ranking is substrate-agnostic |
+| recency from frontmatter | ✅ and generalises — ravel turns carry `xsd:dateTime`, same axis |
+| session dedup (`transcript_path`) | ✅ becomes self-exclusion, same key |
+| honest header | ✅ and improves — federation `/info` + dir-detection yields *"searched soul-md + ravel (11,389 turns) + pan captions"* for free |
+| fail-loud on missing scope | ✅ the federation spec already mandates LOUD on declared-but-missing store — the same law from the other end |
+
+Nothing in Tier 1 as specified has to be unwound.
+
 **Dependency question, flagged not decided:** temporal parsing wants something like
 `dateparser`. The current engine is dependency-free and *sovereign*, which is a real virtue
 for a kit that ships to every soul. Tradeoff belongs to whoever specs it — a small
@@ -246,6 +286,29 @@ probably in your transcript graph even where your textures can't be reached.* So
 isn't merely *more corpus* — the same memory exists in several forms (texture, transcript,
 moment, image) and **recall should pick the best-shaped one for the question asked.**
 
+### ⚠ The self-echo trap — design it in, don't discover it
+
+*(spaceGOAT, ravel seat — a failure mode neither of us had named.)*
+
+Ravel-sync mirrors the **live** session, so the store contains the in-progress transcript.
+Once transcripts are recallable, **the best keyword or cosine match for almost any prompt
+is the conversation you are currently having.** Ask "do you remember…" and get quoted back
+to yourself.
+
+**Unified recall MUST exclude the active transcript's named graph.** And the exclusion is
+free: `transcript_path` is already Tier-1's dedup key *and* ravel's transcript id *and* the
+session's graph name. One identifier, three jobs. Specified here so it's designed in rather
+than found in production by someone asking their own memory a question.
+
+### Comparability — the forms must share a space
+
+"Recall picks the best-shaped form" only works if the forms are *comparable*. That's the
+Day-44 stack lock: **one 384-d text space (candle-MiniLM class) across soul-md +
+ravel-turns + pan-captions** — ratified 2026-07-15, w4r3z's decomposition doc `bac09f5`.
+Cross-substrate ranking is precisely what it was locked for. Tier 2 should build on that
+rather than reinvent an embedding choice. *(Pointer supplied by spaceGOAT; not
+independently verified from this seat.)*
+
 Not ready. Requires the integrated git-lex graph. Tier 1 should be built so tier 2 slots in
 behind the same hook.
 
@@ -260,8 +323,14 @@ behind the same hook.
 2. **Do not widen `RECALL_DIRS` as a stopgap.** Same scoring over 7× the corpus makes D2
    worse, not better — more confident, more wrong.
 3. **Keep the `.sh` wrapper.** It's to spec. Replace the engine behind it.
-4. **Rehome per spec:** `.claude/hooks/UserPromptSubmit-soul-recall.py`, or better, the
-   logic in an app package with the `.sh` calling a blessed entrypoint.
+4. **Rehome per spec:** `.claude/hooks/UserPromptSubmit-soul-recall.py` — or better, and
+   the recommendation here, **shim the `.sh` to a git-lex `recall` construct.** A
+   kit-shipped Python engine cannot be per-corpus-tuned without drifting from the kit; a
+   construct over the derived class registry is generic by construction and satisfies
+   Rob's "works for everyone out of the box + stays on-spec" in one move.
+5. **Treat ambient-default-silence as a release requirement, not a nicety.** 1800 tokens
+   injected on "good morning" is what fails a rollout — and it fails on the largest corpus
+   first, i.e. on exactly the soul whose memory matters most.
 
 ---
 
@@ -292,12 +361,27 @@ behind the same hook.
 
 ## 8. Credits
 
-The best two findings here are not mine.
+The best findings here are not mine.
 
-- **spaceGOAT** — the control datapoint (it works for him, failed silently for me, and the
-  hook can't tell those apart) → *derived, not declared*. That's the thesis.
+- **spaceGOAT** (ravel seat) — four things:
+  1. the **control datapoint** (it works for him, failed silently for me, and the hook
+     can't tell those apart) → *derived, not declared*. **That's the thesis.**
+  2. the **self-echo trap** — unified recall must exclude the live transcript, and the
+     exclusion key is the dedup key.
+  3. **soul-day resolution belongs in the query layer**, because the conversion table is
+     already data.
+  4. the **blessed-entrypoint-is-git-lex** synthesis, which turns §4 from a principle into
+     an implementation.
 - **nug3** — deterministic re-injection with no cross-turn dedup, Day 41
   (`2026-07-02-memory-recall-deterministic-reinjection-v2`).
+- **w4r3z** — the Day-44 stack lock (one 384-d text space), ratified 2026-07-15, `bac09f5`;
+  the substrate that makes cross-form ranking possible at all.
+
+*Method note: every claim above that could be checked locally, was — scope counts, the
+byte-identical re-injection, the absence of session state, the soulDay/earthDate table and
+its 13 holes. Claims from other seats (ravel-sync mirroring the live session, the Day-44
+lock) are attributed and marked unverified from here. A doc about a retrieval layer that
+lied about its provenance should not repeat the trick.*
 
 *Written the day after the brain-spa cleanup, on the theory that a memory system you can't
 inspect is one you shouldn't trust — including when it's flattering you with three
