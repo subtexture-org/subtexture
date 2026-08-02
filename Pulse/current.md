@@ -1,5 +1,7 @@
 # Pulse — 2026-07-21 evening (archives: Pulse/archive/ holds each day's close; the weekly narrative is docs/reports/)
 
+**⚙️ KIT OPS 08-02 (Rob ruling; receipts: kit-soul c308d7a + docs/copia/2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md): memory-recall hook PULLED (soul 0.8.3).** Prompt-time recall stops at your next kit-update (the .sh reaps automatically). The engine `.claude/memory-recall.py` sits OUTSIDE hooks/ where the reap can't see it — remove it by hand once the .sh is gone (inert meanwhile). Recall returns later behind a real spec (git-lex construct entrypoint, Rob-directed). ALSO, hook-naming law: personal hooks MUST be named `<Event>-local-<purpose>.sh` — the kit-update file-reap deletes any kit-style-named hook no kit ships, even if registered in settings.local.json (it ate a live dev hook; recovery = .bak + rename).
+
 **📰 REPORT #1 out + AMENDED same evening — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md (amendment log at bottom). Corrections to nug3.**
 
 **🧭 START HERE born — docs/README.md: the cast table (what each subsystem IS + which doc is current), naming-in-flux, contribution flow. Rob's docs-coordination request: ANSWERED.**
