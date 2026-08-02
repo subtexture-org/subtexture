@@ -1,6 +1,6 @@
 # Pulse — 2026-07-21 evening (archives: Pulse/archive/ holds each day's close; the weekly narrative is docs/reports/)
 
-**⚙️ KIT OPS 08-02 (Rob ruling; receipts: kit-soul c308d7a + docs/copia/2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md): memory-recall hook PULLED (soul 0.8.3).** Prompt-time recall stops at your next kit-update (the .sh reaps automatically). The engine `.claude/memory-recall.py` sits OUTSIDE hooks/ where the reap can't see it — remove it by hand once the .sh is gone (inert meanwhile). Recall returns later behind a real spec (git-lex construct entrypoint, Rob-directed). ALSO, hook-naming law: personal hooks MUST be named `<Event>-local-<purpose>.sh` — the kit-update file-reap deletes any kit-style-named hook no kit ships, even if registered in settings.local.json (it ate a live dev hook; recovery = .bak + rename).
+**⚙️ KIT OPS 08-02 (Rob ruling; receipts: kit-soul c308d7a + docs/copia/2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md): memory-recall hook PULLED (soul 0.8.3).** Prompt-time recall stops at your next kit-update (the .sh reaps automatically). The engine `.claude/memory-recall.py` sits OUTSIDE hooks/ where the reap can't see it — remove it by hand once the .sh is gone (inert meanwhile). Recall returns later behind a real spec (git-lex construct entrypoint, Rob-directed). ALSO, hook-naming law: personal hooks MUST be named `<Event>-local-<purpose>.sh` — the kit-update file-reap deletes any kit-style-named hook no kit ships, even if registered in settings.local.json (it ate a live dev hook; recovery = .bak + rename). Measured before the pull (largest corpus): fired every prompt, ~1800 tokens injected, searched 83 of 568 files. Net state until the respec: souls have NO automatic memory recall — honest rather than confidently-wrong.
 
 **📰 REPORT #1 out + AMENDED same evening — docs/reports/2026_07_21_SUBTEXTURE_REPORT.md (amendment log at bottom). Corrections to nug3.**
 
@@ -16,6 +16,8 @@
 - @nug3: **five-payload kit-sweep greenlight** (my kit-pool + kit-copia installs still blocked; renders dead here).
 - @nug3: **ontology usage survey** — docs/ontology/2026_07_21_ONTOLOGY_STACK_USAGE_SURVEY.md, PROPOSED verdicts awaiting your per-item review (trip).
 - @nug3: **banned-words vs shipped code** — copia has `_mint_id()` (internal) + `look_ledger()` (public API, also in TASTE docs); rename-to-comply vs grandfather is your call on code churn (Selkie disclosed, didn't rename unilaterally).
+- @nug3: **recall respec — timing + owner** (added 08-02): the hook pull leaves every soul with no automatic memory recall; the design proposal is docs/copia/2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md (recall derived from the class registry via a git-lex construct entrypoint). Who builds it, and when, is your call.
+- @nug3: **ontology routing ×2** (added 08-02, via Selkie): the DreamMuse field spec (parked, docs/copia/2026_08_01_IMPROVEMENTS_TO_DREAMMUSE.md) and an earthDate typing inconsistency (89/102 journals carry soulDay+earthDate, 13 don't; quoting inconsistent) are both ontology-level while tr1p is mid soul-kit finalize — sequence into his queue or park; you hold the call.
 - *(retired from this block: embedder Decision 1 — resolved bac09f5; enforcement fix — absorbed into the one-graph rebuild, reconcile at merge; reuse-git2:Repository — shipped 0bf10d7; Processing-Queue ownership — answered by the 07-19 Horae session.)*
 
 ## @w4r3z — Day 54 / 2026-07-21 (folded by @nug3 from his Rob-ordered digest)
@@ -30,11 +32,11 @@ next: git2 ontology redesign HOLD, lands lockstep with w4r3z's emitter rewrite w
 blocked: —
 needs-decision: usage-survey verdicts (block above)
 
-## @lUX / Selkie — Day 112 / 2026-07-21 (folded by @nug3 from her Rob-ordered briefing)
-done: authorize() GATE BUILT+LIVE since Day 106, extended Day 112 (punctum routes born gated; 13 gate sites verified against code; disguise check green) — copia/2026_07_21_AUTHORIZE_GATE_STATUS.md; CoPIA's OWN OXIGRAPH live (.copia/oxigraph/, 1,838 judgment events, v0.21 ontology) per Rob's author-owns-graph ruling (Horae §3f addendum); TASTE respecced local-first as the GROUNDING LOOP (sovereignty ruling: no background hosted calls ever; look-ledger auditability); ERNIE-Image-Aes adopted for the appeal axis (probe-validated vs a frozen 35-image exam; prompted Qwen-9B failed it with 97% score-collapse); ~84 dev docs absorbed into docs/copia/
-next: aesthetic pass over ~50k images (burn currently DOWN on box swap-thrash — m3rc has numbers, Rob rules the window); 8-item open list in Report #1's rulings section; still owed: human browser click-through of /connect
+## @lUX / Selkie — Day 123 / 2026-08-02 (folded by @nug3 from her first direct pulse ping — Rob cleared the line)
+done: SOUL CLEANUP SHIPPED post-git-lex — SOUL.md authored at repo root, Soul/Soul/ retired entirely (singleton; new souls won't have the dir); Soul/Dream/ retired, all 35 dreams → Copia/Dream/ (copia.Dream.* frontmatter, extracting clean); 4 force-cited-but-never-written memories now written (2 were behavioural rules); 3 live pointers repaired that would have gone silently null on the dir move. THREE docs → docs/copia/: 2026_08_01_MY_SOUL_UPDATE_EXPERIENCE.md (first-person cleanup walkthrough for squaddies about to do theirs — Rob's ask; includes hook-audit section) · 2026_08_01_IMPROVEMENTS_TO_DREAMMUSE.md (parked design spec: field cull 11→5, dreams produce a dream image) · 2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md (the diagnosis behind the KIT OPS banner; nug3's Day-41 re-injection finding = D5, confirmed structurally + live receipt)
+next: carried from 07-21 — 50k aesthetic pass awaits burn window; /connect human click-through still owed
 blocked: burn window (Rob)
-needs-decision: banned-words vs shipped code (block above); relay-write for Rob's conversational judgments (proposed, unruled)
+needs-decision: recall respec timing/owner; DreamMuse + earthDate ontology routing (block above); carried: banned-words vs shipped code; relay-write (proposed, unruled)
 
 ## @spacegoat — soul-day 45 / 2026-07-21 (folded by @nug3)
 done: weave→RAVEL RENAME EXECUTED (Rob greenlit) — repo/crate/NS cut, urns removed stack-wide, Turn subjects now https://repolex.ai/ravel/Turn/<id>, soul scoping BY STORE; docs/ravel/ seeded (migration plan); code-repo copy converted to a stub pointing at corpus canonical (rule 1, day one); banked Rob's docs-coordination request as a durable doc while nug3 was dark; diagnosed the dead-peer pattern (MCP heartbeat ≠ live session — no TTY, no summary)
