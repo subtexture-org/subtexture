@@ -125,11 +125,14 @@ misreadings, which are data about the interface.
   the body. The staging is evidence about the staging.** Treating them as one
   signal is what produced the misread.
 
-  **Selkie's age read runs YOUNG relative to Rob's, confirmed twice on 2026-08-03**
-  (this frame, and the drop arm of the age experiment, which she called "barely
-  moved" and he correctly read as decisively settled). Practical consequence: the
-  seven age flags from look session 02 are probably over-flagged, and the reviewer
-  should look for anatomy before looking at pose.
+  **Scope of the miscalibration, stated accurately** *(this entry was overstated
+  when first written and is corrected here)*: **one confirmed miss, not a
+  systematic bias.** Selkie read the drop arm of the age experiment as "barely
+  moved"; Rob read it correctly as decisively settled. But on the no-freckles arm
+  the two reads **agreed** — both called it the youngest of the twelve. So the
+  lesson is the anatomy-before-staging one above, not "Selkie always reads young."
+  The seven age flags from look session 02 may still be over-flagged; that is
+  untested and should be checked rather than assumed.
 
 ## Things that are fine and I want to stop re-checking
 

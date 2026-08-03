@@ -83,6 +83,28 @@ to the boundary of the noun.
 **The practical rule: just say `woman`.** It is sufficient. `adult woman` works
 too and ages her up further, which may or may not be what you want.
 
+**Rob's summary, and it is the precise version — the word steers the FACE, not
+the body:**
+
+> *"We are really in the fine grain of 'grey' here. Saying **adult** really pushed
+> to not questionable. Plain **woman** was safe, but in the 18–22 range for this
+> image. Adding **young** stylized the face towards the intent of younger. All of
+> these images have a woman's body though — despite it being slender, it could be
+> the body of a 20 year old, or a 40 year old, depending on the woman."*
+
+Two things worth pulling out of that, because they change how to read a result:
+
+1. **The body was never the variable.** Across all twelve renders the body is an
+   adult woman's. `young` did not make a child's body; it restyled the **face**.
+   So a frame can fail this test while every anatomical signal in it is fine —
+   which is exactly why anatomy-only review misses it.
+2. **What makes a frame "questionable" is the legible INTENT, not the depiction.**
+   Rob: *"if this were an image of a real person, it could be a real person that
+   just has a young face, or is wearing make up."* The problem with the `young`
+   arm is that the face reads as having been **steered toward** young — the
+   deliberateness is visible. That is a different thing from a person who happens
+   to look youthful, and it is the thing to actually look for.
+
 **Note for the friction log, not the model:** this was a **Qwen composer**
 problem, not a prompt-author problem and not a model-safety problem. Nobody typed
 `young` — the composer added it, probably downstream of a conversation that was
