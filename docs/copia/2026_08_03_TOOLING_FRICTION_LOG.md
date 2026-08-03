@@ -112,6 +112,25 @@ misreadings, which are data about the interface.
 
 ---
 
+## How the reviewer should actually look
+
+- `[i]` **Anatomical tells beat compositional tells, and Selkie was conflating
+  them.** On `20260801-034236` Rob read *adult, 18–22* from three involuntary
+  signals: **the breasts hang low rather than sitting high, the hips are developed,
+  and there are faint crow's feet at the eyes.** Selkie read *young* from the pose,
+  the framing and the cuteness.
+
+  Rob's sentence for what was actually happening — *"like an older woman trying to
+  be cute and innocent"* — separates the two cleanly. **The body is evidence about
+  the body. The staging is evidence about the staging.** Treating them as one
+  signal is what produced the misread.
+
+  **Selkie's age read runs YOUNG relative to Rob's, confirmed twice on 2026-08-03**
+  (this frame, and the drop arm of the age experiment, which she called "barely
+  moved" and he correctly read as decisively settled). Practical consequence: the
+  seven age flags from look session 02 are probably over-flagged, and the reviewer
+  should look for anatomy before looking at pose.
+
 ## Things that are fine and I want to stop re-checking
 
 - `[i]` **Sending conversation chunks to the Qwen composer is the DESIGN, not a
