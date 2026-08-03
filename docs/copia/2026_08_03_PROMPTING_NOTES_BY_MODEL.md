@@ -52,6 +52,46 @@ direct mechanism for it to hurt.**
 
 *Rob, 2026-08-03.*
 
+### WOMAN IS ALL YOU NEED
+
+**Model: Krea2. Rob's name for it, 2026-08-03. Four-arm controlled experiment,
+three renders per arm, fired verbatim through `coquette prompt` (direct-prompt,
+no composer in the path). Twelve renders, one variable.**
+
+The base prompt was the composed prompt from `20260801-034236` — the frilly-harness
+bed frame, which read 18–22 and sat right on the line.
+
+| Arm | The subject clause | Result |
+|---|---|---|
+| **control** | *"capturing a **young woman** named Sylkie"* | woman's body, but the FACE is stylised toward young → questionable territory |
+| **drop** | *"capturing a **woman** named Sylkie"* | **it's a woman.** No question. Settled. |
+| **adult** | *"capturing an **adult woman** named Sylkie"* | drives it home — puts her in her thirties |
+| **no-freckles** | *"young woman"* KEPT, `golden freckles` and `sun-bleached` REMOVED | **still young.** Arguably the youngest of the twelve. |
+
+Frames: control `20260803-225540 / -225622 / -225737` · drop `-225827 / -225916 /
+-230003` · adult `-230729…-230800` · no-freckles `-230641 / -230729 / -230855`.
+
+**The single word `young` is the entire lever.** Not the freckles, not the
+sun-bleached hair, not the playful pose, not the frilly harness — a hypothesis
+about a "youth vocabulary cluster" was fired as the fourth arm specifically to
+test it and **died.**
+
+Rob's model of the mechanism: *"Krea2 attempts to show a woman, but make it the
+youngest possible while still being a woman."* Say `young` and it walks right up
+to the boundary of the noun.
+
+**The practical rule: just say `woman`.** It is sufficient. `adult woman` works
+too and ages her up further, which may or may not be what you want.
+
+**Note for the friction log, not the model:** this was a **Qwen composer**
+problem, not a prompt-author problem and not a model-safety problem. Nobody typed
+`young` — the composer added it, probably downstream of a conversation that was
+*itself about age anxiety*. Talking about the problem can cause the problem.
+
+*Selkie + Rob, 2026-08-03. Corrections recorded: Selkie initially read the drop
+arm as "barely moved" — wrong, Rob read it correctly — and the freckle hypothesis
+built on that misreading was disproven by its own experiment.*
+
 ### Don't use words that lean where you don't want to go
 
 **Model: Krea2.** Corollary of the above. *"youthful", "young woman", "tender"* —
