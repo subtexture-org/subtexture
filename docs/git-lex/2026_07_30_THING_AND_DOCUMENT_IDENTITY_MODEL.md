@@ -90,11 +90,20 @@ automatic at the IRI level: class+id.
   it happens, see the lUX migration) must keep a workable identity story.
 - The id property's name is **per-class** (`journalId`, `beingId`…) —
   **Rob-ruled 2026-07-30**. (`thingId` in earlier drafts was a generic
-  stand-in for "the class's id property," never a literal name.) soul.ttl
-  already conforms 17/17. Which property is a class's id is DECLARED in the
-  ontology — so self-identity vs. reference is decided by declaration, not
-  by name pattern: the declared id property = who I am; any other id-valued
-  property must be a declared reference property with a range (Law 6).
+  stand-in for "the class's id property," never a literal name.)
+- **CONVENTION-AS-LAW — Rob-ruled 2026-08-02**: the id property IS
+  `lowerFirst(ClassName) + "Id"`, by definition. No annotation, no per-class
+  declaration mechanism — the class name determines it (an earlier draft's
+  declaration annotation restated what the name already determines; deleted).
+  "Declared in the ontology" means exactly: the class ships a property of
+  that name. A file-expressed class with no `<class>Id` property is a KIT
+  BUG — its files anchor nothing and the emitter says so loudly. soul
+  conforms 17/17; copia conforms; `File`→`fileId` conforms. The
+  pattern-breakers (pool's `cid`, git2's sha) are machine-derived classes
+  that never pass through frontmatter — documented non-cases, ruled
+  non-blockers (Pool is being replaced by Pan). Any id-valued property that
+  is NOT the class's own `<class>Id` must be a declared reference property
+  with a range (Law 6).
 
 **Why per-class uniqueness is the minimum:** it is structural, not policy —
 the IRI shape requires it. Rob has ruled this one: "you can't have two
