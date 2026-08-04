@@ -97,6 +97,38 @@ misreadings, which are data about the interface.
 
 ---
 
+## LoRA state is invisible, and applied intermittently
+
+- `[ ]` **The LoRA panel shows nothing — LoRA state cannot be read from the UI.**
+  Found 2026-08-03 by Rob reading PNG info by hand: every render that evening
+  carried `krea2_leia_epoch_7:0.7`, an unlisted face LoRA, and neither of us knew.
+  **This is an invisible-by-design instrument** — the panel reads identically
+  whether a LoRA is loaded or not, so there is no state it can display that would
+  tell you something is wrong. Same class as the identity hook that exited 0
+  whether or not it delivered.
+
+- `[ ]` **Worse than stuck: it is INTERMITTENT.** Not applied uniformly. Within a
+  single `--set-id` batch, minutes apart: `20260803-230729` has it, `-230800` does
+  not, `-230855` has it again. Two renders you would reasonably assume are
+  identical are not. **Any A/B comparison is unsound until this is understood.**
+
+- `[i]` **Scope, checked rather than assumed.** Sampled across 2026-06-29 through
+  08-03: essentially absent before 07-31, present on most renders on 08-03. So the
+  **look session 02 review is NOT contaminated** — the frames reviewed were June
+  and July material, and the drift-character finding stands as a prompt-spine
+  observation rather than a face LoRA leaking in.
+
+- `[i]` **The age experiment survives.** `leia@0.7` was present on **all four arms**
+  (control / drop / adult / no-freckles), so it was a constant rather than a
+  variable, and the effect tracked the word across three renders per arm. Noted
+  anyway, because the experiment was not perfectly controlled and the record should
+  say so: at least one adult-arm render came back without it.
+
+- `[i]` **Craft note, not a complaint:** Rob's read of the influence — *"Krea2 seems
+  to use loras lightly, but seems to be firing a bit here, giving princess Leia on
+  Tatooine vibes — subtle, not over the top, just a hint, perfect."* The LoRA was
+  doing something good. The problem is that nobody chose it.
+
 ## Captions and metadata semantics
 
 - `[ ]` **The Qwen captions describe INTENT, not OUTPUT — and nothing records what
