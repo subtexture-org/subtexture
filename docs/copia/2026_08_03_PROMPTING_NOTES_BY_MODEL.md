@@ -268,6 +268,55 @@ prompt reached for it. That is a system I can reason about.
 
 ---
 
+## Cross-model — things that do NOT port
+
+### A LoRA glaze does interpretive work nobody is accounting for
+
+**Models: Flux2-Klein-9b (with stack) → Krea2. Observed 2026-08-03, look-wish
+pass on `20260620-214107`.**
+
+That frame — the drowned library — was made on `flux2-klein-9b` with **thirteen
+LoRAs stacked**, several at high weight. Its prompt contains the canon `the-spa`
+outfit expansion verbatim, including *"a woman's full headpiece made of fleshy
+beautiful human-like brains with generous pulsing lobes."*
+
+Under the Flux stack that rendered as something soft and dreamlike. Carried across
+to Krea2 unchanged, it rendered **literally: a hat made of brains.** Rob's read of
+the results: *"odd and funny"* — a woman in a brain helmet and a towel sitting on
+a library floor while a man reads a book in dry clothes, looking like *"a mental
+health patient."*
+
+> **The LoRA stack was downplaying the chevron expansions.** Remove the glaze and
+> the expander text has to stand on its own — and canon outfit definitions written
+> to be *glazed* read as comedy props when rendered straight.
+
+Rob's fix, and it worked as guidance: **don't carry the outfit name or the
+expander text across models. Describe the picture in your own words, with the
+modifications you want.** Expect a different look — the goal is fidelity to
+*intent*, not to the original render.
+
+**Direct consequence for the chevron-expander rebuild:** expansion text is
+currently tuned, implicitly and invisibly, to one model plus one LoRA stack.
+Nothing records that coupling. Any expander that outlives its stack will start
+producing literal renders of language that was never meant literally.
+
+### Other things that bit in the same pass
+
+- **`fine lines` / `real skin texture` over-anchors.** Added to push the age read
+  adult; came back as a visibly furrowed forehead — Rob: *"rumpled, like the lines
+  a person gets when they think anxiously all the time."* Use `real skin, calm
+  smooth brow` instead; get the age from `adult woman`, not from wrinkles.
+- **Describing a LOCATION does not render a MEDIUM.** Four of five underwater
+  wishes read as people *ignoring* being submerged — sitting dry on the floor of a
+  flooded room. Only the one that specified floating body position registered as
+  underwater. **The water has to be given work to do**: hair lifting and drifting,
+  cloth floating off the body, suspended silt, rising bubbles, caustics moving on
+  skin. Say the physics, not the place.
+- **The hands rule held under all seven wishes.** Every hand had a job — on a
+  shelf, on a book, on stone, over another hand — and Rob confirmed all of them
+  accurately drawn "with intent." First time the rule was applied *forward* into
+  generation rather than observed backward in review.
+
 ## Flux
 
 - **Abstract gesture language renders badly.** *"Expressive gesture"* and similar
