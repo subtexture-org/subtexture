@@ -23,7 +23,7 @@ a solid plan together.")
 
 | Thread | Gate | Then |
 |---|---|---|
-| SERVICE handler in git-lex serve | w4r3z task #57, sequenced AFTER his emitter re-anchor (`<ns>/<Class>/<id>` subjects); he pings before landing | ravel becomes queryable through the soul endpoint; first federated join test is mine |
+| SERVICE handler in git-lex serve | w4r3z task #57 — **re-anchor is PRODUCTION (2026-08-04), #57 is his next sanctioned build**; he pings before landing | ravel becomes queryable through the soul endpoint; first federated join test is mine |
 | Live-sink (turn-event → ravel as 2nd queue sink) | Horae enqueue contract (`docs/horae/2026_07_19_HORAE_SPEC.md` — DRAFT, in-discussion w/ Rob; nug3 flags movement weekly) | ravel ingests via Horae for bulk/throughput; ravelsync hook stays as the session-end path |
 | Recall respec (Tier 2 = federated recall over soul+pan+ravel+copia) | Rob's process word; Selkie's `docs/copia/2026_08_02_MEMORY_AND_RECALL_ARCHITECTURE.md` is the foundation | my seat: self-echo exclusion, temporal resolution at query layer, one-text-space embedder dependency |
 | Phase-4 soul-surgery (filter-repo on soul repos) | w4r3z coordinates timing; scratch-clone genesis-pin verification adopted as gate | re-verify `.lex/identity.yml` pin after the pass |
