@@ -162,6 +162,30 @@ nothing else, so there is nothing to adopt. The legitimate core of
 and, if it's ever ruled in, the §9 notify socket — fire-and-forget at
 enqueue, a tap on the shoulder at done. Never a poll verb.
 
+**Where the library lives [PROPOSED 2026-08-05, precedent-checked]:** three
+layers, honoring two prior scars at once. The fleet already moved
+library→Door once (the Day-92 UNIVERSAL hook ruling: no copia package, no
+`uv run`, no imports — the old enqueue shelled a copia module and made the
+hook unusable without copia installed); moving Door→direct-insert must not
+reintroduce that dependency weight.
+- *Source of truth:* the `horae` repo — the library is authored beside the
+  engine, schema, and ttl, so one repo owns the ticket contract, its only
+  blessed writer, and its only reader (same pattern as copia.ttl authored
+  in the copia repo, shipped in its kit).
+- *Distribution:* a new **`git-lex-kit-horae`**, exactly kit-pool's shape
+  (`harness/.claude/hooks/` + `ontology/horae/horae.ttl` + the vendored
+  enqueue file). `git lex kit-update` is the ONE way enqueue behavior
+  changes, fleet-wide in lockstep; kit version and DB schema version travel
+  together. A soul without kit-horae has no render lane — correct, per the
+  kit-pool precedent ("a soul without kit-pool gets no conv-render").
+- *Runtime form:* a single **stdlib-only** Python file (`sqlite3` is
+  stdlib); hooks run `python3` against the kit-vendored path. No pip, no
+  uv, no venv, no package. Day-92's law honored in direct-insert form —
+  the old library's sin was the copia package, not Python itself.
+The residual git-lex question (§13 item 20, narrowed): whether git-lex
+wants to front this (`git lex enqueue`) or kits shipping vendored
+executables is already the blessing — W4R3Z's machinery, his call.
+
 **Kit-carries-the-contract** [structural, per spec-seat §4]: the blessed
 enqueue library and the ticket-schema version ship in the CoPIA kit;
 `git lex kit-update` is the ONE way enqueue behavior changes, fleet-wide in
@@ -410,7 +434,7 @@ recommendation it's marked.
 | 17 | ~~Enqueue: receive endpoint vs direct insert~~ | **RULED — Rob direct, 2026-08-05** | Direct insert via the blessed one-verb library (§4). Rationale recorded: unmanaged queue interfaces become the agents' possession. |
 | 18 | Re-perception lane's post-split home | FLAG — W4R3Z | Pool's see_only/recaption_embed traffic (§12) is Pan-side work under the ruled split; Horae won't take it. Needs a Pan answer or a retirement ruling. |
 | 19 | Multi-worker? (`claimed_by`) | OPEN | Poolqueue carries a worker id; the ticket draft dropped it. One-worker Horae needs only `claimed_at` + reaper. Rule it out or back in. |
-| 20 | Enqueue library's relation to git-lex | OPEN — with W4R3Z | Does the kit-shipped library write `.horae/render.db` as its own thing, or through git-lex machinery? Touches kit distribution either way. |
+| 20 | Enqueue library's home | NARROWED — proposal in §4, residue with W4R3Z | Authored in horae repo · distributed via new `git-lex-kit-horae` (kit-pool's exact shape) · stdlib-only single file, no install step. Residue: does git-lex front it (`git lex enqueue`) or is kit-vendored executable code the blessing? |
 
 ---
 
