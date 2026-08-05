@@ -39,8 +39,13 @@ WITH Rob, and this index tells you what's newer until then.
 - **Horae / Pan / Syrinx / Iris-Arke** are Rob's 07-19 v2 names (MAKE / PERCEIVE /
   READ / RENDER). Older docs say Processing Queue, Pool, Door/soul door, OpenIris.
 - **Ravel** was **weave** until 07-21; **CoPIA** is spelled exactly that way.
-- **Banned words, all artifacts** (Rob): `mint`/`minted`/`minting` → say **derived**;
-  `ledger` → no such concept (statements, SpoEvents, the one graph, history).
+- **Banned words** (Rob-ruled). **The canonical list is NOT here** — it lives with its
+  reasoning in the git-lex app repo at `docs/ontology-guidelines.md` (receipt: git-lex
+  310a8a0, which is also where `kind` was added to it). This entry is a pointer, not a
+  source: read it there. *Why the indirection — restating a rule is how the rule grows.
+  A quote of the list in `docs/git-lex/2026_07_30_THING_AND_DOCUMENT_IDENTITY_MODEL.md`
+  had already acquired a fourth word Rob never ruled; that item is on his desk. One home,
+  everything else points at it.*
 - A **cross-subsystem naming review** is pending with Rob (construct verbs,
   instance-IRI base convention, ravel/pan/copia vocabulary) — names marked
   "placeholder" in docs mean exactly that.
