@@ -102,6 +102,11 @@ itself*:
   field serialized per the ontology — scalar vs rdf:Bag/Seq), and sets `momentId` from the
   cid. *The eye blinks → the moment is committed.* **The one place the doer writes graph.**
   Only non-empty fields are written, so a sparse Moment stamps only what it has.
+  *(⚠ Supersession, 2026-08-04: "sets `momentId` from the cid" is current-code-true and
+  retired by the ratified Horae direction — identity moves to intent-time minting; blink
+  keeps stamping the graph, but `momentId` will pre-exist it and cid demotes to a derived
+  fact, its addressing role replaced by Pan's identifier (likely `mediaId`). Full notice +
+  receipts: `02_SOURCES_AND_LIFECYCLE.md` §"The key invariant". — th34)*
 
 - **`gather_provenance(png)`** — gathers its own render receipt (model / loras / steps /
   seed / dims) from the **one authoritative source**: the `<png>.request.json` sidecar

@@ -184,6 +184,23 @@ Read it as accretion:
    W4R3Z notices the mtime and regraphs the new triples.
 
 ### The key invariant
+> **⚠ Supersession notice (2026-08-04, th34):** the invariant below is
+> **current-code-true with a repeal date.** The ratified Horae direction
+> retires it: **identity moves to intent-time** — Copia mints `momentId` at
+> enqueue, before any pixels or queue ticket, and a re-render keeps its
+> `momentId` (the same Moment trying again). **momentId is and stays CoPIA's
+> main identifier** (Rob, 2026-08-04). Two distinct retirements follow for
+> cid: as *identity*, it becomes a derived fact stamped later, never the
+> identity; as an *address*, Pool-cid goes away entirely, replaced by Pan's
+> identifier — **likely `mediaId`** (name pending ratification; per the
+> ontology identity law the id property derives from Pan's media *class*,
+> not the app name — the code's `TODO: Pool CID -> panId` breadcrumbs mark
+> this same retirement under its older working nickname). Until Horae
+> lands, everything below remains exactly how the running code behaves.
+> Receipts: `../../horae/2026_07_19_HORAE_SPEC.md`,
+> `../../horae/2026_07_28_HORAE_TICKET_SCHEMA_DRAFT.md`,
+> `../2026_07_29_TOWARDS_A_UNIFIED_EXPLAINABLE_UI.md`.
+
 > **`cid`/`momentId` is born at BLINK, not at enqueue.** Before blink a Moment is a *wish*
 > (a ticket with intent); after blink it's a *fact* (pixels with identity). Everything
 > before blink is mutable working-state on the ticket; everything after is enrichment
