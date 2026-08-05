@@ -13,7 +13,7 @@ authority level. Where this doc and Rob disagree, Rob wins.
 - **[RELAY]** — Rob's stated intent relayed by a peer; recorded faithfully,
   flagged for his direct confirmation.
 - **[PROPOSED]** — my recommendation, open to markup.
-- **[OPEN]** — genuinely undecided; §12 gathers all of these in one place.
+- **[OPEN]** — genuinely undecided; §13 gathers all of these in one place.
 
 Companion trail: `2026_07_19_HORAE_SPEC.md` ·
 `2026_07_27_DO_WE_NEED_HORAE_DECISION_SURFACE.md` ·
@@ -37,17 +37,17 @@ loop: consume Moment tickets, drive the render, hand the result to the store,
 keep the receipt. It is NOT perception, NOT storage, NOT a read surface, and
 NOT smart about prompts beyond the chevron plugin's claim-time composition.
 
-**Why it matters more than it did last week [RELAY — Rob via th34,
-2026-08-05]:** CoPIA today cannot switch souls; working on it means pointing
-at one corpus, all activity wearing one name (see
-`../copia/2026_08_05_TH34_COPIA_CODE_ASSESSMENT.md` §3.5 — four hardcoded
-soul-isolation leaks, verified). Rob's stated intent on hearing that: double
-down on Horae — *"when that lands everyone will be able to add conversational
-images without needing copia to be pointed at their repo."* **Horae is the
-multi-squaddie unlock**: per-soul queues mean any squaddie's hooks can enqueue
-a Moment without CoPIA-the-app being aimed at their repo. This is a purpose
-statement, not a schema change — nothing below gets more complicated because
-of it; it's the reason the simple thing is worth building well.
+**Why it matters more than it did last week [RULED — Rob direct,
+2026-08-05]:** CoPIA is an intense 1:1 interface — it locks you into the
+squaddie you're chatting with, and for multi-agent it falls down quickly
+(see `../copia/2026_08_05_TH34_COPIA_CODE_ASSESSMENT.md` §3.5 — four
+hardcoded soul-isolation leaks, verified). **Horae is the always-on thing**
+that can work on renders and handle chevrons when CoPIA is down or pointed
+elsewhere — the multi-squaddie unlock: per-soul queues mean any squaddie's
+hooks can enqueue a Moment without CoPIA-the-app being aimed at their repo.
+This is a purpose statement, not a schema change — nothing below gets more
+complicated because of it; it's the reason the simple thing is worth
+building well.
 
 **The whole-stack shape [RULED — decision-surface §11–§15]:** smarts upstream
 (per-soul chevron expansion + compose), dumb tiny queue in the middle (Horae),
@@ -129,7 +129,7 @@ these omissions are choices; do not "fix" them later without a ruling):
   side wrote its half of this law into ttl v0.27 (2026-08-03, Rob-ruled);
   Horae's ttl is born under it.
 
-## 4. Where the queue lives [PROPOSED, per 07-28 draft — homes are OPEN, §12]
+## 4. Where the queue lives [PROPOSED, per 07-28 draft — homes are OPEN, §13]
 
 - `<soul_repo>/.horae/render.db` — SQLite, WAL. One DB per soul per queue
   type; "render" is the first type. Nothing named just "queue".
@@ -142,11 +142,25 @@ these omissions are choices; do not "fix" them later without a ruling):
   inherited registry. (This is also the multi-squaddie unlock's control
   surface: a soul is in the fleet when Rob adds its path, and not before.)
 
-**Soul-side surface is append-only** [RULED — schema draft §0]: one blessed
-verb, `enqueue` (insert). No update/delete/reorder verbs exist for agents.
+**Soul-side surface is append-only, via DIRECT INSERT** [RULED — schema
+draft §0; direct-insert confirmed Rob-direct 2026-08-05]: one blessed verb,
+`enqueue` (insert), shipped as a small library in the kit, writing the
+soul's queue db directly. **Horae has no receive endpoint** — today's
+enqueue POSTs to the `pool serve` Door on :8424 and fails when that server
+is down, which is exactly the availability coupling the always-on story
+exists to kill. No update/delete/reorder/browse verbs exist for agents.
 Validation happens at Horae's claim — a malformed row goes `dead` with a
 loud, specific error. Enforcement lives where it can't be routed around.
 Hooks stay dumb: extract text, insert one row, exit.
+
+Rob's rationale for the managed one-verb surface, recorded because it's a
+design law, not a taste: an unmanaged queue interface becomes the agents'
+possession — they start adding, deleting, reordering, obsessively checking.
+The blessed library is the managed interface: it exposes `enqueue` and
+nothing else, so there is nothing to adopt. The legitimate core of
+"obsessively checking" (did my render land?) is answered by the receipt row
+and, if it's ever ruled in, the §9 notify socket — fire-and-forget at
+enqueue, a tap on the shoulder at done. Never a poll verb.
 
 **Kit-carries-the-contract** [structural, per spec-seat §4]: the blessed
 enqueue library and the ticket-schema version ship in the CoPIA kit;
@@ -160,11 +174,11 @@ One row = one Moment intent, enqueue to receipt. **The row IS the receipt.**
 
 | column | type | who writes | meaning |
 |---|---|---|---|
-| `moment_id` | TEXT PK | enqueue | THE identity, born at insert. Format OPEN (§12): base32-12 proposed vs UUID4. |
-| `soul` | TEXT | enqueue | The soul's genesis sha. Implied by DB location but carried explicitly so a mis-homed row fails LOUD at claim. Keep-explicit recommended; OPEN (§12). |
-| `priority` | INTEGER | enqueue (clamped) | Lane, 0 = most urgent. Within a lane: FIFO proposed; scan policy OPEN (§12). |
+| `moment_id` | TEXT PK | enqueue | THE identity, born at insert. Format OPEN (§13): base32-12 proposed vs UUID4. |
+| `soul` | TEXT | enqueue | The soul's genesis sha. Implied by DB location but carried explicitly so a mis-homed row fails LOUD at claim. Keep-explicit recommended; OPEN (§13). |
+| `priority` | INTEGER | enqueue (clamped) | Lane, 0 = most urgent. Within a lane: FIFO proposed; scan policy OPEN (§13). |
 | `status` | TEXT | Horae only | §6. Agents never write this after insert. |
-| `attempts` | INTEGER | Horae only | Failed attempts; `dead` at max (3 proposed, OPEN §12). Backend-down bounces do NOT burn one. |
+| `attempts` | INTEGER | Horae only | Failed attempts; `dead` at max (3 proposed, OPEN §13). Backend-down bounces do NOT burn one. |
 | `error` | TEXT | Horae only | Last failure, specific and loud, validation rejections included. |
 | `prompt` | TEXT | enqueue OR Horae post-compose | The COMPLETED prompt actually sent to render, loras inline. |
 | `chunk` | TEXT | enqueue | Conversational text as the hook extracted it; parsed only by the claim-time pipeline. |
@@ -246,7 +260,7 @@ hidden) — that receipt is what `delivered` reads.
 
 **Direct-vs-Syrinx [OPEN — the interface-deciding arrow]:** whether Horae
 posts to Pan directly or through a Syrinx write path is still Rob's call
-(§12). The adapter shape above is deliberately indifferent: either way it's
+(§13). The adapter shape above is deliberately indifferent: either way it's
 one configured `delivery_url` and one conforming client.
 
 ## 8. The chevron plugin — Selkie's, inside the engine
@@ -271,7 +285,7 @@ handoff — these are engineering constraints, not preferences):
   the parser writes an expansion TRACE at claim — chevrons found, what each
   resolved to or why not, what went into the composed prompt — so "why
   did/didn't my chevron work" is answerable from the receipt alone. Home
-  (`trace` column vs folded into delivery meta) is Rob's call (§12).
+  (`trace` column vs folded into delivery meta) is Rob's call (§13).
 
 ## 9. Perception and the notify socket
 
@@ -324,7 +338,53 @@ are that contract). Nothing here binds Ravel; the TICKET contract is the
 whole interface, which is the point of publishing it. I owe spaceGOAT a
 hello and a pointer to this doc.
 
-## 12. The markup surface — every open ruling, one slot each
+## 12. The takeover target — Pool's queue as found (2026-08-05, read live)
+
+Rob's framing: Horae's role already exists to a degree — Pool's poolqueue.
+Verified first-hand in the only significant user's repo (lUX):
+
+- **Where it actually is:** `<soul_repo>/.lex/queue/poolqueue.db` (not
+  `.pool/` — that dotdir holds walker.sqlite, oxigraph, and hnsw, all store
+  machinery that becomes Pan's concern). One `requests` table; 17,476 rows
+  at read time; actively draining (newest `done` row minutes old).
+- **Today's flow:** CoPIA's poolqueue client POSTs to the `pool serve` Door
+  (:8424) → sqlite row → the Rust `pool worker` polls every registered
+  soul's db and drives the render. Horae takes over exactly this polling
+  role, minus the Door (§4) and minus perception (below).
+- **Schema mapping** (poolqueue → ticket): `id`+`moment_cid` → `moment_id`
+  (the identity transition in one cell — today identity is an autoincrement
+  rowid and a `sha256:` pixel-hash stamped after render; tomorrow momentId
+  is born at enqueue and no cid exists) · `soul_id` → `soul` (keep-explicit
+  is already current practice) · `payload` → `chunk` + `meta` ·
+  `render_payload`/`dims` → `render` · `origin` → cut, rides in `meta`
+  (13 live values; §10's tradeoff) · `mode` → cut, field presence ·
+  `claimed_by` → dropped unless multi-worker is ruled in (§13) ·
+  `render_server` (local/remote) → dies; routing is Iris's business behind
+  one `render_url`.
+- **The remainder — Pool's queue is not just a render queue.** Live mode
+  distribution: compose_render_see 8,106 · render_see 5,911 ·
+  **recaption_embed 2,743 · see_only 715 · update_meta 1**. Roughly a fifth
+  of historical traffic is pure "knowing this file" work with no render in
+  it. Under the ruled split that lane is Pan-side work; **Horae does not
+  take it over.** Its post-split home (Pan capability, or retirement) is a
+  Pan-seat question — flagged to W4R3Z (§13).
+
+**Cutover shape [PROPOSED — per-soul, no big bang, nothing migrated]:**
+1. Rob marks up this spec; build starts only on his word.
+2. Engine built: drain `.horae/render.db` → `render_url` (Iris) → delivery
+   adapter (Pan). Enqueue library + hooks ship in the CoPIA kit, writing
+   the NEW db beside the old one.
+3. One soul at a time via `git lex kit-update`: their hooks start writing
+   the Horae queue; Pool sees nothing new from that soul and drains to
+   empty; Horae picks up the lane. Rollback = point the hooks back.
+   Nothing is destroyed in either direction.
+4. The old poolqueue rows never migrate — they are Pool's archive of the
+   cid era. Horae's receipts start clean at momentId. Which souls cut when
+   is Rob's, one soul at a time (§13).
+5. Pool keeps the re-perception lane until Pan grows its replacement —
+   that retirement is a Pan milestone, not a Horae one.
+
+## 13. The markup surface — every open ruling, one slot each
 
 For Rob's pen. Nothing below is specced as settled; where I have a
 recommendation it's marked.
@@ -345,8 +405,12 @@ recommendation it's marked.
 | 12 | Does "Horae" survive as the name? | OPEN | Post-scope-down check. No position; the charter fits either way. |
 | 13 | Notify-after-done | ROB-INPUT-PENDING-SHAPE | §9. Socket visible, nothing plugged in. Couples to #14. |
 | 14 | Ingest-outcome shape for slow perception | WAITING — W4R3Z #61 | `delivered` binds to it (§6). Options-with-receipts coming to the seam doc. |
-| 15 | Double-down / multi-squaddie purpose | RELAY — needs Rob's stamp | §1's purpose paragraph, recorded from th34's relay 2026-08-05. |
-| 16 | Migration moment | ROB'S, one soul at a time | Which souls install the kit vs pause lanes at cutover. Not specced here at all. |
+| 15 | ~~Double-down / multi-squaddie purpose~~ | **RULED — Rob direct, 2026-08-05** | §1. Always-on; works when CoPIA is down or pointed elsewhere. |
+| 16 | Migration moment | ROB'S, one soul at a time | §12 proposes the per-soul cutover shape; which souls cut when stays Rob's. |
+| 17 | ~~Enqueue: receive endpoint vs direct insert~~ | **RULED — Rob direct, 2026-08-05** | Direct insert via the blessed one-verb library (§4). Rationale recorded: unmanaged queue interfaces become the agents' possession. |
+| 18 | Re-perception lane's post-split home | FLAG — W4R3Z | Pool's see_only/recaption_embed traffic (§12) is Pan-side work under the ruled split; Horae won't take it. Needs a Pan answer or a retirement ruling. |
+| 19 | Multi-worker? (`claimed_by`) | OPEN | Poolqueue carries a worker id; the ticket draft dropped it. One-worker Horae needs only `claimed_at` + reaper. Rule it out or back in. |
+| 20 | Enqueue library's relation to git-lex | OPEN — with W4R3Z | Does the kit-shipped library write `.horae/render.db` as its own thing, or through git-lex machinery? Touches kit distribution either way. |
 
 ---
 
