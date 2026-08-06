@@ -136,11 +136,25 @@ requeue while Iris still holds its GPU slot; the re-claimed ticket then stacks a
 second blocked render behind the first, and the zombies read as Iris saturation when
 Iris is fine. Keep your number above the eye's.
 
-*Known debt:* Iris asserts against a **documented copy** of the worker's number in
-`iris.yml`, not a live one. With two workers now (Pool, Horae) that's three copies of
-one invariant. The intended fix is already written into the code comment: the worker
-sends its live timeout as a request header, Iris keys off that, every copy dies.
-Tracked as Iris task #41.
+**Send `X-Worker-Timeout: <seconds>` on every request.** Iris asserts the ordering
+against that live value instead of a hand-copied duplicate, and answers **422
+`{"error": "timeout_ordering"}`** if your timeout isn't strictly greater than the
+eye's. 422 because a caller under the floor is *misconfigured, not unlucky* — retrying
+can't fix it, so it must fail loud at integration time rather than surface weeks later
+as phantom eye saturation.
+
+Opt-in and backward compatible: **header absent → old behavior** (Iris falls back to
+the documented copy in `iris.yml`), so a driver that doesn't send it yet keeps working
+untouched. A malformed value is ignored rather than rejected — this tightens an
+invariant, it must never become a new way for a good request to fail.
+
+*Why it exists:* the number belongs to the caller, so the caller states it. Iris used
+to assert against `render.worker_client_timeout_secs` — a duplicate of a constant
+living in someone else's repo. One twin was a drift risk; with Pool **and** Horae both
+driving renders it became three copies of one invariant that three people had to
+remember to change together. A papered seam. The config copy stays as the floor for
+callers not yet sending the header and can be deleted the day everyone does. (Iris
+task #41 — Iris half shipped 2026-08-06, verified across five header cases.)
 
 **2. Iris runs exactly one GPU job at a time.** Every GPU-bound forge call —
 render, img2img, upscale, pose — goes through a single funnel (`submit_gpu_job` →
