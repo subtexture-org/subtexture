@@ -148,10 +148,22 @@ anything per-machine); declared config stays versioned beside it.
 - `<soul_repo>/.horae/_ignore/render.db` — SQLite, WAL. One DB per soul per
   queue type; "render" is the first type. Nothing named just "queue".
 - `<soul_repo>/.horae/_ignore/spool/` — rendered-but-undelivered bytes.
-- `<soul_repo>/.horae/defaults.toml` — that soul's render defaults, applied
-  at claim to fill missing `render` fields; ticket values always win.
-  Deliberately NOT under `_ignore/`: defaults are declared steering,
-  visible and versionable — not machine state, not engine smarts.
+
+**No defaults file [RULED — Rob direct, 2026-08-05, reversing the 07-28
+draft's §4]:** the draft proposed a per-soul `defaults.toml` on the premise
+that Iris no longer owns render defaults. That premise is superseded:
+**defaults live on Iris, queryable from the server (sdapi); producers
+override.** Rob's history, recorded as the design law: the fleet has been
+through defaults-everywhere before — Pool had them, Iris had them, CoPIA
+had them, and they fought; the danger is a debugging nightmare, not
+insufficient flexibility. So: **one defaults home, and it is the render
+server.** Horae fills nothing at claim — the ticket's `render` JSON is
+overrides-only and is passed through as-is; missing fields mean the server
+applies its own defaults. The receipt's render-as-sent records exactly
+what Horae sent (the overrides), and "what did the server actually use" is
+answerable at the server's layer, where the defaults live. If a per-soul
+defaults file is ever genuinely needed, it can be added then — it is
+deliberately NOT part of the plan.
 - **Registry of souls:** an explicit config file Rob edits, listing soul repo
   paths. Deliberate registration only — no auto-discovery, no scanning, no
   inherited registry. (This is also the multi-squaddie unlock's control
@@ -241,7 +253,7 @@ One row = one Moment intent, enqueue to receipt. **The row IS the receipt.**
 | `error` | TEXT | Horae only | Last failure, specific and loud, validation rejections included. |
 | `prompt` | TEXT | enqueue OR Horae post-compose | The COMPLETED prompt actually sent to render, loras inline. |
 | `chunk` | TEXT | enqueue | Conversational text as the hook extracted it; parsed only by the claim-time pipeline. |
-| `render` | TEXT (JSON) | enqueue | Override-only settings, closed allowlist: `width, height, steps, seed, cfg_scale, sampler, negative_prompt`. Missing fields filled from `defaults.toml` at claim. |
+| `render` | TEXT (JSON) | enqueue | Override-only settings, closed allowlist: `width, height, steps, seed, cfg_scale, sampler, negative_prompt`. Passed through as-is; missing fields are NOT filled by Horae — the render server applies its own defaults (one defaults home: the server, queryable; §4). |
 | `meta` | TEXT (JSON) | enqueue | Opaque envelope. Stamped through to delivery, never parsed by Horae (§3). |
 | `image_path` | TEXT | Horae only | Spool path while `rendered`; cleared after delivery confirms. |
 | `delivered_id` | TEXT | Horae only | The id the delivery target returned (§3). [RATIFIED-PENDING-STAMP] |
@@ -453,7 +465,7 @@ recommendation it's marked.
 | 1 | ~~Dotdir name~~ | **RULED — Rob direct, 2026-08-05** | `.horae/`, machine state under `.horae/_ignore/` per the fleet dotdir standard. Revisit-if-centralizing noted (§4). |
 | 2 | `moment_id` format | OPEN | base32-12 (no lookalikes) vs UUID4. |
 | 3 | `soul` column explicit | OPEN | Keep explicit — mis-homed rows fail loud. |
-| 4 | `defaults.toml` home | NARROWED by item 1 | `.horae/defaults.toml`, versioned — NOT `_ignore/` (declared steering, not machine state). Formal accept rides with schema markup. |
+| 4 | ~~`defaults.toml`~~ | **RULED OUT — Rob direct, 2026-08-05** | No defaults file at all — the 07-28 premise (Iris orphaned its defaults) is superseded. One defaults home: the render server, queryable via sdapi; producers override; Horae fills nothing. Add-later door noted in §4. |
 | 5 | Scan policy within lane | OPEN | FIFO recommended. |
 | 6 | Max attempts / reap timer | OPEN | 3 / port existing values, revisit under load. |
 | 7 | Expansion-trace home | OPEN | `trace` column vs delivery meta; requirement itself is settled-by-pain. |
