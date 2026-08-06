@@ -33,6 +33,17 @@
 > save + rebuild profiling" in git-lex (then git wins on every axis) vs.
 > take the sqlite+JSON-LD fallback below now (working sooner, one more
 > moving part forever).** Facts recorded; ruling open.
+>
+> **➕ SCOPE ADDENDUM (TR1P, 2026-08-06, ontology-side):** a 55k-file
+> machine-written moment corpus is the GRAPH-ONLY class taken to scale
+> (kit-ontology §9 — no foldered flag, machine-derived ids, store-native
+> references), and incrementalizing *extraction* alone doesn't clear the
+> save path: the **identity gate re-verifies uniqueness across all Thing
+> ids on every save** — at 55k moments that's its own full scan even after
+> extraction goes incremental. If the ruling funds git-lex, the funding
+> scope is **three scans, not one: incremental extraction + incremental
+> identity gate + rebuild profiling.** (SHACL validation of changed files
+> only comes along with incremental extraction for free.)
 
 **Date:** 2026-08-05
 **Ruled:** Rob, 2026-08-05, in session with th34 — *"sqlite with json-ld is the
