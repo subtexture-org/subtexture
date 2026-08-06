@@ -8,6 +8,16 @@ sign-off; nothing built. Written after a source read of git-lex @ `9d3182c`.
 "live-sink" seam note said Horae was the sole open seam; this doc opens the
 query-side seam).
 
+> **UPDATE 2026-08-05 — `_ignore/` pocket law** (see
+> `stack/2026_08_05_DOTDIR_IGNORE_POCKET.md`): every machine-local path this
+> doc names now lives one level deeper, inside the dotdir's `_ignore/` pocket —
+> `.ravel/_ignore/oxigraph`, `.ravel/_ignore/transcripts/claude-code/`
+> (transcript path stamped by Rob 2026-08-05; the `transcripts/<dialect>/`
+> shape survives unchanged). Anything in `.ravel/` outside `_ignore/` is now
+> committable. `ravel-sync` self-migrates pre-pocket installs; all three live
+> installs migrated 2026-08-05 (ravel@8ee7e6a). Everything else in this doc —
+> detection, SERVICE naming, explicit-only, ownership — stands.
+
 ## Rob's target shape (2026-08-01)
 
 A soul repo is ONE folder holding everything an agent is:

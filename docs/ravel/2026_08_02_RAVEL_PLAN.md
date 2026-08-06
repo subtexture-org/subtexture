@@ -7,13 +7,21 @@ a solid plan together.")
 **Related:** `2026_08_01_RAVEL_GITLEX_MODE_SPEC.md` (federation, RATIFIED) ·
 `2026_07_21_RAVEL_RENAME_MIGRATION_PLAN.md` (rename, DONE except kit)
 
-## Where ravel stands (2026-08-02)
+## Where ravel stands (2026-08-05)
 
 - Renamed + urn-free end-to-end: `repolex-ai/ravel`, Turn subjects
   `https://repolex.ai/ravel/Turn/<id>`, soul scoping by store.
-- Store live and self-feeding: `.ravel/oxigraph` (13.5k turns, spaceGOAT),
-  bytes mirrored to `.ravel/transcripts/claude-code/`, kept current by the
-  `SessionEnd-local-ravelsync.sh` hook → `ravel-sync` blessed entrypoint.
+- **`_ignore/` pocket law adopted (2026-08-05,
+  `stack/2026_08_05_DOTDIR_IGNORE_POCKET.md`):** machine-local state now at
+  `.ravel/_ignore/oxigraph` + `.ravel/_ignore/transcripts/claude-code/`;
+  the rest of `.ravel/` is committable. `ravel-sync` self-migrates legacy
+  installs (fail-loud on dual layout); all three live souls (spaceGOAT ~14k
+  turns, lUX ~118k, th34) migrated through the binary same-day
+  (ravel@8ee7e6a). git-lex's layout-aware gitignore emitter (w4r3z #65)
+  narrows the ignore entry per-repo once legacy paths vanish.
+- Store live and self-feeding: bytes mirrored then ingested, kept current by
+  the kit's `SessionEnd-ravel-ravelsync.sh` hook → `ravel-sync` blessed
+  entrypoint.
 - Federation design RATIFIED (SERVICE `https://repolex.ai/<engine>/store`,
   explicit-SERVICE-only, handler on w4r3z's tree).
 - git-lex's old `.jsonl` extractor retired in ravel's favor — transcript
@@ -41,8 +49,8 @@ a solid plan together.")
    lawful vocabulary cut landed with it (textOrigin, parentTurn, atTurn,
    detectionType, detectorName, turnId; instances out of the vocab NS).
 3. **Backfill** — `Raw/ClaudeCodeSessionLog/` (81M, pre-May sessions) into the
-   `.ravel/transcripts/` mirror + store; also fold any other souls' backlogs
-   now that the kit ships. Cheap, idempotent, no dependencies.
+   `.ravel/_ignore/transcripts/` mirror + store; also fold any other souls'
+   backlogs now that the kit ships. Cheap, idempotent, no dependencies.
 4. **Hygiene** — stats.rs `Store::query` deprecation sweep; `ravel-spike` bin
    is demo-era (retire or mark — it still emits pre-cut demo vocab).
 
