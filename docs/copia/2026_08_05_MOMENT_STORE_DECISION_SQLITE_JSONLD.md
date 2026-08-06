@@ -172,6 +172,33 @@ What this settles for the store:
   override — and the store makes that exception *cheaper*: the Moments (the
   meaning) travel with the agent even when the pixels lag behind.
 
+### 4.7 The pipeline plan (Rob, 2026-08-06) — accretion is lighter than feared
+
+Rob's sketch of the full flow, recorded verbatim-in-shape:
+
+```
+prompt created (chevron / direct / …)   ← momentId MINTED HERE, tied to the transcript
+  → horae   (expands chevron)
+  → iris    (rendering)
+  → horae
+  → pan     (storage + see/look/etc)    ← momentId tied to panId*
+  → pan notifies image stored           ← moment marked saved
+```
+
+*(the Pan identifier's final name — panId vs mediaId — is still pending
+ratification; Rob used "panId" here, "likely mediaId" on 2026-08-04.)*
+
+**What this changes for the store:** the heavy perceptual accretion —
+see/pose/caption/sam3 — lives **Pan-side, tied to the Pan id**, not in
+copia's moment record. The copia moment's write profile collapses to
+roughly **write-once at birth + one update at saved-confirmation** (plus
+occasional human edits). That removes most of the commit-frequency concern
+for git-as-store, and makes the moment file what it should be: the *intent
+and its outcome*, not a scratchpad for pipeline stages. Cross-store
+queries (momentId → Pan's perceptual data) ride the distributed
+soul/pan/ravel graph (unfinished). Status: **still early** — Rob's words;
+this section is orientation, not spec.
+
 ## 5. Open questions (for red-pen)
 
 1. `@context` derivation mechanics — emitted by git-lex alongside
