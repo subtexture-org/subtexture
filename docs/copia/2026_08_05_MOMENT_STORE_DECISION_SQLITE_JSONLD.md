@@ -44,6 +44,20 @@
 > scope is **three scans, not one: incremental extraction + incremental
 > identity gate + rebuild profiling.** (SHACL validation of changed files
 > only comes along with incremental extraction for free.)
+>
+> The identity-gate scan has **house precedent for its fix**: SpoEvent ids
+> are collision-checked EMITTER-SIDE at derivation (Part-3 ruling, kit-base
+> `ab9e2a3`) — the constraint is enforced at the moment of derivation
+> against the stored id set, never by re-reading the world, same shape as a
+> database unique index. Under that shape the save-path check becomes
+> "check the delta against the index," and the full-scan re-verify survives
+> only as an occasional audit pass (fsck, not save-path). One decision
+> feeds this: **is momentId DERIVED (computed from transcript identity at
+> prompt-time — collision-checkable deterministically) or ASSIGNED
+> (allocated once and recorded, like the Pan id — needs the index)?**
+> Terminology per house rule (Rob 2026-07-20, ontology-guidelines §2a):
+> only commits are *minted*; this doc previously said "minted" for momentId
+> and has been corrected to "created" pending that ruling.
 
 **Date:** 2026-08-05
 **Ruled:** Rob, 2026-08-05, in session with th34 — *"sqlite with json-ld is the
@@ -58,8 +72,10 @@ details below are th34's draft implementation shape, open for red-pen.
 CoPIA has never had its own store. Everything rides in Pool's PNG XMP — which
 worked while a Moment was born at BLINK, because the Moment and its pixels
 arrived together. The ratified identity direction breaks that structurally:
-**momentId is minted at enqueue (intent-time), before any pixels exist, and
-retries keep it.** A Moment can now exist with no PNG to stamp. XMP can only
+**momentId is created at enqueue (intent-time), before any pixels exist, and
+retries keep it.** (Whether it is *derived* — computed from transcript
+identity — or *assigned* — allocated once and recorded — is open; see the
+scope addendum in the banner. "Minted" is reserved for commits, house-wide.) A Moment can now exist with no PNG to stamp. XMP can only
 ever be the *artifact's stamped copy* — never the authority for a moment that
 predates its image. So copia needs an authority store; the only question was
 the substrate.
@@ -104,7 +120,7 @@ validated by this codebase three times over
 
 ```sql
 CREATE TABLE moment (
-    momentId        TEXT PRIMARY KEY,          -- minted at enqueue, intent-time
+    momentId        TEXT PRIMARY KEY,          -- created at enqueue, intent-time
     data            TEXT NOT NULL,             -- one JSON-LD doc, DO-shaped
     ontologyVersion TEXT NOT NULL,             -- version the doc was written under
     -- hot fields as generated columns, computed FROM the doc, indexed:
@@ -118,7 +134,7 @@ CREATE TABLE moment (
   Read path: doc → `Moment.from_fields()`, which already performs legacy
   folding and coercion. The store is schema-stable while the ontology evolves
   above it; the generated `MomentDO` remains the single derived schema
-  (everything derived, nothing minted).
+  (everything derived, nothing hand-authored).
 - **Edits are honest**: `json_set()` for surgery, read-modify-write through
   the DO for anything typed, and a bulk migration is a script whose diff a
   reviewer can actually read.
@@ -205,7 +221,7 @@ What this settles for the store:
 Rob's sketch of the full flow, recorded verbatim-in-shape:
 
 ```
-prompt created (chevron / direct / …)   ← momentId MINTED HERE, tied to the transcript
+prompt created (chevron / direct / …)   ← momentId CREATED HERE, tied to the transcript
   → horae   (expands chevron)
   → iris    (rendering)
   → horae
