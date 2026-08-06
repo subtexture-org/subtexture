@@ -1,0 +1,158 @@
+# The Moment store: sqlite + JSON-LD — decision of record
+
+**Date:** 2026-08-05
+**Ruled:** Rob, 2026-08-05, in session with th34 — *"sqlite with json-ld is the
+best choice so far."* Substrate and format are **decided**; the mechanism
+details below are th34's draft implementation shape, open for red-pen.
+**Author:** th34 (Amalthea)
+
+---
+
+## 1. The problem
+
+CoPIA has never had its own store. Everything rides in Pool's PNG XMP — which
+worked while a Moment was born at BLINK, because the Moment and its pixels
+arrived together. The ratified identity direction breaks that structurally:
+**momentId is minted at enqueue (intent-time), before any pixels exist, and
+retries keep it.** A Moment can now exist with no PNG to stamp. XMP can only
+ever be the *artifact's stamped copy* — never the authority for a moment that
+predates its image. So copia needs an authority store; the only question was
+the substrate.
+
+Scale calibration: Selkie's corpus is ~55k moments and growing; per-squaddie
+stores; a few squaddies × a few years ≈ 10⁶–10⁷ moments ceiling. **Both
+sqlite and oxigraph yawn at this — scale is not the discriminator.** The
+discriminators are operability: editability, migration story, inspectability,
+backup, concurrency.
+
+## 2. Why not oxigraph as primary (Rob's instinct, with receipts)
+
+Rob's stated weariness — "graphs tend to be hard to edit" — is already
+validated by this codebase three times over
+(see [[2026_08_05_TH34_COPIA_CODE_ASSESSMENT.md]]):
+
+1. **The two-namespace-constants scar**: `ontology.py:31` (new ns) vs
+   `copiagraph/store.py:25` (old ns "matching stored triples"). A predicate
+   migration across a RocksDB triple store has no transaction, no diff, no
+   test harness — so it was (correctly) dodged, and now two constants must
+   never be unified. A graph that was hard to edit, fossilized into code.
+2. **The actor-labels blocker** (rob/lux/selkie → human/familiar), OPEN since
+   2026-07-03 — a one-`UPDATE` job in sqlite, a month-old dread in graph+XMP.
+3. **pyoxigraph 0.5.8 cross-process reads are documented undefined
+   behavior** (`Store.read_only` while a writer holds the store), and the
+   version exposes no secondary-reader API. Oxigraph-as-primary means either
+   single-process funneling or life on UB.
+
+## 3. Options considered
+
+| Option | Verdict | Why |
+|---|---|---|
+| Oxigraph primary | ✗ | §2. Hard to edit, opaque, UB reads, no migration story. |
+| Typed-column sqlite (DO fields as columns) | ✗ | Ontology moved v0.4→v0.27 in two months; every bump becomes an `ALTER TABLE` through a migration runner we just assessed as the scariest code in the repo. Schema churn lands in the wrong layer. |
+| Dedicated object/KV DB (LMDB, RocksDB…) | ✗ | Re-imports the oxigraph disease — binary-opaque, uninspectable, undiffable — plus a new dependency, minus SPARQL. |
+| XML blobs | ✗ | `base.py`'s regex-XMP surgery is where five assessment findings live, including packets that aren't well-formed XML. XMP stays at the artifact; the store does not inherit its syntax. |
+| **sqlite doc-store: key = momentId, value = JSON-LD** | ✅ **ruled** | Everything below. |
+
+## 4. The design
+
+### 4.1 Authority table (one per squaddie)
+
+```sql
+CREATE TABLE moment (
+    momentId        TEXT PRIMARY KEY,          -- minted at enqueue, intent-time
+    data            TEXT NOT NULL,             -- one JSON-LD doc, DO-shaped
+    ontologyVersion TEXT NOT NULL,             -- version the doc was written under
+    -- hot fields as generated columns, computed FROM the doc, indexed:
+    createdAt   TEXT GENERATED ALWAYS AS (json_extract(data, '$.createdAt')) STORED,
+    origin      TEXT GENERATED ALWAYS AS (json_extract(data, '$.origin')) STORED
+    -- (final generated-column set decided by measured query patterns, not upfront)
+);
+```
+
+- **The doc is the record.** Write path: `MomentDO.model_dump()` → JSON-LD.
+  Read path: doc → `Moment.from_fields()`, which already performs legacy
+  folding and coercion. The store is schema-stable while the ontology evolves
+  above it; the generated `MomentDO` remains the single derived schema
+  (everything derived, nothing minted).
+- **Edits are honest**: `json_set()` for surgery, read-modify-write through
+  the DO for anything typed, and a bulk migration is a script whose diff a
+  reviewer can actually read.
+- **`ontologyVersion` per doc** → upgrades are explicit, lazy-appliable on
+  read, bulk-appliable by script. No flag-day migrations.
+
+### 4.2 Why JSON-LD specifically (not plain JSON)
+
+The `@context` is derived from the copia ontology (the same derivation family
+as SHACL/templates/DOs — git-lex machinery already walks this road). That
+makes each doc **not merely convertible to graph but a graph fragment in a
+friendlier costume**: doc → quads is a lossless stream with no hand-written
+mapping layer to drift. The Moment stays an RDF citizen all the way down and
+is *also* something you can open in a text editor. One format, two natures.
+
+### 4.3 The graph projection — and the keep-pace requirement (Rob's rider)
+
+**Requirement (Rob, 2026-08-05):** other apps use the oxigraph to look and
+see what's there — the graph must keep pace with new moments. Target:
+seconds, not batch.
+
+Mechanism (draft): **write-through with a repair sweep.**
+- The authority write and the quad projection happen in the same code path
+  (one process owns writes — the copia server — matching current reality).
+  A projection failure never fails the authority write; it marks the row
+  (`projectedAt NULL`) for the repair sweep.
+- A periodic sweep projects any unprojected rows and heals crashes. Full
+  rebuild is always available (`satellite = f(authority)`, by construction).
+- The journal-tailing alternative (separate projector process following a
+  rowid cursor) is the fallback if write-through couples too tightly —
+  but it reintroduces a second process writing oxigraph, see below.
+
+**The read-path rule this forces — serve the graph, don't file-share it:**
+pyoxigraph cross-process `read_only` beside a writer is documented UB (§2.3).
+So "other apps look at oxigraph" must mean **other apps hit a SPARQL endpoint
+served by the process that owns the store** — not other processes opening the
+RocksDB files. This aligns exactly with the squad's ratified SERVICE
+federation direction (W4R3Z's #57): souls query each other's *served*
+endpoints. The satellite's files are private; its port is public.
+
+### 4.4 Placement — the pocket law applied (`_ignore/` ruling, 2026-08-05)
+
+| Artifact | Location | Rationale |
+|---|---|---|
+| Authority db | `.copia/_ignore/sqlite/` | machine-local working store |
+| **ndjson journal** | **committable** (location TBD with Rob — soul repo vs `.copia/` proper) | the Moment store holds **original facts** (pre-pixel moments, retry lineage, verdicts); authority data needs a durable, diffable, committable record. One JSON-LD line per moment write; db ↔ journal rebuildable in both directions. Same pattern as ravel's transcript journal (git-lex-kit-ravel v0.1.0). |
+| Oxigraph satellite | `.copia/_ignore/oxigraph/` | 100% rebuildable, nobody mourns it |
+| PNG XMP | at the artifact, as today | the **stamped traveling projection** — "the Moment owns the reach" is preserved; XMP is demoted from store to stamp |
+
+### 4.5 Supersessions this triggers (so the docs announce their own expiry)
+
+- `copia.ttl` v0.4 block — "graph-only Moment" was decided when XMP was the
+  store; this decision reopens and re-resolves it (Moment gets a *store*, still
+  not a git-lex authoring folder — it is not hand-authored canon).
+- Guide 01/02 — the existing identity banners gain a companion note: the
+  store of record is the sqlite doc-store; XMP is projection.
+- Assessment §2.1 dependency: **the migration-runner transaction fix lands
+  before this store's first migration exists.**
+
+## 5. Open questions (for red-pen)
+
+1. `@context` derivation mechanics — emitted by git-lex alongside
+   SHACL/templates, or computed at runtime from the installed ttl?
+2. Journal granularity and rotation (per-write line vs per-session segment;
+   what does 55k-backfill do to repo size; where does it live).
+3. Backfill: importing Selkie's existing ~55k moments from Pool XMP into the
+   store — one-shot importer, and does the imported doc get
+   `ontologyVersion` = current or the version its XMP was stamped under?
+4. Who serves the SPARQL endpoint — the copia server (a route) or a small
+   dedicated graphd per soul? (Federation ergonomics may decide this.)
+5. Multi-squaddie discovery: how does an app find *which* souls have stores
+   and where their endpoints are (likely a subtext/federation question, not
+   a copia one).
+6. Does the punctum copiagraph (verdicts/duels/traces — original facts,
+   currently un-backed-up) fold into the same authority+journal pattern
+   while we're here? (It should; it has the same disease.)
+
+---
+
+*Decision recorded the way the identifiers were: ruled once, written down,
+cited forever. Substrate and format are Rob-ruled; everything in §4's
+mechanisms is draft until red-penned.* 🐐🌊
