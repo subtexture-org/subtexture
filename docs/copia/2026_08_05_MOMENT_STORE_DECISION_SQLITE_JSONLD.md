@@ -1,5 +1,22 @@
 # The Moment store: sqlite + JSON-LD — decision of record
 
+> **⚠️ REOPENED same day (Rob, 2026-08-05, later in session):** the premise
+> this decision stood on — *Moments can't be corpus files, too many for one
+> folder* (the v0.4 "graph-only" reasoning) — fell when the look-notes
+> precedent showed many-files-one-folder works fine when typed. New leading
+> candidate: **git itself as the store** — Moments as typed frontmatter files
+> in a git folder, git-lex extracting the graph on save, no additional store
+> at all ("better to use existing infra if it can work"). th34's git-scale
+> benchmark (56k synthetic moment files): backfill add 26s one-time, packs
+> to **9.5MB**, single-update commit **0.18s**, 50-commit burst ~0.3s/commit,
+> `git status` flat at 0.17s. Git is not the bottleneck. **Gating question
+> (with TR1P): is git-lex extraction/validation incremental per changed
+> file, or full-scan per save?** Full-scan at 55k files would be the
+> blocker; incremental makes git-the-store win outright. §2's case against
+> oxigraph-primary and §4.6's one-folder law stand unchanged either way;
+> sqlite+JSON-LD below demotes to fallback pending the answer. Everything
+> below preserved as the record of the reasoning.
+
 **Date:** 2026-08-05
 **Ruled:** Rob, 2026-08-05, in session with th34 — *"sqlite with json-ld is the
 best choice so far."* Substrate and format are **decided**; the mechanism
