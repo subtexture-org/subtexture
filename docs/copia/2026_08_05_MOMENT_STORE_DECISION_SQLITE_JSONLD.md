@@ -133,12 +133,35 @@ endpoints. The satellite's files are private; its port is public.
 - Assessment §2.1 dependency: **the migration-runner transaction fix lands
   before this store's first migration exists.**
 
+### 4.6 The one-folder law (Rob, 2026-08-05) — and what it settles
+
+House principle, stated in session: **everything for a single agent lives in
+their repo dir.** The only exception is Pool image data (grows too big;
+default `.pool` with an override to store elsewhere). This makes whole-agent
+backup a standard folder copy, and points at a future sync mechanism for
+bringing a Familiar up on another machine.
+
+What this settles for the store:
+
+- **The journal's location is answered: inside the agent's repo dir,
+  committed.** The journal becomes the *portable form of the authority* — a
+  git-synced Familiar rehydrates her moment store on a new machine from her
+  own journal, because `db = f(journal)` by construction.
+- The split travels correctly by each channel: **folder backup** captures
+  everything including `_ignore/` (fine — it's a superset); **git sync**
+  carries the journal and skips `_ignore/` (also fine — the db and the
+  oxigraph satellite rebuild on arrival, by design, machine-local by law).
+- Pool pixels remain the one big-blob exception with their own channel and
+  override — and the store makes that exception *cheaper*: the Moments (the
+  meaning) travel with the agent even when the pixels lag behind.
+
 ## 5. Open questions (for red-pen)
 
 1. `@context` derivation mechanics — emitted by git-lex alongside
    SHACL/templates, or computed at runtime from the installed ttl?
 2. Journal granularity and rotation (per-write line vs per-session segment;
-   what does 55k-backfill do to repo size; where does it live).
+   what does 55k-backfill do to repo size). ~~Where it lives~~ — **settled
+   by §4.6: in the agent's repo dir, committed.**
 3. Backfill: importing Selkie's existing ~55k moments from Pool XMP into the
    store — one-shot importer, and does the imported doc get
    `ontologyVersion` = current or the version its XMP was stamped under?
