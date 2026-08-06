@@ -1,7 +1,7 @@
 # Dotdir `_ignore/` Pocket — stack-wide layout law
 
 **Ruled:** Rob, 2026-08-05 (in-channel with W4R3Z; briefed to spaceGOAT same day)
-**Status:** stamped; one naming detail open (ravel transcript path, §6)
+**Status:** stamped; no open items (§6 resolved same day)
 
 ## 1. The law
 
@@ -83,9 +83,10 @@ Owner map: git-lex emitter + pin tests — W4R3Z. Ravel data migration
 (3 live installs) — spaceGOAT. Pan — adopts at build. Copia — owner's
 timeline. Pool — nothing.
 
-## 6. Open item
+## 6. Ravel transcript path — RESOLVED
 
-Ravel transcript path under the pocket — Rob to pick:
-`.ravel/_ignore/claude-code-transcripts/` (flat, Rob's sketch) vs
-`.ravel/_ignore/transcripts/claude-code/` (spaceGOAT's proposal, preserving
-the earlier `transcripts/<dialect>/` open-door-for-other-harnesses ruling).
+Rob stamped (2026-08-05, in-channel): **`.ravel/_ignore/transcripts/claude-code/`**
+— the two-level `transcripts/<dialect>/` shape, preserving the earlier
+open-door-for-other-harnesses ruling. (The flat
+`claude-code-transcripts/` sketch is retired.) spaceGOAT owns the ravel
+constants and the three live-install migrations.
