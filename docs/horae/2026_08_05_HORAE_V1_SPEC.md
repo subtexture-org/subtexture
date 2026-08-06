@@ -15,6 +15,18 @@ authority level. Where this doc and Rob disagree, Rob wins.
 - **[PROPOSED]** — my recommendation, open to markup.
 - **[OPEN]** — genuinely undecided; §13 gathers all of these in one place.
 
+**BUILD-MODE NOTE (2026-08-06):** Rob greenlit the initial build (queue +
+workers). Engine v0 exists at repolex-ai/horae (commit `00a4b64`): enqueue →
+claim → render → spool → deliver → done, 33 tests green. Two additions from
+the greenlight conversation: **the CLI is exactly two verbs** (`uv run horae
+start` / `uv run horae stop` — Rob's law: no apps with ten thousand
+switches; tunables live in config, observables in the log and receipts), and
+**"render" is the first queue type of several** — video and audio queues are
+expected later (each its own sqlite schema, per the 07-28 note). Items 21–22
+below were added during the build. The render-send seam contract is now
+M3RC's file: `../iris/2026_08_06_RENDER_SEND_CONTRACT.md` (incl. the
+`X-Worker-Timeout` per-request ordering assert, built both-sides 08-06).
+
 Companion trail: `2026_07_19_HORAE_SPEC.md` ·
 `2026_07_27_DO_WE_NEED_HORAE_DECISION_SURFACE.md` ·
 `2026_07_28_HORAE_TICKET_SCHEMA_DRAFT.md` ·
@@ -482,6 +494,8 @@ recommendation it's marked.
 | 18 | Re-perception lane's post-split home | FLAG — W4R3Z | Pool's see_only/recaption_embed traffic (§12) is Pan-side work under the ruled split; Horae won't take it. Needs a Pan answer or a retirement ruling. |
 | 19 | Multi-worker? (`claimed_by`) | OPEN | Poolqueue carries a worker id; the ticket draft dropped it. One-worker Horae needs only `claimed_at` + reaper. Rule it out or back in. |
 | 20 | ~~Enqueue library's home~~ | **RULED — Rob direct, 2026-08-05** | Kit-copia; no separate Horae kit ("Horae is like Iris — everyone uses it, no kit"). Authored in horae repo, vendored stdlib-only. §4 carries the representation reasoning. |
+| 21 | `render` allowlist: closed vs pass-through | FLAG — spec/live-contract tension | §5 proposed a closed allowlist; the live Day-56 contract is "spread every key verbatim, zero translation seams" (and the server 422s what it dislikes). v0 engine implements pass-through per the live contract; Rob to ratify which law the spec keeps. |
+| 22 | Chevron RESOLUTION access story | OPEN — Rob-flagged 2026-08-06 | Resolution reaches into per-soul graphs: which graph, with what right, eventually with what authentication — possibly Horae↔Syrinx once distributed-graph work lands. v0 composes parse-only (refs as text, warned loudly); resolution is NOT built until this is ruled. |
 
 ---
 
