@@ -16,6 +16,23 @@
 > oxigraph-primary and §4.6's one-folder law stand unchanged either way;
 > sqlite+JSON-LD below demotes to fallback pending the answer. Everything
 > below preserved as the record of the reasoning.
+>
+> **⚖️ GATE ANSWERED (W4R3Z, 2026-08-06, code receipts):** git-lex save is
+> **FULL-SCAN today** — extraction rewrites the full tree every save
+> (`main.rs:981`), the write-gate re-reads every sidecar, SHACL validates
+> all classed files (~30–50ms each). Live receipt: a `.gitignore`-only save
+> in a 274-file repo scanned everything (9.2s extract + 6.9s validate).
+> Linear extrapolation at 55k files: **30–60 minutes per save** — as-is,
+> git-as-entire-store is a non-starter. The honest counterweight, also his:
+> the architecture is **cleanly incrementalizable** (per-file sidecars, the
+> hook already knows the staged changeset, and copia's write-once-plus-one-
+> update profile is the best case) — but that is *unscoped new git-lex
+> work*, not configuration. Second line item either way: full store
+> REBUILD walks all commits × sidecars and would need its own profiling at
+> corpus scale. **The ruling before Rob is therefore: fund "incremental
+> save + rebuild profiling" in git-lex (then git wins on every axis) vs.
+> take the sqlite+JSON-LD fallback below now (working sooner, one more
+> moving part forever).** Facts recorded; ruling open.
 
 **Date:** 2026-08-05
 **Ruled:** Rob, 2026-08-05, in session with th34 — *"sqlite with json-ld is the
