@@ -64,7 +64,7 @@ half-day when unparked:
 
 - Input: an `xsd:dateTime` (a pan/copia Moment's `createdAt`) + optional
   ±window (default a few minutes).
-- Output: the conversation window from `.ravel/oxigraph` — turns in-window,
+- Output: the conversation window from `.ravel/_ignore/oxigraph` — turns in-window,
   in spine order, with roles + text (+ emojikey annotations if present).
 - Read-only, zero dependencies, shell-out-able from CoPIA's judging flow.
 - **Migration path is the point:** the same query text later becomes the
