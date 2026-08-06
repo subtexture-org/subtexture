@@ -53,6 +53,7 @@
     {
       "title": "Cross-cutting",
       "items": [
+        { "title": "Dotdir `_ignore/` pocket — layout law", "path": "docs/stack/2026_08_05_DOTDIR_IGNORE_POCKET.md" },
         { "title": "Tool decomposition", "path": "docs/2026_07_13_SUBTEXTURE_TOOL_DECOMPOSITION.md" },
         { "title": "Architectural thoughts (07-11)", "path": "docs/2026_07_11_CURRENT_SUBTEXTURE_ARCHITECTURAL_THOUGHTS.md" },
         { "title": "Thing & File identity model (PROPOSAL)", "path": "docs/git-lex/2026_07_30_THING_AND_DOCUMENT_IDENTITY_MODEL.md" },
