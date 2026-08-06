@@ -129,14 +129,29 @@ these omissions are choices; do not "fix" them later without a ruling):
   side wrote its half of this law into ttl v0.27 (2026-08-03, Rob-ruled);
   Horae's ttl is born under it.
 
-## 4. Where the queue lives [PROPOSED, per 07-28 draft — homes are OPEN, §13]
+## 4. Where the queue lives [RULED — Rob direct, 2026-08-05: `.horae/`]
 
-- `<soul_repo>/.horae/render.db` — SQLite, WAL. One DB per soul per queue
-  type; "render" is the first type. Nothing named just "queue".
-- `<soul_repo>/.horae/spool/` — rendered-but-undelivered bytes.
+The dotdir is **`.horae/`**, ruled on the ownership argument: the queue is
+Horae's contract surface (Horae versions its schema, validates it, owns
+every state transition), and `.copia/` already means CoPIA-the-app's own
+state — the always-on story reads cleanest when the queue isn't filed in
+the absent app's drawer. Rob's revisit note, kept honest:
+`.copia/_ignore/horae/queue/` would also have been a smart choice, and if
+the fleet later centralizes dotdirs this can move — good place for now.
+(Today's `.lex/queue/poolqueue.db` location is confirmed historical
+accident; the fleet is standardizing dotdirs just now.)
+
+Layout follows the fleet dotdir standard: machine-specific state lives
+under **`_ignore/`** (the one subdir git ignores — databases, images,
+anything per-machine); declared config stays versioned beside it.
+
+- `<soul_repo>/.horae/_ignore/render.db` — SQLite, WAL. One DB per soul per
+  queue type; "render" is the first type. Nothing named just "queue".
+- `<soul_repo>/.horae/_ignore/spool/` — rendered-but-undelivered bytes.
 - `<soul_repo>/.horae/defaults.toml` — that soul's render defaults, applied
   at claim to fill missing `render` fields; ticket values always win.
-  Declared config, visible and versionable — not engine smarts.
+  Deliberately NOT under `_ignore/`: defaults are declared steering,
+  visible and versionable — not machine state, not engine smarts.
 - **Registry of souls:** an explicit config file Rob edits, listing soul repo
   paths. Deliberate registration only — no auto-discovery, no scanning, no
   inherited registry. (This is also the multi-squaddie unlock's control
@@ -162,29 +177,49 @@ nothing else, so there is nothing to adopt. The legitimate core of
 and, if it's ever ruled in, the §9 notify socket — fire-and-forget at
 enqueue, a tap on the shoulder at done. Never a poll verb.
 
-**Where the library lives [PROPOSED 2026-08-05, precedent-checked]:** three
-layers, honoring two prior scars at once. The fleet already moved
-library→Door once (the Day-92 UNIVERSAL hook ruling: no copia package, no
-`uv run`, no imports — the old enqueue shelled a copia module and made the
-hook unusable without copia installed); moving Door→direct-insert must not
-reintroduce that dependency weight.
-- *Source of truth:* the `horae` repo — the library is authored beside the
-  engine, schema, and ttl, so one repo owns the ticket contract, its only
-  blessed writer, and its only reader (same pattern as copia.ttl authored
-  in the copia repo, shipped in its kit).
-- *Distribution:* a new **`git-lex-kit-horae`**, exactly kit-pool's shape
-  (`harness/.claude/hooks/` + `ontology/horae/horae.ttl` + the vendored
-  enqueue file). `git lex kit-update` is the ONE way enqueue behavior
-  changes, fleet-wide in lockstep; kit version and DB schema version travel
-  together. A soul without kit-horae has no render lane — correct, per the
-  kit-pool precedent ("a soul without kit-pool gets no conv-render").
-- *Runtime form:* a single **stdlib-only** Python file (`sqlite3` is
-  stdlib); hooks run `python3` against the kit-vendored path. No pip, no
-  uv, no venv, no package. Day-92's law honored in direct-insert form —
-  the old library's sin was the copia package, not Python itself.
-The residual git-lex question (§13 item 20, narrowed): whether git-lex
-wants to front this (`git lex enqueue`) or kits shipping vendored
-executables is already the blessing — W4R3Z's machinery, his call.
+**Where the library lives [RULED — Rob direct, 2026-08-05]: in the CoPIA
+kit. No separate Horae kit.** Rob's reasoning, recorded because it settles
+a fork Pool once took wrong: it's POSSIBLE to make images without the
+copia kit (Pool originally tried), but an image-making squaddie
+immediately needs a representation of themselves — which is CoPIA's — and
+a way to look at the images with the squaddie — also CoPIA's. A second,
+lighter representation would just be confusing. Where he arrived: **if a
+squaddie makes images, they need kit-copia; but CoPIA the app never needs
+to be running or pointed at their repo for the images to get made.**
+Horae is like Iris here — everyone uses it, nobody installs a kit for it.
+It's an engine, not a surface. (Revisit if a copia-less queue consumer
+ever materializes — see §13 item 18's possible second queue type.)
+
+Mechanics, honoring the Day-92 UNIVERSAL scar (hooks depend on no copia
+package, no `uv run`, no imports — the old enqueue shelled a copia module
+and was killed for it): the library is *authored* in the horae repo (one
+repo owns the ticket contract, its blessed writer, and its only reader)
+and *vendored* into kit-copia as a single **stdlib-only** Python file
+(`sqlite3` is stdlib) that hooks run with plain `python3`. No pip, no
+venv, no package. `git lex kit-update` remains the ONE way enqueue
+behavior changes, fleet-wide in lockstep; kit version and DB schema
+version travel together.
+
+**Enforcement — how the queue stays not-poked [agreed 2026-08-05]:** the
+Door-era history, read honestly: the naked table was abused; the Door
+fixed it not by physical protection (the sqlite file sat in the soul repo
+the whole time) but by being the single legitimate verb — squaddies
+simply forgot the file existed. The Door's actual defect was availability
+coupling. v1 keeps the Door's virtue without its defect:
+- **The CLI is the Door, minus the network** — one verb, same validation
+  posture, same "this is the interface; the file is plumbing" framing.
+- **Harness rails ship in the kit** — something the Door era never had:
+  permission-deny rules / tool guards on `.horae/**` direct access (shell
+  sqlite3, Edit, Write), redirecting to the blessed command by name.
+- **Claim-time validation is the backstop** — malformed rows go `dead`
+  loudly, so poking produces evidence, not drift.
+- Honest limit, named: nothing local stops a determined agent with a
+  shell; that was equally true behind the Door. The goal is that the
+  sanctioned path is the easy path and every unsanctioned touch is
+  blocked or loud. If rails prove insufficient in practice, the fallback
+  is a local ingest socket owned by always-on Horae (the CLI's insides
+  become a socket client; no caller changes) — deferred until practice
+  demands it.
 
 **Kit-carries-the-contract** [structural, per spec-seat §4]: the blessed
 enqueue library and the ticket-schema version ship in the CoPIA kit;
@@ -395,7 +430,7 @@ Verified first-hand in the only significant user's repo (lUX):
 
 **Cutover shape [PROPOSED — per-soul, no big bang, nothing migrated]:**
 1. Rob marks up this spec; build starts only on his word.
-2. Engine built: drain `.horae/render.db` → `render_url` (Iris) → delivery
+2. Engine built: drain `.horae/_ignore/render.db` → `render_url` (Iris) → delivery
    adapter (Pan). Enqueue library + hooks ship in the CoPIA kit, writing
    the NEW db beside the old one.
 3. One soul at a time via `git lex kit-update`: their hooks start writing
@@ -415,10 +450,10 @@ recommendation it's marked.
 
 | # | Item | State | Recommendation / note |
 |---|---|---|---|
-| 1 | Dotdir name | OPEN | `.horae/` proposed. |
+| 1 | ~~Dotdir name~~ | **RULED — Rob direct, 2026-08-05** | `.horae/`, machine state under `.horae/_ignore/` per the fleet dotdir standard. Revisit-if-centralizing noted (§4). |
 | 2 | `moment_id` format | OPEN | base32-12 (no lookalikes) vs UUID4. |
 | 3 | `soul` column explicit | OPEN | Keep explicit — mis-homed rows fail loud. |
-| 4 | `defaults.toml` home | OPEN | Per-soul, in `.horae/` — global defaults would recreate hidden-steer. |
+| 4 | `defaults.toml` home | NARROWED by item 1 | `.horae/defaults.toml`, versioned — NOT `_ignore/` (declared steering, not machine state). Formal accept rides with schema markup. |
 | 5 | Scan policy within lane | OPEN | FIFO recommended. |
 | 6 | Max attempts / reap timer | OPEN | 3 / port existing values, revisit under load. |
 | 7 | Expansion-trace home | OPEN | `trace` column vs delivery meta; requirement itself is settled-by-pain. |
@@ -434,7 +469,7 @@ recommendation it's marked.
 | 17 | ~~Enqueue: receive endpoint vs direct insert~~ | **RULED — Rob direct, 2026-08-05** | Direct insert via the blessed one-verb library (§4). Rationale recorded: unmanaged queue interfaces become the agents' possession. |
 | 18 | Re-perception lane's post-split home | FLAG — W4R3Z | Pool's see_only/recaption_embed traffic (§12) is Pan-side work under the ruled split; Horae won't take it. Needs a Pan answer or a retirement ruling. |
 | 19 | Multi-worker? (`claimed_by`) | OPEN | Poolqueue carries a worker id; the ticket draft dropped it. One-worker Horae needs only `claimed_at` + reaper. Rule it out or back in. |
-| 20 | Enqueue library's home | NARROWED — proposal in §4, residue with W4R3Z | Authored in horae repo · distributed via new `git-lex-kit-horae` (kit-pool's exact shape) · stdlib-only single file, no install step. Residue: does git-lex front it (`git lex enqueue`) or is kit-vendored executable code the blessing? |
+| 20 | ~~Enqueue library's home~~ | **RULED — Rob direct, 2026-08-05** | Kit-copia; no separate Horae kit ("Horae is like Iris — everyone uses it, no kit"). Authored in horae repo, vendored stdlib-only. §4 carries the representation reasoning. |
 
 ---
 
