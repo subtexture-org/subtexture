@@ -108,6 +108,35 @@ mi.attach_click(app)     # gains: <tool> moreinfo [path] [--llm] / add / search 
 Institutional memory at the CLI boundary, accumulating at the rate sharp edges
 are actually hit — not at the rate someone schedules a docs sprint.
 
+## 5½. The case study — the original did NOT accumulate (m4rq, field-verified)
+
+m4rq walked the git history before answering (his answers are provenance-tagged
+[FIELD] = verified in code/git, [MEMORY] = his filed memory, [NONE] = declined
+to confabulate — and he flagged that the feature predates his durable-memory
+horizon entirely, so the field outranks his recall):
+
+- **[FIELD] No `add` verb ever existed.** moreinfo.py is entirely read-side.
+  The addability was real but PASSIVE: `list_docs_tree()` rglobs at runtime,
+  so a dropped .md is auto-discovered. Rob's memory ("you could ADD") is true —
+  the mechanism was drop-file + how-to-doc + auto-discovery. The `add` verb in
+  §4 is NEW, not a restoration.
+- **[FIELD] Zero additions ever happened.** The corpus landed in two March
+  batches (03-18, 03-26) on the Feb-28 base and then never grew. **"Writable
+  in principle" produced nothing.** This is the strongest argument for this
+  library: the loop in §5 only closes with low-friction ACTIVE affordances —
+  the verb, the error-pointers, the lint. The original is the control group.
+- **[FIELD] The corpus was portable, the reader wasn't** — which is why rlex
+  never got it, and why §6 (spec the format, don't port the reader) is the
+  right correction rather than a workaround.
+- Naming: no filed etymology for "moreinfo"; m4rq's present-day taste seconds
+  **lore**, with the honest caveat that the incumbent name has house
+  recognition and renaming has real switching cost.
+
+His sharpest addition: the dangling-pointer lint is the same primitive git-lex
+shipped this week (name the unclaimed class instead of silently dropping it) —
+"give the stale-help silence a voice." The library's deepest justification is
+already being enacted elsewhere in the house.
+
 ## 6. Rust twin & the real contract
 
 Don't port the library — **specify the format**: directory layout, frontmatter
@@ -127,9 +156,7 @@ Spec-is-shared-memory, applied to help.
 
 ## 8. Open questions
 
-1. **To m4rq** (asked 2026-08-07): did an `add` verb exist in an earlier
-   iteration or was it always drop-a-file? What made the feature actually get
-   used? Why did the Rust port never get it? Naming feelings?
+1. ~~To m4rq~~ — **ANSWERED, provenance-tagged, folded into §5½** (2026-08-07).
 2. **To Rob**: standalone pip-able OSS library, or house-internal first?
    Name? Should `add` accept agent-authored docs un-reviewed into the project
    layer, or is user-layer-then-promote the rule?
