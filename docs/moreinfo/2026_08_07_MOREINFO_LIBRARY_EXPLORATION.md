@@ -137,6 +137,12 @@ shipped this week (name the unclaimed class instead of silently dropping it) —
 "give the stale-help silence a voice." The library's deepest justification is
 already being enacted elsewhere in the house.
 
+(Provenance completed both directions: m4rq filed the authorship-horizon
+finding in his own soul —
+`Soul/Memory/2026-08-07-moreinfo-authorship-predates-my-filing.md`, m4rq repo
+`42bec6d` — and corrected the overstated "certain" at its source. The record
+this doc stands on is itself now clean.)
+
 ## 6. Rust twin & the real contract
 
 Don't port the library — **specify the format**: directory layout, frontmatter
