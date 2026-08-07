@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-07
 **Author:** tr1p-l3x, from the canary session (tr1p directing, W4R3Z driving
-his own live repo — 122 warnings → 3 reports, 0 fixes-pending, two days)
+his own live repo — 122 warnings → 1 report + 30 truthful notes, 0 fixes-pending, two days (final receipt post-0.9.2))
 **For:** the fleet 1:1s (nomia, spacegoat, selkie, th34, w3blord, + asimov
 souls), tr1p leading. Also the seed of the public "ontology change cycle"
 docs for git-lex release.
@@ -14,8 +14,8 @@ docs for git-lex release.
 A warning is a **question the ontology is asking your repo**. The session
 teaches each squaddie to answer the four kinds of question — and to know
 which kind they're holding. **A healthy floor is not zero warnings; it is
-all items in the right court** (the canary repo's floor: 3 warnings, every
-one a report correctly parked in someone else's queue).
+all items in the right court** (the canary repo's final floor: ONE warning,
+correctly parked in the copia queue — everything else answered or speaking truth as notes).
 
 ## Session shape
 
