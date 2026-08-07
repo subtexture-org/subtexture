@@ -151,21 +151,29 @@ are two thin readers/writers of the same corpus, and a tool like rlex/lexq
 (two implementations, one brain) shares ONE doc tree between them.
 Spec-is-shared-memory, applied to help.
 
-## 7. Naming (held loose)
+## 7. Naming — RESOLVED: **moreinfo** (Rob, 2026-08-07)
 
-- **moreinfo** — the incumbent; already has house recognition
-- **lore** — short, verb-able, exactly what this is ("add it to the lore";
-  `lexq lore troubleshooting/memory-issues`)
-- **marginalia** — notes written in the margins of the shipped manual; nails
-  the personalization concept, longer to type
-- **appendix** — the appendable appendix at the back of the book
+Rob's pick, and the registries cooperate (checked 2026-08-07): **`moreinfo` is
+free on BOTH PyPI (404) and crates.io** ("crate does not exist"). `appendix`
+also free; `lore` and `marginalia` taken. Rob assumed the name was surely used
+— it isn't. **Claim it early**: the name is generic enough that it won't stay
+free; an 0.0.1 stub publish holds it on both registries while the real library
+lands. (Losing the name later = the incumbent-recognition argument dies too.)
 
 ## 8. Open questions
 
 1. ~~To m4rq~~ — **ANSWERED, provenance-tagged, folded into §5½** (2026-08-07).
-2. **To Rob**: standalone pip-able OSS library, or house-internal first?
-   Name? Should `add` accept agent-authored docs un-reviewed into the project
-   layer, or is user-layer-then-promote the rule?
+2. ~~To Rob~~ — **RESOLVED** (2026-08-07): name = moreinfo (§7). Layers:
+   **v0 ships shipped + ONE shared writable layer** ("same for all users" /
+   default account — Rob) — the per-user/project split from §3 stays in the
+   resolution code as a stubbed list-of-layers, so growing it later is config,
+   not surgery. Rob's target developer experience, verbatim shape:
+   `pip install moreinfo` → attach to the CLI the standard way →
+   `cosee moreinfo` just works. Note for the adapter set: cosee is NOT click —
+   it's a hand-rolled COMMANDS dict — so "the standard way" must include a
+   framework-agnostic `run(argv)` core, with click/argparse attaches as sugar.
+   Packaging: options laid out for Rob (own repo + PyPI vs uv-git-dependency
+   first); early name-claim publish recommended regardless (§7).
 3. Sync/merge story when a user layer wants to graduate into shipped docs
    (probably just a PR of files — the format makes this trivial, worth saying).
 4. Does search stay grep-simple, or eventually ride an embedding index? (Start
