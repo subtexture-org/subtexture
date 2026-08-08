@@ -93,6 +93,18 @@ changes counts, ship the expected DIRECTION of change with it; "your numbers
 will go up, here's why" is the whole difference between a receipt and a
 scare.
 
+**ADOPTED AS POLICY, not recommendation** (W4R3Z, 2026-08-08): git-lex now
+carries a standing output rule — any future fix that changes event or fact
+counts must print which way and why in its own receipt line, as the
+suppressed-retract line does. His framing: *under-telling looks clean and
+correcting looks corrupt; the only defense is the tool narrating its own
+deltas.* This is stronger than documentation, and worth understanding why:
+once narration is guaranteed, an UNNARRATED count change becomes meaningful
+— silence turns back into a signal, so next cycle can treat an unexplained
+delta as a genuine anomaly instead of a maybe. Every entry in §2 is some
+version of "silence was ambiguous"; this is the first fix that repairs the
+ambiguity itself rather than one instance of it.
+
 ### 2e. Silence is also a signal failure
 Deprecated keys emitted 30 truthful notes in the canary repo and TOTAL
 SILENCE in adell's (#83, hypothesis: shapes-generator strips vs keeps
