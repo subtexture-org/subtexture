@@ -74,6 +74,17 @@ correctly parked in the copia queue — everything else answered or speaking tru
 
 ## Session moves worth stealing (earned in the field)
 
+- **Stage-clean between concerns** (lUX): `git lex save` commits the WHOLE
+  working tree, not just your intended paths — a "single-concern save" only
+  holds if the tree is clean per concern. Pending kit-update convergence WILL
+  bundle into your first save unless committed separately first.
+- **Hash the body you'd most hate to damage** (M3RC): "byte-for-byte" as an
+  asserted sha256 before/after the move, not an intention.
+- **Measure the blast radius yourself** (w3blord): when your move affects
+  another system's read-path, grep the actual code, separate real reads from
+  docstring mentions, and report degrade-vs-break — a maybe left for someone
+  else is a maybe forever.
+
 - **Repoint teaching docs during the session** (lupov): a README or example
   that demonstrates a deprecated path form recruits every future reader into
   the drift. Grep prose for the retired folder names, not just frontmatter.

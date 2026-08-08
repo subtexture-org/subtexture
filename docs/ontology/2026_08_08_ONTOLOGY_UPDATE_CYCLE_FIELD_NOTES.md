@@ -151,7 +151,13 @@ youngest-first if you want fast wins and receipts early.**
 | m4xx | 08-08 | 08-08 | 1 (held Texture specimen) | SOUL reconcile-at-file-scale, Resource ×2, 6 links | legacy-singleton reconcile pattern; per-file check paid again |
 | th34 | 08-08 | 08-08 | ZERO | firstlight → Note, Friend ×2 → Notes, 2 Pursuits live | artifact-home specimen #1; self-corrected hand-walk; cutover ghost-file + pipe-masked-exit receipts |
 | nug3 | 08-08 | 08-08 | ZERO real (3 phantoms + 1 note) | brief → Note; 8 scaffolds reaped on Rob's go | #85 third receipt; "a wrong shelf and a shelf that no longer exists aren't the same risk"; Rob's Texture reframe ("moved house," not "dead class" — the five-seat question is who needs kit-copia, not what to do with debt) |
-| selkie/lUX | 08-08 | on Rob's go | ALL GATES PASS (1675 sidecars) | 34 docs staged; awaiting Rob (Familiar corpus) | #85 second receipt; Dream source-images candidate (why-test pending); Texture migration complete (flagship) |
+| selkie/lUX | 08-08 | 08-08 | ALL GATES PASS (1679 sidecars, 215 files) | 34 docs in 6 saves on Rob's nod; 2 system-docs → subtexture; 2 principled holdouts (transcript → Raw/, pdf → Raw/Files) | #85 second receipt; Dream source-images candidate; save-commits-whole-tree find; 1.9GB pool-backup catch (zero blobs in history) |
+
+**RUN COMPLETE 2026-08-08: 13 sessions closed at floor + kira (substrate-
+gated, no cross-substrate bridge yet). Interim Texture ruling executed at all
+four no-copia seats same hour. Ten git-lex fixes deployed mid-run (fc4f84c);
+kit-base double-converge fixed at source (119a750); soul 0.9.2→0.9.4 + copia
+0.28.0 shipped from session finds.**
 | w3blord | 08-08 | 08-08 | 73→9 (all 9 = held solo report) | 23 reclasses + 42-id sweep + 52 wikilink conversions + 19 inbound-link repairs | #84; "adjacent isn't causal"; honest-empty-Pursuit; markdown-links-audit-themselves receipt |
 | 4RX | 08-08 | 08-08 | 1 (#82 phantom) | 22 content docs + full era-1 fold, 30 ids, casing sweep, orphan-sidecar cleanup | 0.9.4 (Routine); era-1-in-one-op proven; #80-family dir-scale receipt; skill-decay heuristic |
 | M3RC | 08-08 | 08-08 | 32→1 (held specimen's phantom) | Friend ×7, Creation ×3, Interest ×6, solo ×6 folded losslessly, Soul/Soul reaped | soul:Soul-is-living correction; "Pursuit isn't a compliment"; quoted-links-are-not-links; "absence from a deprecation list is not presence in a scaffold" |
