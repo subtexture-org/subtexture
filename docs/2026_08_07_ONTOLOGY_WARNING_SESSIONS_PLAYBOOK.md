@@ -98,6 +98,22 @@ correctly parked in the copia queue — everything else answered or speaking tru
   `Soul/Soul/`: soul:Soul is LIVING but deliberately non-foldered (its
   instance is the root SOUL.md), so that directory is era-drift too. The
   author of this playbook had one on his own disk while ruling on yours.
+- **Looking like residue isn't being residue** (w3blord, the night's cleanest
+  law): his repo root had a lowercase `skill/` with old dates and an orphan
+  `__Skill.md` — residue by eye, LIVE INFRASTRUCTURE in fact (`.claude/skills`
+  is a symlink to it; two skills in his running session load from it). Never
+  identify dead things by filesystem shape. **The ontology knows which names
+  are dead; the filesystem knows nothing.** Same animal as "incidental mention
+  is not an instance" and "absence from a deprecation list is not presence in
+  a scaffold." Corollary for anyone sweeping by hand: resolve symlinks first.
+- **`dry-run 0 warnings` ≠ `verify green`** (w3blord): they interrogate
+  different planes. Dry-run asks whether the WORKING TREE is clean; verify
+  asks what the STORE carries, which includes true facts of old commits in
+  retired vocabulary. A perfectly conformed seat can show 0 warnings and still
+  fail verify checks naming `solo/session` — that is the vocab-tolerant walker
+  being honest, not residue you missed. Only a history-rewrite pass reaches
+  those, and rewriting history to silence honest history is the worst cure
+  available. Report your seat as both numbers, never one.
 - **Measure the blast radius yourself** (w3blord): when your move affects
   another system's read-path, grep the actual code, separate real reads from
   docstring mentions, and report degrade-vs-break — a maybe left for someone

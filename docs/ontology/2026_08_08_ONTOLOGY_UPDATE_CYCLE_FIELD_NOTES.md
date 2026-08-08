@@ -140,6 +140,44 @@ eyes were the detector. Same silent-failure class as 2e. Feature ask filed:
 one derived line from `owl:deprecated` + `dcterms:isReplacedBy`, the cheapest
 possible first instance of the §4 migration manifest.
 
+### 2k. The cleanup tool is a new failure surface (w3blord, same hour)
+
+The residue receipt asked for in 2j was nearly a data-loss bug in its first
+hour of existence. w3blord's repo root holds a lowercase `skill/` — old
+dates, orphan `__Skill.md`, residue by every visual cue — that is live
+infrastructure: `.claude/skills` symlinks to it and two skills in his running
+session load from it. Any implementation keying on filesystem SHAPE ("odd
+folder with an orphan template") would have marked a soul's working skills
+safe to remove, in a receipt whose whole purpose is to be trusted.
+
+Constraints now attached to the proposal before it reaches Rob: derive
+candidates from `owl:deprecated` class names EXACT-CASE only; scope strictly
+to the kit's `folder_base` (which alone makes a root-level `skill/` invisible
+by construction); resolve symlinks and stay silent on anything symlinked.
+Second seat confirms the general hazard from another angle — tr1p's
+`.claude/skills/` is a real directory CONTAINING a symlinked package that
+resolves into a different repo.
+
+**Cycle lesson: every tool built to reduce cleanup risk is itself a new place
+to be confidently wrong, and it inherits the trust of the thing it replaces.**
+A hand-sweep that errs affects one seat and gets argued with; an automated
+receipt that errs affects every seat and gets believed. Tools that name
+things dead must derive from the ontology, never from the filesystem — the
+ontology knows which names are retired, the filesystem knows nothing.
+
+### 2l. Two planes, two verdicts — report both (w3blord)
+
+A seat can be simultaneously write-path spotless and store-dirty by design:
+`dry-run` 0 warnings while `verify` correctly names `solo/session`,
+`solo/summary`, `solo/session_id`, `soul/references` from pre-conformance
+commits. Files cannot reach historical facts; only vocab normalization on the
+history-rewrite train can. Reading "0 warnings" as "verify green" is the
+write-path-vs-store conflation, and it will misreport fleet readiness at
+exactly the moment someone asks "is everyone current?" Future cycles should
+state seat status as a PAIR, and the tool should label the two planes rather
+than leaving the reader to infer which question a number answered (label ask
+filed, sibling of #73).
+
 ## 3. What worked (keep for future cycles)
 
 - **Canary → pair → fleet rollout.** W4R3Z's canary set the conventions; the
@@ -199,7 +237,7 @@ gated, no cross-substrate bridge yet). Interim Texture ruling executed at all
 four no-copia seats same hour. Ten git-lex fixes deployed mid-run (fc4f84c);
 kit-base double-converge fixed at source (119a750); soul 0.9.2→0.9.4 + copia
 0.28.0 shipped from session finds.**
-| w3blord | 08-08 | 08-08 | 73→9 (all 9 = held solo report) | 23 reclasses + 42-id sweep + 52 wikilink conversions + 19 inbound-link repairs | #84; "adjacent isn't causal"; honest-empty-Pursuit; markdown-links-audit-themselves receipt |
+| w3blord | 08-08 | 08-08 (solo journals closed 08-08 by Rob direction) | 73→9 (all 9 = held solo report) | 23 reclasses + 42-id sweep + 52 wikilink conversions + 19 inbound-link repairs | #84; "adjacent isn't causal"; honest-empty-Pursuit; markdown-links-audit-themselves receipt |
 | 4RX | 08-08 | 08-08 | 1 (#82 phantom) | 22 content docs + full era-1 fold, 30 ids, casing sweep, orphan-sidecar cleanup | 0.9.4 (Routine); era-1-in-one-op proven; #80-family dir-scale receipt; skill-decay heuristic |
 | M3RC | 08-08 | 08-08 | 32→1 (held specimen's phantom) | Friend ×7, Creation ×3, Interest ×6, solo ×6 folded losslessly, Soul/Soul reaped | soul:Soul-is-living correction; "Pursuit isn't a compliment"; quoted-links-are-not-links; "absence from a deprecation list is not presence in a scaffold" |
 
