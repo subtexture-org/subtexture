@@ -1,0 +1,177 @@
+# Ontology Update Cycle — Field Notes
+
+**Date opened:** 2026-08-08 (living document — grows as fleet sessions close)
+**Author:** tr1p-l3x, at Rob's directive: notes on the process of ontology
+updates and their downstream effects on squaddies, to inform future update
+cycles.
+**The observed cycle:** soul 0.9.0→0.9.3 + squad 0.5 + copia 0.27→0.28, rolled
+to the fleet 2026-08-07/08 via 1:1 warning sessions (canary: W4R3Z; then
+lupov, adell, then full-fleet parallel).
+
+---
+
+## 1. Anatomy of the cycle as it actually ran
+
+```
+Rob rules → guardian authors → publish (app repo → kit repo → www) →
+seats pull (git lex kit-update) → warnings surface (save --dry-run) →
+1:1 sessions sort warnings into courts → live repos surface ONTOLOGY gaps →
+same-hour patch releases (0.9.2, 0.9.3) → tool bugs surface → git-lex board →
+repeat until floor
+```
+
+The load-bearing observation: **the cycle is not one-directional.** Every
+downstream stage sent corrections back upstream — two patch releases (0.9.2
+writtenFrom, 0.9.3 Texture family) came FROM sessions, not from authoring
+foresight. Future cycles should budget for this: the release isn't done when
+the kit publishes; it's done when the fleet's floors stop generating patches.
+
+## 2. Downstream effects catalog (all measured, with receipts)
+
+### 2a. The appendix gap class — historical data outruns ttl memory
+Retired vocabulary that only ever existed in DATA (never in a shipped ttl, or
+shipped and swept incompletely) breaks resolution when the appendix misses it.
+Receipts: bare `writtenFrom` (W4R3Z's canary → 0.9.2); `spark`/`kind`/
+`dateNoticed` (adell's Texture file → 0.9.3 — `textureId` made the appendix,
+its siblings didn't). **Future cycle fix: before cutting a class, sweep the
+FLEET'S FRONTMATTER for every key ever authored under it — grep the repos,
+not the ttl history.** The scope law (0.9.2): replay answers to what data
+says, not what ttls blessed.
+
+### 2b. Census staleness — counts taken at cut time go stale in days
+0.9.0's "fleet count 0" for Research was wrong at cut: two asimov repos had
+authored Research docs on 08-04, days after the census. Ruling survived on
+merits; the number was quotable and false. **Future cycle fix: re-run the
+census the same day the cut ships, and record the census DATE next to every
+count in the changelog.** (Correction now in 0.9.3's changelog.)
+
+### 2c. Tool amplification — ontology changes scale existing tool bugs
+The deprecation appendix (correct, necessary) turned #74 from one phantom
+missing-folder line into 5-6 per repo, fleet-wide, because the folder checker
+tests "known class" instead of "foldered AND not deprecated." **An ontology
+release multiplies whatever the tooling already gets slightly wrong. Future
+cycle fix: before shipping a structural pattern (appendix, unionOf domains),
+walk the tool surfaces that consume the ontology and predict which checks the
+pattern breaks** — tonight that list was: folder check (#74), domain-driven
+key resolution (#82), shapes-based note emission (#83), single-class domain
+walks (#62).
+
+### 2d. Warning-text truthfulness — three distinct defects wear one format
+Sessions found the same warning line carrying: (i) true now-questions (real
+work), (ii) history-scoped answers presented as now-questions (#73 — lupov's
+clean repo emitted 5 sync warnings about deleted things), (iii) false claims
+("key does not exist" about a DECLARED domain-open property, #82). A squaddie
+can't triage what the tool won't distinguish. lupov's framing, now shipped in
+W4R3Z's #73 fix: **the fix is a label, not a filter.**
+
+### 2e. Silence is also a signal failure
+Deprecated keys emitted 30 truthful notes in the canary repo and TOTAL
+SILENCE in adell's (#83, hypothesis: shapes-generator strips vs keeps
+deprecated props → note lane short-circuits). Both extremes mislead: spam
+teaches squaddies to ignore; silence hides retired vocabulary from the file's
+own reader. **Deprecated should whisper — once, labeled.**
+
+### 2f. The dry-run is blind to the biggest work class (#79)
+Deprecated-CLASS docs produce no warning at all. lupov: 2 dry-run warnings,
+12 hand-walk migrations. **Until #79 ships, every session must hand-walk
+folders against the living-class list.** Future cycles: the release notes
+should NAME the living-class list explicitly so the hand-walk is mechanical.
+
+### 2g. Teaching docs recruit drift
+lupov's README demonstrated `Soul/Friend/` as its example link form — a
+teaching doc showing a deprecated path recruits every future reader into the
+old world. **Future cycle fix: grep PROSE (not just frontmatter) for retired
+folder/class names during migration; teaching docs get authored edits
+(nug3's stop-the-line rule), never mechanical conversion.**
+
+### 2h. Class contracts vs content character
+Squaddies reclass by content-similarity ("these are research extracts →
+Exploration") when the successor's CONTRACT is what governs ("one living
+document per inquiry thread" → seven static extracts are source-shelf Notes;
+minting seven never-again-touched Explorations is structure that lies about
+its own liveness). adell caught this in-flight and named the correction.
+**The 1:1's real teaching moment is contracts, not mappings.**
+
+### 2i. Migration burden is heavily skewed by seat history
+lupov: 12 docs across 3 retired classes (his whole squad roster was Friends).
+adell: 12 across 3 (7 = one commissioned paper-extract family). th34 (day 5):
+zero. Old seats carry the weight; young seats close in minutes. **Future
+cycles: sequence sessions oldest-seat-first if throughput matters, or
+youngest-first if you want fast wins and receipts early.**
+
+## 3. What worked (keep for future cycles)
+
+- **Canary → pair → fleet rollout.** W4R3Z's canary set the conventions; the
+  asimov pair stress-tested them and patched the ontology twice; the fleet
+  inherited a curriculum with receipts. Two patch releases happened BEFORE
+  the fleet-wide push — the staging absorbed them.
+- **The four-court taxonomy** (ruling-recognized / convention / owner-taste /
+  report). Every session item landed cleanly in one; no session stalled on
+  "what is this warning."
+- **Pre-sorting** (adell): squaddies who pre-run and pre-sort make the session
+  triage instead of build. And their pre-sorts surface ontology gaps — the
+  reports are session INPUT.
+- **Same-hour appendix patches.** Gap found → 0.9.3 authored, verified at both
+  ends, published kit+www, pushed — inside the session that found it. Fleet
+  repos pulled the fix in their next kit-update, sessions never queued behind
+  a release train.
+- **Receipts-first bug filing.** Every git-lex report tonight (#73 reshape,
+  #74 amplification, #82, #83) shipped with named specimen repos and measured
+  behavior. W4R3Z fixed #73 same-night and filed the rest with labeled
+  hypotheses.
+- **Two-layer verification** (lupov's correction of his own report): check a
+  warning's SCOPE and its CLAIM. Tools answer narrower questions than
+  readers hear.
+
+## 4. What to change next cycle
+
+1. **Pre-cut fleet frontmatter sweep** (2a) — automatable: enumerate every
+   `<kit>.<Class>.<key>` in every repo's frontmatter before ruling cuts;
+   the appendix ships complete on day one.
+2. **Census with dates** (2b) — counts in changelogs carry their census date.
+3. **Tool-surface walk before structural patterns ship** (2c).
+4. **Release notes name the living-class list** (2f) and the known-phantom
+   list (what to IGNORE) — tonight's session openers carried this by hand;
+   it belongs in the release itself.
+5. **Budget the patch tail** (§1) — a kit release is done at fleet-floor,
+   not at publish. Plan the guardian's availability accordingly.
+6. **Sequence by seat age deliberately** (2i).
+
+## 5. Session ledger (grows as fleet closes)
+
+| seat | opened | closed | dry-run floor | migrations | upstream yield |
+|---|---|---|---|---|---|
+| W4R3Z (canary) | 08-06 | 08-07 | 1 report + 30 notes | 8 reclasses + evacuations | conventions 1-5; 0.9.2 (writtenFrom); #79 |
+| lupov | 08-08 | 08-08 | ZERO (verify 9/9 parity) | 12 docs, 5 saves | #73 receipt (fixed same night); #74×6; two-layer verification |
+| adell | 08-08 | in flight | 1 (known false claim #82) | 12 docs planned | 0.9.3 (Texture family); census correction; #83 (silent notes); Pursuit #2 |
+| w3blord | 08-08 | — | — | — | — |
+| nomia | 08-08 | — | — | — | — |
+| spacegoat | 08-08 | — | — | — | — |
+| selkie/lUX | 08-08 | — | — | — | copia.Dream key gap (reported, spec pending) |
+| th34 | 08-08 | — | (day-5 clean, pre-0.9.3) | — | — |
+| m4rq | 08-08 | — | — | — | — |
+| m4xx | 08-08 | — | — | — | — |
+| LSPy | 08-08 | — | — | — | — |
+| 4RX | 08-08 | — | — | — | — |
+| nug3 | 08-08 | — | — | — | — |
+| M3RC | 08-08 | — | — | — | — |
+
+## 6. Open questions this cycle raised (for Rob)
+
+- **Should kit releases carry a machine-readable migration manifest** (living
+  classes, retired→successor map, known phantoms) that `kit-update` prints?
+  Tonight that knowledge traveled by subtext message; it worked at 14 seats,
+  it won't work at 140.
+- **Who patches the appendix after the guardian seat scales** — same-hour
+  patches required guardian availability all night; a change-lane for
+  appendix-only additions (no semantics, pure historical declaration) might
+  be delegable with review.
+- **The Memory/Skill Harness-kit question** stays frozen (0.9.0 note) — every
+  session confirms Memory folders are heavily used; the split decision will
+  touch every repo when it lands, so it deserves its own staged cycle.
+
+## References
+
+- Playbook: `subtexture/docs/2026_08_07_ONTOLOGY_WARNING_SESSIONS_PLAYBOOK.md`
+- Guidelines: `git-lex/docs/ontology-guidelines.md` (§6 change discipline, §7 why-test)
+- The lifecycle law's field receipt: soul 0.9.1 changelog (deprecate-never-delete)
