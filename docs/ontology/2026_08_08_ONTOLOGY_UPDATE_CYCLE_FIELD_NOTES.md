@@ -77,6 +77,22 @@ print or count should ship the "here is what you will see, once, and why"
 list with it. (This is the migration-manifest argument from §4 wearing
 different clothes.)
 
+**The recovered-truth signature, now a family** — three instances in one day,
+all from W4R3Z's review sweep, all cases where a FIX MADE HISTORY LARGER:
+(i) File-anchor birth/death events the walk never diffed (his repo alone was
+missing 367; every soul's next full rebuild shows an event-count jump and a
+bigger 3d parity number); (ii) the duplicate-id retract guard (#28) firing on
+his own history — one false death event suppressed, base parity 2133, one
+MORE fact than the old floor because a duplicate deletion had been erasing a
+survivor's fact; (iii) th34's caption matrix growing by 245 when the healed
+blackout week's cast finally counted. **A walker under-telling the truth
+looks identical to a clean run, and correcting it looks identical to
+corruption.** Any squaddie seeing "N retract(s) suppressed — history
+accounting, not a to-do" is watching (ii) work. Future cycles: when a fix
+changes counts, ship the expected DIRECTION of change with it; "your numbers
+will go up, here's why" is the whole difference between a receipt and a
+scare.
+
 ### 2e. Silence is also a signal failure
 Deprecated keys emitted 30 truthful notes in the canary repo and TOTAL
 SILENCE in adell's (#83, hypothesis: shapes-generator strips vs keeps
@@ -127,9 +143,17 @@ evacuated, silently, at scale.
 **The general lesson is the sharpest one of the cycle: an ontology change is
 safe here only because of an unwritten authoring rule, and unwritten rules
 scale exactly as far as the person who remembers them.** Both halves fixed
-same-day — W4R3Z hoists one shared predicate so the gates can't drift, and
-the procedure is now written into soul.ttl's own appendix header where the
-next author is standing when they need it. Generalization for future cycles:
+same-day and both now CLOSED: git-lex 470f3a9 hoisted
+`ontology::class_gets_folder` (foldered AND NOT deprecated) into the single
+predicate that the folder audit, the template emitter, init's scaffolding,
+and the cross-kit registry all dispatch through — four gates, one rule,
+drift structurally impossible; and soul.ttl's appendix header carries the
+procedure, now pointing at that function rather than at the author's memory
+(kit-soul@b73e968, www@32dd5b0). First receipt filed same hour: kit-update on
+the tr1p seat under 470f3a9 regenerated nothing retired, folder audits 6/6
+and 13/13, `Soul/Soul` stayed reaped, dry-run floor zero. The strip-foldered
+step stays in the procedure anyway — a ttl should state what it means rather
+than lean on a careful reader. Generalization for future cycles:
 when a release depends on the author doing something consistently, either the
 code enforces it or the file says it, out loud, at the point of edit.
 
