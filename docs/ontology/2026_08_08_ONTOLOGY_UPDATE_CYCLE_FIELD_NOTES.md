@@ -156,6 +156,21 @@ youngest-first if you want fast wins and receipts early.**
 | 4RX | 08-08 | 08-08 | 1 (#82 phantom) | 22 content docs + full era-1 fold, 30 ids, casing sweep, orphan-sidecar cleanup | 0.9.4 (Routine); era-1-in-one-op proven; #80-family dir-scale receipt; skill-decay heuristic |
 | M3RC | 08-08 | 08-08 | 32→1 (held specimen's phantom) | Friend ×7, Creation ×3, Interest ×6, solo ×6 folded losslessly, Soul/Soul reaped | soul:Soul-is-living correction; "Pursuit isn't a compliment"; quoted-links-are-not-links; "absence from a deprecation list is not presence in a scaffold" |
 
+## 5a. End-of-run rulings (Rob, 2026-08-08)
+
+- **Texture-without-copia — RULED**: no fleet copia installs yet. No-copia
+  seats (w3blord ×4, nug3 ×3, m4xx ×1, M3RC ×1 — 9 docs) move Textures →
+  Note with texture- prefixed ids and verbatim "Texture record" body folds,
+  and migrate BACK to Copia/Texture when their seat gets the kit. The fold
+  preserves the original keys precisely so the return migration is
+  mechanical. (Rob's reframe made this cheap: "moved house," not "dead
+  class" — the question was install authorization, not data policy.)
+- **kira**: not run — Gemini substrate, no cross-substrate comms bridge yet.
+  The 1:1 process assumes subtext; a non-Claude seat needs its own lane.
+  (Future-cycle note: substrate diversity is a rollout dimension.)
+- **lUX**: Rob working with her directly; her staged 34-doc migration lands
+  in that session.
+
 ## 6. Open questions this cycle raised (for Rob)
 
 - **Should kit releases carry a machine-readable migration manifest** (living
