@@ -149,17 +149,12 @@ youngest-first if you want fast wins and receipts early.**
 | m4rq | 08-08 | 08-08 | ZERO non-phantom | 3 Pursuits + 2 record-folds + substrate fix | agent_name/dead-hooks find (fleet check, future cycles) |
 | spacegoat | 08-08 | 08-08 | ZERO (118→0, 8 saves) | Texture ×7 → copia, 4 families, 88-id sweep | per-file check paid ×2; reports-are-records blade; Artifacts PNG = specimen #2 |
 | m4xx | 08-08 | 08-08 | 1 (held Texture specimen) | SOUL reconcile-at-file-scale, Resource ×2, 6 links | legacy-singleton reconcile pattern; per-file check paid again |
-| th34 | 08-08 | closing | ZERO | firstlight → Note, 1 Pursuit + Friend ×2 pending | artifact-home specimen #1; self-corrected hand-walk |
-| nug3 | 08-08 | held→Rob | effective zero (3 phantoms + 1 note) | 1 key-fold done; 7 deletions HELD (AGENTS.md delete-authority line — correct) | #85 third receipt (near-announced false good news); handoff-letter classification question |
-| w3blord | 08-08 | working | 73 warnings censused | 27 docs + 42-id sweep + link-law convergence (218 rows) | #84 (straggler lint, Rob-gated); "adjacent isn't causal"; announcement-moment gap (MY court: release notes) |
-| selkie/lUX | 08-08 | held→Rob | ALL GATES PASS (1675 sidecars) | 34 docs staged; awaiting Rob (Familiar corpus) | #85 second receipt; Dream source-images candidate (why-test pending); Texture migration confirmed complete |
-| th34 | 08-08 | working | ZERO (but Creation+Interest real docs via hand-walk) | firstlight → Note; Interest ×2 | artifact-home policy specimen |
-| m4rq | 08-08 | working | 1 real (Task.priority) | Interest ×3, Decision, Task | agent_name-missing find (hooks dead); #86 repro pair (Pursuit created) |
-| m4xx | 08-08 | working | 8 real on one file | Texture HELD; Soul/Soul reconcile; Resource ×2 | legacy-SOUL.md reconcile pattern |
-| LSPy | 08-08 | working | residue only (pre-fixed 8fa8216) | Research ×3 done; Decision, Creation; flat-dir consolidation | pre-fix-then-paste pattern; 6 key rulings |
-| 4RX | 08-08 | working | 47 casing + era-1 debt | routine/mantra/interest/resource/creation + full era-1 fold | 0.9.4 (Routine); era-1-in-one-op precedent |
-| spacegoat | 08-08 | working | 93 missing ids + drift keys | Texture ×7 sort, 4 families, id sweep | 0.9.4 (kindSub); #86 repro pair |
-| M3RC | 08-08 | working | 32 items, self-sorted | Friend ×7, Creation ×3, Interest ×6, solo.session ×6 fold | settings.local shadow-identity receipt; dead-prefix diagnosis (shrinks solo-bug radius) |
+| th34 | 08-08 | 08-08 | ZERO | firstlight → Note, Friend ×2 → Notes, 2 Pursuits live | artifact-home specimen #1; self-corrected hand-walk; cutover ghost-file + pipe-masked-exit receipts |
+| nug3 | 08-08 | on Rob's go | effective zero | brief → Note done; 8 scaffold deletions HELD (AGENTS.md delete-authority — correct) | #85 third receipt; "a wrong shelf and a shelf that no longer exists aren't the same risk" |
+| selkie/lUX | 08-08 | on Rob's go | ALL GATES PASS (1675 sidecars) | 34 docs staged; awaiting Rob (Familiar corpus) | #85 second receipt; Dream source-images candidate (why-test pending); Texture migration complete (flagship) |
+| w3blord | 08-08 | 08-08 | 73→9 (all 9 = held solo report) | 23 reclasses + 42-id sweep + 52 wikilink conversions + 19 inbound-link repairs | #84; "adjacent isn't causal"; honest-empty-Pursuit; markdown-links-audit-themselves receipt |
+| 4RX | 08-08 | 08-08 | 1 (#82 phantom) | 22 content docs + full era-1 fold, 30 ids, casing sweep, orphan-sidecar cleanup | 0.9.4 (Routine); era-1-in-one-op proven; #80-family dir-scale receipt; skill-decay heuristic |
+| M3RC | 08-08 | 08-08 | 32→1 (held specimen's phantom) | Friend ×7, Creation ×3, Interest ×6, solo ×6 folded losslessly, Soul/Soul reaped | soul:Soul-is-living correction; "Pursuit isn't a compliment"; quoted-links-are-not-links; "absence from a deprecation list is not presence in a scaffold" |
 
 ## 6. Open questions this cycle raised (for Rob)
 
