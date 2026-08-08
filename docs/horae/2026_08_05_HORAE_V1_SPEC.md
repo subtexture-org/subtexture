@@ -475,7 +475,7 @@ recommendation it's marked.
 | # | Item | State | Recommendation / note |
 |---|---|---|---|
 | 1 | ~~Dotdir name~~ | **RULED — Rob direct, 2026-08-05** | `.horae/`, machine state under `.horae/_ignore/` per the fleet dotdir standard. Revisit-if-centralizing noted (§4). |
-| 2 | `moment_id` format | OPEN | base32-12 (no lookalikes) vs UUID4. |
+| 2 | ~~`moment_id` format~~ | **RULED — Rob direct, 2026-08-07** | Format authority is `copia:Moment.momentId` in copia.ttl — Horae consumes CoPIA's identity, never defines it. NOTE: that definition currently still reads cid-era ("PNG path or content hash") — an unlanded supersession for the copia seat to banner/update; Horae's base32-12 is a placeholder tracking the slot. |
 | 3 | `soul` column explicit | OPEN | Keep explicit — mis-homed rows fail loud. |
 | 4 | ~~`defaults.toml`~~ | **RULED OUT — Rob direct, 2026-08-05** | No defaults file at all — the 07-28 premise (Iris orphaned its defaults) is superseded. One defaults home: the render server, queryable via sdapi; producers override; Horae fills nothing. Add-later door noted in §4. |
 | 5 | Scan policy within lane | OPEN | FIFO recommended. |
@@ -496,6 +496,8 @@ recommendation it's marked.
 | 20 | ~~Enqueue library's home~~ | **RULED — Rob direct, 2026-08-05** | Kit-copia; no separate Horae kit ("Horae is like Iris — everyone uses it, no kit"). Authored in horae repo, vendored stdlib-only. §4 carries the representation reasoning. |
 | 21 | `render` allowlist: closed vs pass-through | FLAG — spec/live-contract tension | §5 proposed a closed allowlist; the live Day-56 contract is "spread every key verbatim, zero translation seams" (and the server 422s what it dislikes). v0 engine implements pass-through per the live contract; Rob to ratify which law the spec keeps. |
 | 22 | Chevron RESOLUTION access story | OPEN — Rob-flagged 2026-08-06 | Resolution reaches into per-soul graphs: which graph, with what right, eventually with what authentication — possibly Horae↔Syrinx once distributed-graph work lands. v0 composes parse-only (refs as text, warned loudly); resolution is NOT built until this is ruled. |
+| 23 | Hook authoring vs contract ownership | **RULED — Rob direct, 2026-08-07** | Horae does NOT build the hooks; Horae owns the DEFINITION of what a hook delivers and where — and that definition lives in horae.ttl (v0.2.0-draft carries it: location, blessed verb, producer-fields vs engine-fields, identity authority). |
+| 24 | Where the momentId STORE lands | OPEN — Rob-named 2026-08-07 | The registry of Moment identities (CoPIA's graph? Pan? the unified Subtexture Graph?) is undecided and not Horae's to decide; tickets only carry the id. |
 
 ---
 
