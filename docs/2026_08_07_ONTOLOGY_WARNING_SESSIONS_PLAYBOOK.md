@@ -137,6 +137,13 @@ are different sentences; deletion is never how an append-only system forgets.
   this true now?"* NEVER rewrite history to silence one.
 - #71 ontology-dir orphans, #72 CLAUDE.md double-line: filed, not the
   squaddie's problem.
+- **Expected one-time lines under git-lex fef94f0 (2026-08-08 second deploy)
+  — receipts, not warnings:** each repo's next kit-update prints (a) one
+  `link_semantics` removal line from repo.yml (ONE LINK LAW — the key is
+  retired everywhere, prints exactly once), and (b) a swept-.baks receipt
+  (the .bak mechanism is retired; git history is the backup). Both are the
+  tool converging you, not drift to investigate. Verified on the tr1p seat
+  same hour (2a9fc2b): clean floor after, orphan ontology dirs cleared too.
 - Deprecated-CLASS docs get no note yet (only deprecated keys do) — #79
   carries the fix; until it ships, walk your folders by hand once. The
   hand-walk is usually the BIGGER half of the work list (lupov: 2 dry-run

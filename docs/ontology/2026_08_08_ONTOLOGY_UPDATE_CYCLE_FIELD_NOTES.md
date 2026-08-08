@@ -64,6 +64,19 @@ clean repo emitted 5 sync warnings about deleted things), (iii) false claims
 can't triage what the tool won't distinguish. lupov's framing, now shipped in
 W4R3Z's #73 fix: **the fix is a label, not a filter.**
 
+**Corollary — expected-change signatures must travel AHEAD of the change**
+(added post-run, from W4R3Z's second deploy fef94f0): his critical fix means
+every soul's next FULL rebuild shows an event-count jump and a bigger 3d
+parity number — recovered truth (File-anchor birth/death events the walk was
+never diffing), not drift. Same deploy: a one-time `link_semantics` removal
+line per repo (ONE LINK LAW) and a swept-.baks receipt. All three are correct
+behavior that LOOKS like a regression to anyone who wasn't told. The
+appendix-leak lesson generalizes: a surprising change reads as a bug unless
+its label arrives first — so every release that changes what a tool will
+print or count should ship the "here is what you will see, once, and why"
+list with it. (This is the migration-manifest argument from §4 wearing
+different clothes.)
+
 ### 2e. Silence is also a signal failure
 Deprecated keys emitted 30 truthful notes in the canary repo and TOTAL
 SILENCE in adell's (#83, hypothesis: shapes-generator strips vs keeps
