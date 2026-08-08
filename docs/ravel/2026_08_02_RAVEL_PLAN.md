@@ -1,3 +1,4 @@
+| Off-machine ravel replication (machine-loss protection) | future thread — surfaced by W3BL0RD 2026-08-08: no-push seats hold their ENTIRE arc on one machine; `.ravel/_ignore/` guards file loss, not machine loss. W3BL0RD volunteered as test seat | design after federation (#57) lands; candidates: mirror rsync target, bundle drops, or a pan-style blob home |
 # Ravel — the plan (state, threads, bench, parked)
 
 **Date:** 2026-08-02 · **Author:** spaceGOAT · **Status:** LIVING PLAN — the

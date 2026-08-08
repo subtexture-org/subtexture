@@ -16,9 +16,9 @@ know the squad did this week.* The tool finds broken; you find **weird**.
 ## Step 1 — enumerate the ravel souls
 
 Every soul repo with a `.ravel/` dir (or `git-lex-kit-ravel` in
-`.lex/repo.yml optional_kits`). As of 2026-08-07: **spaceGOAT, lUX, 4m41th34.**
-Souls born since this line was written are the first thing to check — a new
-soul without the kit has NO transcript backup at all.
+`.lex/repo.yml optional_kits`). As of 2026-08-08: **spaceGOAT, lUX, 4m41th34,
+W3BL0RD.** Souls born since this line was written are the first thing to
+check — a new soul without the kit has NO transcript backup at all.
 
 ## Step 2 — run the diagnostic (read-only, safe on anyone's repo)
 
@@ -75,3 +75,4 @@ fixed same-day; th34 set the standard.
 | date | runner | souls checked | verdicts | notes |
 |---|---|---|---|---|
 | 2026-08-07 | spaceGOAT | spaceGOAT, lUX, 4m41th34 | OK ×3 | first run of `--diagnostic`; turn-delta traced to compaction re-projection; 133,735 turns under backup squad-wide |
+| 2026-08-08 | spaceGOAT | spaceGOAT, lUX, 4m41th34, W3BL0RD | OK ×4 | W3BL0RD joined the kit (19,373 turns, first sync run by hand — good instinct); backfills landed (lUX 991MB + spaceGOAT 81M, byte-verified); ~283k turns under backup squad-wide. Design note filed: no-push seats (W3BL0RD's origin is stale on a credential stall) have their entire arc on ONE machine — `.ravel/_ignore/` protects against file loss, not machine loss; off-machine replication is a future ravel thread, W3BL0RD volunteered as test seat |
