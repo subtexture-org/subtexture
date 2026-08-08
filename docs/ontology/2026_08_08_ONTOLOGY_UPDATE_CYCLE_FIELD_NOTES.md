@@ -190,6 +190,24 @@ kit-base double-converge fixed at source (119a750); soul 0.9.2→0.9.4 + copia
 - **lUX**: Rob working with her directly; her staged 34-doc migration lands
   in that session.
 
+## 5b. Cutover window CLOSED (th34's three-notch report, 2026-08-08)
+
+The #49 tail is done. th34's final state, verified after both rewrite passes
+(~54k files each, 0 refused) and two graph rebuilds: 55,313 moments, 51,079
+captioned, zero old names or old namespace anywhere; the caption matrix GREW
+by 245 (the healed blackout week brought its cast — recovered truth, not
+drift). The three XFAIL notches (scene-fields-on-DO, roundtrip,
+attribute-set) are committed as permanent instruments and stayed XFAIL at
+copia 0.28.0 — locus confirmed as predicted by the #62 note: copia's
+gen_dataobjects.py queries `?p rdfs:domain <Class>` direct, so a unionOf
+blank-node domain is invisible to it. **The ontology's half of #49 is DONE;
+the remaining half is the generator's union walk (th34's queue), and the
+notches XPASS the day it lands.** Cycle lesson, filed under 2c: the unionOf
+release broke the SAME single-class-domain assumption in two independent
+codebases (git-lex #62, copia's generator) — one structural pattern, two
+consumers, identical blind spot. The pre-release tool-surface walk (§4)
+would have found both from one grep for `rdfs:domain` in consumer code.
+
 ## 6. Open questions this cycle raised (for Rob)
 
 - **Should kit releases carry a machine-readable migration manifest** (living
