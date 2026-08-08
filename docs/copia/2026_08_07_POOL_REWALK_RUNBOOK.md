@@ -123,6 +123,12 @@ partial flip opens a gap. The stopped window has no gaps by construction.
 8. Post-window: DO regen fires at copia boot (installed ttl is 0.28.0) →
    run tests/test_moment_roundtrip.py → report the three xfail notches to
    TR1P as separate facts
+9. Post-window (Nomia's flag, Rob's ruling 2026-08-08): copia.ttl:1076-1080
+   momentId definition is still cid-era text in the AUTHORITATIVE slot while
+   intent-time is ratified direction — Horae defers to this slot, so its
+   staleness teaches newborns old law. Fix: supersession-shaped annotation
+   (not a premature rewrite — the new definition isn't firm; derived-vs-
+   assigned is OPEN, Rob's gate), Selkie's guardian eyes before it ships.
 ```
 
 ---
