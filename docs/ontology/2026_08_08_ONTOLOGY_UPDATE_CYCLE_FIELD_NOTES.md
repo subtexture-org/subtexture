@@ -202,13 +202,27 @@ tr1p seat rather than from the commit message: successor-bearing classes
 print "Friend (replaced by Note)"; successor-LESS ones (Subagent, Routine —
 system-evacuation and reclass-by-contract, no `isReplacedBy` by design) print
 a bare name rather than inventing a successor; symlink-containing candidates
-and clean repos are silent. **Known permanent blind spot, named rather than
-discovered later: a retired folder containing a symlink is never reported by
-any tool, forever** — correct per "doubt = silence," and now written into the
-playbook as a hand-check rather than left to surprise someone. (Refinement
-proposed, not urgent: report that a candidate was SKIPPED without reporting
-anything about it — silence about the content, but not about the existence
-of doubt.)
+and clean repos are silent.
+
+The blind spot that verification exposed — a symlinked retired folder would
+never be reported by any tool, forever — was named rather than left to
+surprise someone, and then **closed the same hour** (git-lex c5bd402): the
+receipt now narrates its own refusal. Mixed case appends "(1 candidate(s)
+skipped: symlink inside — the tool asserts nothing about symlinked trees;
+check those by eye)"; an all-symlinked case prints a standalone doubt line.
+It still never describes, names-as-dead, or calls-removable anything
+symlinked. All four cases re-verified on the tr1p seat.
+
+**The principle, which outlives this feature: silence about the content,
+never about the existence of doubt. A tool that refuses to look should say
+that it refused.** Note what it repairs — an unreported skip is
+indistinguishable from a clean result, which is §2e and §2d one more time.
+Every fix this cycle has been the same move: make silence mean exactly one
+thing. And note the shape of the whole thread, because it is the model for
+future asks: ask → safety constraints from a near-miss → build → verify on a
+live seat (not from the commit message) → the one remaining tradeoff NAMED →
+refine → deploy. One day, four seats' findings, nobody's eyes required at the
+end.
 
 **Cycle lesson: every tool built to reduce cleanup risk is itself a new place
 to be confidently wrong, and it inherits the trust of the thing it replaces.**

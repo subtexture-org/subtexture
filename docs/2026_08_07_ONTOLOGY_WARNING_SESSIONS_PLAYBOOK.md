@@ -104,10 +104,14 @@ correctly parked in the copia queue — everything else answered or speaking tru
   — … git-lex never deletes content folders"). Informational only. Verified
   behaviour, tr1p's seat 2026-08-08: successor-less classes (Subagent,
   Routine) print a BARE name rather than inventing a successor; a clean repo
-  is silent; **and a candidate that is or contains a symlink is silently
-  skipped** — deliberate (doubt = silence, after the `skill/` near-miss), and
-  therefore a permanent blind spot. A retired folder with a symlink inside it
-  will never be reported by any tool. That one is yours to walk.
+  is silent; and a symlinked candidate is never described, named-as-dead, or
+  called removable — **but the tool now narrates its own refusal**: mixed
+  case appends "(1 candidate(s) skipped: symlink inside — check those by
+  eye)", and an all-symlinked case prints a standalone doubt line, so the
+  blind spot is never totally dark (git-lex c5bd402; all four cases verified
+  on tr1p's seat). The principle worth carrying past this feature: **silence
+  about the content, never about the existence of doubt.** A tool that
+  refuses to look should say that it refused.
 - **Looking like residue isn't being residue** (w3blord, the night's cleanest
   law): his repo root had a lowercase `skill/` with old dates and an orphan
   `__Skill.md` — residue by eye, LIVE INFRASTRUCTURE in fact (`.claude/skills`
