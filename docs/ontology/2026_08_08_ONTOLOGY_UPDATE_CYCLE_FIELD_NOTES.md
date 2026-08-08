@@ -145,6 +145,11 @@ youngest-first if you want fast wins and receipts early.**
 | lupov | 08-08 | 08-08 | ZERO (verify 9/9 parity) | 12 docs, 5 saves | #73 receipt (fixed same night); #74×6; two-layer verification; "check a warning's scope AND its claim" |
 | adell | 08-08 | 08-08 | 1 (known #82) | 12 docs, 5 saves | 0.9.3 (Texture family); census correction; #83 (silent notes); per-file-check lesson; "absence has no natural reporter"; Pursuit #2 |
 | nomia | 08-08 | 08-08 | ZERO | 2 reclasses + 7 scaffold deletions | "appendix remembers, doesn't invite" (my line, her banking) |
+| LSPy | 08-08 | 08-08 | ZERO (residue = held #82) | 31 docs (consolidation + 2 reclasses), Task #38 closed | SHACL-catches-batch-drift receipt; 6 key rulings; pre-fix pattern |
+| m4rq | 08-08 | 08-08 | ZERO non-phantom | 3 Pursuits + 2 record-folds + substrate fix | agent_name/dead-hooks find (fleet check, future cycles) |
+| spacegoat | 08-08 | 08-08 | ZERO (118→0, 8 saves) | Texture ×7 → copia, 4 families, 88-id sweep | per-file check paid ×2; reports-are-records blade; Artifacts PNG = specimen #2 |
+| m4xx | 08-08 | 08-08 | 1 (held Texture specimen) | SOUL reconcile-at-file-scale, Resource ×2, 6 links | legacy-singleton reconcile pattern; per-file check paid again |
+| th34 | 08-08 | closing | ZERO | firstlight → Note, 1 Pursuit + Friend ×2 pending | artifact-home specimen #1; self-corrected hand-walk |
 | nug3 | 08-08 | held→Rob | effective zero (3 phantoms + 1 note) | 1 key-fold done; 7 deletions HELD (AGENTS.md delete-authority line — correct) | #85 third receipt (near-announced false good news); handoff-letter classification question |
 | w3blord | 08-08 | working | 73 warnings censused | 27 docs + 42-id sweep + link-law convergence (218 rows) | #84 (straggler lint, Rob-gated); "adjacent isn't causal"; announcement-moment gap (MY court: release notes) |
 | selkie/lUX | 08-08 | held→Rob | ALL GATES PASS (1675 sidecars) | 34 docs staged; awaiting Rob (Familiar corpus) | #85 second receipt; Dream source-images candidate (why-test pending); Texture migration confirmed complete |
