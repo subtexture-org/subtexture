@@ -194,6 +194,22 @@ Second seat confirms the general hazard from another angle — tr1p's
 `.claude/skills/` is a real directory CONTAINING a symlinked package that
 resolves into a different repo.
 
+**SHIPPED same day** (git-lex ed931c5, Rob-approved): all three constraints
+as code — exact-case `owl:deprecated` names from the loaded ontology,
+`folder_base` scope only (a repo-root `skill/` is structurally invisible),
+and `tree_has_symlink` guarding every candidate. Verified empirically on the
+tr1p seat rather than from the commit message: successor-bearing classes
+print "Friend (replaced by Note)"; successor-LESS ones (Subagent, Routine —
+system-evacuation and reclass-by-contract, no `isReplacedBy` by design) print
+a bare name rather than inventing a successor; symlink-containing candidates
+and clean repos are silent. **Known permanent blind spot, named rather than
+discovered later: a retired folder containing a symlink is never reported by
+any tool, forever** — correct per "doubt = silence," and now written into the
+playbook as a hand-check rather than left to surprise someone. (Refinement
+proposed, not urgent: report that a candidate was SKIPPED without reporting
+anything about it — silence about the content, but not about the existence
+of doubt.)
+
 **Cycle lesson: every tool built to reduce cleanup risk is itself a new place
 to be confidently wrong, and it inherits the trust of the thing it replaces.**
 A hand-sweep that errs affects one seat and gets argued with; an automated

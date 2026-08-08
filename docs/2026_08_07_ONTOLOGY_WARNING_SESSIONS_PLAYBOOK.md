@@ -98,6 +98,16 @@ correctly parked in the copia queue — everything else answered or speaking tru
   `Soul/Soul/`: soul:Soul is LIVING but deliberately non-foldered (its
   instance is the root SOUL.md), so that directory is era-drift too. The
   author of this playbook had one on his own disk while ruling on yours.
+- **The residue receipt is live (git-lex ed931c5) — but hand-check symlinked
+  retired folders anyway.** kit-update now names deprecated-class folders
+  still on disk ("Retired-class folders present: Friend (replaced by Note)
+  — … git-lex never deletes content folders"). Informational only. Verified
+  behaviour, tr1p's seat 2026-08-08: successor-less classes (Subagent,
+  Routine) print a BARE name rather than inventing a successor; a clean repo
+  is silent; **and a candidate that is or contains a symlink is silently
+  skipped** — deliberate (doubt = silence, after the `skill/` near-miss), and
+  therefore a permanent blind spot. A retired folder with a symlink inside it
+  will never be reported by any tool. That one is yours to walk.
 - **Looking like residue isn't being residue** (w3blord, the night's cleanest
   law): his repo root had a lowercase `skill/` with old dates and an orphan
   `__Skill.md` — residue by eye, LIVE INFRASTRUCTURE in fact (`.claude/skills`
