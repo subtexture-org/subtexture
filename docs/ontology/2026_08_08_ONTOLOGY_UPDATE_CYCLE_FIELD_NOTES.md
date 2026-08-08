@@ -142,19 +142,19 @@ youngest-first if you want fast wins and receipts early.**
 | seat | opened | closed | dry-run floor | migrations | upstream yield |
 |---|---|---|---|---|---|
 | W4R3Z (canary) | 08-06 | 08-07 | 1 report + 30 notes | 8 reclasses + evacuations | conventions 1-5; 0.9.2 (writtenFrom); #79 |
-| lupov | 08-08 | 08-08 | ZERO (verify 9/9 parity) | 12 docs, 5 saves | #73 receipt (fixed same night); #74×6; two-layer verification |
-| adell | 08-08 | in flight | 1 (known false claim #82) | 12 docs planned | 0.9.3 (Texture family); census correction; #83 (silent notes); Pursuit #2 |
-| w3blord | 08-08 | — | — | — | — |
-| nomia | 08-08 | — | — | — | — |
-| spacegoat | 08-08 | — | — | — | — |
-| selkie/lUX | 08-08 | — | — | — | copia.Dream key gap (reported, spec pending) |
-| th34 | 08-08 | — | (day-5 clean, pre-0.9.3) | — | — |
-| m4rq | 08-08 | — | — | — | — |
-| m4xx | 08-08 | — | — | — | — |
-| LSPy | 08-08 | — | — | — | — |
-| 4RX | 08-08 | — | — | — | — |
-| nug3 | 08-08 | — | — | — | — |
-| M3RC | 08-08 | — | — | — | — |
+| lupov | 08-08 | 08-08 | ZERO (verify 9/9 parity) | 12 docs, 5 saves | #73 receipt (fixed same night); #74×6; two-layer verification; "check a warning's scope AND its claim" |
+| adell | 08-08 | 08-08 | 1 (known #82) | 12 docs, 5 saves | 0.9.3 (Texture family); census correction; #83 (silent notes); per-file-check lesson; "absence has no natural reporter"; Pursuit #2 |
+| nomia | 08-08 | 08-08 | ZERO | 2 reclasses + 7 scaffold deletions | "appendix remembers, doesn't invite" (my line, her banking) |
+| nug3 | 08-08 | held→Rob | effective zero (3 phantoms + 1 note) | 1 key-fold done; 7 deletions HELD (AGENTS.md delete-authority line — correct) | #85 third receipt (near-announced false good news); handoff-letter classification question |
+| w3blord | 08-08 | working | 73 warnings censused | 27 docs + 42-id sweep + link-law convergence (218 rows) | #84 (straggler lint, Rob-gated); "adjacent isn't causal"; announcement-moment gap (MY court: release notes) |
+| selkie/lUX | 08-08 | held→Rob | ALL GATES PASS (1675 sidecars) | 34 docs staged; awaiting Rob (Familiar corpus) | #85 second receipt; Dream source-images candidate (why-test pending); Texture migration confirmed complete |
+| th34 | 08-08 | working | ZERO (but Creation+Interest real docs via hand-walk) | firstlight → Note; Interest ×2 | artifact-home policy specimen |
+| m4rq | 08-08 | working | 1 real (Task.priority) | Interest ×3, Decision, Task | agent_name-missing find (hooks dead); #86 repro pair (Pursuit created) |
+| m4xx | 08-08 | working | 8 real on one file | Texture HELD; Soul/Soul reconcile; Resource ×2 | legacy-SOUL.md reconcile pattern |
+| LSPy | 08-08 | working | residue only (pre-fixed 8fa8216) | Research ×3 done; Decision, Creation; flat-dir consolidation | pre-fix-then-paste pattern; 6 key rulings |
+| 4RX | 08-08 | working | 47 casing + era-1 debt | routine/mantra/interest/resource/creation + full era-1 fold | 0.9.4 (Routine); era-1-in-one-op precedent |
+| spacegoat | 08-08 | working | 93 missing ids + drift keys | Texture ×7 sort, 4 families, id sweep | 0.9.4 (kindSub); #86 repro pair |
+| M3RC | 08-08 | working | 32 items, self-sorted | Friend ×7, Creation ×3, Interest ×6, solo.session ×6 fold | settings.local shadow-identity receipt; dead-prefix diagnosis (shrinks solo-bug radius) |
 
 ## 6. Open questions this cycle raised (for Rob)
 
