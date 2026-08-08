@@ -82,24 +82,42 @@ graph carry broke.
    `_seen` memos)? The facet matrix is self-serve now (`cosee matrix refresh`,
    copia `1719581`) — what else?
 
-## The runbook (gates first — they are approvals, not steps)
+## The runbook — Day-131 cutover edition (Rob-ruled: strict everywhere,
+## no alias — fix the files, rewalk)
+
+GATE A — **CLEARED 2026-08-08**: ontology 0.28.0 published (TR1P, zero kit/
+stragglers); pool strict-canonical (bbcde9a); copia readers flipped (08310cb);
+Iris flip committed-not-live (80e948b); corpus rewriter proven (c3323bc).
+GATE B — Rob's per-instance approval for the window, blast radius: Door +
+copia + **Iris** all down; any render fired in the window drops. Window waits
+for Rob's render-streak to conclude (M3RC's live fact — a stop mid-streak
+kills the one clean signal from the multi-day render hunt).
+
+**THE NAMED HAZARD (M3RC)** — why everything stops together: with a strict
+reader on either side, a stamper/reader polarity gap means *landed files with
+unreadable declarations* — the Aug-1 blackout's twin. Live-pool is old-strict;
+new-pool is canonical-strict; the eye is old-stamping until bounced. Any
+partial flip opens a gap. The stopped window has no gaps by construction.
 
 ```
-GATE A  namespace fix landed?  (task #49, TR1P executing, ROB-GATED —
-        a rewalk before it lands re-drops everything. Verify: the walker's
-        allowlist namespace matches what the XMP stamps.)
-GATE B  Rob's per-instance approval to stop the serve daemon, with blast
-        radius stated in the ask: "Door goes down for ~N min; producers'
-        conv renders silently drop during the window."
-        (Drainer-singleton law: binary stop→start cutover, never overlap.)
-
-1. [stop sequence — deferred: W4R3Z Q3 mechanics beyond the gates]
-2. [walk invocation, verbatim — deferred: W4R3Z Q4]
-3. [restart sequence + healthy-restart check]
-4. Health: three rungs — per-day caption coverage (target), one Aug moment's
-   full triple set (below), embeddings present for new facts (above).
-5. cosee matrix refresh   (fold recovered facts into the look loop)
-6. [post-walk kicks — deferred: W4R3Z Q5]
+0. Rob: "go" (streak concluded)
+1. STOP everything: copia stop · pool service stop · Iris down
+   — nothing renders, nothing walks, no polarity exists
+2. Copiagraph migration (script dumps a dated .nq backup first, extend-
+   before-remove, verify-gated on zero old-ns quads)
+3. Corpus rewrite: rewrite_xmp_namespace.py --root /Volumes/p02/_copia/pool/blob/image
+   (~50k files; chunk-surgical, pixel-stream-verified, atomic, REFUSES > guesses;
+   mtime bump = walker re-ingest trigger)
+4. Install new pool binary (cargo build --release + service's launch path)
+5. Clear lUX/.pool/oxigraph + mtime state (machine-local-rebuildable by law;
+   hnsw untouched — vectors unchanged) · full pool walk · pool sync-from
+6. START: new pool service → Iris (now stamping canonical, 80e948b) → copia
+7. Health, three rungs: one Aug moment's full triple set (below) · per-day
+   caption coverage Aug 2→now goes nonzero (target) · embeddings present
+   (above). Then: cosee matrix refresh (~else shrinks, real cells fill)
+8. Post-window: DO regen fires at copia boot (installed ttl is 0.28.0) →
+   run tests/test_moment_roundtrip.py → report the three xfail notches to
+   TR1P as separate facts
 ```
 
 ---
