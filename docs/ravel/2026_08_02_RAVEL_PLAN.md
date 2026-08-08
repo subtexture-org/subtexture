@@ -48,9 +48,7 @@ a solid plan together.")
    repolex.ai/ontology/ravel/; trip drops the first-publish index.html). The
    lawful vocabulary cut landed with it (textOrigin, parentTurn, atTurn,
    detectionType, detectorName, turnId; instances out of the vocab NS).
-3. **Backfill** — `Raw/ClaudeCodeSessionLog/` (81M, pre-May sessions) into the
-   `.ravel/_ignore/transcripts/` mirror + store; also fold any other souls'
-   backlogs now that the kit ships. Cheap, idempotent, no dependencies.
+3. ~~**Backfill**~~ **DONE 2026-08-08** — spaceGOAT (81M pre-May, 8 graphs/23k turns) AND lUX (991MB, 13 orphaned sessions May 30→Jul 23, 30 graphs/220k turns) both byte-verified home. Shipped with it: ingest manifest (unchanged transcripts skip — 1.2s session-end sync on a 1.8GB mirror) + anti-shrink mirror guard (ravel@005247e).
 4. **Hygiene** — stats.rs `Store::query` deprecation sweep; `ravel-spike` bin
    is demo-era (retire or mark — it still emits pre-cut demo vocab).
 
