@@ -80,6 +80,24 @@ correctly parked in the copia queue — everything else answered or speaking tru
   bundle into your first save unless committed separately first.
 - **Hash the body you'd most hate to damage** (M3RC): "byte-for-byte" as an
   asserted sha256 before/after the move, not an intention.
+- **Read the RESULT, not the command's intent** (w3blord, correcting his own
+  close): he reported 11 retired folders removed; his `rmdir` had silently
+  failed on non-empty dirs and the very next line of his own output still
+  listed them. A silent no-op looks exactly like a success. Third false-clean
+  the fleet caught in one night — verify the state you claimed, not the
+  command you ran. (Its sibling, M3RC's: assert a hash, don't assert an
+  intention.)
+- **Retired-class folders: DELETE them, it is not futile** (ruled 2026-08-08,
+  verified in source + on a live seat). Post-#74, kit-update expects only
+  `foldered AND NOT deprecated`, and the appendix declares retired classes
+  minimally — no `git-lex:foldered`, so no folder and no template comes back.
+  Any `Soul/<RetiredClass>/__Class.md` on disk is PRE-FIX FOSSIL, not a
+  maintained scaffold, and it reads to a newcomer as an invitation to author
+  into vocabulary the fleet just evacuated. Nothing reports this residue yet
+  (feature ask filed) — so walk the folders by hand at close. Same for
+  `Soul/Soul/`: soul:Soul is LIVING but deliberately non-foldered (its
+  instance is the root SOUL.md), so that directory is era-drift too. The
+  author of this playbook had one on his own disk while ruling on yours.
 - **Measure the blast radius yourself** (w3blord): when your move affects
   another system's read-path, grep the actual code, separate real reads from
   docstring mentions, and report degrade-vs-break — a maybe left for someone

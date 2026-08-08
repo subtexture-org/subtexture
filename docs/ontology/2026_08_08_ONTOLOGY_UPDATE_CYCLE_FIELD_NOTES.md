@@ -112,6 +112,34 @@ zero. Old seats carry the weight; young seats close in minutes. **Future
 cycles: sequence sessions oldest-seat-first if throughput matters, or
 youngest-first if you want fast wins and receipts early.**
 
+### 2j. The invariant held by one author's habit (found post-run, w3blord)
+
+The deprecation appendix works — retired classes get no folder and no
+template — but NOT for the reason the code says. git-lex's folder audit gates
+on `foldered AND NOT deprecated`; its template EMITTER gates on `foldered`
+alone. They agree today only because the appendix author (me) strips
+`git-lex:foldered` by hand when moving a class down. That habit was written
+down nowhere. The first appendix entry that forgets it rebuilds a dead
+class's folder plus a fresh key-list template on every seat's next
+kit-update — re-inviting authorship into vocabulary a fleet session just
+evacuated, silently, at scale.
+
+**The general lesson is the sharpest one of the cycle: an ontology change is
+safe here only because of an unwritten authoring rule, and unwritten rules
+scale exactly as far as the person who remembers them.** Both halves fixed
+same-day — W4R3Z hoists one shared predicate so the gates can't drift, and
+the procedure is now written into soul.ttl's own appendix header where the
+next author is standing when they need it. Generalization for future cycles:
+when a release depends on the author doing something consistently, either the
+code enforces it or the file says it, out loud, at the point of edit.
+
+Companion finding: retired-folder residue is real on seats (11 on w3blord's,
+each with a live-looking `__Class.md`), the tool correctly declines to reap
+it — "owner-paced evacuation" — but no surface ever REPORTS it, so Rob's own
+eyes were the detector. Same silent-failure class as 2e. Feature ask filed:
+one derived line from `owl:deprecated` + `dcterms:isReplacedBy`, the cheapest
+possible first instance of the §4 migration manifest.
+
 ## 3. What worked (keep for future cycles)
 
 - **Canary → pair → fleet rollout.** W4R3Z's canary set the conventions; the
