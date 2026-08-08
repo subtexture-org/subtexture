@@ -111,7 +111,12 @@ partial flip opens a gap. The stopped window has no gaps by construction.
 4. Install new pool binary (cargo build --release + service's launch path)
 5. Clear lUX/.pool/oxigraph + mtime state (machine-local-rebuildable by law;
    hnsw untouched — vectors unchanged) · full pool walk · pool sync-from
-6. START: new pool service → Iris (now stamping canonical, 80e948b) → copia
+6. START: new pool service → Iris: FIRST flip its main to canonical —
+   `git revert 9f14823` (or cherry-pick 80e948b) — THEN start. (M3RC parked
+   main at old-ns on purpose, 8b0c98b: a repo whose HEAD is unsafe to start
+   is a trap — every restart path stays correct by construction until this
+   window, where nothing runs and the flip is one command. Discipline is not
+   a mechanism.) → copia
 7. Health, three rungs: one Aug moment's full triple set (below) · per-day
    caption coverage Aug 2→now goes nonzero (target) · embeddings present
    (above). Then: cosee matrix refresh (~else shrinks, real cells fill)
