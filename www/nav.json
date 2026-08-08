@@ -12,6 +12,7 @@
     {
       "title": "News",
       "items": [
+        { "title": "Report #2 — 07-22 → 08-07", "path": "docs/reports/2026_08_07_SUBTEXTURE_REPORT.md" },
         { "title": "Report #1 — week of 07-15", "path": "docs/reports/2026_07_21_SUBTEXTURE_REPORT.md" }
       ]
     },
