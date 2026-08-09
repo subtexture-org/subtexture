@@ -25,6 +25,35 @@ contested reversal arrived as a single chat sentence:**
    via `resource_base_at` (kit short name, else repo name; **NEVER
    hardcoded — Rob-ruled 2026-07-28**)."*
 
+**Guardian finding added 2026-08-09 — the kit-less fallback (w4r3z #94) is an
+IDENTITY COLLISION, not a cosmetic default.** `resource_base_at`
+(`git-lex/src/lib.rs:299-307`) falls through: (1) domain-kit short name, else
+(2) `repo.yml name:` slugified, else (3) the literal constant `repo` —
+documented as *"a last-resort constant so IRIs stay valid."* **Valid is not
+unique, and for an IRI, unique is the entire job.** Every repo reaching rung 3
+emits `https://repolex.ai/repo/File/<path>`; two such repos assert different
+facts about the SAME subject IRI. Rung 2 is the same hazard, merely less
+likely — any two repos named `notes` collide identically.
+
+This is load-bearing precisely because the architecture *intends* portability:
+`GRAPH_BASE`'s own comment justifies hardcoding as "soul-independent,
+byte-identical across every store, so one query works everywhere." A design
+that deliberately makes IRIs portable across stores cannot also mint
+non-unique instance IRIs — the moment two stores meet (federation, a merged
+review store, an OKF export), the collision stops being theoretical and
+silently fuses two repos' histories under one subject. Silent, and it corrupts
+joins rather than erroring.
+
+Recommended shape when Rob rules the sheet (guardian view, not law): **no
+silent fallback at all — fail loud.** A repo that cannot name its own
+namespace should refuse to emit instance IRIs rather than mint colliding ones,
+because a hard error at setup costs minutes while a collision costs a
+provenance investigation. This is the same principle as the deferred-not-absent
+marker and the residue receipt's doubt line: when the system doesn't know, it
+must SAY it doesn't know rather than substitute a plausible default. Note this
+also composes with the #96 fix — "derive from a declared term, fail loud when
+absent" answers #94 and #96 with one rule.
+
 **Consequence for the repo-name item (w4r3z #96): reframe it.** Derivation is
 not the bug — derivation is Rob-ruled (touch 4). The bug is the SOURCE it
 derives from: the kit's GitHub repo name rather than a value the kit
