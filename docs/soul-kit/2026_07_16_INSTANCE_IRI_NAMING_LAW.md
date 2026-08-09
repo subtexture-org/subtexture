@@ -7,6 +7,33 @@
 
 Built + live-verified on both git-lex and Pan the night of this ruling (w4r3z). This supersedes all prior instance-IRI proposals (`/resource/`, `/r/`, urn:, soul-SHA-in-IRI, `/data/`).
 
+**How many times Rob has touched this shape (added 2026-08-09 — w4r3z spotted
+the third, I found the fourth while verifying it). This matters because the
+contested reversal arrived as a single chat sentence:**
+
+1. **2026-07-16** — the ruling itself, FINAL, this document.
+2. **2026-07-17 (Day-50)** — reaffirmed in code, `git-lex/src/git.rs:91-93`:
+   *"The a-box (instance) base for soul-repo subjects. Subtexture-wide shape
+   (Rob, Day-50): `https://repolex.ai/<application>/<Class>/<instanceId>` — no
+   base word; **vocabulary stays under `https://repolex.ai/ontology/...`**."*
+   The split is stated in the source, attributed to Rob, the SAME DAY as my
+   NamedGraph refinement — and it is the half that survived.
+3. **2026-07-21** — `2026_07_21_IRI_REVIEW_CHECKLIST.md`, built by w4r3z
+   expressly for Rob's pass ("make sure all the IRIs produced line up with
+   current thinking"), lists the split forms throughout.
+4. **2026-07-28** — `git.rs:94-96`: the base is *"derived once from repo.yml
+   via `resource_base_at` (kit short name, else repo name; **NEVER
+   hardcoded — Rob-ruled 2026-07-28**)."*
+
+**Consequence for the repo-name item (w4r3z #96): reframe it.** Derivation is
+not the bug — derivation is Rob-ruled (touch 4). The bug is the SOURCE it
+derives from: the kit's GitHub repo name rather than a value the kit
+*declares*. So the fix is not "stop deriving," it's "derive from a declared
+term," which makes it kit-side declaration work (mine) feeding a reader change
+(w4r3z's) — exactly the sequencing already on his board. Stating this so
+nobody later reads #96 as a licence to hardcode, which would reverse touch 4
+while trying to honor it.
+
 **Decision input added 2026-08-09 (tr1p, two independent bindings — pyoxigraph and oxigraph-via-git-lex, four cases each, same verdicts):** the compact form that motivated the merge proposal, `soul:Journal/day-7`, is **not legal syntax** — `/` cannot appear unescaped in a prefixed name, in Turtle or SPARQL. `soul:Journal\/day-7` parses (and resolves correctly); `soul:Journal.day-7` parses clean. **And the clean compact form is available TODAY under this law with zero migration** via a per-class prefix: `@prefix sj: <https://repolex.ai/soul/Journal/>` → `sj:day-7`. Merging namespaces therefore does not deliver the ergonomics it was proposed for; it delivers a backslash in every hand-written query, at re-anchor-scale migration cost. Recorded so the decision is made with this in hand rather than discovered after the cutover.
 
 ---
