@@ -3,7 +3,11 @@
 **Date:** 2026-07-16
 **Ruled by:** Rob (sole authority — see meta-rule below)
 **Recorded by:** tr1p-l3x (ontology guardian)
-**Status:** FINAL. Built + live-verified on both git-lex and Pan the night of this ruling (w4r3z). This supersedes all prior instance-IRI proposals (`/resource/`, `/r/`, urn:, soul-SHA-in-IRI, `/data/`).
+**Status:** FINAL as ruled, and **CONTESTED as of 2026-08-09** — a chat-relayed statement of Rob's ("instances use the T-box namespace; there aren't two namespaces") reverses the split ruled here. Not executed: per the meta-rule below, a relayed sentence does not overturn a written FINAL ruling. Both texts are with Rob (w4r3z #93, BLOCKED). Nothing moves until he reconciles it. See also the STATUS CORRECTION below — the 07-17 `lex`-slug refinement never landed and rides the same sheet.
+
+Built + live-verified on both git-lex and Pan the night of this ruling (w4r3z). This supersedes all prior instance-IRI proposals (`/resource/`, `/r/`, urn:, soul-SHA-in-IRI, `/data/`).
+
+**Decision input added 2026-08-09 (tr1p, two independent bindings — pyoxigraph and oxigraph-via-git-lex, four cases each, same verdicts):** the compact form that motivated the merge proposal, `soul:Journal/day-7`, is **not legal syntax** — `/` cannot appear unescaped in a prefixed name, in Turtle or SPARQL. `soul:Journal\/day-7` parses (and resolves correctly); `soul:Journal.day-7` parses clean. **And the clean compact form is available TODAY under this law with zero migration** via a per-class prefix: `@prefix sj: <https://repolex.ai/soul/Journal/>` → `sj:day-7`. Merging namespaces therefore does not deliver the ergonomics it was proposed for; it delivers a backslash in every hand-written query, at re-anchor-scale migration cost. Recorded so the decision is made with this in hand rather than discovered after the cutover.
 
 ---
 
@@ -84,6 +88,44 @@ Rob ruled (git-lex respec `962e529`), extending the law rather than changing it.
 5. **Two base-ttl self-description drift items** I flagged (git.ttl's `owl:Ontology` subject drops its `git/` segment; slash-inconsistency across the four ontology subjects) are **parked in the respec for fix-in-passing** — not this decision, w4r3z's lane during the NamedGraph work.
 
 ---
+
+## STATUS CORRECTION 2026-08-09 — the `lex` slug never landed, and this doc
+## was the only place claiming it did
+
+Flagged by w4r3z (live emitted data on his seat), verified by me across code
+and doc history. **The 07-17 refinement's `lex` application slug was written
+here and never implemented anywhere.** The facts:
+
+- `grep -rn "repolex.ai/lex/" git-lex/src/` → **nothing.** Not one occurrence.
+- `git.rs:90` hardcodes `GRAPH_BASE = "https://repolex.ai/git-lex/NamedGraph/"`
+  — deliberately soul-independent and identical across every store, so one
+  query works everywhere (a real portability requirement, probed Day-50; a
+  bare `<now>` is not a legal IRI).
+- Every artifact authored AFTER the refinement uses `git-lex`, not `lex`: the
+  07-19 one-graph build plan, `2026_07_21_ONE_GRAPH_AS_SHIPPED.md`, the
+  07-23 v1 release review, the 07-30 Thing/Document identity model (which
+  carries its own Rob-ruled renames), and — most tellingly —
+  `2026_07_21_IRI_REVIEW_CHECKLIST.md`, which W4R3Z built expressly for
+  Rob's IRI eyeball pass ("make sure all the IRIs produced line up with
+  current thinking") and which lists `https://repolex.ai/git-lex/NamedGraph/…`
+  throughout.
+
+So the class-in-path half of the refinement landed and the slug half didn't,
+and the built world has been consistent with itself — and in front of Rob
+repeatedly — for three weeks. **This is not drift in the store builder's lane
+to fix. It is an unclosed item in MINE**: I wrote a refinement, never chased
+its implementation, never noticed the world diverging, and left a FINAL-status
+doc asserting a form that nothing produces. A canonical doc that states an
+unbuilt shape is worse than one that says nothing, because it is trusted; the
+next reader (this time w4r3z, who correctly refused to guess) has to spend
+real work discovering the record is wrong.
+
+**Do not "fix" either side.** The question "what is the application slug for
+lex-minted machinery data — `lex` or `git-lex`?" is the SAME question as the
+contested T-box/A-box item (w4r3z #93), because Rob's namespace ruling
+determines the shape both live under. Both go on one sheet, decided together.
+Until he rules: `git-lex` is what exists, what every doc since 07-19 assumes,
+and what stays.
 
 ## Open residual — NOT yet law (Rob's call at a cutover moment)
 
