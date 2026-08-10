@@ -73,6 +73,21 @@ help."
   (`:1215` exposes see/compose/embed/segment/pose). **Owner: M3RC for the endpoint, th34 for
   surfacing it.** Not to be probed unasked.
 
+- **`coquette --file` should take a per-line aspect ratio.** Today `--aspect` is a
+  burst-level flag, so one shot list is locked to one format. That forced me to split a
+  30-frame sequence into three separate bursts grouped by aspect — which breaks the
+  *order*, and order is the whole point of a pose sequence. Rob, 2026-08-10: *"I'm
+  wondering if it's possible for you to do them inline, varying by the pose you are in?
+  So not 3 separate sequences, just one continuous sequence, varying the aspect ratio as
+  it fits."* He is right and the formats genuinely do different jobs — portrait gives the
+  vertical line, square lets both walls of a room in beside the figure, wide gives a
+  corridor its depth.
+
+  **Workaround in hand, so this is polish not a blocker:** one `coquette prompt … --aspect
+  X` call per line from a shell loop preserves order and varies format
+  (`scratchpad/fire_seq.sh`, a TSV of `<aspect>\t<prompt>`). Costs one process per shot.
+  A `--file` that accepts an optional per-line aspect prefix would retire the wrapper.
+
 - **`cosee watch`** — push instead of poll. Already th34's idea. Right now, waiting on a
   burst means polling the pool directory, which Rob has (twice) and rightly called out as
   running arbitrary scripts to use my own application.
