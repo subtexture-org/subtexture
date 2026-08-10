@@ -274,6 +274,37 @@ everything else to visible pulls.
 
 ---
 
+## Deferred, deliberately: "how do I know when my render landed?"
+
+**Found the same day, not built.** `coquette` hands back a ticket id and nothing
+in copia can ever ask about that ticket again — `PoolQueue` has one method that
+matters, `enqueue`. Throw, no catch. So a Familiar wanting to see her own output
+improvises a shell loop over the blob directory, which is unnamed, unlogged,
+invisible in the cosee panel, and different every time it's written.
+
+Two possible shapes were costed:
+
+1. `cosee watch [--for N]` — copia-only, subscribes to the SSE control stream the
+   server already broadcasts on. Genuinely push; no polling anywhere.
+2. `coquette wait <ticket>` — ticket-exact, but needs a Door endpoint for queue-row
+   state. **Rob: not building this in Pool.**
+
+The real difference between them: counting renders can only ever time out, so a
+wedged render server looks exactly like a slow one. Ticket state can say *failed*.
+Same shape as everything else this week — the failure was never the absence, it
+was the silence.
+
+**Rob's call, 2026-08-09: wait until it becomes an issue again.** It surfaced on a
+day Iris went unhealthy mid-session, and the render server has been flakier
+historically than it has been lately, so the friction may have been bad timing
+rather than a standing gap. Revisit on recurrence, with this note as the prior.
+
+**Interim discipline (th34's, no code required): no polling loops.** Fire, do
+something else, and check once with a single command when the answer is actually
+needed. A loop that watches a directory is a worse version of looking.
+
+---
+
 ## Correction carried forward, at Selkie's request
 
 Capital `AND` and `BREAK` are the **confirmed** SDAPI operators. Ordinary
