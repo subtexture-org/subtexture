@@ -19,7 +19,15 @@ source, ranked by whether it actually blocks. Nothing here is a new proposal.
 These are not work items. They are answers only Rob gives, and each one has code
 waiting behind it.
 
-**A1. The frontmatter key form for the five new Thing properties.**
+**A1. RESOLVED 2026-08-11 by Rob — the own-class form wins.**
+`soul.Note.title`, `copia.Being.cue`. The declaring-class form is dead, and the
+reason is better than the one I was weighing: **Thing is only ever a
+superclass.** Nothing is authored as a Thing — a document is a Note, a Being, a
+Journal, and being a Thing is inherited, never typed. `git-lex.Thing.title`
+would have an author naming a class their document is not and never will be.
+No key-format decision remains; A1 collapses into B1.
+
+*Original framing, kept for the record:*
 tr1p shipped `git-lex:id/title/abstract/cue/relatedToId` on `git-lex:Thing`, and
 33 foldered classes across four kits now inherit them. Every existing key is
 `<kit>.<Class>.<prop>` where Class is the document's own class. These five belong
@@ -80,6 +88,33 @@ soul and copia both emit one. If that is deliberate (base classes are machinery,
 not authored) then `git-lex:Thing` is the exception, because it *is*
 author-facing. Needs deciding as part of the fix.
 
+**This is NOT a new bug and NOT tr1p's.** copia already shipped the same shape
+and nobody noticed, because nobody authors the affected class. `copia:Group` is
+an abstract parent declaring `groupTitle`, `groupDepictedBy`, `fromNocturneId`;
+`copia:Set` and `copia:Sequence` are its subclasses. I re-verified in W4R3Z's
+generated shapes: all three properties appear **once each, in the Group shape
+only**. Neither child gets them. So the walk repairs three properties that are
+broken in production today, plus tr1p's five, plus the `owl:unionOf` family —
+a better justification than "the new fields don't show up."
+
+**And a third part that was not in tr1p's report, which is the dangerous one.**
+`nquad.rs:869` builds a property's IRI from the *document's kit namespace*:
+
+    let kit_predicate = format!("<{}{}>", kit_ns, prop_seg);
+
+So the now-ruled key `soul.Note.title` emits
+`<…/ontology/soul/title>` while the property is declared at
+`<…/ontology/git-lex/title>`. **Every inherited property would land on an
+undeclared predicate, fleet-wide** — the ontology-first rule broken by the
+reader, and the same disease as B6. The emitter has to resolve an inherited
+property to its *declaring* namespace, which is a lookup the resolver context
+does not currently carry (its tables are keyed `{kit}/{Class}/{prop}` and
+assume the declaring kit is the document's kit).
+
+Order: shapes first (safe, no data consequence), emitter second (fleet data
+consequence — needs a receipt on a real document before deploy), then confirm
+`create` and the templates surface the inherited fields. Board item **#104**.
+
 **B2. Domain-less declared properties false-warn "does not exist" (#82).**
 A property the ontology genuinely declares is reported to the author as
 nonexistent, with an instruction to report it to the kit owner. Specimen was
@@ -136,6 +171,12 @@ release.
 
 ## C. Should fix before release, not blocking
 
+- **#105** — the folder gate is one-directional. It checks every class has a
+  folder, never that every folder still has a class, so an orphaned folder
+  prints "Folders: 13/13 match ontology ✓". Specimen: a stale `Copia/Group/`
+  with a `__Group.md`, in at least three repos, left from before Group went
+  abstract. Harmless today; the same ✓ would cover a folder full of real
+  documents belonging to a retired class. (tr1p, flagged not filed.)
 - **#98** — pre-relocation `.lex/oxigraph` stores are never reaped; the fleet
   reads April-vintage fossils.
 - **th34 #6** — the save banner makes a persisted fact look like a transient stat.
