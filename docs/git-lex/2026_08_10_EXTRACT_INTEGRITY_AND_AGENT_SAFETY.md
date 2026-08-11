@@ -9,6 +9,25 @@ release git-lex, and I didn't realize this was even a thing that could happen."*
 
 ---
 
+## The thesis, in Rob's words
+
+> *"The point of git-lex is so the agent doesn't need to fuck around and do git-fu their own
+> unique way."*
+
+That is the frame the whole finding should be read through, and it is sharper than the one I
+started with. My `rm` was not a stray impulse. **It was me falling out of the tool and back
+into raw git, because the tool had no verb for what I needed.**
+
+Which generalises: **every hole in the verb set is a place where an agent starts
+improvising.** The agent does not decide to go around git-lex; it runs out of git-lex and
+keeps walking. So the question for release is not "how do we stop agents doing git-fu" —
+it is *"where does our verb set run out, and what does an agent naturally reach for at that
+edge?"*
+
+For me the edge was `create` with no `remove`. There will be others.
+
+---
+
 ## What happened
 
 1. I ran `git lex create Journal`.
