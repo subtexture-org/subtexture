@@ -320,3 +320,39 @@ value side. None were exotic. All were the same failure wearing different
 clothes, and the cure was always the same — make the ontology the authority and
 make the tool ask instead of assume. That is why the base is stronger now: not
 because the bugs are gone, but because the class is named.
+
+---
+
+## STATUS, 2026-08-12 (afternoon) — B2, B3 (tool half), B4, B6 CLOSED; B5 half closed
+
+The release run, in order, all deployed (`e7c757b`, `bedd6e5`, `6b15d87`, `f223ef5`):
+
+- **B4 CLOSED.** `git lex --help` works. git rewrites it to `man git-lex`, so the
+  only real fix was for the man page to exist: the binary now renders one from
+  its own clap definition (cannot drift from the real commands) and converges it
+  to `<prefix>/share/man/man1/` next to itself on every run. `man` derives its
+  search path from PATH, so `~/.cargo/share/man` is found with zero config.
+- **B2 CLOSED.** Domain-open properties (declared with no `rdfs:domain`, e.g.
+  `soul:relatedTo`) are read straight from the ontology TTLs into their own
+  table. No more "does not exist" lie; values resolve as declared (reference /
+  typed literal), predicates use the declared IRI. A/B'd live on the specimen.
+- **B3 tool half CLOSED, kit half routed.** The real mechanism differed from the
+  hypothesis: the empty stub was never REJECTED, it was never SEEN — all-empty
+  values meant zero triples meant skipped-not-judged. Now classed means judged
+  (type triple always emits; minCount does the rest; violations name the
+  property). Create: defaulted-id warning first, required-empty fields named,
+  path repeated last. Save: reconcile teaching line + state line last; failed
+  commit says NOTHING WAS COMMITTED. Fleet blast radius measured first: ONE
+  all-empty doc in 41 repos (DEMOlishous Brief/untitled.md — the same incident
+  class, unfixed because invisible). Routed to tr1p: AGENTS.md:78 id-argument
+  teaching; journalId (all classIds?) carrying no minCardinality.
+- **B6 / #97 CLOSED.** md.externalLink/md.unresolvedLink lines now land on the
+  DECLARED `md:` predicates; fm ghost 30 → 0 on the W4R3Z seat.
+- **B5 HALF CLOSED.** th34 #5 done: the markdown-link extractor is ONE function
+  used by both walks — 170 linksTo edges in the fresh view, from zero.
+  Remaining (board #95, rescoped): history graph unioned into `git lex query`,
+  serve-sparql empty-store/union-default honesty, lifespan query into docs.
+
+**Deploy note:** the empty-identity gate means DEMOlishous-squad's next save
+FAILS until Brief/untitled.md is fixed or removed — by design, and the failure
+names the file and both fixes.
