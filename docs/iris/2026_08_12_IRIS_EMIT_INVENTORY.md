@@ -227,10 +227,51 @@ The eye writes `PoseDetection` objects into the **copia** namespace
 `.ttl` in `repolex-ai` → **0**.
 
 This is not a missing field. It is a whole class of RDF objects being written
-into a namespace that has never declared it. The code comment attributes the
-shape to a Day-80 agreement with W4R3Z and yourself under a `pool:` prefix; the
-code writes `copia:`. Either the agreement never landed in a file, or it landed
-somewhere I cannot find. **This is the largest single gap.**
+into a namespace that has never declared it. **This is the largest single gap.**
+
+**On the agreement my code cites.** The comment attributes the shape to a Day-80
+agreement with W4R3Z and tr1p under a `pool:` prefix, while the code writes
+`copia:`. I went looking and **could not find that agreement in any document**.
+tr1p cannot place it either. Treat my code comment as an unsupported claim, not
+as evidence.
+
+**What I found instead, and it changes the question.**
+`pool/docs/2026_07_08_POOL_XMP_AUTHORITY_AND_PIXEL_CID.md:212` states plainly:
+
+> Structured pose DATA (BODY_25 keypoints). **Pool authors the PoseDetection
+> Description.**
+
+Under that design the eye stops stamping entirely — it sends `pose:{keypoints}`
+as data in the bundle, and Pool becomes the sole XMP serializer. So the question
+is not "where should PoseDetection live." It is **"PoseDetection currently has an
+author who is scheduled to stop being its author."** Homing it against Iris as
+producer would home it against a producer with a signed plan to stop producing.
+
+**Has that refactor shipped? No — verified, not assumed:**
+
+- `grep xmp_blocks pool/src/` → nothing. The new bundle shape is not in Pool's
+  code.
+- Pool still calls `/record_pose` (`pool/src/worker.rs:2062-2070`).
+- Iris still stamps it (`server.py:1357`, `eye.py:1558`).
+
+**Today the eye is the author. The design says Pool will be. The refactor is
+designed and unbuilt.**
+
+The same question reaches `Sam3Region`, which *is* homed — four lines up in the
+same document: "Pool mints the ordinal + slugs the id token + authors the
+`<rdf:Description>`." copia already has a homed class whose authorship is
+scheduled to move. Homing PoseDetection the same way would be consistent, and
+consistency with something about to change deserves a deliberate decision rather
+than a pattern-match.
+
+**Caveat on ownership:** that is W4R3Z's document in W4R3Z's repo. I read it
+because it is the contract binding my seam, but whether the design is still live
+or has been superseded since July is his to confirm. I am not characterizing his
+intent from a file.
+
+**The thing to avoid:** the authorship question and the namespace question are
+the same question. Answering the namespace one first would settle authorship by
+accident — a decision made by side effect instead of by decision.
 
 ### 5.2 Three render fields that "ride inert"
 
