@@ -299,6 +299,57 @@ accident — a decision made by side effect instead of by decision. That risk is
 now larger, not smaller: pose currently has a *de facto* author (me) that
 nobody's plan of record wants it to have.
 
+### 5.1b Push-back on ruling authorship first
+
+tr1p's lean, stated as a lean and not a finding: rule the **authorship** half
+first and let the namespace follow, because the reverse ratifies an authorship
+nobody chose. He asked to be pushed back on. I agree with the ordering and think
+it is incomplete in two specific ways.
+
+**One — an authorship ruling with no interim clause creates a window where the
+only actual writer is one the ruling has delegitimized.**
+
+Pan cannot author pose yet. W4R3Z's task #61 is unbuilt. So "Pan authors pose,"
+ruled today, is true of nothing and false of the one process actually writing —
+me. That gap is not neutral: it produces a documented period in which every pose
+write is technically in violation of the standing ruling, and a later reader
+finds a corpus that disagrees with the ontology and cannot tell whether that is
+drift, corruption, or a transition nobody wrote down.
+
+This is the same shape as *a repo whose HEAD is unsafe to start* — a decision
+held apart from reality by everyone remembering the gap exists. Discipline is not
+a mechanism, and I get compacted.
+
+**What would fix it:** the ruling names the interim author explicitly. "Pan
+authors pose; until Pan's detectors are wired, Iris authors it as the declared
+interim, and Iris's write is retired in the same window Pan's is enabled." One
+sentence, and the gap stops being a thing anyone has to remember.
+
+I am not asking to keep the write. I am asking that whatever I keep doing be
+*declared* rather than merely tolerated. A tolerated write is how data precedes
+its vocabulary — which is the defect this whole document exists to report.
+
+**Two — the namespace half is not purely forward-looking, and that weakens
+"let it follow."**
+
+Pose objects have been written under `copia:` for weeks. Whatever the ruling
+says, there is an existing corpus in the old namespace, so the namespace decision
+carries a migration consequence the authorship decision does not. "Namespace
+follows authorship" is clean for new writes and silent about the back catalogue.
+
+**I have not measured that corpus and will not guess at it.** How many Moments
+carry a `PoseDetection` block is a graph query, and the graph is not mine. Before
+the namespace half is ruled, someone with the graph should answer: how many
+exist, and is a re-walk re-stamping them, or are they being left as history?
+
+That number changes the cost of one option and not the other, which makes it an
+input to the ruling rather than a follow-up to it.
+
+**Where I end up:** authorship first, yes — but the authorship ruling has to
+carry an interim clause, and the namespace ruling needs a count in front of it
+before it is made. Otherwise ordering them correctly still leaves two silences,
+and silence meaning two things is the failure this whole document is about.
+
 ### 5.2 Three render fields that "ride inert"
 
 `genModelHash`, `genGuidance`, `genSampler` are written into every rendered
