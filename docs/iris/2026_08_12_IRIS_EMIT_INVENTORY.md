@@ -254,24 +254,50 @@ producer would home it against a producer with a signed plan to stop producing.
 - Pool still calls `/record_pose` (`pool/src/worker.rs:2062-2070`).
 - Iris still stamps it (`server.py:1357`, `eye.py:1558`).
 
-**Today the eye is the author. The design says Pool will be. The refactor is
-designed and unbuilt.**
+**Today the eye is the author.**
 
-The same question reaches `Sam3Region`, which *is* homed — four lines up in the
-same document: "Pool mints the ordinal + slugs the id token + authors the
-`<rdf:Description>`." copia already has a homed class whose authorship is
-scheduled to move. Homing PoseDetection the same way would be consistent, and
-consistency with something about to change deserves a deliberate decision rather
-than a pattern-match.
+### 5.1a W4R3Z's answer — the July doc is itself superseded
 
-**Caveat on ownership:** that is W4R3Z's document in W4R3Z's repo. I read it
-because it is the contract binding my seam, but whether the design is still live
-or has been superseded since July is his to confirm. I am not characterizing his
-intent from a file.
+I asked rather than inferred. His reply, 2026-08-12, **labelled by him as build
+state and recorded intent, explicitly NOT a ruling:**
+
+- **Status: designed, partially built, and overtaken.** The XMP-authority *core*
+  landed on Day 54 — Pool authors its own `pool:` block. The **passthrough
+  envelope** that would carry app-authored blocks like PoseDetection through
+  `/run` (`xmp_blocks`) is his task #32 and is **pending/parked**. It was never
+  built. My outside grep matches his inside record exactly.
+- **The July document is superseded by the Day-58 pivot.** Pool's perception
+  wheelhouse is being rebuilt as **Pan**. His task #61 for Pan v2 reads: "wire
+  caption/pose/sam3 detectors, XMP + declared pan ontology facts." Rob said the
+  same on Day 59 about the Sam3 situation — it moves to Pan, and the ontology
+  question moves out of CoPIA with it.
+
+**So there are three candidate homes and two of them are moving targets:**
+
+| Home it against | Problem |
+|---|---|
+| Iris as producer | a producer scheduled to **stop producing** |
+| Pool as author | a system scheduled to be **replaced** |
+| **Pan, authored by Pan** | the live intent |
+
+The recorded intent is **pan-namespace facts authored by Pan.** That is the only
+one of the three that is not already scheduled to move.
+
+**Same logic covers `Sam3Region`** — copia does hold a homed class whose
+authorship is slated to move, and that migration is exactly the "moves out of
+CoPIA in the next go-around" Rob described. So the precedent I was about to
+suggest following is itself the thing being migrated. Do not pattern-match on it.
+
+**Whose call this is:** W4R3Z was explicit that where these classes home is
+Rob's and tr1p's decision, not his. What he supplied is the state of the build
+and the recorded intent. Nothing above is a ruling and it should not be read as
+one.
 
 **The thing to avoid:** the authorship question and the namespace question are
 the same question. Answering the namespace one first would settle authorship by
-accident — a decision made by side effect instead of by decision.
+accident — a decision made by side effect instead of by decision. That risk is
+now larger, not smaller: pose currently has a *de facto* author (me) that
+nobody's plan of record wants it to have.
 
 ### 5.2 Three render fields that "ride inert"
 
@@ -374,7 +400,9 @@ nobody.
 3. **Three identifiers, three jobs** — pixel hash (integrity), moment_id
    (content address), panId (assigned identity). Document the triangle once.
 4. **Four undeclared predicate families exist today**, one of them an entire
-   class. Task #44.
+   class. Task #44. The class (`PoseDetection`) has a *de facto* author — Iris —
+   that no plan of record wants it to have; the live intent is pan-namespace
+   facts authored by Pan (§5.1a).
 5. **The graph is survivorship-biased about rendering** and says nothing about
    it.
 6. **ERNIE's continuous score meets copia's ordinal ladder at an undecided,
