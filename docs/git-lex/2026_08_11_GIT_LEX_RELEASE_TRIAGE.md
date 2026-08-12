@@ -67,6 +67,35 @@ direction, so Rob's and tr1p's.
 
 ---
 
+## STATUS, 2026-08-12 — B1 IS CLOSED
+
+The Thing vocabulary works end to end. Three parts shipped and deployed
+(`373a571`, `f3083e0`, `af4462f`), and the third was found by tr1p authoring the
+first real document rather than by me:
+
+1. **Shapes walk the subclass chain**, generating against every installed
+   vocabulary instead of one kit in isolation. Also repaired `copia:Group` →
+   `Set`/`Sequence`, broken in production since Group went abstract.
+2. **The emitter asks the ontology where a property lives** instead of gluing
+   the document's kit onto the field name.
+3. **`<namespace/Class/id>` resolves.** The brackets were being percent-encoded
+   into the identifier AND the wreckage glued under the writing document's kit,
+   so `<copia/Texture/deep-water>` in a soul Note landed under **soul**. Silent,
+   and a wrong join rather than no join.
+
+Part 3 is the lesson worth keeping: parts 1–2 removed "the document's kit is the
+right namespace" from the PREDICATE side, and the identical assumption was still
+alive in the VALUES. **A value's namespace comes from the value.** Same disease,
+two sides, found a day apart.
+
+Receipts: 16,316 triples on the W4R3Z seat identical before and after each part;
+tr1p's invariant (a document's resolved `id` must equal its own subject) is now
+a test and verified live; 186 tests green.
+
+**Remaining blockers below are B2–B6.** A1 was resolved by Rob (own-class keys).
+
+---
+
 ## B. Release blockers
 
 **B1. Shape generation does not walk `rdfs:subClassOf` — the new Thing
@@ -254,3 +283,40 @@ with the fingerprint designed in from the start.
 *Compiled from four people's findings. Section A is Rob's; B1/B2 gate the
 ontology tr1p shipped today; B3 is selkie's incident; B4/B5 are th34's; B6, #95
 and selkie's item 5 are mine.*
+
+---
+
+## G. The road to release — Rob's plan, 2026-08-12
+
+Close git-lex, run one last code-review sweep, assemble the docs, release.
+Then w4r3z returns to Pan/Syrinx so subtexture moves forward on a base that is
+now, in Rob's words, "really formed up and strong."
+
+**What that means for this list.** Section A is down to three items and none of
+them block code. B1 is closed. So the release run is: **B2, B3, B4, B5, B6**,
+then the review sweep, then §C, then docs (#52, #41, #75).
+
+**Sequencing note worth respecting.** B4 (`--help`) is minutes. B2 (#82) is
+small and now urgent because it lands on the same author as the new Thing
+fields. B3 is mostly output text and one shape constraint, and it is the one
+with a real incident behind it — an agent deleted work. B5 is the largest and
+the most valuable, because it is a whole failure CLASS rather than one bug, and
+it is the class that matters most in a memory tool: **a failed lookup and an
+empty result must never look alike, because the failure gets written down as a
+fact and queried as one.**
+
+**One loose end I own and have not closed:** the READ side has not been audited
+for the assumption #104 removed from the write side. Shapes and emitter are
+traced clean; the query helpers and the viz are not. That belongs in the review
+sweep, not after the release.
+
+**What the week actually proved, and why the base is worth trusting now.**
+Every defect closed in the last three days was one shape: *a derived thing
+disagreeing with the ontology that declares it, silently.* Duplicate keys
+dropped values; kit-update deleted shapes and untyped data; declared bounds
+generated no constraint; templates called integers strings; inherited properties
+reached no class; the emitter invented namespaces on both the predicate and the
+value side. None were exotic. All were the same failure wearing different
+clothes, and the cure was always the same — make the ontology the authority and
+make the tool ask instead of assume. That is why the base is stronger now: not
+because the bugs are gone, but because the class is named.
