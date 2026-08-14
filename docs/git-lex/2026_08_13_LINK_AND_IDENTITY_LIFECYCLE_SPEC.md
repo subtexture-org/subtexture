@@ -134,3 +134,40 @@ every OPEN row above is absent from it until Rob decides.
 (#107: delete-ghosts, dual fileId, coexisting Things, frozen .md.spo,
 doubled relatedToId IRI, verify blindness) — those are wrong under any
 ruling and go first; the gate and markdown healing build on top.
+
+---
+
+## CORRECTION, 2026-08-14 — the measurements ran in HOOKLESS clones
+
+**The "current behavior" table above is largely wrong, and I am correcting
+it at the same weight it was claimed.** Both measurement runs (mine and
+w3bl0rd's) used fresh `git clone`s — and git does not copy `.git/hooks`.
+The pre-commit hook is where cleanup, extraction, and validation live. The
+272-line companion log contains ZERO gate lines: every save in it ran
+completely ungated. We measured a hookless repo and convicted the machinery.
+
+**Re-measured with the hook present (receipts in git-lex `09f17a1`):**
+- M2 rename: cleanup moves BOTH sidecars in the same commit, zero
+  leftovers, all gates green.
+- M3 delete: both sidecars removed in the same commit — no ghost.
+The rename/delete machinery works. The table's M1–M3, F1, F3, F4 rows
+describe hookless behavior only. F2 (id-edit) was correct as stated.
+
+**The real defect was the clone gap itself:** any cloned repo saved with
+no gates and no warning. FIXED and deployed (`09f17a1`): save now
+converges its own pre-commit hook — silent when current, one "Repaired:"
+line when healed, hard refusal if it can't be installed.
+
+**Still real, hook-independent, on #107:** the documented
+`<namespace/Class/id>` relatedToId form minting a doubled IRI; sync
+keeping rewound-away commits after `git reset --hard`; verify lacking a
+fileId-resolves/ghost check. w3bl0rd's inbound-demotion finding also
+stands (confirmed separately). The RULINGS section (markdown self-heal,
+filename↔id gate, agent's-space law) is unaffected — the gate builds on
+machinery now known to work.
+
+**Lesson, banked:** a measurement environment is part of the measurement.
+"Clean clone" quietly meant "no hooks," and two independent runs inherited
+the same blind spot — agreement between them proved nothing, because they
+shared the setup. The tell we both missed: not one gate line in 272 lines
+of save output.
