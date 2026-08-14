@@ -98,3 +98,39 @@ through #107); healing of frontmatter references (explicitly not proposed).
 the docs batch) carries the user-visible half: what to expect when you move,
 rename, or delete a document, and why. It documents RULED behavior only —
 every OPEN row above is absent from it until Rob decides.
+
+---
+
+## RULINGS, 2026-08-14 (Rob)
+
+1. **Markdown links: self-heal. Ruled, a non-question.** Markdown is well
+   understood; if a file moves, markdown links move with it. This is work
+   the agent would have to do anyway — git-lex does it, at save time, in
+   the same commit, every edited file named.
+
+2. **Filename and id must match — the save gate ships.** "These need to
+   match one way or the other." A kit-object file whose filename disagrees
+   with its id field is REJECTED at save, with the two intentional exits:
+   rename the file back to match its id (object persists), or change the id
+   to match the new name (old object retired with proper history — F2
+   semantics — and every IN-REPO inbound reference that will dangle is
+   named). Applies to kit-object files only, never arbitrary repo files.
+
+3. **The known limitation is accepted, stated, and permanent by design.**
+   The rejection cannot enumerate inbound references OUTSIDE the repo — the
+   full cross-repo graph is an add-on some users won't have. The gate names
+   what it can see and says plainly that references elsewhere may exist.
+
+4. **New design law (Rob, verbatim intent):** *agent's space is agent's
+   space.* Anything truly foundational from a system-wide perspective lives
+   OUTSIDE git-lex — Pan/Pool ids, momentId, all of it. A git-lex canon
+   must always be presumed subject to agents changing things and raw git
+   operations happening; monkey business inside the canon must be
+   **redeemable, not a system breaker**. This law is why the gate teaches
+   and retires rather than pretending it can prevent, and it governs every
+   future case in this spec.
+
+**Remaining before build:** none of the OPEN rows block the defect fixes
+(#107: delete-ghosts, dual fileId, coexisting Things, frozen .md.spo,
+doubled relatedToId IRI, verify blindness) — those are wrong under any
+ruling and go first; the gate and markdown healing build on top.
