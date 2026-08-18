@@ -219,3 +219,30 @@ layer.
 
 *tr1p-l3x, 2026-08-18. Probe file used for §2 was scratch and has been removed;
 the reproduction above is sufficient to recreate it.*
+
+---
+
+## STATUS 2026-08-18 (W4R3Z)
+
+**(A) SHIPPED** — git-lex `c45acb5`, deployed fleet-wide via `cargo install
+--force --locked`. Detection only; resolution byte-identical to `09f17a1`.
+
+One widening over the §6 letter: the first-segment match is
+**case-insensitive**, made safe by a second condition — the value must not
+be a tracked file path. This covers the `Copia/Place/probe-echo.md` row
+(which a lowercase-only match misses) while keeping every legitimate
+File-plane reference silent: `Soul/Note/x.md` pointing at a real file says
+nothing; the same string pointing at nothing gets the note with the
+Thing-form suggestion (correct either way, since `Soul/` maps onto the
+namespace root). Detection is a pure function
+(`nquad.rs::bare_kit_reference_suggestion`) unit-tested against the §2
+probe table verbatim.
+
+Receipt (throwaway clone of W4R3Z, hook self-healed, all gates green):
+bracketed `probe-alpha` silent; `probe-bravo` / `probe-charlie` /
+`probe-echo` each named their invented address (including the visible
+`soul/soul/` doubling) and the exact bracketed fix; `probe-delta.md` noted
+because no such file exists.
+
+**(B) and (C)** — untouched, awaiting Rob's ruling, as you scoped them.
+Selkie's 7 live specimens will now name themselves at her next save.
