@@ -117,10 +117,10 @@ pan:embedding a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Embedding ;
     rdfs:label "embedding" .
 
-pan:captionEntry a owl:ObjectProperty ;
+pan:caption a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Caption ;
-    rdfs:label "caption entry" ;
-    rdfs:comment "Links the image to one caption in its caption group. Named to avoid colliding with pan:caption (the flat current-best text) — naming open, Rob's call (section 5)." .
+    rdfs:label "caption" ;
+    rdfs:comment "Links the image to one caption in its caption group. The CURRENT caption is not a pan: field at all — it lives where image captions normally live, dc:description (Rob 08-18), written there by Pan whenever the winning caption changes. Standard tools see a normal captioned image; the pan: group carries the per-model record." .
 
 # ── Shared enrichment fields ───────────────────────────────────────────────
 
@@ -146,10 +146,9 @@ pan:height a owl:DatatypeProperty ;
     rdfs:range xsd:integer ;
     rdfs:label "height" .
 
-pan:caption a owl:DatatypeProperty ;
-    rdfs:domain pan:Media ; rdfs:range xsd:string ;
-    rdfs:label "caption" ;
-    rdfs:comment "The current-best prose caption — the text search/embedding consumers read without walking the group. A CACHE over the caption group: the writer keeps it equal to the winning entry's pan:text; the group is the record." .
+# (No flat pan: caption field. The current caption lives in the STANDARD image
+# caption slot — dc:description — like any captioned photograph. Pan updates it
+# when the winning caption changes.)
 
 # ── Caption fields ─────────────────────────────────────────────────────────
 # (pan:id / pan:model shared above)
@@ -223,6 +222,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
 ```xml
 <rdf:Description rdf:about=""
     xmlns:pan="https://repolex.ai/ontology/pan/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
     xmlns:copia="https://repolex.ai/ontology/copia/">
 
   <!-- v0.1 identity block, unchanged -->
@@ -234,12 +234,17 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
   <!-- image facts -->
   <pan:width>1024</pan:width>
   <pan:height>1536</pan:height>
-  <pan:caption>This is a photorealistic 3D-rendered image showing two men
-    seated at a large desk in a server room…</pan:caption>
+  <!-- the CURRENT caption, in the standard image-caption slot -->
+  <dc:description>
+    <rdf:Alt>
+      <rdf:li xml:lang="x-default">This is a photorealistic 3D-rendered image
+        showing two men seated at a large desk in a server room…</rdf:li>
+    </rdf:Alt>
+  </dc:description>
 
-  <!-- enrichment: caption group (one entry per model; pan:caption above is
-       the writer-maintained cache of the winning entry's text) -->
-  <pan:captionEntry>
+  <!-- enrichment: caption group (one entry per model; Pan copies the winning
+       entry's text into dc:description above) -->
+  <pan:caption>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>c8n4wp</pan:id>
@@ -254,7 +259,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
           servers…</pan:text>
       </rdf:li>
     </rdf:Bag>
-  </pan:captionEntry>
+  </pan:caption>
 
   <!-- enrichment: regions -->
   <pan:region>
@@ -345,16 +350,14 @@ thirteen `scene*` grammar fields. All copia's interpretation, carried opaque.
    `pan/Region/<id>` IRIs, image→region is a graph edge, not IRI structure).
 3. **Shared open-domain `pan:id`/`pan:model`** vs per-class properties
    (`regionId`, `poseModel`, …). Draft leans shared: one rule, no repetition.
-4. **Caption group naming (Rob 08-18: captions ARE a group, like embeddings —
-   one entry per model, all kept):** the flat current-best text keeps the
-   `pan:caption` name, so the group link needs another (`pan:captionEntry` in
-   the draft). Alternative: give the GROUP the plain name (`pan:caption` links
-   entries) and rename the flat cache (`pan:currentCaption`). Also open:
-   should the current-best be marked by the cache field alone (draft), or by a
-   pointer to the winning entry's id, or by a flag on the entry?
+4. **Captions — RULED (Rob 08-18):** captions are a group like everything
+   else, one entry per model, all kept; the CURRENT caption is not a pan:
+   field at all — it lives in the standard image-caption slot
+   (`dc:description`), which Pan updates when the winning caption changes.
+   The group link takes the plain name `pan:caption`.
 5. **Enrichment status facts:** deferred in the draft header, per "not
    overdone." Pull forward if wanted.
 6. **Group property number:** draft uses singular link names
-   (`pan:region`, `pan:captionEntry`) because after ingest each triple links
+   (`pan:region`, `pan:caption`) because after ingest each triple links
    ONE entry (`?img pan:region ?r` matches per-region). Plural names
    (`pan:regions`) read more naturally in the raw packet. Style call.
