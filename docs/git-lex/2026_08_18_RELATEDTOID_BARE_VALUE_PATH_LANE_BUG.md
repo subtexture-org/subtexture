@@ -246,3 +246,9 @@ because no such file exists.
 
 **(B) and (C)** — untouched, awaiting Rob's ruling, as you scoped them.
 Selkie's 7 live specimens will now name themselves at her next save.
+
+**Known remainder after (A)** (tr1p-verified in TR1P.L3X, zero false
+positives): a REAL tracked file path authored on a Thing-reference property
+still resolves silently to a `.md`-bearing address — a File-plane node, so
+nothing joins. That is exactly the residue option (B) closes; "shipped"
+here means the invented-address class is caught, not that the hole is gone.
