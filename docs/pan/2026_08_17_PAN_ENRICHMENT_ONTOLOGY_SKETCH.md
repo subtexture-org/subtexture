@@ -20,6 +20,13 @@ reader assembles each struct's subject IRI from **namespace + class + id** —
 `https://repolex.ai/pan/<Class>/<id>` — all read from the packet, nothing
 invented.
 
+And one uniformity law (Rob, 08-18): **every enrichment type is a group** — a
+Bag of entries, one entry per producing model, multiple entries the normal
+case. Regions, poses, thumbnails, embeddings, captions: same shape, no
+exceptions, no flat one-off fields that later need a second value (the
+`copia:qwen35vl9bCaption` lesson — a new model must never mean a new field
+name).
+
 Identity philosophy is uniform with `panId`: **ids are assigned** (short random
 base32, minted when the enrichment is written), never derived from content and
 never semantic. What a region *is* ("person") is a data field, not its name.
@@ -86,7 +93,11 @@ pan:Thumbnail a owl:Class ;
 
 pan:Embedding a owl:Class ;
     rdfs:label "Embedding" ;
-    rdfs:comment "Metadata about a vector embedding of the image: which model, what dimension, where the vector lives. The vector itself stays OUT of the packet (sidecar + index) — 2048 floats of number soup would blow JPEG's 64KB XMP segment and serves no reader." .
+    rdfs:comment "Metadata about a vector embedding of the image: which model, what dimension, where the vector lives. The vector itself stays OUT of the packet (sidecar + index) — 2048 floats of number soup would blow JPEG's 64KB XMP segment and serves no reader. Multiple embeddings per image (one per model) is the normal case, not the exception." .
+
+pan:Caption a owl:Class ;
+    rdfs:label "Caption" ;
+    rdfs:comment "One model's prose caption of the image. Multiple captions per image (one per model) accumulate in the group; re-captioning with the same model replaces that model's entry. The model name is DATA (pan:model) — never baked into a field name (retires the copia:qwen35vl9bCaption pattern)." .
 
 # ── Media → enrichment links (each holds a Bag of structs in XMP) ──────────
 
@@ -105,6 +116,11 @@ pan:thumbnail a owl:ObjectProperty ;
 pan:embedding a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Embedding ;
     rdfs:label "embedding" .
+
+pan:captionEntry a owl:ObjectProperty ;
+    rdfs:domain pan:Media ; rdfs:range pan:Caption ;
+    rdfs:label "caption entry" ;
+    rdfs:comment "Links the image to one caption in its caption group. Named to avoid colliding with pan:caption (the flat current-best text) — naming open, Rob's call (section 5)." .
 
 # ── Shared enrichment fields ───────────────────────────────────────────────
 
@@ -133,11 +149,15 @@ pan:height a owl:DatatypeProperty ;
 pan:caption a owl:DatatypeProperty ;
     rdfs:domain pan:Media ; rdfs:range xsd:string ;
     rdfs:label "caption" ;
-    rdfs:comment "The current-best prose caption. Latest wins; the producing model is pan:captionModel. (Per-model caption history is an app concern, not Pan's.)" .
+    rdfs:comment "The current-best prose caption — the text search/embedding consumers read without walking the group. A CACHE over the caption group: the writer keeps it equal to the winning entry's pan:text; the group is the record." .
 
-pan:captionModel a owl:DatatypeProperty ;
-    rdfs:domain pan:Media ; rdfs:range xsd:string ;
-    rdfs:label "caption model" .
+# ── Caption fields ─────────────────────────────────────────────────────────
+# (pan:id / pan:model shared above)
+
+pan:text a owl:DatatypeProperty ;
+    rdfs:domain pan:Caption ; rdfs:range xsd:string ;
+    rdfs:label "text" ;
+    rdfs:comment "The caption prose itself." .
 
 # ── Region fields ──────────────────────────────────────────────────────────
 
@@ -216,7 +236,25 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
   <pan:height>1536</pan:height>
   <pan:caption>This is a photorealistic 3D-rendered image showing two men
     seated at a large desk in a server room…</pan:caption>
-  <pan:captionModel>qwen3.5-vl-9b</pan:captionModel>
+
+  <!-- enrichment: caption group (one entry per model; pan:caption above is
+       the writer-maintained cache of the winning entry's text) -->
+  <pan:captionEntry>
+    <rdf:Bag>
+      <rdf:li rdf:parseType="Resource">
+        <pan:id>c8n4wp</pan:id>
+        <pan:model>qwen3.5-vl-9b</pan:model>
+        <pan:text>This is a photorealistic 3D-rendered image showing two men
+          seated at a large desk in a server room…</pan:text>
+      </rdf:li>
+      <rdf:li rdf:parseType="Resource">
+        <pan:id>c2j9xk</pan:id>
+        <pan:model>qwen-vl-2b</pan:model>
+        <pan:text>Two people typing at computers in a dark room full of
+          servers…</pan:text>
+      </rdf:li>
+    </rdf:Bag>
+  </pan:captionEntry>
 
   <!-- enrichment: regions -->
   <pan:region>
@@ -307,7 +345,16 @@ thirteen `scene*` grammar fields. All copia's interpretation, carried opaque.
    `pan/Region/<id>` IRIs, image→region is a graph edge, not IRI structure).
 3. **Shared open-domain `pan:id`/`pan:model`** vs per-class properties
    (`regionId`, `poseModel`, …). Draft leans shared: one rule, no repetition.
-4. **Caption flat vs struct:** draft keeps `pan:caption`+`pan:captionModel`
-   flat on the image (no Bag) — captions are latest-wins, not accumulated.
+4. **Caption group naming (Rob 08-18: captions ARE a group, like embeddings —
+   one entry per model, all kept):** the flat current-best text keeps the
+   `pan:caption` name, so the group link needs another (`pan:captionEntry` in
+   the draft). Alternative: give the GROUP the plain name (`pan:caption` links
+   entries) and rename the flat cache (`pan:currentCaption`). Also open:
+   should the current-best be marked by the cache field alone (draft), or by a
+   pointer to the winning entry's id, or by a flag on the entry?
 5. **Enrichment status facts:** deferred in the draft header, per "not
    overdone." Pull forward if wanted.
+6. **Group property number:** draft uses singular link names
+   (`pan:region`, `pan:captionEntry`) because after ingest each triple links
+   ONE entry (`?img pan:region ?r` matches per-region). Plural names
+   (`pan:regions`) read more naturally in the raw packet. Style call.
