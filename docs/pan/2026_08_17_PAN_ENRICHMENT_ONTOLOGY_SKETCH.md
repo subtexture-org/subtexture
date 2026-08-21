@@ -117,10 +117,10 @@ pan:embedding a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Embedding ;
     rdfs:label "embedding" .
 
-pan:caption a owl:ObjectProperty ;
+pan:captionEntry a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Caption ;
-    rdfs:label "caption" ;
-    rdfs:comment "Links the image to one caption in its caption group. The CURRENT caption is not a pan: field at all — it lives where image captions normally live, dc:description (Rob 08-18), written there by Pan whenever the winning caption changes. Standard tools see a normal captioned image; the pan: group carries the per-model record." .
+    rdfs:label "caption entry" ;
+    rdfs:comment "Links the image to one caption in its caption group (one entry per model, all kept). The current-best text lives in pan:caption. Link name is draft — pan:caption itself is taken by the flat field per Rob 08-20." .
 
 # ── Shared enrichment fields ───────────────────────────────────────────────
 
@@ -146,9 +146,10 @@ pan:height a owl:DatatypeProperty ;
     rdfs:range xsd:integer ;
     rdfs:label "height" .
 
-# (No flat pan: caption field. The current caption lives in the STANDARD image
-# caption slot — dc:description — like any captioned photograph. Pan updates it
-# when the winning caption changes.)
+pan:caption a owl:DatatypeProperty ;
+    rdfs:domain pan:Media ; rdfs:range xsd:string ;
+    rdfs:label "caption" ;
+    rdfs:comment "The current/best caption text, pan-owned (Rob 08-20: our own house first; outside-ontology links like dc:description can be declared later — same precedent as git-lex owning .abstract). Kept equal to the winning caption-group entry's pan:text by the writer." .
 
 # ── Caption fields ─────────────────────────────────────────────────────────
 # (pan:id / pan:model shared above)
@@ -222,7 +223,6 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
 ```xml
 <rdf:Description rdf:about=""
     xmlns:pan="https://repolex.ai/ontology/pan/"
-    xmlns:dc="http://purl.org/dc/elements/1.1/"
     xmlns:copia="https://repolex.ai/ontology/copia/">
 
   <!-- v0.1 identity block, unchanged -->
@@ -234,17 +234,13 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
   <!-- image facts -->
   <pan:width>1024</pan:width>
   <pan:height>1536</pan:height>
-  <!-- the CURRENT caption, in the standard image-caption slot -->
-  <dc:description>
-    <rdf:Alt>
-      <rdf:li xml:lang="x-default">This is a photorealistic 3D-rendered image
-        showing two men seated at a large desk in a server room…</rdf:li>
-    </rdf:Alt>
-  </dc:description>
+  <!-- the CURRENT caption (pan-owned; writer keeps it equal to the winning
+       group entry's text) -->
+  <pan:caption>This is a photorealistic 3D-rendered image showing two men
+    seated at a large desk in a server room…</pan:caption>
 
-  <!-- enrichment: caption group (one entry per model; Pan copies the winning
-       entry's text into dc:description above) -->
-  <pan:caption>
+  <!-- enrichment: caption group (one entry per model, all kept) -->
+  <pan:captionEntry>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>c8n4wp</pan:id>
@@ -259,7 +255,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
           servers…</pan:text>
       </rdf:li>
     </rdf:Bag>
-  </pan:caption>
+  </pan:captionEntry>
 
   <!-- enrichment: regions -->
   <pan:region>
@@ -341,23 +337,34 @@ genSampler / genSteps / sceneNarrative / origin / earthDay / momentId /
 accept-reject judgments / depicts-joins — and, per the current lean, the
 thirteen `scene*` grammar fields. All copia's interpretation, carried opaque.
 
-## 5. Rob's calls (the names and the open edges)
+## 5. Rulings (Rob, 08-18 → 08-20) and what's left
 
-1. **Link/class names:** `pan:region`/`pan:Region` vs `pan:sam3` (Rob's sketch
-   used `pan:sam3`; draft uses the generic name with the model as a data field
-   — either works, the shape is identical).
-2. **Region id scope:** draft assumes store-wide unique assigned ids (flat
-   `pan/Region/<id>` IRIs, image→region is a graph edge, not IRI structure).
-3. **Shared open-domain `pan:id`/`pan:model`** vs per-class properties
-   (`regionId`, `poseModel`, …). Draft leans shared: one rule, no repetition.
-4. **Captions — RULED (Rob 08-18):** captions are a group like everything
-   else, one entry per model, all kept; the CURRENT caption is not a pan:
-   field at all — it lives in the standard image-caption slot
-   (`dc:description`), which Pan updates when the winning caption changes.
-   The group link takes the plain name `pan:caption`.
-5. **Enrichment status facts:** deferred in the draft header, per "not
-   overdone." Pull forward if wanted.
-6. **Group property number:** draft uses singular link names
-   (`pan:region`, `pan:caption`) because after ingest each triple links
-   ONE entry (`?img pan:region ?r` matches per-region). Plural names
-   (`pan:regions`) read more naturally in the raw packet. Style call.
+RULED:
+
+1. **Generic class names, model as data:** `pan:Region` with `pan:model`
+   ("sam3"), not `pan:sam3`. Same for Pose.
+2. **Identity standard affirmed:** the identifier is the full angle-bracket
+   IRI `<{namespace}/{Class}/{identifier}>`; the in-struct field carries just
+   the `{identifier}` part for ease and data entry, and that field is
+   standardized to **`.id`** (`pan:id`, shared open-domain — no per-class
+   `regionId`/`poseId` variants) unless a specific problem appears.
+3. **Singular, always singular** — group link names are `pan:region`,
+   `pan:pose`, `pan:thumbnail`, `pan:embedding`, `pan:captionEntry`.
+4. **Captions (revised 08-20, supersedes the 08-18 dc:description ruling):**
+   the current caption is pan-owned — flat `pan:caption` on the image. Own
+   house in order first; links to outside ontologies (dc:description etc.)
+   can be declared later, same precedent as git-lex owning `.abstract`. The
+   caption group (one entry per model, all kept) stands; its link is
+   `pan:captionEntry` since `pan:caption` names the flat field.
+5. **Enrichment status facts:** not now. Stays in the deferred header.
+
+STILL OPEN:
+
+6. **`pan:panId` vs the `.id` standard:** ruling 2 standardizes struct ids on
+   `.id`, which leaves `panId` as the one differently-named id field
+   (established Day-50, wired through Task-1 code, wire fields `pan_id`,
+   routes `/media/{pan_id}`). Rename to `pan:id` for full uniformity (a real
+   but bounded code change), or keep `panId` as the Media exception? Flagged,
+   not assumed.
+7. **`pan:captionEntry`** is a draft name for the group link — if a better
+   word exists it's a one-line change.
