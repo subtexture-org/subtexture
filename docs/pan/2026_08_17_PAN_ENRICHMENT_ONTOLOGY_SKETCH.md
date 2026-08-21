@@ -104,26 +104,30 @@ pan:Caption a owl:Class ;
 
 # ── Media → enrichment links (each holds a Bag of structs in XMP) ──────────
 
-pan:region a owl:ObjectProperty ;
+pan:regions a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Region ;
-    rdfs:label "region" .
+    rdfs:label "regions" ;
+    rdfs:comment "The Regions grouping: a Bag of Region items (Rob 08-21)." .
 
-pan:pose a owl:ObjectProperty ;
+pan:poses a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Pose ;
-    rdfs:label "pose" .
+    rdfs:label "poses" ;
+    rdfs:comment "The Poses grouping: a Bag of Pose items." .
 
-pan:thumbnail a owl:ObjectProperty ;
+pan:thumbnails a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Thumbnail ;
-    rdfs:label "thumbnail" .
+    rdfs:label "thumbnails" ;
+    rdfs:comment "The Thumbnails grouping: a Bag of Thumbnail items." .
 
-pan:embedding a owl:ObjectProperty ;
+pan:embeddings a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Embedding ;
-    rdfs:label "embedding" .
+    rdfs:label "embeddings" ;
+    rdfs:comment "The Embeddings grouping: a Bag of Embedding items." .
 
-pan:captionEntry a owl:ObjectProperty ;
+pan:captions a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Caption ;
-    rdfs:label "caption entry" ;
-    rdfs:comment "Links the image to one caption in its caption group (one entry per model, all kept). The current-best text lives in pan:caption. Link name is draft — pan:caption itself is taken by the flat field per Rob 08-20." .
+    rdfs:label "captions" ;
+    rdfs:comment "The Captions grouping: a Bag of Caption items, one per model, all kept. The current-best text lives flat in pan:caption." .
 
 # ── Shared enrichment fields ───────────────────────────────────────────────
 
@@ -248,7 +252,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
     seated at a large desk in a server room…</pan:caption>
 
   <!-- enrichment: caption group (one entry per model, all kept) -->
-  <pan:captionEntry>
+  <pan:captions>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>c8n4wp</pan:id>
@@ -263,10 +267,10 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
           servers…</pan:text>
       </rdf:li>
     </rdf:Bag>
-  </pan:captionEntry>
+  </pan:captions>
 
   <!-- enrichment: regions -->
-  <pan:region>
+  <pan:regions>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>x7q2mf</pan:id>
@@ -279,10 +283,10 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
       </rdf:li>
       <!-- …17 more region structs… -->
     </rdf:Bag>
-  </pan:region>
+  </pan:regions>
 
   <!-- enrichment: poses -->
-  <pan:pose>
+  <pan:poses>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>d94kt2</pan:id>
@@ -292,10 +296,10 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
       </rdf:li>
       <!-- …1 more pose struct… -->
     </rdf:Bag>
-  </pan:pose>
+  </pan:poses>
 
   <!-- enrichment: thumbnails -->
-  <pan:thumbnail>
+  <pan:thumbnails>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>t2w8na</pan:id>
@@ -304,10 +308,10 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
         <pan:height>256</pan:height>
       </rdf:li>
     </rdf:Bag>
-  </pan:thumbnail>
+  </pan:thumbnails>
 
   <!-- enrichment: embedding (metadata only; vector in sidecar + index) -->
-  <pan:embedding>
+  <pan:embeddings>
     <rdf:Bag>
       <rdf:li rdf:parseType="Resource">
         <pan:id>e5rp7c</pan:id>
@@ -316,7 +320,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
         <pan:vectorPath>vectors/2026/08/17/20260817-202652-k7m2p9.npy</pan:vectorPath>
       </rdf:li>
     </rdf:Bag>
-  </pan:embedding>
+  </pan:embeddings>
 
   <!-- app passthrough, untouched by Pan -->
   <copia:momentId>sha256:ee846d8b…</copia:momentId>
@@ -329,14 +333,14 @@ What the reader derives from that packet (graph side, no extra input):
 
 ```
 <https://repolex.ai/pan/Image/k7m2p9>   a pan:Image ;
-    pan:region <https://repolex.ai/pan/Region/x7q2mf> ;
-    pan:pose   <https://repolex.ai/pan/Pose/d94kt2> .
+    pan:regions <https://repolex.ai/pan/Region/x7q2mf> ;
+    pan:poses  <https://repolex.ai/pan/Pose/d94kt2> .
 <https://repolex.ai/pan/Region/x7q2mf>  a pan:Region ;
     pan:descriptor "person" ; pan:score 0.9622 ; …
 ```
 
 One query, both worlds: *"images where a person was detected with confidence
-above 0.9"* — `?img pan:region ?r . ?r pan:descriptor "person" ; pan:score ?s .
+above 0.9"* — `?img pan:regions ?r . ?r pan:descriptor "person" ; pan:score ?s .
 FILTER(?s > 0.9)`.
 
 ## 4. Explicitly NOT pan: (stays application passthrough)
@@ -357,8 +361,12 @@ RULED:
    the `{identifier}` part for ease and data entry, and that field is
    standardized to **`.id`** (`pan:id`, shared open-domain — no per-class
    `regionId`/`poseId` variants) unless a specific problem appears.
-3. **Singular, always singular** — group link names are `pan:region`,
-   `pan:pose`, `pan:thumbnail`, `pan:embedding`, `pan:captionEntry`.
+3. **Naming number (revised 08-21, demo-driven):** GROUPINGS are plural —
+   `pan:regions` is the Regions grouping, a Bag of Region items; likewise
+   `pan:captions`, `pan:poses`, `pan:thumbnails`, `pan:embeddings`. Classes
+   and item fields stay singular (`pan:Region`, `pan:descriptor`). The same
+   plural predicate carries the per-item edges after ingest — no rename at
+   any hop.
 4. **Captions (revised 08-20, supersedes the 08-18 dc:description ruling):**
    the current caption is pan-owned — flat `pan:caption` on the image. Own
    house in order first; links to outside ontologies (dc:description etc.)
@@ -375,8 +383,8 @@ RULED:
 
 STILL OPEN:
 
-7. **`pan:captionEntry`** is a draft name for the group link — if a better
-   word exists it's a one-line change.
+7. ~~`pan:captionEntry`~~ RESOLVED 08-21: the grouping is `pan:captions`,
+   uniform with the other four.
 8. **Embeddings in the graph (Rob 08-20 'not entirely sure'):** draft keeps
    embedding METADATA in graph+packet (model/dim/vectorPath — buys queries
    like "which images lack an embedding from model X", the v0.1 deferred
