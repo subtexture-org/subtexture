@@ -350,6 +350,36 @@ genSampler / genSteps / sceneNarrative / origin / earthDay / momentId /
 accept-reject judgments / depicts-joins — and, per the current lean, the
 thirteen `scene*` grammar fields. All copia's interpretation, carried opaque.
 
+## 4b. Storage ruling (Rob, 08-21)
+
+**All enrichment DATA lives inline in the image's XMP packet. No XMP/XML
+sidecar files.** Considered and rejected after the demo iterations: sidecars
+don't reduce image re-stamping (recording the sidecar's path costs a stamp
+just like recording the data), and Pan's flow stamps ONCE anyway (store → run
+all enrichments → write packet at the end). The only files beside the blob
+are genuinely BINARY artifacts — mask PNGs, pose overlay PNGs, vector .npy,
+thumbnail files — each referenced from the packet by a path field
+(pan:maskPath / pan:overlayPath / pan:vectorPath / pan:path). Paths are
+declared in the packet, never left to filesystem convention.
+
+## 4c. Packet shape after the demo loop (pan-demo-5, from Rob's sketch)
+
+Iterated live on real renders (pan-demo-1..5 on the Desktop, 08-20/21):
+
+- ONE pan:image struct at the packet root holds everything Pan owns.
+- Inside it, per enrichment type, a SINGULAR container property -> rdf:Bag ->
+  items: pan:caption, pan:region, pan:pose, pan:thumbnail, pan:embedding.
+  (Flat viewers show breadcrumb labels: "Image Region Id", "Image Caption
+  Text" — every nesting level's name becomes part of the label, so short
+  singular names read best. This supersedes the 08-21 plural-groupings and
+  Regions→List forms tried in demos 3–4.)
+- Caption items: id, model, text. No flat current-best caption field in this
+  shape — PENDING Rob's read on whether it returns after reviewing demo-5.
+- Region items: id, model, descriptor, polygon, bbox, score, maskPath.
+- Pose items: id, model, keypoints, overlayPath.
+- The dc:description-inside-items trial (demo-3) is retired; pan: owns its
+  fields.
+
 ## 5. Rulings (Rob, 08-18 → 08-20) and what's left
 
 RULED:
