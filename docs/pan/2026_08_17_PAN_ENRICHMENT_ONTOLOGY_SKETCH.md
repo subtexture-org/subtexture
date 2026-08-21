@@ -105,9 +105,9 @@ pan:Caption a owl:Class ;
 # ── Media → enrichment links (each holds a Bag of structs in XMP) ──────────
 
 pan:regions a owl:ObjectProperty ;
-    rdfs:domain pan:Media ; rdfs:range pan:Region ;
+    rdfs:domain pan:Image ; rdfs:range pan:Region ;
     rdfs:label "regions" ;
-    rdfs:comment "The Regions grouping: a Bag of Region items (Rob 08-21)." .
+    rdfs:comment "The Regions grouping: a property of Image holding a Bag of Region items (Rob 08-21). Domain is Image, not Media — regions are outlines on PIXELS, meaningless for audio/pdf siblings." .
 
 pan:poses a owl:ObjectProperty ;
     rdfs:domain pan:Media ; rdfs:range pan:Pose ;
