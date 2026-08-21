@@ -75,8 +75,11 @@ pan: a owl:Ontology ;
     rdfs:comment "Identity + location + provenance + enrichment facts Pan authors for stored media." .
 
 # ── Classes ────────────────────────────────────────────────────────────────
-# v0.1 classes pan:Media / pan:Image unchanged. New enrichment classes; every
-# instance is a nested struct in the XMP packet and gets the subject IRI
+# v0.1 classes pan:Media / pan:Image keep their shape: Media is the parent,
+# Image its concrete subclass; properties declare on Media, the concrete class
+# appears in rdf:type and in the IRI. ONE v0.1 property changes: pan:panId is
+# RENAMED pan:id (Rob 08-20, standard route). New enrichment classes below;
+# every instance is a nested struct in the XMP packet and gets the subject IRI
 # https://repolex.ai/pan/<Class>/<pan:id>.
 
 pan:Region a owl:Class ;
@@ -127,7 +130,7 @@ pan:captionEntry a owl:ObjectProperty ;
 pan:id a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "id" ;
-    rdfs:comment "Assigned short random base32 id of a nested enrichment object — same philosophy as pan:panId, scoped store-wide. The reader assembles the object's IRI as https://repolex.ai/pan/<Class>/<id>. Domain left open across enrichment classes on purpose: one id rule for every struct." .
+    rdfs:comment "Assigned short random base32 identifier — THE id field for every pan class, Media included (Rob 08-20: standard route; replaces v0.1's pan:panId). Carries just the {identifier} part for ease and data entry; the full identity is the angle-bracket IRI https://repolex.ai/pan/<Class>/<id>, with <Class> the instance's concrete class (Image for stored media). Domain left open on purpose: one id rule everywhere." .
 
 pan:model a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
@@ -225,8 +228,8 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
     xmlns:pan="https://repolex.ai/ontology/pan/"
     xmlns:copia="https://repolex.ai/ontology/copia/">
 
-  <!-- v0.1 identity block, unchanged -->
-  <pan:panId>k7m2p9</pan:panId>
+  <!-- identity block (v0.1's panId renamed to the standard .id, Rob 08-20) -->
+  <pan:id>k7m2p9</pan:id>
   <pan:blobPath>2026/08/17/20260817-202652-k7m2p9.png</pan:blobPath>
   <pan:mediaType>image/png</pan:mediaType>
   <pan:createdAt>2026-08-17T20:26:52+00:00</pan:createdAt>
@@ -358,13 +361,19 @@ RULED:
    `pan:captionEntry` since `pan:caption` names the flat field.
 5. **Enrichment status facts:** not now. Stays in the deferred header.
 
+6. **`panId` → `pan:id` — RULED (Rob 08-20): standard route.** Media uses the
+   same `.id` field as everything else; identity is the angle-bracket IRI.
+   Build note: bounded rename through Task-1 code (ontology field, wire
+   `pan_id`, route `/media/{pan_id}` naming) — lands with the v0.2 build, not
+   as a doc edit.
+
 STILL OPEN:
 
-6. **`pan:panId` vs the `.id` standard:** ruling 2 standardizes struct ids on
-   `.id`, which leaves `panId` as the one differently-named id field
-   (established Day-50, wired through Task-1 code, wire fields `pan_id`,
-   routes `/media/{pan_id}`). Rename to `pan:id` for full uniformity (a real
-   but bounded code change), or keep `panId` as the Media exception? Flagged,
-   not assumed.
 7. **`pan:captionEntry`** is a draft name for the group link — if a better
    word exists it's a one-line change.
+8. **Embeddings in the graph (Rob 08-20 'not entirely sure'):** draft keeps
+   embedding METADATA in graph+packet (model/dim/vectorPath — buys queries
+   like "which images lack an embedding from model X", the v0.1 deferred
+   search-layer rationale) while the vector itself stays in sidecar+index
+   only. If even the metadata turns out to earn nothing, dropping the group
+   later deletes cleanly — nothing else references it.
