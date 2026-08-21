@@ -350,17 +350,13 @@ genSampler / genSteps / sceneNarrative / origin / earthDay / momentId /
 accept-reject judgments / depicts-joins — and, per the current lean, the
 thirteen `scene*` grammar fields. All copia's interpretation, carried opaque.
 
-## 4b. Storage ruling (Rob, 08-21)
+## 4b. Storage — UNDER DISCUSSION (08-21, nothing decided)
 
-**All enrichment DATA lives inline in the image's XMP packet. No XMP/XML
-sidecar files.** Considered and rejected after the demo iterations: sidecars
-don't reduce image re-stamping (recording the sidecar's path costs a stamp
-just like recording the data), and Pan's flow stamps ONCE anyway (store → run
-all enrichments → write packet at the end). The only files beside the blob
-are genuinely BINARY artifacts — mask PNGs, pose overlay PNGs, vector .npy,
-thumbnail files — each referenced from the packet by a path field
-(pan:maskPath / pan:overlayPath / pan:vectorPath / pan:path). Paths are
-declared in the packet, never left to filesystem convention.
+What IS settled: no `.xmp` companion files (a second metadata file shadowing
+the image is a recipe for drift). In play: enrichers write their own DATA
+sidecar files (sam3/pose/vector/caption folders beside the blob), and the
+open question is WHAT SUBSET of data belongs in the image's own XMP packet.
+See the tier analysis in the conversation of 08-21; to be ruled by Rob.
 
 ## 4c. Packet shape after the demo loop (pan-demo-5, from Rob's sketch)
 
