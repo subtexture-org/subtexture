@@ -184,6 +184,11 @@ pan:score a owl:DatatypeProperty ;
     rdfs:label "score" ;
     rdfs:comment "Model confidence, 0..1." .
 
+pan:maskPath a owl:DatatypeProperty ;
+    rdfs:domain pan:Region ; rdfs:range xsd:string ;
+    rdfs:label "mask path" ;
+    rdfs:comment "Store-relative path to this region's mask file, when the segmenter returned one (Rob 08-20: Pool left masks to filesystem convention — the path belongs IN the packet, like pose overlays and vectors)." .
+
 # ── Pose fields ────────────────────────────────────────────────────────────
 
 pan:keypoints a owl:DatatypeProperty ;
@@ -270,6 +275,7 @@ rides beside `pan:` exactly as Pan already does it; shown truncated.
         <pan:polygon>1023,814;879,861;982,1004;…</pan:polygon>
         <pan:bbox>632,801,1025,1536</pan:bbox>
         <pan:score>0.9622</pan:score>
+        <pan:maskPath>masks/2026/08/17/20260817-202652-k7m2p9-x7q2mf.png</pan:maskPath>
       </rdf:li>
       <!-- …17 more region structs… -->
     </rdf:Bag>
