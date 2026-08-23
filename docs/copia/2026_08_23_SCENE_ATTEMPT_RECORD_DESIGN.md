@@ -1,5 +1,13 @@
 # Scene attempt records — a way to optimise a scene concept over many runs
 
+> ## ⚠ SUPERSEDED 2026-08-23 by
+> [`2026_08_23_SCENARIO_TAKE_MODEL_AND_ONTOLOGY.md`](2026_08_23_SCENARIO_TAKE_MODEL_AND_ONTOLOGY.md)
+>
+> The vocabulary here is wrong. `Take` was killed for being cute; `Scene` means the place,
+> not the story; the story is a **Scenario**; the unit of attempt is a **ScenarioTake**.
+> Kept only as the record of how the thinking got there.
+
+
 *Rob and Selkie, 2026-08-23. Working design, open for iteration. Nothing here is built yet.*
 
 ---
