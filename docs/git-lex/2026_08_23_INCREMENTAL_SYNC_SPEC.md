@@ -114,16 +114,19 @@ clearest possible statement of the problem: sync's cost is almost entirely fixed
 overhead, and the delta term is close to invisible.
 
 **And the fix holds at this scale.** I ran both formulations of the expensive
-check against that 479,387-quad store:
+check against that 479,387-quad store, head to head:
 
 ```
-base count       (the cheap half)          1.09 s  →  82,019
-derived count    (new formulation)         1.56 s  →  82,019
+derived count  (current formulation)   14 min  4.4 s  →  82,019
+derived count  (new formulation)              1.56 s  →  82,019
+base count     (cheap half, cross-check)      1.09 s  →  82,019
 ```
 
-**Identical answers, and the whole check now costs under two seconds** on the
-biggest repo in the fleet. The current formulation of that same query is what
-turns a one-commit sync into a fifteen-minute wait.
+**541 times faster. Identical answer.**
+
+That single query accounts for 14 of the 14 minutes 44 seconds a one-commit sync
+costs on this repo. Everything else in sync — the git layer, the walk, the
+sidecars, the now view, the other three checks — shares the remaining 40 seconds.
 
 ---
 
@@ -189,14 +192,20 @@ W4R3Z  (24,000 quads, 7,237 events)
                            139 ms  →  2,275 live facts     31x
 
 lUX    (479,387 quads, 132,456 events)
-  new formulation:       1,560 ms  →  82,019 live facts
+  current formulation:  844,446 ms  →  82,019 live facts
+  new formulation:        1,560 ms  →  82,019 live facts    541x
   (base count, for cross-check: 1,089 ms → 82,019 — they agree)
 ```
 
-**Identical answers at both scales.** And note what the second block says about
-scaling: the new formulation went from 139 ms to 1,560 ms while the graph grew
-twenty-fold — roughly linear, which is what a one-pass aggregate should do. The
-current formulation is what makes a one-commit sync on lUX take fifteen minutes.
+**Identical answers at both scales**, on real corpora that contain real
+retractions — which is the case the equivalence argument turns on.
+
+Note what the two blocks say about scaling. The graph grew roughly twentyfold
+between them. The new formulation went 139 ms → 1,560 ms, which is about
+proportional — what a one-pass aggregate should do. The current formulation went
+4.3 s → 844 s, which is about 200x for a 20x input. That is the correlated
+subquery compounding, and it is why this looked fine on every repo we measured
+until the corpus got big.
 
 The two formulations are equivalent, and it is worth writing out why, because
 "equivalent" is a claim that has to survive review:
