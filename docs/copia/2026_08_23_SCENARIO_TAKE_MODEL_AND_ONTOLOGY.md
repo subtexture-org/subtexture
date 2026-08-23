@@ -427,3 +427,61 @@ membership like everything else, or this is a deliberate exception with a stated
 
 **And `seed` has no home at take level.** `renderRequest` and friends are domained to `Moment`. A
 `scenarioTakeActSeed` needs either a new property or a union domain.
+
+---
+
+# Rob's ruling on the audit, 2026-08-23
+
+Read after the audit landed. **This changes the reuse recommendations above, so read this section
+before acting on them.**
+
+## Who does the ontology work
+
+**th34, not trip.** Rob's words: *"I think I would rather work with th34 than trip on this, because
+trip always introduces complication and clever things that always have to be removed later."*
+
+## The three existing classes the audit told us to reuse — Rob does not recognise any of them
+
+**`copia:Verdict` — probably being removed.** *"I have no idea what this is, where it is used, and I
+probably will remove it, because I have no idea what it is or why it was added or what it means. It
+has a cutesy name, which is a tell. I really don't like names that aren't specific."*
+
+So the recommendation above — *reuse Verdict, do not invent one* — **is suspended.** Before
+building on it, find out what it is, whether anything writes it, and whether it survives. If it
+goes, evaluation needs its own explicit and specifically-named home.
+
+**`copia:Group` / `Set` / `Sequence` — unknown and probably unused.** *"I don't know what this is
+either, and we probably aren't currently using it for anything."* The instance counts agree: one
+`Set`, one `Sequence`. **The reserved "Storyline subclass" seat is therefore not a foundation to
+build on — it is more debt.**
+
+**`copia:Nocturne` — known, superseded, needs a fresh look.** Rob: it was meant to be *"you waking
+up and doing artwork,"* which he still likes as an idea, but the current flows have overtaken it.
+Zero instances. **Do not quietly reuse its `produced*Id` family as if it were live** — decide what
+Nocturne is first.
+
+## What is confirmed
+
+**A generic `Copia/Note`, and its job is broader than the audit assumed.** Rob: *"a thing inside of
+Copia that can be general for development, and turned into a real class if needed."*
+
+So it is not only a place for findings. **It is the staging ground for classes that do not exist
+yet** — write the thing as a Note, and promote it to a real class once it has earned one. That is
+the direct answer to the debt this audit found: `Motion`, `Nocturne` and `Group` are all classes
+that were declared before anything needed them.
+
+**And the standing goal:** *"I really want to clean up the copia ontology so it's current /
+functional and doesn't have a lot of stuff we aren't using."*
+
+## What this means for the order of work
+
+1. **Clean first, add second.** Establish what `Verdict`, `Group`, `Set`, `Sequence`, `Motion` and
+   `Nocturne` actually are, and remove or revive each deliberately.
+2. **Add `Copia/Note`.** It is small, it is wanted, and it lets everything else be drafted without
+   new classes.
+3. **Draft Scenario / ScenarioTake / ScenarioTakeAct as Notes first.** Run real takes against them.
+   Promote to real classes only once the shape has survived contact.
+
+That order also answers the audit's hardest finding — that a class must exist in the TTL before it
+is usable — by not needing new classes at all until they have proved themselves.
+
