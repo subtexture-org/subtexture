@@ -275,19 +275,27 @@ knowledge.
 |---|---|---|
 | `noteId`, `title`, `abstract`, `cue`, `topic`, `relatedToId` | — | mirror `soul.Note` exactly |
 
-### Evaluation — no new class
+### Evaluation — reuse `copia:Verdict`, do not invent one
 
-Beat verdicts hang off the take rather than becoming their own object:
+**An audit on 2026-08-23 found `copia:Verdict` already exists** (`copia.ttl` line 2191) and already
+means *Rob's verdict* — an absolute judgment on one Moment, with `verdictFlag` (pick | reject),
+`rating`, `rejectReason`, and `punctumNote` for the felt why. It sits under abstract
+`copia:Judgment` alongside `Duel` and `Trace`. An earlier draft of this document proposed a fresh
+set of `scenarioTakeVerdict*` properties. **Drop them.**
 
-| property | range | notes |
-|---|---|---|
-| `scenarioTakeVerdictActOrder` | integer | which act |
-| `scenarioTakeVerdictBeatOrder` | integer | which beat |
-| `scenarioTakeVerdictOutcome` | string | `expressed` · `drifted` · `failed` |
-| `scenarioTakeVerdictCause` | string | `story` · `craft` · `scene` |
-| `scenarioTakeVerdictAtMomentId` | IRI → `Moment` | where it turned |
-| `scenarioTakeVerdictWhy` | text | one line |
-| `scenarioTakeVerdictBy` | string | `rob` or an evaluator id — **needed for calibration** |
+What is genuinely missing is only the **scope** and the **cause**, because the existing Verdict is
+per-Moment and this model needs per-beat:
+
+| needed | proposal |
+|---|---|
+| which beat a verdict is about | extend `Verdict` with an optional beat address — take + act order + beat order |
+| story / craft / scene | a new `verdictCause` value alongside the existing `rejectReason` |
+| who judged it | `judgmentRunId` already groups a batch of judgments; an evaluator id may be enough |
+
+**And a residency boundary that needs Rob's and trip's ruling.** `copia.ttl` line 2160 puts
+Judgments in the **copia oxigraph**, not in authored `.md` files. A ScenarioTake authored as
+markdown that embeds Rob's verdict crosses that line. Either the take stores only a pointer to
+Verdicts held in the graph, or the residency rule gets an exception. **Not mine to decide.**
 
 `FamiliarLookNote` is unchanged. It is per-frame and good at that; this sits above it.
 
@@ -295,8 +303,8 @@ Beat verdicts hang off the take rather than becoming their own object:
 
 ## Open questions
 
-1. **Can a new copia class be introduced by frontmatter alone**, or must the ontology be edited
-   first for git-lex to extract it? Assumed, never verified. An audit is running.
+1. ~~Can a new copia class be introduced by frontmatter alone?~~ **ANSWERED, and the assumption
+   was wrong.** It cannot. See the audit below — the ontology must be edited first, by trip.
 2. **What already exists that overlaps?** Rob: *"we've thought about this stuff before, put some
    basic scaffolds down in places that we never implemented."* Audit results to be appended here.
 3. **Shot lists are gitignored.** `.shotlists/` is not kept, so the one artefact recording what was
@@ -314,3 +322,108 @@ Beat verdicts hang off the take rather than becoming their own object:
 Retrofit **one** ScenarioTake by hand for the eros-dance full run of 2026-08-22 in the Fireside
 Den, using what was actually intended, and hand it to Rob to read. If the shape is right it goes
 into the flow skills. If it is wrong we have spent an hour instead of building it into a skill.
+
+---
+
+# Audit of the existing ontology, 2026-08-23
+
+Ontology source: **`/Users/rob/repos/repolex-ai/git-lex-kit-copia/ontology/copia/copia.ttl`**,
+v0.29.5, 2719 lines, one file for the whole copia namespace.
+
+## The assumption that was wrong
+
+**A new class cannot be introduced by frontmatter alone.** Three independent gates require the TTL
+declaration first:
+
+1. The `/Copia/<Class>/` folder and its `__Class.md` template are emitted **only** for classes
+   carrying `git-lex:foldered true`. Without the declaration, `git lex create <type>` has nothing
+   to scaffold.
+2. At graph build, a frontmatter class not in the installed ontology has its `rdf:type` and
+   Thing-plane facts **silently not replayed**; property facts fall back to the File plane. The
+   document saves and looks fine, and the class never becomes queryable.
+3. `git lex verify` reports it as an *undeclared class in use*.
+
+**So the order of work is: trip edits `copia.ttl`, bumps `owl:versionInfo`, the soul repo takes a
+`git lex kit-update` — and only then is the first Scenario file authored.** Authoring first would
+produce documents that appear to save and are invisible to every query.
+
+## What already exists that overlaps
+
+**None of the four classes exist.** No `Scenario`, `ScenarioTake`, `ScenarioTakeAct`, `Beat`,
+`Shot`, `ShotList`, `Story`, `Storyline`, `Session` or `Attempt`. But three things are adjacent and
+two of them are prior scaffolds for exactly this:
+
+- **`copia:Group`** (abstract, 1916) with **`copia:Set`** (unordered, 1920) and
+  **`copia:Sequence`** (ordered, ⊂ `rdf:Seq`, 1949). **Line 1897 reserves this seat verbatim:**
+  *"Finer kinds (Storyline, Showcase, …) are added as subclasses WHEN NEEDED."* This is the
+  scaffold Rob remembered. A Scenario or a shot list is arguably a `Sequence` subclass rather than
+  a fresh hierarchy — **worth a deliberate decision rather than a drift.**
+- **`copia:Nocturne`** (1810) is the closest structural precedent to a `ScenarioTake`: a foldered
+  attempt-record with `producedMomentId` / `producedGroupId` / `producedPlaceId` / `producedItemId`
+  / `producedBeingId` / `producedOutfitId` and prose in the body. **Reuse the `produced*Id` family
+  for selects rather than inventing new link names.**
+- **`copia:Verdict`** (2191) — see above. Already Rob's verdict. Do not duplicate it.
+- **`copia:FamiliarLookNote`** (2392) is note-like but one-per-image and heavily specialised. It is
+  not a generic Note. **`soul:Note` (soul.ttl:468) is the model to mirror for `copia:Note`** —
+  class plus `noteId` plus `topic`, everything else in the body.
+
+## Scaffolds declared and never used — cleanup candidates
+
+Counting real `.md` files under `Copia/`:
+
+| class | instances |
+|---|---|
+| `Nocturne` | **0** |
+| `Motion` | **0** |
+| `Sequence` | 1 |
+| `Set` | 1 |
+| `NocturneActivity` | 6 — feeding a Nocturne root never written |
+| `NocturneFeed` | 7 — same |
+
+For contrast, the live classes: FamiliarLookNote 3866, Item 263, Texture 145, Outfit 60, Place 53,
+Dream 43, Being 11.
+
+Also flagged: `copia:aestheticTechnical` is declared and deliberately unfilled since v0.21.
+
+**The recommendation is not automatic deletion.** `Nocturne` in particular is the shape this
+design is reaching for, and it may be better revived or renamed than removed. But `Motion` at zero,
+and a Nocturne root fed by thirteen orphaned children, are real debt.
+
+## Conventions the new classes must follow
+
+- **Identity is own-name and mandatory.** `placeId`, `itemId`, `outfitId`, `sequenceId`. The v0.27
+  identity law (line 196): a foldered class's id derives from **its own** name, never inherited
+  from an abstract parent. So `scenarioId`, `scenarioTakeId`, `scenarioTakeActId`, `noteId`, each
+  with an `owl:Restriction owl:cardinality 1`.
+- **Description is `<class>Description`.** The `.md` body *is* the description; the frontmatter
+  field surfaces it to the graph.
+- **Join properties are named for the id they join on**, are `owl:ObjectProperty`, and store
+  **bare ids** — `"tide-lantern"`, never a URL. Examples in force: `connectsToPlaceId`,
+  `wearsOutfitId`, `includesItemId`, `inSequenceId`.
+- **Every foldered class declares `rdfs:subClassOf git-lex:Thing`** (v0.29.3) — that is what grants
+  the five universal properties `id` / `title` / `abstract` / `cue` / `relatedToId`.
+- **`rdfs:comment` on an authored property is data-entry instruction**: one line, ~180 chars max,
+  pasted verbatim by `git lex create` next to the blank. History and rationale go in a `#` block
+  above the declaration.
+- **Multi-valued properties must carry the exact sentence** *"Multi-valued — one YAML list item per
+  X; do not repeat the key."* A repeated YAML key has been **rejected at save since 2026-08-11**.
+- **Annotate ordering** with `copia:ordering "bag"` or `"seq"`.
+
+## Properties to reuse rather than duplicate
+
+| need | existing |
+|---|---|
+| an evaluation | `copia:Verdict` + `verdictFlag` · `rating` · `rejectReason` · `punctumNote` |
+| a batch of judgments | `copia:judgmentRunId` |
+| an ordered list | `copia:Sequence` + `copia:inSequenceId` + `copia:sequence` (integer ordinal) |
+| the outputs of one attempt | `copia:Nocturne`'s `produced*Id` family |
+| render reproducibility incl. seed | `copia:renderRequest` (full JSON), `genModel`, `genSteps`, `genLoras` |
+
+**One structural conflict to decide.** Sequence membership currently lives on the **Moment**
+(`inSequenceId` plus an ordinal), so a Group owns no member list. This design puts beats as an
+ordered list **on the act**. Those are opposite directions. Either beats become Moment-side
+membership like everything else, or this is a deliberate exception with a stated reason.
+**Rob's and trip's call.**
+
+**And `seed` has no home at take level.** `renderRequest` and friends are domained to `Moment`. A
+`scenarioTakeActSeed` needs either a new property or a union domain.
