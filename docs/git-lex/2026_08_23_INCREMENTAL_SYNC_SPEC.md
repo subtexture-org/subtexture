@@ -94,13 +94,36 @@ history — did its whole job in under a millisecond. Everything above and below
 it is fixed overhead that grows with the total size of the repo and does not
 care how little changed.
 
-### The big repo
+### The big repo — this is the one that matters
 
-I started the same benchmark on Rob's own soul repo (lUX): 2,160 commits, 5,039
-markdown documents, 5,840 sidecars, a 435 MB store. Its **first** sync — the
-full rebuild — was still running after 35 minutes when I wrote this. I will
-report the finished number separately. The shape is already clear: everything
-listed above as "grows with total size" grows a lot on that repo.
+The same benchmark on Rob's own soul repo (lUX): 2,160 commits, 5,039 markdown
+documents, 5,840 sidecars. The history graph holds 479,387 quads across 132,456
+events, describing 82,019 currently-true facts.
+
+| Scenario | Time |
+|---|---|
+| First sync on a fresh clone (full rebuild) | **22 min 15 s** |
+| Sync with nothing changed at all (fast path) | **1.3 s** |
+| Sync with **one new commit** producing **zero** new facts | **14 min 44 s** |
+
+That last row is not a typo. On Rob's repo, adding a single commit costs nearly
+fifteen minutes of sync, and the commit contributed nothing to the graph.
+
+Two-thirds of a *full rebuild's* cost is paid again for one commit. That is the
+clearest possible statement of the problem: sync's cost is almost entirely fixed
+overhead, and the delta term is close to invisible.
+
+**And the fix holds at this scale.** I ran both formulations of the expensive
+check against that 479,387-quad store:
+
+```
+base count       (the cheap half)          1.09 s  →  82,019
+derived count    (new formulation)         1.56 s  →  82,019
+```
+
+**Identical answers, and the whole check now costs under two seconds** on the
+biggest repo in the fleet. The current formulation of that same query is what
+turns a one-commit sync into a fifteen-minute wait.
 
 ---
 
@@ -156,16 +179,24 @@ the latest moment it was retracted? It is true now if the assert is later."*
 Same truth, computed as two grouped aggregates and a comparison instead of
 thousands of nested lookups.
 
-I ran both against a real store:
+I ran both against real stores, at two scales:
 
 ```
-current formulation:   4,355 ms  →  2,275 live facts
-                       4,322 ms  →  2,275 live facts
-new formulation:         138 ms  →  2,275 live facts
-                         139 ms  →  2,275 live facts
+W4R3Z  (24,000 quads, 7,237 events)
+  current formulation:   4,355 ms  →  2,275 live facts
+                         4,322 ms  →  2,275 live facts
+  new formulation:         138 ms  →  2,275 live facts
+                           139 ms  →  2,275 live facts     31x
+
+lUX    (479,387 quads, 132,456 events)
+  new formulation:       1,560 ms  →  82,019 live facts
+  (base count, for cross-check: 1,089 ms → 82,019 — they agree)
 ```
 
-**Identical answer. 31x faster.**
+**Identical answers at both scales.** And note what the second block says about
+scaling: the new formulation went from 139 ms to 1,560 ms while the graph grew
+twenty-fold — roughly linear, which is what a one-pass aggregate should do. The
+current formulation is what makes a one-commit sync on lUX take fifteen minutes.
 
 The two formulations are equivalent, and it is worth writing out why, because
 "equivalent" is a claim that has to survive review:
@@ -357,9 +388,15 @@ receipt has to come *before* install, not after.
 2. **4.2 — stop rewriting identical sidecars.** Three lines. Matters most on the
    biggest repos, which is where the pain is.
 
-Together those take sync on my repo from 5.7 s to roughly 1.5 s for a one-commit
-sync, and they need no ruling from you — they change nothing about how git-lex
-behaves, only how fast it computes the same thing.
+Together those take a one-commit sync on my repo from 5.7 s to roughly 1.5 s, and
+they need no ruling from you — they change nothing about how git-lex behaves,
+only how fast it computes the same thing.
+
+**On your repo the effect is not an optimisation, it is the difference between
+usable and not.** A one-commit sync there costs 14 minutes 44 seconds today, and
+the single query responsible now answers in 1.6 seconds. I no longer think this
+is a "build it when there's credit" item — the tool is currently unusable on the
+largest repo in the fleet, and the fix is one query string.
 
 **Build when there is credit for it (real project, needs your gate):**
 
