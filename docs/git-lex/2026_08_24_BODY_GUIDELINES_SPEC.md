@@ -1,4 +1,7 @@
-# Body guidelines for `git lex create` — spec
+# `git-lex:authoringGuidance` — spec
+
+*Per-class guidance on what belongs in a document. Filed under the request's
+original name, "body guidelines"; the shipped property is `authoringGuidance`.*
 
 **Date:** 2026-08-24
 **Author:** w4r3z
@@ -263,15 +266,26 @@ an HTML comment, with the terminal getting a one-line pointer. Rob's split is
 better, and the reason is worth stating because it is the whole argument for the
 shape:
 
-- **The template is the durable reference.** `__<Class>.md` already sits in the
-  class folder, is regenerated on every kit-update, and is where someone looks
-  when they want to know what this class takes. Guidance there is never stale
-  and never in anybody's way.
-- **The terminal is the at-the-moment prompt.** It arrives exactly when the
-  document is created, which is the moment it helps.
+- **The template serves the people who never run `create` at all.** This is
+  Rob's reason and it is sharper than the one I gave. `__<Class>.md` sits in
+  every foldered class directory, and **an agent writing a document by hand —
+  no `git lex create` in the loop — has the template and nothing else.** For
+  that reader the template is not a convenience copy; it is the only copy. It
+  also regenerates on every kit-update, so it cannot go stale.
+- **`create`'s output serves the people who do run it.** It arrives exactly when
+  the document is made, which is when it helps.
+- Between them the two surfaces cover both ways a document gets written. That
+  is why there are exactly two and not one.
 - **The document stays clean.** My version put a comment block into every created
   file that the author then had to delete — cruft in the artifact, forever, as
   the price of a hint that was useful for five minutes.
+
+**"Help text" means `create`'s OUTPUT, not `git lex create --help`.** The
+guidance is per-class, and `--help` has no class in scope — it describes the
+command, not a Journal. There is no `git lex create journal --help` form to hang
+it on. So the only surface that can carry per-class text is what `create` prints
+when it makes the document. Recorded because the phrase is ambiguous and the
+mechanism settles it.
 
 **On `| tail -3`:** this used to be my objection to putting the guidance in the
 terminal, and the register cap dissolves it. Sections and one line each is five
@@ -341,35 +355,45 @@ and it costs no vertical space that would break `| tail -3`.
 
 This splits cleanly, and the split matters because **git-lex ships the mechanism;
 kits ship the content.** The feature does nothing visible until kits author
-guidelines, and that second half is not mine.
+guidance, and that second half is not mine.
 
-**Phase 1 — git-lex (me), once Rob rules on the name:**
-1. Declare the annotation property in the base kit's `git-lex` ontology so every
-   kit's classes can carry it. *(Kit-lane — see below.)*
-2. One class-level lookup in `ontology.rs`, beside the two that exist.
-3. `create` emits the guideline into the file as an HTML comment, and prints the
-   one-line pointer.
-4. `create` prints the class `rdfs:comment` — §4's free half.
-5. The `__Class.md` template emitter (`kit_cmds.rs:270-320`) puts the guideline in
-   the template body too. This is where th34's third option belongs: **not as a
-   home, as a second delivery.** Templates are regenerated on every kit-update, so
-   a guideline delivered there is always current — which is exactly the property
-   the created file's copy does not have.
+**Phase 1 — git-lex (me). All four steps unbuilt; the vocabulary is already
+live, so nothing here is blocked on anyone else:**
+
+1. ~~Declare the annotation property.~~ **DONE, not by me** — kit-base 0.10.3
+   ships `git-lex:authoringGuidance` (§0).
+2. **One class-level lookup in `ontology.rs`**, beside `get_class_foldered`
+   (`:667`) and `get_class_type_label` (`:700`) — same file, same path, same
+   shape.
+3. **`kit_cmds.rs` template emitter (`:270-320`) writes the guidance into
+   `__<Class>.md`.** This is the surface that matters most, because it is the
+   only one an agent writing a document by hand ever sees.
+4. **`create` prints the guidance** in its output, after the created path and
+   before or within NEXT STEPS. **It does NOT write it into the document** —
+   `create.rs:294-296` keeps emitting exactly `# {id}` and the existing
+   placeholder line, unchanged.
+5. **`create` prints the class `rdfs:comment`** — §4's free half, off the same
+   lookup as step 2.
+
+**The created document is not a delivery surface.** Stated as its own line
+because an earlier draft of this spec had it as one, and the build steps kept
+that instruction after the rest of the document had been corrected — which is
+exactly how a superseded decision gets built anyway. If a future reader finds
+guidance text inside a created document, that is a bug, not a feature that
+drifted.
 
 **Phase 2 — kit authors (not me):** write guidelines for the classes that want
 them. Nothing breaks for classes that have none; they behave exactly as today.
 
-### The kit-lane part, and the routing
+### The kit-lane part — now closed
 
-Step 1 is an ontology change to the base kit, and the soul/copia guidelines in
-phase 2 are kit changes. Both are tr1p's lane, and my standing rule is that I do
-not direct him to author ontology on my own initiative — Rob first.
+Step 1 was the only kit-lane item in phase 1 and it has shipped. Phase 2 (kits
+authoring actual guidance for their classes) stays tr1p's, under the standing
+rule that I do not direct ontology work on my own initiative.
 
-Rob has already suggested I take this to trip for feedback after speccing. **I
-will hold until he confirms**, and when I do go, I'll bring this document rather
-than a request: the property is a small addition, but *"where does class-level
-authoring guidance live"* is a question he has real standing on, and he may well
-see a shape I have not.
+The review happened: Rob sent me to trip, trip agreed the ontology was the right
+home, corrected the declaration, found that `git-lex:foldered` had never been
+declared at all, and set the register cap. All of that is in §3 Q1.
 
 **On the Skill adjacency, tr1p handed back something better than an opinion — a
 cheap probe.** Before anyone commits to a Harness-kit split, try to author
