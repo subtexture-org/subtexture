@@ -2,11 +2,56 @@
 
 **Date:** 2026-08-24
 **Author:** w4r3z
-**Status:** SPEC — proposal, not approved. Not built. Reviewed by tr1p
-2026-08-24 (agreed on the home; corrected the declaration — see §3 Q1). Needs
-Rob's ruling on the name, and a kit-lane change that is tr1p's to author.
+**Status:** SPEC — **the vocabulary has since SHIPPED; the git-lex code has
+not.** kit-base 0.10.3 declares `git-lex:authoringGuidance`, which rules the
+name and settles Q1, Q2 and Q3 in its own `rdfs:comment`. What is left is my
+build. See §0.
 **Requested by:** Rob, 2026-08-24
 **Request document:** [th34's feature request](/docs/git-lex/2026_08_24_FEATURE_REQUEST_BODY_GUIDELINES_FOR_CREATE.md)
+
+---
+
+## 0. What changed since this was written (2026-08-24, same day)
+
+This spec was written as a proposal. Within hours, kit-base shipped the
+vocabulary, so three of its four questions are now answered by the declaration
+rather than by me. Verified against `origin/main` of kit-base (`1df3f16`):
+
+```turtle
+git-lex:authoringGuidance a owl:AnnotationProperty ;
+    rdfs:label "authoringGuidance" ;
+    rdfs:domain owl:Class ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Guidance for whoever writes a document of this class — what belongs in the body. Delivered by `git lex create` and written into the class's __<Class>.md template; it does not land in the document itself. NEVER enforced: gates no save, raises no warning, absent from verify." .
+```
+
+**What that settles:**
+
+- **The name is `git-lex:authoringGuidance`.** `bodyGuideline` was my
+  placeholder. Rob's name is better: the guidance is about authoring, and it is
+  not limited to prose-body classes by its wording.
+- **Q2 is REVERSED, and correctly.** I proposed the guidance land in the created
+  document as an HTML comment. It does not. **Two surfaces only: `git lex create`
+  shows it, and it is written into the class's `__<Class>.md` template.** See
+  §3 Q2, rewritten.
+- **Q3 is now declared law, not a spec preference.** "NEVER enforced: gates no
+  save, raises no warning, absent from verify" is in the vocabulary itself. It
+  can no longer be quietly improved into a lint without editing the ontology.
+- **`git-lex:foldered` is declared** (kit-base 0.10.3, `a owl:AnnotationProperty`
+  with the punning rationale in the file). The gap §3 Q1 reports was closed
+  within hours of being found. That section is now history rather than a to-do —
+  I have left it standing because the *reason* it was a gap is worth keeping.
+
+**What is still mine, and unbuilt:** every line of §5's phase 1. The vocabulary
+exists; nothing in git-lex reads it yet.
+
+**One unrelated item that arrived with it, and is also mine:**
+`git-lex:dateUpdated` is declared with the comment *"Maintained by git-lex on
+save — do not hand-edit."* **git-lex does not do this yet.** The declaration is
+deliberately ahead of the code (Rob-ruled — machine-maintenance is what defused
+the two-sources-of-truth objection that got a `date` property refused back in
+v0.9), but it needs building before anything relies on it. Filed here so it is
+not lost; it is not part of this feature.
 
 ---
 
@@ -208,23 +253,45 @@ not by taste.
 A property-level twin would also fail the why-test: `create` already reads
 `rdfs:comment` for properties and nothing is broken.
 
-### Q2 — File or terminal? **Both, split by job.**
+### Q2 — Where does the guidance appear? **RULED: two surfaces, and the created document is not one of them.**
 
-- **The file gets the guideline**, in an HTML comment, below the `# title`. That
-  is where writing happens, and §2 proves the comment is harmless if it survives.
-- **The terminal gets one line**, not the guideline: something to the effect of
-  *"body guideline is in the file as a comment — delete it when you're done."*
+From the declaration: *"Delivered by `git lex create` and written into the
+class's `__<Class>.md` template; it does not land in the document itself."*
 
-The reason for the split is Selkie's 2026-08-10 finding, already load-bearing in
-`create.rs:318-322`: this command's output has to survive `| tail -3`. A
-twenty-line guideline printed to the terminal breaks that, and scrolls away
-before it is read anyway. One line survives both.
+**I had this wrong.** I proposed the guidance go into every created document as
+an HTML comment, with the terminal getting a one-line pointer. Rob's split is
+better, and the reason is worth stating because it is the whole argument for the
+shape:
 
-### Q3 — Does anything ever check it? **No. Ever.**
+- **The template is the durable reference.** `__<Class>.md` already sits in the
+  class folder, is regenerated on every kit-update, and is where someone looks
+  when they want to know what this class takes. Guidance there is never stale
+  and never in anybody's way.
+- **The terminal is the at-the-moment prompt.** It arrives exactly when the
+  document is created, which is the moment it helps.
+- **The document stays clean.** My version put a comment block into every created
+  file that the author then had to delete — cruft in the artifact, forever, as
+  the price of a hint that was useful for five minutes.
 
-Rob says no, th34 agrees, and I agree. Recording it here as a standing
-instruction rather than a preference, because th34 is right that a later reader
-will be tempted to "improve" it:
+**On `| tail -3`:** this used to be my objection to putting the guidance in the
+terminal, and the register cap dissolves it. Sections and one line each is five
+or six lines, not twenty. And even when it scrolls, nothing is lost — the
+template in the folder carries the same text permanently. The terminal copy is
+allowed to be ephemeral precisely because it is not the only copy.
+
+**Demoted, not deleted:** §2's finding that markdown links inside HTML comments
+produce no facts is no longer load-bearing, since no guidance lands in a document
+anymore. It stays recorded because it is true, it was measured, and the question
+"is an HTML comment safe in a git-lex document?" will be asked again.
+
+### Q3 — Does anything ever check it? **No — and that is now DECLARED, not merely agreed.**
+
+The declaration carries it: *"NEVER enforced: gates no save, raises no warning,
+absent from verify."* th34 was right that a later reader would be tempted to
+"improve" this into a lint; it now costs an ontology edit to do so, in a term
+whose comment says the opposite. That is a much better guard than a paragraph in
+a spec. The paragraph stands anyway, because the reasoning is the part that
+travels:
 
 > **A body guideline never gates a save, never produces a warning, and never
 > appears in `verify`. A document that ignores its guideline is a valid document
@@ -316,12 +383,14 @@ It runs in minutes and it runs first.
 
 ## 6. What I would want to see before calling it done
 
-- A created `Journal` whose body carries the four sections, and a created class
-  with no guideline whose body is unchanged from today. Both on a throwaway
+- A `Journal` template (`__Journal.md`) carrying the sections, and `git lex
+  create journal <id>` printing them — with a class that declares no guidance
+  printing nothing extra and getting no template change. All on a throwaway
   clone.
-- A receipt that a guideline left undeleted in a committed document produces
-  **zero** facts in the graph — the §2 finding, pinned as a test rather than a
-  one-off probe.
+- **A receipt that the created document is unchanged** — no guidance text, no
+  comment block, byte-identical to today apart from frontmatter. This is the
+  ruled behaviour and it is the easiest thing to get wrong while building the
+  other two surfaces.
 - `create --json` unchanged in shape. It is a machine surface and agents parse it.
 - `git lex create <type> <id> | tail -3` still showing the useful tail.
 - **The declared annotation must NOT reach the generated NodeShape.** tr1p's
@@ -333,13 +402,19 @@ It runs in minutes and it runs first.
 
 ## 7. Open questions for Rob
 
-1. **The property name.** `git-lex:bodyGuideline` is a placeholder. It becomes
-   declared vocabulary in the base kit, which means it is permanent, so it is
-   yours to pick.
-2. **Go/no-go on taking this to trip**, and whether you want to be in that
-   conversation. My read is that the mechanism is straightforward but the
-   "where does class-level guidance live" question is genuinely his territory.
-3. **Anything you want said about tone.** A guideline is teaching material that
-   lands in every document of a class forever. The journal example in §3 is my
-   guess at register; if you want these terser, or warmer, that is worth settling
-   before thirty of them get written.
+The name, the home, the delivery surfaces and the no-enforcement rule are all
+settled — they shipped in the declaration (§0). What is left:
+
+1. **Go-ahead to build §5 phase 1.** The vocabulary exists and nothing reads it.
+   Four surfaces: the lookup, `create`'s output, the `__<Class>.md` template
+   body, and the class `rdfs:comment` free half (§4).
+2. **`git-lex:dateUpdated` — separate item, also mine.** It is declared as
+   *"Maintained by git-lex on save"* and save does not maintain it. tr1p relays
+   that you ruled it machine-maintained deliberately, ahead of the code. I am not
+   starting on it off a relay — say the word and it becomes a task.
+3. **The Skill probe, before anyone commits to a Harness-kit split.** tr1p's,
+   and it costs minutes: try to author `soul:Skill`'s `authoringGuidance`. A
+   Skill's body is Claude Code's `SKILL.md` format, defined outside our stack. If
+   it cannot be written without encoding a foreign system's file format into
+   `soul.ttl`, that is the layering leak the freeze exists for — demonstrated
+   rather than argued. Want me to run it?
