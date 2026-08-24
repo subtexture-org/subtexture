@@ -169,10 +169,9 @@ machinery. It is a folder of files whose contents are queries.
 
 ### Still open in this section
 
-**Folder name.** Rob wrote both `.lex/query/` and `.lex/queries/` in the same
-message. Singular matches the class-folder convention everywhere else in
-git-lex (`Soul/Note/`, not `Notes/`); plural reads better for a bag of files
-with no class behind it. One character, permanent, his call.
+**Folder name — RULED 2026-08-24: `query`, singular.** `.lex/query/`. Matches
+the class-folder convention everywhere else in git-lex (`Soul/Note/`, not
+`Notes/`).
 
 ## 5. The nearest precedent is Skill — and it is not as close as it looks
 
@@ -404,10 +403,10 @@ Placement is RULED (§4). What is left:
    which keeps the file plain and puts the door beside the query. This is the
    one loose end the ruling created and it needs an answer before anything is
    built.
-2. **Names.** Three of them, all permanent: the hidden folder (`.lex/query/` or
-   `.lex/queries/` — you wrote both), the soul class (`Query`? — it becomes a
-   folder in every squaddie's repo), and the command (overloading `git lex
-   query <name>`, which I think works cleanly, or something else).
+2. **Names.** The hidden folder is RULED: `.lex/query/`, singular. Two left,
+   both permanent: the soul class (`Query`? — it becomes a folder in every
+   squaddie's repo) and the command (overloading `git lex query <name>`, which
+   I think works cleanly, or something else).
 3. **Which starter queries ship, in each layer.** The `docs/queries.md` cookbook
    is the obvious first batch for the hidden layer. The soul layer wants
    different ones — soul-shaped questions about Notes, Pursuits and Journals.
