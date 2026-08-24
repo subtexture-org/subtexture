@@ -2,8 +2,9 @@
 
 **Date:** 2026-08-24
 **Author:** w4r3z
-**Status:** SPEC — proposal, not approved. Not built. Needs Rob's ruling on the
-naming, and a kit-lane change that routes through tr1p.
+**Status:** SPEC — proposal, not approved. Not built. Reviewed by tr1p
+2026-08-24 (agreed on the home; corrected the declaration — see §3 Q1). Needs
+Rob's ruling on the name, and a kit-lane change that is tr1p's to author.
 **Requested by:** Rob, 2026-08-24
 **Request document:** [th34's feature request](/docs/git-lex/2026_08_24_FEATURE_REQUEST_BODY_GUIDELINES_FOR_CREATE.md)
 
@@ -87,49 +88,125 @@ when rendered.
 
 ### Q1 — Where does the guideline live? **In the ontology.**
 
-An annotation property on the class, carrying a multi-line string.
+**Reviewed by tr1p 2026-08-24: agreed, with a correction to the declaration and a
+better argument than the one I gave.** His argument is stronger, so it leads:
+
+> *"Property-level authoring guidance ALREADY lives in the ontology, and not by
+> design — by delivery. `create` lifts `rdfs:comment` verbatim onto the key.
+> copia v0.29.2 is the receipt: all 15 multi-valued properties said 'Repeat for
+> each,' authors heard 'write the key again,' last-wins ate the rest — 28
+> documents, ~60 values, one Outfit 8→1. So 'does authoring guidance live in the
+> ontology' is already answered yes; the only question is whether it gets a
+> declared slot or keeps riding a documentation predicate."*
+
+That reframes the decision. This is not "should the ontology carry authoring
+guidance" — it already does, everywhere, through a predicate meant for
+documentation. The question is whether the class-level case gets a **declared
+term of its own** or inherits that arrangement. A dedicated term has one register
+by construction; `rdfs:comment` cannot drift into an entry prompt if it is not
+the delivery vehicle.
+
+The copia pass is **complete** (2026-08-11, Rob-directed) — which makes it a
+finished natural experiment with measured harm, not an open worry.
+
+My original argument still holds and is secondary: it is documentation about a
+class, that is where class documentation lives, and it travels the kit-update
+path that already works.
+
+#### The declaration — and a gap tr1p found while checking it
+
+**`git-lex:foldered` has never been declared.** I verified this independently
+before acting on it: `git-lex-kit-base/ontology/git-lex/git-lex.ttl` contains
+**zero** `owl:AnnotationProperty` declarations, and `foldered` appears in that
+file only inside `#` prose comments. No `git-lex:foldered a …` exists in any kit
+ontology on disk.
+
+So every foldered class in every kit — the predicate that decides whether a class
+gets a folder at all — carries an undefined term. It works because the code
+matches the literal IRI. To a reasoner, an exporter, or any OKF consumer, it is a
+predicate applied to a class with no definition anywhere.
+
+That is the same law this project has been enforcing in the other direction all
+month: emitted vocabulary must be declared. This is *consumed* vocabulary that
+is not.
+
+**Consequences, both tr1p's:**
+
+1. `git-lex:bodyGuideline` must be declared **`a owl:AnnotationProperty`** — not
+   `owl:DatatypeProperty`. Applying a DatatypeProperty to a class asserts the
+   class is also an individual (punning). Annotation properties are OWL's
+   mechanism for annotating T-box entities, which is exactly what this is.
+2. **Declare `git-lex:foldered` in the same commit.** It is load-bearing, it is
+   the annotation this one sits beside, and adding a second undeclared class
+   annotation would double the gap instead of closing it.
+
+The corrected shape — declarations first, then the usage:
+
+```turtle
+# Class annotations. Both annotate T-box entities, so both are
+# owl:AnnotationProperty — a DatatypeProperty on a class would assert the
+# class is also an individual (punning).
+
+git-lex:foldered a owl:AnnotationProperty ;
+    rdfs:label "foldered" ;
+    rdfs:comment "This class gets a folder in the repo, and a __Class.md template in it. Declared 2026-08-XX; the predicate itself predates the declaration and is load-bearing in every kit." .
+
+git-lex:bodyGuideline a owl:AnnotationProperty ;
+    rdfs:label "bodyGuideline" ;
+    rdfs:comment "What belongs in the BODY of a document of this class. Surfaced by `git lex create`; enforced by nothing." .
+```
 
 ```turtle
 soul:Journal a owl:Class ;
     rdfs:comment "One day of the soul's life, written at rest." ;
+    git-lex:foldered true ;
     git-lex:bodyGuideline """
 ## What I Did Today
-What you worked on. Concrete, not a mood.
-
 ## What I Learned
-Things that surprised you, corrections, things you got wrong.
-
+What surprised you, and what you got wrong.
 ## Thoughts
 Yours. No audience.
-
 ## Tomorrow
-The most important section — your message to your future self.
-""" ;
-    git-lex:foldered true .
+Your message to your future self — the most important section.
+""" .
 ```
 
-**Why the ontology and not a companion file:**
+#### Register: a cap, not a preference
 
-1. **It is documentation about a class, and that is already where class
-   documentation lives.** `rdfs:comment` says what the thing is in one sentence.
-   A body guideline says what the thing contains in a paragraph. Same kind of
-   fact, same subject, same home. Splitting them means `create` reads its
-   guidance from two places, which is the drift this codebase has spent a month
-   removing.
-2. **It travels the path that already works.** Kit-update installs the TTL. No
-   new file lifecycle, no reap rules, no staleness question, no override
-   semantics to invent.
-3. **The authoring objection is weaker than it looks.** th34 is right that a
-   twenty-line markdown outline is unpleasant to hand-write in Turtle — but
-   Turtle's triple-quoted literal (`"""…"""`) is the standard mechanism for
-   exactly this, preserves newlines, and needs no escaping for markdown. This is
-   an ergonomics cost on kit authors, who are a small and expert population, in
-   exchange for one home. That is the right trade.
+tr1p's rule, which answers what was §7.3's open question about tone:
 
-**What this costs, stated honestly:** it is an ontology change, so it does not
-reach anyone without a kit-update, and it is not retroactive. That is the same
-cost every vocabulary addition carries and it is the reason for the two-phase
-rollout in §5.
+> **A body guideline is SECTIONS AND ONE LINE EACH. Not a tutorial.**
+
+Two reasons, both his. The property-level lesson from copia was "keep it one
+line" because the comment lands after a long key; the class-level analogue is
+"skeleton, not manual," because it lands in every document of the class forever.
+And thirty classes at twenty lines each is six hundred lines of markdown prose
+inside a TTL, at which point the file stops reading as an ontology and starts
+reading as a content store.
+
+My first Journal example sat right at that ceiling. The block above is the cut
+version — headings carry the structure, and only the lines that genuinely add
+something keep prose.
+
+**If a class needs a page of teaching, that page is a Skill or a doc, and the
+guideline points at it.**
+
+#### Why class-level gets a slot and property-level does not
+
+This asymmetry looks arbitrary, and tr1p is right that someone will later
+"harmonize" it by adding a property-level twin. The reason is worth writing into
+the `#` block above the declaration so it survives:
+
+At the property level, one short line genuinely does both jobs at once. *"The
+Pursuit this Exploration advances, written `<soul/Pursuit/identifier>`"* is
+simultaneously the definition and the entry prompt — same string, no conflict.
+
+At the class level they **cannot** be the same string. A definition is one
+sentence; a body guideline is a skeleton. The split is forced by length and job,
+not by taste.
+
+A property-level twin would also fail the why-test: `create` already reads
+`rdfs:comment` for properties and nothing is broken.
 
 ### Q2 — File or terminal? **Both, split by job.**
 
@@ -227,10 +304,13 @@ than a request: the property is a small addition, but *"where does class-level
 authoring guidance live"* is a question he has real standing on, and he may well
 see a shape I have not.
 
-Worth flagging for that conversation: the soul kit's ontology already records
-`soul:Skill` as frozen pending a possible Harness-kit split. If class-level
-authoring guidance is about to become a thing kits carry, that is adjacent to
-whatever that split is for.
+**On the Skill adjacency, tr1p handed back something better than an opinion — a
+cheap probe.** Before anyone commits to a Harness-kit split, try to author
+`soul:Skill`'s body guideline. A Skill's body is Claude Code's `SKILL.md` format,
+defined entirely outside our stack. If the guideline cannot be written without
+encoding a foreign system's file format into `soul.ttl`, that IS the layering
+leak the freeze exists for — found by writing four lines instead of by argument.
+It runs in minutes and it runs first.
 
 ---
 
@@ -244,6 +324,10 @@ whatever that split is for.
   one-off probe.
 - `create --json` unchanged in shape. It is a machine surface and agents parse it.
 - `git lex create <type> <id> | tail -3` still showing the useful tail.
+- **The declared annotation must NOT reach the generated NodeShape.** tr1p's
+  addition: an annotation on a class has no business producing a `sh:property`,
+  and "it didn't" is worth pinning as a test rather than assumed. Same receipt
+  covers `git-lex:foldered` once it is declared.
 
 ---
 
