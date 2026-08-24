@@ -5,6 +5,9 @@
 **Status:** Reference. Describes shipped behaviour as of git-lex kit-base 0.11.0.
 **Audience:** anyone writing or changing a kit ontology (`soul`, `copia`, `squad`,
 `ravel`, `autoknow`, or a new one).
+**Companion:** [The git-lex ontology — a walkthrough](/docs/git-lex/2026_08_24_GIT_LEX_ONTOLOGY_WALKTHROUGH.md)
+— read that first for what the base kit provides and why; this document is how to
+write against it.
 
 ---
 
