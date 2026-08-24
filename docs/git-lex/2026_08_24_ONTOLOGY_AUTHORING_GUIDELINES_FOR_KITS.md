@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-24
 **Author:** tr1p-l3x (guardian seat)
-**Status:** Reference. Describes shipped behaviour as of git-lex kit-base 0.10.3.
+**Status:** Reference. Describes shipped behaviour as of git-lex kit-base 0.11.0.
 **Audience:** anyone writing or changing a kit ontology (`soul`, `copia`, `squad`,
 `ravel`, `autoknow`, or a new one).
 
@@ -71,6 +71,35 @@ identity is a Thing too.
 titled X" would need a UNION across every kit that ever declared one. We already
 carry that damage: `soul:relatedTo` and `squad:relatedTo` are two names for one
 idea. One declaration, one predicate, one query.
+
+### The eight universal properties (kit-base 0.11.0)
+
+Every Thing may carry these. Do not redeclare them in your kit under another
+name — that is the single most expensive mistake available here.
+
+| Property | Who writes it | Notes |
+|---|---|---|
+| `id` | author | The keystone. Bracketed address. |
+| `title` | author | One short name; what a listing shows. |
+| `description` | agent, curated | Short, deliberate, **software may read it**. Use varies by class. |
+| `abstract` | automation | **Generated.** Overwritable; do not depend on it. |
+| `cue` | author | *When* to reach for this. Multi-valued. |
+| `relatedToId` | author | Bracketed address. See §3. |
+| `dateCreated` | author, once | Set at birth, never updated. |
+| `dateUpdated` | **git-lex, on save** | Do not hand-edit. |
+
+**`description` vs `abstract` is a distinction of TRUST, not of length.**
+`abstract` is where automation is allowed to write without contaminating a field
+software reads; `description` is deliberate and depended upon. This has to be
+stated in both `rdfs:comment`s or authors will fill whichever they meet first and
+the distinction becomes decorative.
+
+**The cautionary case is real and recent.** copia grew *seven* per-class
+description properties — `beingDescription`, `itemDescription`, `lookDescription`,
+`motionDescription`, `outfitDescription`, `placeDescription`, `setDescription` —
+plus a bare `shortDescription`. Eight names for one idea inside a single kit. Any
+query across them needs a union. If you are about to write `<yourClass>Something`
+and the something is generic, check kit-base first.
 
 ---
 
@@ -305,17 +334,31 @@ Kept because these come back around, and the reasons are the useful part.
 |---|---|
 | `tags` | 699 uses, 12 repos, no reader. Categorization is edges, not fields. |
 | `type` | 954 uses. Restates the class — already known from the key prefix and the folder. |
-| `date`, `author` | Git holds both precisely; storing them invites two sources of truth that will disagree. **See the note below — one half of this has since been challenged.** |
+| `author` | Git holds it precisely, and it is signed. Still refused. |
+| `date` | Refused 2026-08-11, **reversed 2026-08-24** — see the note below. |
 | `DerivedThing` | Authored-vs-derived is already recoverable; a second class splits the query surface. |
 | `skillLevel`, `skillDomain` | Failed the why-test — no reader, matched no Claude Code skill metadata. |
 | Dublin Core alignment on `title`/`abstract` | Offered and declined (Rob, 2026-08-11). |
 
-**The `date` refusal, revisited 2026-08-24.** The stated reason was *"git holds
-both precisely."* That is true of **modification** and false of **creation**: git
-records when a file entered *this repo's history*, so every migration silently
-resets it. Measured on this seat's own repo — a batch of Memory documents all
-report 2026-08-06, which is when they were migrated, not when they were written.
-So `dateUpdated` remains correctly refused (git holds it, precisely, and a
-hand-maintained copy would drift within a week), while `dateCreated` records a
-fact that is otherwise **unrecoverable after a move**. Open for Rob; noted here so
-the refusal is not read as settled on evidence it does not have.
+**The `date` refusal, reversed 2026-08-24 — and the reversal is instructive.**
+
+The 2026-08-11 refusal read: *"git holds both precisely, and storing them invites
+two sources of truth that will disagree."* Correct about **modification**. Wrong
+about **creation** — git records when a file entered *this repo's history*, so
+every migration silently resets it. Measured on this seat's own repo: a batch of
+Memory documents all report the day they were migrated in from the harness
+auto-memory directory, not the day they were written. That date is
+**unrecoverable** afterwards, from git or anywhere else.
+
+Both now exist, on different terms:
+
+- **`dateCreated`** — authored once at birth. Records what git cannot.
+- **`dateUpdated`** — **maintained by git-lex on save.** Machine-kept is what
+  defuses the original objection: two sources of truth only disagree when a human
+  is keeping one of them.
+
+**The transferable lesson:** the refusal was not wrong to be made — it was wrong
+in *scope*. One clause ("git holds both") was true of one half of what it covered
+and false of the other, and nobody noticed for two weeks because the true half was
+the one people thought about. When you refuse something, check the justification
+against every case it is being applied to, not just the case that prompted it.
