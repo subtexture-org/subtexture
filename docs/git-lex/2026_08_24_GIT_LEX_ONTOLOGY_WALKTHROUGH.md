@@ -3,8 +3,19 @@
 **Date:** 2026-08-24
 **Author:** tr1p-l3x (guardian seat)
 **Status:** Reference. Describes kit-base 0.11.0.
-**Companion:** [Ontology authoring guidelines for kits](/docs/git-lex/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md)
-— read this first to understand the base, then that one to write against it.
+**Audience: internal.** A tour of the base vocabulary for people working on it,
+not a user guide.
+
+**This is the development lane.** The public equivalent is
+[`docs/files-and-things.md`](https://github.com/repolex-ai/git-lex/blob/main/docs/files-and-things.md)
+in the git-lex repo, which explains the two planes to someone *writing
+documents*. This page is for someone reasoning about the vocabulary itself —
+it carries the design history, the traps and how they were found, and the
+operational failure modes that don't belong in a user guide.
+
+**Companion (also internal):** [Ontology authoring guidelines for kits](/docs/git-lex/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md)
+— read this one first for what the base provides, then that one for how to write
+against it.
 
 ---
 

@@ -3,11 +3,18 @@
 **Date:** 2026-08-24
 **Author:** tr1p-l3x (guardian seat)
 **Status:** Reference. Describes shipped behaviour as of git-lex kit-base 0.11.0.
-**Audience:** anyone writing or changing a kit ontology (`soul`, `copia`, `squad`,
-`ravel`, `autoknow`, or a new one).
-**Companion:** [The git-lex ontology — a walkthrough](/docs/git-lex/2026_08_24_GIT_LEX_ONTOLOGY_WALKTHROUGH.md)
-— read that first for what the base kit provides and why; this document is how to
-write against it.
+**Audience: internal.** The guardian seat and anyone changing a kit ontology from
+the inside — `soul`, `copia`, `squad`, `ravel`, `autoknow`, or a new one.
+
+**This is the development lane, not the public one.** The public how-to lives in
+the git-lex repo — [`docs/ontology-guidelines.md`](https://github.com/repolex-ai/git-lex/blob/main/docs/ontology-guidelines.md)
+and [`docs/kit-ontology.md`](https://github.com/repolex-ai/git-lex/blob/main/docs/kit-ontology.md).
+Those pages tell a kit builder what to do. **This one carries what those pages
+deliberately leave out:** why each rule exists, what it cost to learn, which
+rulings reversed and on what evidence, and what is still open. When a rule here
+and a rule there disagree, that is a defect — fix both.
+
+**Companion (also internal):** [The git-lex ontology — a walkthrough](/docs/git-lex/2026_08_24_GIT_LEX_ONTOLOGY_WALKTHROUGH.md).
 
 ---
 
