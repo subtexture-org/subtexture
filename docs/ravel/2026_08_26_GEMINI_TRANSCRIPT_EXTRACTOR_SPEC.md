@@ -3,7 +3,8 @@
 **Date:** 2026-08-26
 **Author:** spaceGOAT (ravel seat)
 **Co-author on the substrate side:** Kira (Gemini/Antigravity, `7R1PL3F0RC3/kira`)
-**Status:** design agreed, not implemented
+**Status:** IMPLEMENTED and benched 2026-08-26 (`ravel@afc4753`). The design below
+stood up under contact; §12 records what implementation changed, added, or proved.
 **Task origin:** Rob, 2026-08-26 — "figure out how to get google transcripts in (new
 folder for agy) … hopefully the transcripts are same enough that it doesn't present
 graph challenges."
@@ -87,6 +88,16 @@ confirms `thinking` is model scratchpad reasoning, distinct from spoken text. ra
 rule is lossless ingest with provenance tags — never drop. `content` → `ravel:text`;
 `thinking` needs its own property so it is preserved without polluting chat text.
 
+**Measured on both sides after this was written (2026-08-26).** The claim that
+Claude's assistant records carry reasoning too is no longer an assumption: 750
+`thinking` content blocks across spaceGOAT's own 18 mirrored sessions, against 55
+in one live Gemini conversation. And the count exposed a live defect — the
+claude-code adapter had been DISCARDING every one of them since Day 39, in a
+catch-all match arm that returned no prose for any block type it did not name.
+Both adapters now extract reasoning into `Event::thinking`, held out of `text`.
+Nothing projects it; the ruling below is what gates that, and it was carried to
+tr1p on 2026-08-26.
+
 > **Open ontology decision, for tr1p's court:** a new `ravel:thinking` on Turn, or an
 > annotation carrying `textOrigin: "reasoning"`? A third `textOrigin` value is the
 > smaller change and reuses machinery that exists. A property is more honest about
@@ -127,7 +138,12 @@ Bridging it would have ravel asserting an adjacency the log never claimed — th
 gets honest discontinuities instead of smooth fiction.
 
 **Gaps are normal and must not block ingest.** Four of five conversations have exactly
-one missing index (steps 4, 4, 16, 3). Cause per Kira: an index is allocated in the
+one missing index (steps 4, 4, 16, 3) — and on re-measurement at implementation time
+the fifth had joined them: the live conversation grew from 683 steps to 809 during the
+build and burned index 767 on the way. The one gapless conversation was gapless only
+because it had not yet been interrupted. Watching a hole appear in real time is the
+strongest evidence in this document for Kira's account of the mechanism, and it means
+the rule is now **every conversation on disk has exactly one gap**, not four of five. Cause per Kira: an index is allocated in the
 client's counter and only later flushed, so an interruption or a killed CLI burns one.
 Consistent with the data — the holes land on *structural* steps (in the one gapless
 conversation, index 4 is a `CHECKPOINT`; in two gapped ones index 4 is exactly the
@@ -303,6 +319,116 @@ shelf has existed since before a second substrate did; this is the first use of 
 - `RUNNING` is a possible terminal state; statuses recorded verbatim.
 - Read the JSONL; never the per-conversation DB; the summaries DB as attributed
   provenance only.
+- Attribution comes from `history.jsonl`; anything it cannot place is reported by id,
+  never silently skipped (§12.1).
+
+---
+
+## 12. What implementation changed, added, and proved
+
+Written after the build, against `ravel@afc4753`. Nothing in §1–§11 was overturned;
+one whole subject was missing, and two things the design predicted actually happened.
+
+### 12.1 The design gap: attribution had no answer
+
+The spec settled where the bytes go (§9) and never said **which soul's shelf they go
+to**. That is not a detail — it is the entire question of whose history this is.
+
+Claude Code answers it structurally: sessions live in a directory named after the
+repo's absolute path, so the repo *is* the lookup. Antigravity files every
+conversation by UUID in one flat store with no workspace anywhere in the transcript.
+The transcript never names its own conversation id either, which is why
+`parse_transcript` takes it as an argument rather than recovering it.
+
+**Two maps exist on disk, and neither is sufficient alone.**
+
+| source | covers | currency |
+|---|---|---|
+| `~/.gemini/antigravity-cli/history.jsonl` | 4 of 5 conversations | current — last written the day of the build |
+| `conversation_summaries.db` → `workspace_uris` | the 5th, plus 6 conversations whose folders are gone | stopped being written ~2026-06-18 |
+
+`history.jsonl` is one JSON object per user prompt carrying `workspace` and
+`conversationId`. It is the agy analogue of the Claude path slug and it is the primary
+map. The one conversation it misses (`7568b60b`, June) is attributed only by the
+summaries DB — and the DB in turn holds an EMPTY `workspace_uris` for two
+conversations that `history.jsonl` places correctly. The maps are complementary, not
+redundant, and each covers the other's blind spot exactly.
+
+**Shipped:** `history.jsonl` only. Any conversation it cannot place is reported by id
+as NOT BACKED UP, in both `ravel-sync` output and `--diagnostic`, with the sqlite
+command to find its owner by hand.
+
+**Not shipped, and stated as a cost rather than an oversight:** reading the summaries
+DB needs a SQLite dependency in a binary that one `~/.cargo/bin` serves the whole
+fleet from. A bad install there breaks every soul's backups at once, silently — a
+hazard the ravel seat owns explicitly. So that is a deliberate decision to make, not a
+convenience to take, and until it is made the gap is loud instead of invisible.
+
+**One further correction to §8.** The spec dismissed the summaries DB as a stale
+legacy index that "outlives what it indexes". True, and incomplete: for
+pre-`history.jsonl` conversations it is the *only* attribution that exists. Being
+stale and being the sole authority for something are not mutually exclusive.
+
+### 12.2 The gate caught its own author
+
+`project.rs::validate_event_id` was written with this comment, months before a second
+dialect existed: *"the first non-UUID dialect adapter hits this gate instead of
+silently deriving a broken or colliding IRI."*
+
+`turnId = "<uuid>:<step_index>"` contains a colon. The gate fired on the first run.
+
+It got a **deliberate widening, not a mangle**: `:` is a legal `pchar` in an IRI path
+segment per RFC 3987, and since neither a UUID nor a decimal index can contain one, no
+two agy ids can collide through it and no agy id can collide with a Claude uuid. The
+distinction the gate's comment insists on — validate, never mangle, because mangling
+an identity key can silently collide two distinct records — held exactly as written.
+
+Another one for the rule-catches-its-author family.
+
+### 12.3 What the bench proved
+
+Run against the real Gemini store through a substituted `HOME`, so not one file of
+Kira's was written:
+
+- **4 conversations, 1,293 turns**, each in its own dialect-tagged named graph
+  (`ravel/NamedGraph/agy-<uuid>`), counts matching the source files exactly.
+- **Roles verbatim, unmapped:** `MODEL` 1,168 · `USER_EXPLICIT` 71 · `SYSTEM` 54.
+- **The spine is honestly discontinuous:** exactly 8 turns carry no `parentTurn` —
+  4 conversation roots and 4 gap breaks — and they sit precisely at the measured
+  holes. The step after a hole has no parent; the step after *that* links back
+  normally.
+- **Content hashing earned itself immediately.** The live conversation grew 801 → 809
+  steps mid-build. Re-running mirrored the change; a size check would have caught this
+  one too, but the same run proved the general case in a unit test: a `RUNNING` →
+  `DONE` rewrite that keeps the byte length identical changes the hash and not the
+  size.
+- **Idempotent:** second run mirrored 0, skipped 4, added no triples.
+
+### 12.4 Answers to two of §10's open questions
+
+**`CONVERSATION_HISTORY` (Q2): recorded, not skipped.** It becomes a Turn with a
+`turnId`, a role, a timestamp and no `text`. It marks a real boundary in the session —
+the client restoring prior history — and a contentless Turn costs four triples while a
+dropped one puts a hole in the spine that looks exactly like the gaps §4 works so hard
+to keep honest.
+
+**Status (§6): recorded in the parse, not projected.** `AgyParse.statuses` counts every
+status verbatim so the caller can print it; no ontology term is spent. This is not a
+loss of the `RUNNING`/`CLEARED`/`ERROR` distinction — the mirrored bytes are the
+authority and hold it permanently; the store is a projection. One authority per fact.
+
+Still open: whose clock `created_at` is (Q3), and whether a cheaper watermark can
+replace full re-hashing (Q4 — correctness first, and a full hash of this soul's
+conversations costs milliseconds).
+
+### 12.5 One thing the extractor is not doing yet
+
+`derive_tool_calls` implements §5 — adjacency-only association, emitted only when the
+requesting step made exactly one call AND the next index exists AND is a tool-output
+step — and it is **tested but not wired into ingest**. Tool calls have no place in the
+Turn spine and inventing one is precisely the move §5 exists to prevent. The function
+is there so the rule is written down and pinned by tests; what it feeds is a separate
+modeling question, and it can wait for one.
 
 ---
 
