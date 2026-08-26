@@ -69,6 +69,21 @@ fixed same-day; th34 set the standard.
 - **Mirror-without-source** on an archived/moved soul — verify the slug
   before assuming loss.
 - `/clear` and `/resume` ends don't sync (hook skips them on purpose).
+- **A renamed repo orphans its own history — and the diagnostic cannot see it.**
+  Claude files transcripts under a slug derived from the repo's PATH, so renaming
+  the directory strands everything recorded under the old name. ravel enumerates by
+  the CURRENT slug, so those sessions are invisible to it: not stale, not missing,
+  simply outside the set it knows to look in. `0 missing` means "nothing missing
+  from the slug I checked", never "nothing missing". Found 2026-08-26 on spaceGOAT
+  — 9 sessions, 42.8 MB, 3 Apr–21 May 2026, under a pre-rename slug, unmirrored
+  since the rename and missed by the Day-46 backfill which swept only the current
+  slug. To hunt it:
+
+      ls ~/.claude/projects/ | grep -i <soul-name>
+
+  More than one hit means a rename happened. Backfill by copying each orphaned
+  session into `.ravel/_ignore/transcripts/claude-code/` prefixed with today's
+  date, `cmp` each copy against its source, then plain `ravel-sync <repo>`.
 
 ## Check log
 
