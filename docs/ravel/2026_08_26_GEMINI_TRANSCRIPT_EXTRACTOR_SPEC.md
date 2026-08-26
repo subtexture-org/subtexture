@@ -98,6 +98,37 @@ Both adapters now extract reasoning into `Event::thinking`, held out of `text`.
 Nothing projects it; the ruling below is what gates that, and it was carried to
 tr1p on 2026-08-26.
 
+**RULED 2026-08-26 — tr1p's court: OPTION A, a new `ravel:thinking` on Turn.**
+His recommendation stands to Rob (the `.ttl` edit is Rob's, and nothing is blocked, so
+it waits properly). Two grounds worth keeping, both stronger than the case I made:
+
+1. **`textOrigin` was never a Turn property at all.** It is emitted onto the
+   ANNOTATION node (`annotate.rs:138`), declared under ravel.ttl's annotation-layer
+   header, and carries no `rdfs:domain`. Option B was not one wrong definition but
+   three wrongs to save one line — concatenate `thinking` into `text`, then either
+   fabricate an annotation to hang the tag on or move an annotation-layer predicate
+   onto Turn where it has never lived.
+2. **The enum would stop partitioning.** `authored` and `tool_result` are two answers
+   to ONE question — emitted live, or pasted back from a tool. Reasoning *is*
+   authored and live; it answers a different question. An enum that no longer
+   partitions is worse than no enum, because queries keep trusting it.
+
+He also refined his own gate rather than bending it. The why-test says a free string
+belongs in the body, not the spine — but **a derived Thing has no body**, so for
+graph-only classes the alternatives are "a property" or "dropped", and dropped
+violates lossless ingest. (`ravel:text` is a free string too, and has never been
+questioned.) That refinement is a change to a Rob-ruled gate and goes to Rob as such.
+"Five is the spine" described what one dialect required; it was never a budget.
+
+Name stays `thinking` — two substrates built by different companies independently
+call the field that, which is as strong as formalize-don't-invent evidence gets.
+Shape when Rob says go: `owl:DatatypeProperty`, `rdfs:domain ravel:Turn`,
+`rdfs:range xsd:string`, comment noting it is held out of `text` and carries no
+ordering relative to it.
+
+<details>
+<summary>The options as originally posed</summary>
+
 > **Open ontology decision, for tr1p's court:** a new `ravel:thinking` on Turn, or an
 > annotation carrying `textOrigin: "reasoning"`? A third `textOrigin` value is the
 > smaller change and reuses machinery that exists. A property is more honest about
@@ -105,6 +136,8 @@ tr1p on 2026-08-26.
 > **Not decided here.** Claude's assistant records carry reasoning blocks too, so
 > whatever is chosen must serve both dialects, which makes it a real modeling ruling
 > rather than a Gemini detail.
+
+</details>
 
 ## 3. `turnId` — the idempotency key
 
