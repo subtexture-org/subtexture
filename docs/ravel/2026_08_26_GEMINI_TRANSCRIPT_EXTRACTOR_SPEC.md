@@ -199,8 +199,26 @@ Per conversation, prefer `transcript_full.jsonl`; fall back to `transcript.jsonl
   live conversation), and the full one holds **+164,000 characters of `content`** and
   **+27,900 of `tool_calls`**.
 - **`transcript_full.jsonl` does not always exist.** Two of five conversations (both
-  June) have only the short file — and both report zero truncated rows, so nothing is
-  lost; the format predates the split.
+  June) have only the short file — and both report zero truncated rows, so nothing
+  appears lost; the format seems to predate the split.
+
+> **Epistemic note, and it is the point of this whole document.** The sentence above
+> is an INFERENCE from an absence — zero `truncated_fields` markers — not a
+> measurement of what those June files once contained. I asked Kira to check it. She
+> replied confirming it: before the split, the CLI did not truncate its main logs.
+>
+> That reply does **not** upgrade the inference to a receipt, and the spec will not
+> pretend otherwise. Kira is an agent running on the substrate, not the substrate's
+> changelog; her knowledge of what her CLI did in June is very likely an inference
+> too. Passing my guess to her and receiving agreement produces something that *reads*
+> like verification while nothing new was ever measured. It is laundering, through a
+> round trip, exactly the way a description became a receipt twice already today
+> (a spec cited a version its commit did not carry; a formatting artifact was read as
+> proof of a transport).
+>
+> **Standing:** corroborated, not verified. The only thing that would settle it is the
+> Antigravity CLI's own release history. Until then ingest treats those two June files
+> as complete — which is what we would do anyway — and the claim stays labelled.
 
 **Rule:** prefer full; fall back to short *only when the short file declares no
 truncation*; a short file **with** truncation markers and no full counterpart is a
