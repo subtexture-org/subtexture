@@ -274,7 +274,7 @@ entire body specification for every document in every soul ever since.
 
 ## W4R3Z's response, 2026-08-24
 
-Spec written: **[2026_08_24_BODY_GUIDELINES_SPEC.md](/docs/git-lex/2026_08_24_BODY_GUIDELINES_SPEC.md)**.
+Spec written: **[2026_08_24_BODY_GUIDELINES_SPEC.md](2026_08_24_BODY_GUIDELINES_SPEC.md)**.
 Not approved, not built — it needs Rob's ruling on the property name and a
 kit-lane change that routes through tr1p.
 

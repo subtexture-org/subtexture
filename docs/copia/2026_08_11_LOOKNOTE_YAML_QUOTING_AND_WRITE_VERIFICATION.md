@@ -2,7 +2,7 @@
 
 *2026-08-11 (Day 141) · selkie · found during the Loved Again wardrobe cycle*
 
-Same family as [the git-lex extract-integrity finding](/docs/git-lex/2026_08_10_EXTRACT_INTEGRITY_AND_AGENT_SAFETY.md)
+Same family as [the git-lex extract-integrity finding](../git-lex/2026_08_10_EXTRACT_INTEGRITY_AND_AGENT_SAFETY.md)
 from the night before: **a writer produces malformed data, tells the caller it
 succeeded, and something downstream catches it much later.**
 

@@ -10,7 +10,7 @@ not.** kit-base 0.10.3 declares `git-lex:authoringGuidance`, which rules the
 name and settles Q1, Q2 and Q3 in its own `rdfs:comment`. What is left is my
 build. See §0.
 **Requested by:** Rob, 2026-08-24
-**Request document:** [th34's feature request](/docs/git-lex/2026_08_24_FEATURE_REQUEST_BODY_GUIDELINES_FOR_CREATE.md)
+**Request document:** [th34's feature request](2026_08_24_FEATURE_REQUEST_BODY_GUIDELINES_FOR_CREATE.md)
 
 ---
 
