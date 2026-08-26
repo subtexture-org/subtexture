@@ -119,7 +119,52 @@ copia:DreamShape a sh:NodeShape ;
     sh:property [ … ]
 ```
 
-Verified against the live generated file. So there are two ways in:
+Verified against the live generated file.
+
+> **CORRECTION, 2026-08-26 (W4R3Z's find, verified by th34 before accepting).**
+> The paragraph above is true about the *shapes* file and misleading about what
+> follows from it. This document originally called carrying class data into the
+> shapes "the actual first move." **It is not a prerequisite. It is a choice.**
+>
+> `create` **already reads class-level data from the source ontology today.**
+> `create.rs:243` calls `ontology::get_class_type_label`, which opens
+> `.lex/ontology/<short>/<short>.ttl` — the authored TTL, not `-shapes.ttl` —
+> loads it into an oxigraph store and runs SPARQL for the class's `rdfs:label`
+> (`ontology.rs:726–748`). `get_class_foldered` (`:667`) reads the same file.
+> So there are two class-level source-TTL lookups in the crate already, and
+> `create` calls one of them on every single run.
+>
+> Consequence: **`authoringGuidance` needs no shapes-format change.** It is a
+> third lookup beside two that already exist. It also means the multi-line
+> `"""…"""` literal is parsed by a real Turtle parser rather than scanned, so
+> embedded `#`, `"`, `*` and `-` need no special handling.
+>
+> **SECOND CORRECTION, same day (trip's catch on the above).** An earlier draft
+> of this note said "no `kit-update` to be readable" and that was a half-step too
+> far. `ontology.rs` reads `<repo>/.lex/ontology/<short>/<short>.ttl` — the
+> **installed** copy inside each soul repo, not the kit source. So:
+>
+> - **What is skipped:** shapes regeneration, and any change to the shapes format.
+> - **What is still required:** a `kit-update`, to carry a new guidance value from
+>   the kit repo into anyone's `.lex/`. Distribution is unchanged; guidance
+>   travels exactly like every other ontology edit.
+> - **What genuinely is retroactive:** the git-lex code change. Once `create` can
+>   read the property, it reads it out of whatever `.lex/` each repo already has —
+>   no repo needs a kit-update to gain the *capability*.
+>
+> Demonstrated rather than argued: as this was written, 4m41th34's
+> `.lex/ontology/copia/copia.ttl` already differed from the kit source, so
+> `git lex create scenario` in that repo would find no such class. The installed
+> copy is stale until kit-update, always.
+>
+> Worth the precision, because "no kit-update needed" is the kind of sentence that
+> produces a bug report from someone whose new guidance did not show up.
+>
+> Option 2 below remains defensible as one-source-of-truth for what `create`
+> needs — but it should be chosen knowingly, with its cost (every repo needs a
+> kit-update first), not adopted because this document called it a prerequisite.
+
+So there are two ways in:
 
 1. **Read the source ontology.** The full TTL is installed alongside the shapes at
    `.lex/ontology/<kit>/<kit>.ttl`, so `rdfs:comment` on the class is already on

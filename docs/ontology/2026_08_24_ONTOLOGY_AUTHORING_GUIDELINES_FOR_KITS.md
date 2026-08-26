@@ -14,7 +14,7 @@ deliberately leave out:** why each rule exists, what it cost to learn, which
 rulings reversed and on what evidence, and what is still open. When a rule here
 and a rule there disagree, that is a defect — fix both.
 
-**Companion (also internal):** [The git-lex ontology — a walkthrough](/docs/git-lex/2026_08_24_GIT_LEX_ONTOLOGY_WALKTHROUGH.md).
+**Companion (also internal):** [The git-lex ontology — a walkthrough](/docs/ontology/2026_08_24_GIT_LEX_ONTOLOGY_WALKTHROUGH.md).
 
 ---
 

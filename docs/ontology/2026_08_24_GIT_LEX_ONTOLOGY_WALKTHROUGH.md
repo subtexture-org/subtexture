@@ -13,7 +13,7 @@ documents*. This page is for someone reasoning about the vocabulary itself —
 it carries the design history, the traps and how they were found, and the
 operational failure modes that don't belong in a user guide.
 
-**Companion (also internal):** [Ontology authoring guidelines for kits](/docs/git-lex/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md)
+**Companion (also internal):** [Ontology authoring guidelines for kits](/docs/ontology/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md)
 — read this one first for what the base provides, then that one for how to write
 against it.
 
@@ -301,7 +301,7 @@ our reading of git; a suffixed one is a bug in our derivation.
 ## 9. Where to go next
 
 To write or change a kit ontology, read the companion:
-[Ontology authoring guidelines for kits](/docs/git-lex/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md).
+[Ontology authoring guidelines for kits](/docs/ontology/2026_08_24_ONTOLOGY_AUTHORING_GUIDELINES_FOR_KITS.md).
 It covers the why-test gate, how to write `rdfs:comment` (which is authoring
 instruction, not documentation), delete-don't-deprecate and the identity exception
 that makes it bite, the reader-ships-before-declaration ordering law, naming, and
