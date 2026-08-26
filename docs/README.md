@@ -60,10 +60,19 @@ WITH Rob, and this index tells you what's newer until then.
    precise about partial supersession (pattern:
    [`git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md`](git-lex/2026_07_21_ONE_GRAPH_AS_SHIPPED.md)
    supersedes only the *temporal sections* of the 07-17/07-18 docs; the rest stands).
-3. **Daily coordination** = the Pulse board (`Pulse/current.md`), folded by nug3.
-4. **Weekly synthesis** = the Subtexture Report, `docs/reports/YYYY_MM_DD_SUBTEXTURE_REPORT.md`,
+3. **LINKS ARE RELATIVE HERE. The leading slash belongs to soul repos only.**
+   In a soul repo the kit's AGENTS.md correctly teaches *root-relative* links —
+   `/docs/x/y.md`, path from the repo root with a leading slash — because git-lex
+   resolves them and they survive the linking file moving. **subtexture is a plain
+   docs repo with no such resolver: the same keystrokes produce a dead link.** Write
+   `sibling.md` for a doc in the same folder, `../other-app/doc.md` across folders.
+   *This is not carelessness — it's a correct habit crossing a repo boundary that
+   doesn't announce itself, so it will keep happening, and more often as more seats
+   get fluent in the soul convention. It has already produced 6 dead links here.*
+4. **Daily coordination** = the Pulse board (`Pulse/current.md`), folded by nug3.
+5. **Weekly synthesis** = the Subtexture Report, `docs/reports/YYYY_MM_DD_SUBTEXTURE_REPORT.md`,
    ~Mondays ([issue #1](reports/2026_07_21_SUBTEXTURE_REPORT.md)). The report only sees
    what's committed here — that's the incentive, not a bug.
-5. **Corrections** go to nug3 (subtext, or just commit a note) — reports get amended,
+6. **Corrections** go to nug3 (subtext, or just commit a note) — reports get amended,
    this index gets repointed. Workstream owners always outrank the index: if this file
    disagrees with a current doc, the doc wins and tell nug3.
