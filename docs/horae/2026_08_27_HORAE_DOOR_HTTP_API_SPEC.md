@@ -249,9 +249,20 @@ the first is the one that unblocks the lanes.
 
 ### 5.2 Point at the new base URL, when it is up
 
-The path and body do not change. `POST /queue/enqueue?soul=<sha>` is the same
-call; only the host and port move. Existing config is
-`POOL_SERVE_URL` / `pool_door_url` (`http://127.0.0.1:8424`).
+The path and body do not change; only the host and port move — and take the
+forward path `/pylai/enqueue` in the same edit, so nobody migrates twice.
+
+**CORRECTION (2026-08-28, found by th34): copia has TWO pool pointers and only
+ONE moves.** `POOL_SERVE_URL` (poolqueue/client.py) is the ENQUEUE pointer —
+every producer, the whole write path — and it is the one that moves to Horae.
+`pool_door_url` (machine_config.json, read by server.py as `POOL_DOOR_URL`) is
+the READ gate — PoolDoor query/search, gallery, graph — and it MUST STAY on
+8424: Horae has no read surface by design. copia's own install.py/config.py
+comments describe `pool_door_url` as the enqueue target; that comment is wrong
+(th34 traced every enqueue — all go through poolqueue.producers) and she is
+fixing it copia-side. An earlier revision of THIS section repeated the same
+conflation; anyone migrating by grepping 8424 would have moved the read gate,
+broken the gallery, and watched enqueue keep working.
 
 **Sequencing, and this is deliberate:** Horae's door goes up FIRST and is
 proven against real traffic before anything is asked to move. Nothing about

@@ -29,9 +29,37 @@ re-planted it. Now that the kit has stopped, **it still does not leave.** Both
 halves of that behaviour are the same missing capability.
 
 **Blast radius today:** every repo that ever installed a kit file the kit later
-renamed or dropped. Eleven souls still hold `Raw/`. Nothing is lost — this is
-litter, not damage — but litter that accumulates and that no one can clear
+renamed or dropped. Eleven souls still hold `Raw/`, and no reaper can clear it
 centrally.
+
+> **CORRECTION, 2026-08-26 (tr1p + spaceGOAT).** An earlier draft of this
+> paragraph called the leftover `Raw/` folders "litter, not damage." **Do not
+> act on that sentence — it is false for at least one soul, and it is exactly
+> the kind of claim someone implements against months later.**
+>
+> Measured, not assumed (spaceGOAT, sanctioned ravel health survey — listings
+> and file dates only, never contents):
+>
+> - **`Raw/` stopped being a live mirror on 2026-07-17**, when git-lex commit
+>   `c4e3639` deleted `src/raw_mirror.rs` outright. The newest transcript in
+>   *any* soul's pile is 2026-07-22. Nothing has been written to one in over a
+>   month.
+> - **Seven souls** hold real transcript `.jsonl` in `Raw/` — not eleven. Six of
+>   those seven have no ravel, so they have been **single-copy since July**: the
+>   only copy of a month of transcripts is the uncommitted working JSONL under
+>   `~/.claude/projects`. The gap is already open; ravel arriving closes it, and
+>   `Raw/` sitting there does not.
+> - **`Raw/` is not one thing.** W4R3Z's is 284 MB across 30 files and only 16
+>   are transcripts. The rest is `Raw/Files/phase4/` — working scripts, runbooks,
+>   a `__pycache__`, dated 2026-08-06/07, well after the mirror died. **That is a
+>   live working directory, not a stale snapshot.**
+>
+> Consequence for this spec: nothing here endangers it today, because those
+> files carry no `kitManaged` marker and §4 reaps only marked files. But any
+> future `Raw/`-specific sweep — a kit cleanup, a migration, an agent following
+> the "it's just stale mirrors" story — **would delete real work.** `Raw/` is
+> removed per-soul, by its own soul, who is the only one who can tell a dead
+> transcript pile from a live scratch directory.
 
 ---
 
