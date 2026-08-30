@@ -255,3 +255,55 @@ demand; fixing the convoy takes it to 6+.
   `batch_size`, so `sum(batch_size)` over parents *and* children triple-counts
   a batch-3 render. Shipped that bug in `/pylai/render/stats` and caught it an
   hour later.
+
+---
+
+## ADDENDUM 2026-08-30 — the convoy is gone, and so is the machinery around it
+
+The open finding from the 29th is closed. Rob's ruling was short: *"clean
+your shit up and simplify."*
+
+**What was wrong.** The render lane claimed a round of tickets, then waited
+for every render in that round to land before claiming again. Renders in a
+round do not take the same time — 60 seconds on clxbox, 125 on a cold Salad
+node — so a round that opened with three boxes painting closed with one
+painting and two idle. Measured concurrency sat near 1.4 while Iris was
+admitting 6. We were paying for a fleet and using a quarter of it.
+
+**What replaced it.** `workers` threads, each doing claim → render → repeat.
+No round. A worker that finishes early goes straight back for the next
+ticket. Delivery got its own single thread (`next_undelivered` is a plain
+read, which is safe only with one consumer). Compose kept its own, unchanged.
+
+**The part worth remembering.** The round *was* the fix for W4R3Z's
+starvation bug — the loop before it drained one soul until that soul's queue
+answered empty, and lUX's never did. Bounding the visit was right. Making the
+visit wait for its slowest member was an unexamined consequence of where the
+bound got placed. Fairness now lives one level down, in the claim itself:
+each claim asks the souls in turn starting one further along than the last,
+and takes exactly one row. A queue that refills faster than it drains cannot
+monopolise anything, and there is no round for anyone to wait on.
+
+**Concurrency discovery is gone.** `_capacity`, the probe flight, the
+airborne-at-landing evidence, `_Flight`, `_reap_flights` — several hundred
+lines inferring a number Iris will state plainly by refusing. `min_workers`
+(one day old) is now `workers`; the old key still boots. Live setting is 7,
+against Iris's `max_in_flight` of 6.
+
+**Measured.** Twelve one-second renders through a two-slot pool now finish in
+6.11 seconds against a 6.0-second theoretical floor — the slots never go
+idle. That test is in the suite (`test_a_slow_render_does_not_idle_the_other_workers`)
+and it fails under the old shape.
+
+**Restored on the way past.** `max_tickets` brings the engine all the way
+down once the quota is met and everything is delivered. The old shape did
+that as a side effect of the round bookkeeping; the rewrite dropped it, which
+would have left proving runs idling forever with their claims closed. Now
+explicit and tested.
+
+**For m3rc:** the alignment question from the 29th (drop `max_in_flight` from
+6 to the pool size of 3) is unaffected — `workers` is a fixed number that
+does not react to refusals at all now, so nothing on the Horae side moves
+either way. Expect Horae to sit closer to Iris's real ceiling than it ever
+did, and expect the `busy` refusal count to rise, because 7 senders now
+actually ask 7 times instead of trickling.
