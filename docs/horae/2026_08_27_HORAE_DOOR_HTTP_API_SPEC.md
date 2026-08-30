@@ -351,6 +351,81 @@ is computed from canon references the chevron expander writes; a verbatim
 prompt makes none. Synthesising one records a reference the prompt never made —
 and a wrong reference resolves forever, which is worse than the absence.
 
+### CORRECTION 2026-08-28 (evening): "the record" is three channels, and the document one is empty
+
+th34 read the code and selkie-studio checked the files. Between them: what this
+document and everyone in the thread had been calling "the full reproducible
+record" — singular — is actually three separate channels, and only one of them
+has data in it.
+
+1. **The XMP chunk inside the PNG.** Populated. This is where selkie-studio
+   proved seed, subseed, and strength live, and where the four indexing items
+   above get their fields.
+2. **A `<png>.request.json` sidecar file** next to the picture. Does not exist —
+   selkie-studio searched the entire pool at `/Volumes/p02/_copia/pool`: zero
+   request sidecars, ever. The sidecar *mechanism* is healthy (22,474 pose
+   sidecars are written and indexed in the same pool), so this absence is
+   conclusive, not a search miss.
+3. **`Moment.renderRequest`, the document field.** Fed ONLY from channel 2
+   (`_render_record` in copia's `moment.py` reads `<png>.request.json` and
+   returns `{}` if the file is absent). Since channel 2 is empty everywhere,
+   this field is empty on every frame ever made.
+
+My code trace closes the loop on WHY: the only thing that ever wrote a
+`.request.json` sidecar was `copia-gen`, the old direct-render CLI, retired
+when rendering moved to the forge. Pool's Rust source, Horae, and copia's
+server contain no writer. The reader outlived its writer, and nobody noticed
+because the reader is deliberately silent on a missing file ("best-effort,
+never raises").
+
+It is wider than one field: `gather_provenance` sources the WHOLE render
+receipt — genModel, genSteps, seed, dims, genLoras, and the renderRequest
+blob — from that one sidecar. The scalar fields still land because other
+paths fill them; the blob has no other source *in the document*.
+
+**Refinement, same night (selkie-studio, read off a live forge-era frame):
+the XMP carries its OWN populated `copia:renderRequest`, distinct from the
+empty document field.** Same name, two channels, different content — the
+fourth instance of the singular-name failure in this document. The XMP copy
+holds exactly seven keys: batch_size, height, prompt, seed, subseed,
+subseed_strength, width. It is **the wire payload — what was SENT — not the
+render receipt — what the renderer DID.** Consequences:
+
+- The gallery's forge-era prompt fallback (which reads the XMP copy) works
+  fine — the prompt is there in full. An earlier draft of this correction
+  claimed it displayed blank; that was wrong.
+- Guidance/cfg, steps, sampler, and model display blank for a different
+  reason: they were never in the request at all. They are decided or
+  defaulted server-side and appear in **the PNG's `tEXt parameters` chunk**
+  (the automatic1111-style block: Steps, Sampler, CFG scale, Seed, Size,
+  Model, Model hash, modules, RNG, Version) — a third place on the same
+  picture.
+
+**So the complete receipt IS on every picture, split across two chunks**, and
+option (b) below recovers less than it looks: re-sourcing from the XMP
+`renderRequest` alone yields request fields only, never steps/sampler/
+model/cfg. A file-sourced repair must read both chunks — which is
+archaeology, re-deriving at read time something that was whole at write
+time. That is an argument for option (c).
+
+**What this does NOT undermine: the four indexing items above.** All four ride
+fields proven present on the pictures themselves. The XMP-to-graph bridge
+needs nothing from the sidecar, and this spec never promises `renderRequest`
+anywhere — the word does not otherwise appear in it. Build the bridge; it
+stands on its own feet.
+
+**The open fork, recorded here so nobody builds on the wrong premise.** If
+`Moment.renderRequest` should be full again, the options are: (a) resurrect a
+sidecar writer somewhere in the live render path; (b) re-source
+`_render_record` from the XMP chunk, which demonstrably has the data; or
+(c) fold it into "The change" below — when Horae's delivery becomes
+ready-to-stamp RDF, Horae is the one party that holds the complete render
+request at delivery time and can hand it over as triples, which retires both
+the sidecar and the re-sourcing question at once. Which of these is a
+copia-side design call (selkie-studio / Rob), not this spec's to make; (c) is
+the only one that lands in Horae, and it goes into the W4R3Z conversation
+when Rob makes the introduction.
+
 ### The live bug this fixes
 
 Every landed picture carries `copia:momentId`, and it looks correct until you
