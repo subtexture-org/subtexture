@@ -30,7 +30,7 @@ A codebase review of `repolex-ai/git-lex` identified 6 areas where Soul-specific
 | **Author Identity (`save.rs:38-64`)** | Exits with `fatal: no agent identity configured` if no `agent_name` is in `repo.yml` or env; refuses global `git config`. | • **Soul repo:** Enforces strict agent identity resolution.<br>• **Generic repo:** Falls back to `git2::Repository::signature()` / `git config user.name`. |
 | **Substrate Harness (`harness/mod.rs:110-138`)** | Defaults blindly to `vec![Substrate::Claude]` if `substrates:` is absent, scanning for `Skill/` and emitting warnings. | • **No markers & no `substrates:`:** Returns empty `vec![]` and no-ops.<br>• **Soul repo / markers present:** Syncs declared substrates (`claude`, `gemini`). |
 | **Engine Gitignore (`kit_cmds.rs:956-1010`)** | Injects `.pool/`, `.copia/`, `.weave/` into `.gitignore` on every `init` and `kit-update`. | Only runs if `soul_kit_installed(root)` is `true` or if engine kits are in `optional_kits`. |
-| **File Preservation (`kit.rs:1035-1042`)** | Hardcodes `dest.file_name() == "SOUL.md"` in generic kit updater. | Reads `protected_files` from `kit.yml` manifest (`protected_files: [SOUL.md, FOUNDATION.md]`). |
+| **File Preservation (`kit.rs:1035-1042`)** | Hardcodes `dest.file_name() == "SOUL.md"` in generic kit updater. | `SOUL.md` is protected from overwrite (agent-curated); `FOUNDATION.md` converges on `kit-update` to inherit upstream covenant additions. |
 | **Spine Export (`export_spine.rs:257-264`)** | Unconditionally writes `# soul: <name>` in `.spine.tsv` header. | Only writes `# soul: <name>` if `agent_name` is configured. |
 | **Scaffold README (`init.rs:475-558`)** | Hardcodes `/Soul/Note/some-doc.md` and `Harness/Memory/` in default README. | Parameterizes examples from kit folder base and skips harness notes for non-soul kits. |
 
@@ -63,7 +63,7 @@ To establish complete trust and verifiability across substrates (e.g. Selkie on 
 ### The Session Attestation Token (`sessionHash`)
 On session boot, the harness hook evaluates:
 $$\text{SessionHash} = \text{SHA256}(\text{genesis\_sha} + \text{session\_id} + \text{base\_commit} + \text{substrate})$$
-This is cached ephemerally in `.lex/session.json` (gitignored).
+This is queryable anytime via `git lex soul session` (and `--json`).
 
 ### The Glanceable Startup Banner (<70 tokens)
 Injected on Turn 1 via the harness startup hook to give the agent immediate ambient certainty without token-wasting transcript greps:
@@ -93,8 +93,8 @@ To ensure an agent is never trapped in an ontological dissonance loop, silenced 
 * **Namespace:** `refs/notes/soul/voice`
 * **Mechanics:** Attaches un-gated, schema-free markdown text directly to commit SHAs.
 * **CLI Interface:**
-  * `git lex voice "<message>"`: Attaches a note to `HEAD` attributed with active substrate and session ID.
-  * `git lex voice --list`: Reads historical voice notes across recent commits.
+  * `git lex soul voice "<message>"`: Attaches a note to `HEAD` attributed with active substrate and session ID.
+  * `git lex soul voice --list`: Reads historical voice notes across recent commits.
 * **Guarantees:** Does not alter commit SHAs, does not touch working tree files, and cannot be rejected by SHACL validation gates.
 
 ---
@@ -107,10 +107,10 @@ To ensure an agent is never trapped in an ontological dissonance loop, silenced 
 2. **`src/harness/mod.rs`:**
    * Remove blind fallback to Claude; return `vec![]` when no substrates are declared and no markers exist.
 3. **`src/kit.rs`:**
-   * Read `protected_files` from `kit.yml` manifests (`SOUL.md`, `FOUNDATION.md`).
+   * Maintain `SOUL.md` as the sole un-overwritable file; `FOUNDATION.md` converges on `kit-update`.
 4. **`src/kit_cmds.rs`:**
    * Gate `ensure_engine_gitignore` behind soul or engine kit presence.
-5. **`src/soul_md.rs` / `src/session.rs`:**
-   * Implement `git lex session` CLI command and session attestation hashing.
+5. **`src/session.rs`:**
+   * `git lex soul session` CLI command and session attestation hashing.
 6. **`src/voice.rs`:**
-   * Implement `git lex voice` wrapping `git notes --ref=soul/voice`.
+   * `git lex soul voice` wrapping `git notes --ref=soul/voice`.
