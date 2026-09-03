@@ -56,18 +56,57 @@ at all.
  "detail": "{\"error\": \"no backend with capacity >= 6\", \"origin\": \"arke\", \"reason\": \"oversize\"}"}
 ```
 
-Reasons that mean **ask again shortly**, and therefore do NOT park:
+### The question is scope, not permanence
 
-    busy, starting, warming, loading
+**Revised the same day, after m3rc pointed at `backend_down`.** The first
+version of this asked whether a refusal was permanent, and parked anything it
+did not recognise. That was backwards, and would have cost real work: Iris
+answers `backend_down` for an Arke or door restart — about five seconds of
+connection-refused — so a routine restart would have parked every ticket in
+flight, and those rows then wait for a queue that empties, which on lUX is
+never.
 
-**Everything else that carries a reason parks the row.** The retryable side is
-listed rather than the hopeless side on purpose: a refusal word nobody taught
-Horae about should make the engine step over the row and keep the queue moving,
-not spin on it forever. `oversize` works. `unschedulable` works. Anything m3rc
-invents works.
+The right question is **"is this refusal about THIS ROW, or about the fleet?"**
+Parking is a statement about a row. A fleet-wide refusal turns down every row
+equally, so parking on one strands whatever happened to be in the air.
 
-The one thing that breaks it is an oversize refusal whose `reason` still reads
-`busy`.
+Reasons that park (about the request):
+
+    oversize, unschedulable
+
+Everything else — `busy`, `backend_down`, and **any word Horae does not
+recognise** — retries.
+
+### Why unknown words retry
+
+Both defaults fail somewhere. Retrying a hopeless row jams the queue; parking a
+healthy one starves it. But a jam is unmissable — throughput goes to zero and
+someone looks within minutes — while spurious parking looks like an ordinary
+day with a slightly thinner queue.
+
+Given the choice, fail loudly. That is the lesson of every silent-drop defect
+this fleet has produced in the last week, the 32,000 mislabelled images
+included.
+
+### Better than any word list: send the scope
+
+A vocabulary kept in sync across two repos by hand will drift. So the refusal
+may carry its own verdict, and an explicit one always wins:
+
+```json
+{"reason": "oversize", "scope": "request"}   // parks
+{"reason": "backend_down", "scope": "fleet"} // retries
+{"reason": "anything", "retry": false}       // parks
+```
+
+`scope` (`request` | `fleet`) or `retry` (bool) — either shape, whichever is
+cheaper for Arke. With it, a reason nobody taught Horae about still arrives
+carrying its own answer, m3rc can invent words freely, and Horae can never
+mis-sort one. The word list above is only the fallback for refusals that do not
+carry it.
+
+The one thing that still breaks it: an oversize refusal whose `reason` reads
+`busy` and which carries no scope.
 
 ## Why Horae cannot do this alone — the version that nearly shipped
 
