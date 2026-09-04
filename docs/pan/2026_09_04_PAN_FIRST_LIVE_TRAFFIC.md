@@ -87,6 +87,32 @@ then pass to you … we don't want the api to need a field for additional data
 - Media folder on the volume: first 6 chars of the store id (Rob: "tired of
   identifiers that are unnecessarily unwieldy"); id stays the full hash.
 
+## Known gap in the graph (files are right, graph is not)
+
+Images stored in Selkie's store between 01:51 and 02:41 local on 2026-09-04
+(first media-only deliveries, `u6vcpzqi` onward, until the `831d5d5`
+restart) have their Moment's `git-lex:dateCreated` in the image file but NOT
+in the graph — Pan's loader dropped the whole git-lex namespace instead of
+only `git-lex:id`. Fixed at the restart. Test data; no re-walk planned.
+
+## Image → Moment: no declared predicate exists (nomia, copia 0.33.0 audit)
+
+Since the media-only wire, an Image and its Moment are two nodes with no edge.
+Nomia checked every copia property with range `copia:Moment` (five; all with a
+copia-class domain, none for a file/image) and copia declares no Image/File/
+Media class. Considered and rejected on her side: `copia:momentId` as a literal
+on `rdf:about=""` (domain is Moment — the setId defect again); typing the file
+as a `copia:Moment`. Her proposal: `owl:sameAs`. w4r3z's position: a Pan Image
+is a stored COPY with its own identity (same bytes put twice = two Images), so
+`sameAs` would make two copies identical to one Moment and to each other;
+the honest edge is the generic, already-declared `git-lex:relatedToId` from the
+Image to the Moment IRI (invents nothing; a qualified restriction on
+`pan:Image` can follow as an ontology proposal). Rob + tr1p decide.
+
+`-n-m` Moment ids (e.g. `99qqpc2df88r-4-4`) are Rob's own interim scheme in
+Horae (`poolqueue.moment_ids_for`, 2026-08-26): multipart moments only, one-of-
+total on sight. Part-ness has no predicate; it exists only by parsing the id.
+
 ## Open for Rob (new today)
 
 - **pand restart** for the `fields` fix (blast radius above).
