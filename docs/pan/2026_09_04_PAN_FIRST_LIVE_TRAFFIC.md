@@ -107,7 +107,11 @@ is a stored COPY with its own identity (same bytes put twice = two Images), so
 `sameAs` would make two copies identical to one Moment and to each other;
 the honest edge is the generic, already-declared `git-lex:relatedToId` from the
 Image to the Moment IRI (invents nothing; a qualified restriction on
-`pan:Image` can follow as an ontology proposal). Rob + tr1p decide.
+`pan:Image` can follow as an ontology proposal). Nomia withdrew `sameAs` on
+that argument. **RULED by Rob, same morning: "this is correct."** Horae
+writes, in the same packet, an `rdf:about=""` Description with
+`<git-lex:relatedToId rdf:resource="https://repolex.ai/copia/Moment/<token>"/>`.
+Pan needs no change (about="" statements attach to the Image).
 
 `-n-m` Moment ids (e.g. `99qqpc2df88r-4-4`) are Rob's own interim scheme in
 Horae (`poolqueue.moment_ids_for`, 2026-08-26): multipart moments only, one-of-
