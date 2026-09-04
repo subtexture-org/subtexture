@@ -177,7 +177,7 @@ The file is versioned at `repolex-ai/pan/exiftool/ExifTool_config`:
 ```perl
 # Pan's namespace, with its image struct declared, family 0 => 'Pan'
 %Image::ExifTool::UserDefined::pan = (
-    GROUPS    => { 0 => 'Pan', 1 => 'Pan', 2 => 'Image' },
+    GROUPS    => { 0 => 'pan:Image', 1 => 'pan:Image', 2 => 'Image' },
     NAMESPACE => { 'pan' => 'https://repolex.ai/ontology/pan/' },
     WRITABLE  => 'string',
     image => { Struct => {
@@ -194,7 +194,7 @@ The file is versioned at `repolex-ai/pan/exiftool/ExifTool_config`:
 # copia: namespace + group ONLY. ExifTool picks up every copia property it
 # finds in the file on its own, so the vocabulary can grow without touching this.
 %Image::ExifTool::UserDefined::copia = (
-    GROUPS    => { 0 => 'Copia', 1 => 'Copia', 2 => 'Image' },
+    GROUPS    => { 0 => 'copia:Moment', 1 => 'copia:Moment', 2 => 'Image' },
     NAMESPACE => { 'copia' => 'https://repolex.ai/ontology/copia/' },
     WRITABLE  => 'string',
 );
@@ -213,14 +213,14 @@ The file is versioned at `repolex-ai/pan/exiftool/ExifTool_config`:
 ```sh
 cp ~/repos/repolex-ai/pan/exiftool/ExifTool_config ~/.ExifTool_config
 exiftool -g0 some-pan-image.png | grep '^----'
-#   ---- File ----  ---- PNG ----  ---- Copia ----  ---- XMP ----  ---- Pan ----  ---- Composite ----
+#   ---- File ----  ---- PNG ----  ---- copia:Moment ----  ---- XMP ----  ---- pan:Image ----  ---- Composite ----
 ```
 
 Then **quit and reopen the viewer**: ExifTool reads the config once per
 process. In Xee³ the image's info panel now shows:
 
 ```
-Copia properties
+copia:Moment properties
   Moment Id: vv66excs46yn-3-4
   Origin: direct-prompt
   In Set Id: …
@@ -229,7 +229,7 @@ Copia properties
 XMP properties
   Date Created: …            (git-lex:dateCreated on the Moment)
   Related To Id: <copia/Moment/…>
-Pan properties
+pan:Image properties
   Image Id: https://repolex.ai/pan/Image/pwnt6np6
   Image Media Path / Image Created Date / Image Media Type
   Image Width / Image Height / Image Ready Date
