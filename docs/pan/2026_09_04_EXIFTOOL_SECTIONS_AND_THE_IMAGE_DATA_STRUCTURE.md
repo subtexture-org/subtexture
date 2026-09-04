@@ -13,9 +13,11 @@ from that packet, not the other way round. And the headings a viewer shows
 ("EXIF properties", "XMP properties", "IPTC properties") are not in the file
 at all — they come from ExifTool, the metadata library almost every viewer
 embeds, and ExifTool can be **taught a vocabulary** with a small config file.
-Once it knows `pan` and `copia`, every viewer built on it shows **Pan
-properties** and **Copia properties** as sections of their own, beside XMP.
-The file does not change. The reader learns to read it.
+Once it knows `pan` and `copia`, every viewer built on it shows **pan:Image
+properties** and **copia:Moment properties** as sections of their own, beside
+XMP — the heading is the class each block is about (Rob's pick; ExifTool
+accepts the colon in a group name, verified in 13.55 and in the 10.00 inside
+Xee³). The file does not change. The reader learns to read it.
 
 ## Part 1 — what is physically in the file
 
@@ -175,7 +177,7 @@ user-defined XMP table with its own family-0 group name is all it takes.
 The file is versioned at `repolex-ai/pan/exiftool/ExifTool_config`:
 
 ```perl
-# Pan's namespace, with its image struct declared, family 0 => 'Pan'
+# Pan's namespace, with its image struct declared, family 0 => 'pan:Image'
 %Image::ExifTool::UserDefined::pan = (
     GROUPS    => { 0 => 'pan:Image', 1 => 'pan:Image', 2 => 'Image' },
     NAMESPACE => { 'pan' => 'https://repolex.ai/ontology/pan/' },
