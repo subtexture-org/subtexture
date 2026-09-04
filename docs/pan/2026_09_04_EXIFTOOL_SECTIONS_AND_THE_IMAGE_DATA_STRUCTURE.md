@@ -122,6 +122,58 @@ Namespaces in play, all declared, none invented:
 | `git-lex` | `https://repolex.ai/ontology/git-lex/` | git-lex base |
 | `rdf` | W3C | |
 
+### Shape change at 11:44Z the same day — read this before the packet above
+
+The packet above is the shape from 04:13 to 11:44Z. Rob, looking at the XMP
+around 11:40Z, saw the Moment IRI in `rdf:about` and the same token in
+`copia:momentId` as one value written twice and told nomia to drop the About.
+Since horae `75d5e09` (deployed 11:44:31Z) Horae writes **one** Description,
+`rdf:about=""`, carrying every copia field AND the `git-lex:relatedToId`
+line. No Moment IRI appears as a subject anywhere in the file. Verified on
+`20260904-063733-xvxzcm5h.png`:
+
+```xml
+<rdf:Description rdf:about="" xmlns:copia="…/copia/" xmlns:git-lex="…/git-lex/">
+  <copia:momentId>mrysct6v9q4c</copia:momentId>
+  <copia:origin>direct-prompt</copia:origin>
+  <copia:inSetId>20260904-oceanparkroom-therosetted-long-look-take2-portrait</copia:inSetId>
+  <git-lex:dateCreated rdf:datatype="…#dateTime">2026-09-04T00:48:06-07:00</git-lex:dateCreated>
+  <copia:renderTimestamp …>…</copia:renderTimestamp>
+  <copia:seed>…</copia:seed> <copia:genModel>…</copia:genModel> <copia:genSteps …>12</copia:genSteps>
+  <copia:renderPrompt>…</copia:renderPrompt> <copia:renderRequest>{…}</copia:renderRequest>
+  <copia:width …>1280</copia:width> <copia:height …>1920</copia:height>
+  <git-lex:relatedToId>&lt;copia/Moment/mrysct6v9q4c&gt;</git-lex:relatedToId>
+</rdf:Description>
+<!-- then Pan's about="" Description as before -->
+```
+
+What that does to the graph, stated plainly (a consequence of the ruling,
+not a Pan change): because `rdf:about=""` is this file, **every copia fact
+now sits on the `pan:Image` node** (`copia:momentId`, `copia:seed`,
+`copia:renderPrompt` … are properties of the Image), and the
+`git-lex:relatedToId` edge points at `<copia/Moment/mrysct6v9q4c>`, a node
+with **zero triples**. There is no Moment node in Pan's graph any more. Also
+`copia:inSetId` became a plain literal where before it was an IRI. Files from
+before 11:44Z have the earlier three-Description shape, so the store holds
+both; nothing is inconsistent, they are two shapes with a timestamp between
+them. Whether copia properties whose declared domain is `copia:Moment` should
+live on an Image is a question for the ontology clean-up (Rob, 2026-09-05).
+
+Two other facts nomia established the same afternoon by inventorying both
+copies of one render:
+
+- **Pool's copy of the same picture carries 15 copia properties plus 3
+  `pool:` ones, including `copia:mode`, `copia:prompt`, `copia:genModelHash`,
+  `copia:genSampler` — none of which Horae sends.** That is Pool's own
+  stamping via Iris. Pan's copy has 11 copia, 3 git-lex, 11 pan, none of those
+  four. The "crap going in" Rob sees is on the Pool/Iris side, not on what
+  Horae writes.
+- **The prompt is in the file three times**: `copia:renderPrompt`,
+  again inside `copia:renderRequest` (the whole request as JSON, which also
+  repeats width, height, seed), and in sd-webui's `parameters` chunk. About
+  4 KB of duplicate text per image at ~6,000 images a day. Not removed;
+  nomia is holding until Rob has talked to her.
+
 ## Part 3 — how the graph relates to the packet
 
 The packet is the source; the graph is a reading of it.
