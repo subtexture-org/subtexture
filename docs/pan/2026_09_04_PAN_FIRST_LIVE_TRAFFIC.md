@@ -65,6 +65,28 @@ Options for Rob (his call, not mine):
 - Media on the internal disk during development (the memory's
   "default-to-~" cure); p02 stays the ruled location otherwise.
 
+## RULED later the same morning — Pan receives a media file, nothing else
+
+Rob, on seeing the tee: "Horae should save the image with the copia data,
+then pass to you … we don't want the api to need a field for additional data
+… you should just get a media file." Built (pan, media-only API commit after
+`b79c485`), installed, restart pending Rob:
+
+- `POST /media` / `POST /stores/{id}/media`: body = raw bytes, media type in
+  `Content-Type`. No JSON, no `metadata_xml`, no `fields`, no `momentId`.
+- The file's own XMP is its metadata: parsed with the real RDF/XML parser
+  (`rdf:about=""` = this image, named subjects kept, datatypes kept), loaded
+  into the graph, kept verbatim in the file with Pan's block appended.
+- Not valid RDF/XML → 400, nothing stored (whole element parsed first; an
+  unclosed Description no longer slips through as "none"). JSON body → 400
+  saying the body must be the file.
+- Receipt has `statements` = triples read from the file.
+- Horae's half (nomia): write the copia block into the PNG's XMP chunk before
+  posting, keep every other chunk, post the bytes. Told her; she holds for
+  Rob's direct word as always.
+- Media folder on the volume: first 6 chars of the store id (Rob: "tired of
+  identifiers that are unnecessarily unwieldy"); id stays the full hash.
+
 ## Open for Rob (new today)
 
 - **pand restart** for the `fields` fix (blast radius above).
