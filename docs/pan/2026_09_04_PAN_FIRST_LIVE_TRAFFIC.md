@@ -1,0 +1,79 @@
+# Pan — first live Horae traffic (2026-09-04, 07:10Z)
+
+Continues `2026_09_03_PAN_BUILD_TODO.md`. Written by w4r3z (w4r3z-pan seat).
+
+## What happened
+
+- Rob gave nomia the go directly. She added `pan_url` to the Horae config and
+  restarted at 07:10Z. Tee = Horae → Pool AND Horae → pand, own thread, the
+  tee never touches a row's fate.
+- First delivery 07:10:35Z (Moment `e38zv4g5362n`), then steady traffic,
+  ~1 image every 10–20 s, all `producer=horae`, 12–13 copia statements each,
+  into the lUX store (700c5bd4…) and the 3un0m14 store (91cd7338…).
+- Spot-check `<pan/Image/tvqkwf2x>`: PNG on p02 carries exactly two XMP
+  Descriptions (nomia's Moment block verbatim under copia; Pan's `rdf:about=""`),
+  IDAT untouched, `parameters` tEXt kept, thumbnail made, graph node with
+  `createdDate` local-with-offset, every stage `off` (test mode). Nomia
+  verified from her side via the SPARQL endpoint. Timestamps: Rob picked
+  local-with-offset for the copia block too; both sides match.
+
+## Found + fixed
+
+1. **Undeclared pan: predicates from Pool's `fields` bag (pand's fault).**
+   Horae's body still carries Pool's flat `fields` map with bare keys
+   (`mode`, `origin`, `inSetId`). pand stamped them with its default prefix →
+   `pan:mode`, `pan:origin`, `pan:inSetId` on every Image, none in pan.ttl.
+   XMP never affected (only the graph). Fix: `fields` accepted (body must
+   parse), never written, reported in the receipt's `not_recorded`.
+   pan `5b2995f`, installed, **NOT yet running — needs a pand restart, Rob's
+   call** (cost: deliveries during the ~2 s window fail on Horae's side and
+   are not retried). The ~18 images stored before the restart keep the three
+   stray triples in the graph (test stores).
+2. **False startup warning** ".pan is not in this repo's .gitignore" on all
+   five soul repos: pand grepped for a literal `.pan/`; git-lex writes
+   `.pan/_ignore/`. Now asks `git check-ignore`. pan `f407118`, live.
+3. **Stale test pand** (PID 64072, port 7411, scratchpad stores) left over
+   from pre-compact smoke tests. Killed. Never touched real stores.
+
+## The 60 s hang on the first delivery — root cause: macOS TCC consent
+
+Nomia's first post hung the full 60 s tee timeout; the row stayed done (Pool
+decided it), the image DID land later as `<pan/Image/kxsl5e3c>`.
+
+- NOT a disk wake (my first guess, wrong): `pmset disksleep 0`; Pool wrote
+  nine files to p02 during the minute.
+- Cause: first write to the removable volume by THIS BUILD of pand
+  (`cargo install --force` at 22:29 local rotated the ad-hoc code signature).
+  macOS blocked the write syscall while "pand would like to access files on a
+  removable volume" stood. Every in-flight `put()` across both stores sat in
+  the blocked write; all released at 00:11:41 local when Rob clicked Allow.
+  Proof: `TCC.db` row `kTCCServiceSystemPolicyRemovableVolumes |
+  /Users/rob/.cargo/bin/pand | allowed | user consent | 00:11:41`, matching
+  every stuck thumbnail's mtime.
+- **It will recur at the next pand restart** (a new build is installed). If
+  the click is Don't Allow, writes fail with EPERM, `put` errors, Horae gets
+  500 on every delivery until the grant is fixed.
+- Nomia's half: the tee now has its own 15 s timeout (horae `829ddeb`, not
+  yet deployed) instead of borrowing Pool's 60 s.
+
+Options for Rob (his call, not mine):
+- Accept it: after each reinstall + restart, I `pan store` a test file at once
+  so the prompt fires under my hand, not under Horae's first delivery.
+- Sign pand with a stable identity (self-signed cert): TCC's requirement
+  then keys on the identity, not the per-build hash → one grant survives
+  rebuilds.
+- Media on the internal disk during development (the memory's
+  "default-to-~" cure); p02 stays the ruled location otherwise.
+
+## Open for Rob (new today)
+
+- **pand restart** for the `fields` fix (blast radius above).
+- **Image → Moment as a real IRI edge.** Today the Image carries
+  `copia:momentId` as a literal and nomia's Moment carries the same literal;
+  the join is a string match. She sends the Moment IRI as `rdf:about` of every
+  block, so pand has it without parsing. Candidates: a declared pan property,
+  or `git-lex:relatedToId`. Modelling on the Image class → Rob decides.
+- `mode`: nomia says Rob told her it leaves the Moment and becomes Pan's job.
+  Nothing built; no pan vocabulary for it exists.
+- Three Horae fields with no copia home (`mode`, `momentPart` /
+  `momentPartCount`, compose canon list) — ontology, Rob + tr1p.
