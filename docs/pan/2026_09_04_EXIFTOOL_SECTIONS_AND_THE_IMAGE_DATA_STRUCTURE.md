@@ -305,9 +305,16 @@ own ExifTool 10.00 library with the config and listing its family-0 groups:
 
 ## Part 5 — things noticed and NOT changed (open with Rob)
 
-- Pan's field names show as "Image Id", "Image Media Path" … because they sit
-  inside the `pan:image` struct. Flattening the struct would make them "Id",
-  "Media Path"; it changes the shape of every file from then on.
+- ~~Pan's field names show as "Image Id", "Image Media Path" … because they sit
+  inside the `pan:image` struct.~~ **Ruled 2026-09-05 (Rob):** the wrapper is
+  gone. Pan's fields sit flat on the media object's Description, like copia's,
+  and label as "Media Path", "Created Date". Every id in the file is written in
+  git-lex angle-bracket form (`<pan/Image/altocnif>`, `<pan/Enrichment/…>`),
+  never the expanded IRI; it shows under a `git-lex` group as "Id". Files
+  written before this keep the old shape until a stage next rewrites their
+  XMP. The ExifTool config in `pan/exiftool/` (installed at
+  `~/.ExifTool_config`) declares the flat table, a git-lex table, and the
+  reference bags as structs.
 - Both text chunks sit **after** the IDAT chunks (the render server writes
   `parameters` there; Pan inserts its XMP beside it). The PNG spec allows it;
   ExifTool warns "may be ignored by some readers". Pan could place its XMP
