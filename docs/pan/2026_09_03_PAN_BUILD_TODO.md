@@ -262,3 +262,25 @@ pan for, so it needs to accommodate other uses."
   (`iris` default; `openai`-compatible as the second real provider; stubs for
   others), `prompt` on iris too, and a nested `[stage.fallback]` used only when
   the primary is down (refused / timeout / 5xx; 4xx never falls back).
+
+## Rulings, 2026-09-05 (afternoon)
+
+- **Media layout is type first.** `media/<kind>/source/YYYY/MM/DD/<stem>` holds
+  the bytes; `thumbnail/`, `caption/`, `pose/`, `vectors/` sit beside `source/`
+  under the same kind. `source`, not `raw` (raw = pixels unchanged from
+  sensor/generator, metadata and all). `hnsw/` stays at the top, one index per
+  model across all types. Existing stores move once at open (files + path facts
+  + XMP rewrite).
+- **Pan's XMP block is flat** (no `pan:image` wrapper), so viewers label fields
+  "Media Path", not "Image Media Path". Ids in files are angle-bracket form,
+  `<pan/Image/id>`; the IRI exists only in the graph.
+- **pan.ttl 0.3.3:** `pan:createdDate` deleted; the Image is a git-lex Thing and
+  its creation time is `git-lex:dateCreated`. A producer's dateCreated about
+  the file is no longer loaded onto the Image (Horae writes its Moment's date
+  there today — a Horae-side fix, Rob to name it).
+- **Caption wire:** Pan sends the provider a same-size pixels-only JPEG inside
+  the exact OpenAI chat request; the door forwards bytes untouched.
+- **Concurrency is adaptive** (start 1, widen after 4 clean answers up to the
+  configured ceiling, halve on `503 busy`); the configured number is a ceiling.
+- **No verbatim quotes of anyone in code repos**; paraphrase with attribution.
+
