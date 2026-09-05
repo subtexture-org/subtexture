@@ -232,3 +232,33 @@ models:
 - [?] 17,760 observer summaries under `blob/image/observer/` — not media.
 - [ ] Full-scale import timing unmeasured (136 GB / ~2.17M regions).
 - [ ] `pan:captionItem` placeholder name.
+
+## RULED 2026-09-05 — model output: save everything
+
+Rob, on SAM3 storage: "let's just save all the data … you should have a way to
+save all the data possible from sam3. I don't know what people will want to use
+pan for, so it needs to accommodate other uses."
+
+- The data file beside the media (caption/, pose/, sam3/…) holds the model's
+  COMPLETE response, losslessly: masks as run-length encoding (COCO RLE), every
+  score (instance + per-prompt presence), boxes, polygons if returned, the
+  prompts used, and any field Pan does not recognise — kept, never dropped
+  (fixed rosters are silent-drop machines). The graph holds the declared
+  per-record summary and the reference to the file.
+- Same rule for pose and caption.
+- Stage/endpoint naming stays generic (`segment`); `pan:model = "sam3"` is data.
+- Any new declared summary property (e.g. presence score) is added to pan.ttl
+  before it is written, when the stage is built against m3rc's endpoint.
+
+## RULED 2026-09-05 — perception moves to m3rc's cloud server; config shape
+
+- Rob is avoiding the local Iris for Pan testing. Stages stay OFF until m3rc's
+  endpoints (pose / segment / embed; caption via Iris passthrough to a paid
+  Qwen 3.8 once credits exist) are handed over. Then: urls in config, stages on.
+- Ladder is newest-first (pan `cf6ec34`); backfill is what remains. Open for
+  Rob: a backfill floor (`backfill_since`) and concurrency per stage.
+- Config direction (proposal accepted in spirit, names Rob's): TOML, four
+  stage sections `[caption] [embed] [pose] [segment]`, each with `provider`
+  (`iris` default; `openai`-compatible as the second real provider; stubs for
+  others), `prompt` on iris too, and a nested `[stage.fallback]` used only when
+  the primary is down (refused / timeout / 5xx; 4xx never falls back).
