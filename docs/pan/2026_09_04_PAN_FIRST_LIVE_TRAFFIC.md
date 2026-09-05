@@ -108,10 +108,7 @@ is a stored COPY with its own identity (same bytes put twice = two Images), so
 the honest edge is the generic, already-declared `git-lex:relatedToId` from the
 Image to the Moment IRI (invents nothing; a qualified restriction on
 `pan:Image` can follow as an ontology proposal). Nomia withdrew `sameAs` on
-that argument. **RULED by Rob, same morning: "this is correct."** Horae
-writes, in the same packet, an `rdf:about=""` Description with
-`<git-lex:relatedToId rdf:resource="https://repolex.ai/copia/Moment/<token>"/>`.
-Pan needs no change (about="" statements attach to the Image).
+that argument. **SUPERSEDED the same night.** Rob had NOT ruled git-lex:relatedToId; that was w4r3z's reading of his words, relayed to nomia as a ruling and shipped for a few hours. Rob, direct: "I asked Nomia to send pan:relatedToId=<copia/Moment/id>." So: `pan:relatedToId`, declared in pan.ttl 0.3.1 (kit-pan 499ea80), value `<copia/Moment/id>` on the `rdf:about=""` Description, resolved by Pan to the IRI; the one pan: field a producer may write.
 
 `-n-m` Moment ids (e.g. `99qqpc2df88r-4-4`) are Rob's own interim scheme in
 Horae (`poolqueue.moment_ids_for`, 2026-08-26): multipart moments only, one-of-

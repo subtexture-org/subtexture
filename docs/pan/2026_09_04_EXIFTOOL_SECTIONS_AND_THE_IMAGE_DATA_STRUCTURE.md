@@ -75,7 +75,7 @@ Here is the packet from that file, prompt fields shortened. Three subjects.
             — the one line that ties the file to its Moment. Added 04:13 local;
             the pwnt6np6 file above predates it. -->
     <rdf:Description rdf:about="" xmlns:git-lex="https://repolex.ai/ontology/git-lex/">
-      <git-lex:relatedToId>&lt;copia/Moment/vv66excs46yn-3-4&gt;</git-lex:relatedToId>
+      <pan:relatedToId>&lt;copia/Moment/vv66excs46yn-3-4&gt;</pan:relatedToId>   <!-- pan.ttl 0.3.1; git-lex:relatedToId ran for a few hours on 09-04 by mistake -->
     </rdf:Description>
 
     <!-- 3. Pan's block: ABOUT THIS FILE, as stored -->
@@ -109,7 +109,7 @@ What each piece means, and why it is shaped that way:
 | `rdf:about="https://…/Moment/…"` | This Description is about the **Moment**, a thing with its own identity, not about the file. | Horae owns it; Pan writes it verbatim, never parses to change it. |
 | `rdf:about=""` | This Description is about **the file you are holding**. Standard XMP. Pan resolves it to the Image's IRI when loading the graph. | It is how a file says something about itself. |
 | `rdf:datatype="…#integer"` / `#dateTime` | The value is typed. It stays typed in the graph (`genSteps` is the integer 12, not the string "12"). | Real RDF/XML parser, no regex. |
-| `git-lex:relatedToId` with `&lt;copia/Moment/x&gt;` | A reference written the git-lex way, the same text a frontmatter field uses. Pan turns it into the IRI `https://repolex.ai/copia/Moment/x`, so the Image → Moment join is an **edge**, not a string match. | Rob: "Pan Media implements git-lex:Thing, which gives it relatedToId." Chosen over `owl:sameAs` because a Pan Image is a stored *copy* with its own identity. |
+| `pan:relatedToId` with `&lt;copia/Moment/x&gt;` | A reference written the git-lex way, the same text a frontmatter field uses. Pan turns it into the IRI `https://repolex.ai/copia/Moment/x`, so the Image → Moment join is an **edge**, not a string match. | Rob, direct: "pan:relatedToId=<copia/Moment/id>" (pan.ttl 0.3.1). A `git-lex:relatedToId` reading ran for a few hours on 09-04 and was reverted. |
 | `pan:image` (a struct) | Pan's facts about this stored copy: identity, where the bytes and thumbnail are, when it was created and when every configured stage had run (`readyDate`). | Dates are system local time with offset, per Rob. |
 | `git-lex:id` inside Pan's block | The Image's universal identity, the IRI itself. | When a file travels to another store, this is the one thing deliberately NOT read back: the new store assigns its own. |
 
@@ -142,7 +142,7 @@ line. No Moment IRI appears as a subject anywhere in the file. Verified on
   <copia:seed>…</copia:seed> <copia:genModel>…</copia:genModel> <copia:genSteps …>12</copia:genSteps>
   <copia:renderPrompt>…</copia:renderPrompt> <copia:renderRequest>{…}</copia:renderRequest>
   <copia:width …>1280</copia:width> <copia:height …>1920</copia:height>
-  <git-lex:relatedToId>&lt;copia/Moment/mrysct6v9q4c&gt;</git-lex:relatedToId>
+  <pan:relatedToId>&lt;copia/Moment/mrysct6v9q4c&gt;</pan:relatedToId>
 </rdf:Description>
 <!-- then Pan's about="" Description as before -->
 ```
