@@ -284,3 +284,41 @@ pan for, so it needs to accommodate other uses."
   configured ceiling, halve on `503 busy`); the configured number is a ceiling.
 - **No verbatim quotes of anyone in code repos**; paraphrase with attribution.
 
+
+## GO-LIVE GATE — set by Rob 2026-09-07 (must be done before Pan goes live)
+
+- [ ] **Data-landing review.** After every model call works end to end: walk one
+  image of each media kind through all four stages and check, per stage, (a)
+  where every file landed on the volume against the ruled layout, (b) that every
+  statement written to the graph is declared in pan.ttl (ontology-first audit:
+  FILTER NOT EXISTS against the ontology), (c) that the XMP inside the image
+  carries the right fields and nothing else. Written up as a doc with the
+  specimen ids. Not a "looks fine"; a checklist with a row per property.
+- [ ] **Model-call log.** Rob's shape: metadata not contents; a formal location
+  beside the config (`~/.config/pan/logs/`), one file per day, pruned
+  automatically; retention a config setting, default one month. Proposed:
+  `logs/calls/YYYY-MM-DD.jsonl`, one JSON line per call — time, store, image
+  id, stage, model, url, via (primary/fallback), request bytes, HTTP status,
+  latency ms, response bytes, outcome (recorded / busy / backend_down /
+  transient / terminal), error text. `log_keep_days: 30` in config.yml; prune
+  at start and once a day. Today: only `~/.pan/logs/pand.log`, one file
+  appended forever, one tracing line per success or failure, no latency, no
+  sizes, no rotation.
+- [ ] **Pool → Pan migration re-test.** Done once before; ontology and Pan have
+  both moved since (0.3.3, type-first layout, flat XMP, bracket ids). Re-run on
+  a sample before the real pass. BEFORE the test, Rob wants the plan for the
+  old metadata agreed:
+  - Every Pool image gets an **archive sidecar**: the whole of its existing
+    metadata as ExifTool reads it, in the same folder shape as the other
+    sidecars. Temporary: the folder carries its own delete date, and it goes
+    when the migration is trusted.
+  - Proposed: `<kind>/archive-until-YYYY-MM-DD/YYYY/MM/DD/<id>.json` from
+    `exiftool -j -G1 -struct -a -u` (every tag, group-qualified keys such as
+    `XMP-copia:MomentId`, structs kept as structs, duplicates kept, unknown
+    tags kept), plus `<id>.xmp` — the raw XMP packet bytes, untouched — beside
+    it, since the XMP is where the eras differ. For review by an agent: a
+    per-day `index.jsonl` roll-up of the same JSON so one `jq`/DuckDB pass sees
+    every image without opening thousands of files.
+  - Open for Rob: the delete date (90 days?), whether the roll-up is wanted,
+    and whether the archive is declared in the graph at all (proposal: no —
+    files only, it is not Pan data).

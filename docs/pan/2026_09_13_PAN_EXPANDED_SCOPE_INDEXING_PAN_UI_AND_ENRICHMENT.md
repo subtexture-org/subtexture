@@ -1,4 +1,4 @@
-# Pan Expanded Architectural Scope: Single-Pass Enrichment, In-Place Indexing, panV, and Model Pluralism
+# Pan Expanded Architectural Scope: Single-Pass Enrichment, In-Place Indexing, pan-ui, and Model Pluralism
 
 **Date:** 2026-09-13  
 **Author:** Kira (in consultation with Rob)  
@@ -20,7 +20,7 @@ As our understanding of vision models (Qwen 3.8 27B, Gemma 4 12B) and large coll
 4. **DNG & Camera RAW Fast-Ingest:** Extracting embedded JPEG previews (~50ms) to bypass CPU raw de-mosaicing, while harvesting existing Lightroom star ratings, flags, and EXIF tags directly into the graph.
 5. **Verbatim Lightroom XMP Archiving:** Non-destructive preservation of all proprietary Adobe develop parameters (`crs:*`) in dedicated archival sidecars while lifting key ratings and metadata into the graph.
 6. **Native Photosets with Disk-First Serialization (No SQLite):** Modeling photosets as first-class RDF entities in Oxigraph, serialized to standalone `photosets/<setId>.xml` files on disk to guarantee 100% database reconstructibility.
-7. **Dual-Interface Architecture (panUI + panV):** A browser-based catalog/graph portal (`panUI` on `pand` port 7401) paired with a high-speed, native rapid-triage client (`panV`) featuring shoot-folder trees and decoupled dual-Oxigraph sync.
+7. **Single-Interface Architecture (pan-ui):** A browser-based catalog, graph portal and high-speed triage client (`pan-ui`, served by `pand` on port 7401) featuring shoot-folder trees and decoupled dual-Oxigraph sync.
 8. **Advanced Hybrid Retrieval & Multi-Vector Fusion:** Evolving beyond monolithic single-vector pre-filtering to support bidirectional graph traversal, multi-channel rank fusion (dense semantics + BM25 caption keywords + graph priors), segmented entity/pose/depth vectors, and vector delta arithmetic.
 9. **Cloud Sync & Disaster Recovery:** Periodic/continuous background replication of metadata, thumbnails, photosets, vectors, and graph snapshots to an S3-compatible cloud object store.
 
@@ -181,7 +181,7 @@ To enable an LLM to reliably answer *"Does this image match the render intent?"*
 │ 3. DEPTH & SPATIAL GEOMETRY (Depth Anything V2 — RTX 3060 Friendly)         │
 │    • Focal plane depth, depth-of-field (shallow/deep), layer separation     │
 │    • Ground-plane contact verification (detects floating AI subjects)       │
-│    • 16-bit normalized depth map (.depth.webp) for panV 3D inspection       │
+│    • 16-bit normalized depth map (.depth.webp) for pan-ui 3D inspection       │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ 4. INTENT CONSTRAINT VERIFICATION (VLM Prompt Delta)                        │
 │    • Evaluates whether generation constraints were satisfied or failed      │
@@ -300,7 +300,7 @@ At 1.2M images, attempting synchronous or ad-hoc cloud auto-scaling is an operat
   1. As new images or shoots are indexed (Tier 0 fast scan), `pand` asserts `?s a pan:UnprocessedImage` in Oxigraph.
   2. A lightweight background worker thread in `pand` continuously streams micro-batches (4–8 images) to the 3060 runner over HTTP/Tailscale.
   3. The runner processes frames at ~7–8s per photo (~10,000 images per 24-hour cycle), streaming structured JSON and vector arrays back to `pand`.
-  4. **Priority Ingestion:** When a user flags photos (`pan:isPicked true` or `pan:rating >= 3`) or creates a Photoset in `panV`, `pand` automatically promotes those items to the front of the queue, ensuring curated work is enriched within seconds while the rest of the 100,000-photo backlog grinds quietly in the background.
+  4. **Priority Ingestion:** When a user flags photos (`pan:isPicked true` or `pan:rating >= 3`) or creates a Photoset in `pan-ui`, `pand` automatically promotes those items to the front of the queue, ensuring curated work is enriched within seconds while the rest of the 100,000-photo backlog grinds quietly in the background.
 
 ---
 
@@ -352,7 +352,7 @@ Pan must cleanly separate how it handles new agent-generated media versus massiv
   * **Metadata Placement & Portable SSD Topology:**
     * **The Portable SSD Topology:** When Pan's instance root (`pan.yml`, Oxigraph database, and extracted 4K/512px previews) lives on an internal Mac SSD or portable NVMe drive (e.g., 2TB/4TB Samsung T7/T9), the entire 1.2M archive remains 100% browsable, cullable, and searchable even when the 30TB+ external cold RAID is unplugged.
     * *Option A (Sidecar Write-Back):* If the external shoot filesystem is mounted and writable, Pan writes standard Adobe-compliant `.xmp` sidecars next to the raw files (`IMG_0042.xmp`).
-    * *Option B (Deferred Sync When Disconnected):* If ratings, picks, or photosets are created in `panV` while the external cold drive is unplugged, mutations are committed immediately to Oxigraph on the SSD and flagged as `pan:pendingSidecarSync true`. When the external drive is plugged back in at the studio desk, `pand sync-xmp` flushes all pending sidecar updates in seconds.
+    * *Option B (Deferred Sync When Disconnected):* If ratings, picks, or photosets are created in `pan-ui` while the external cold drive is unplugged, mutations are committed immediately to Oxigraph on the SSD and flagged as `pan:pendingSidecarSync true`. When the external drive is plugged back in at the studio desk, `pand sync-xmp` flushes all pending sidecar updates in seconds.
     * *Option C (Local Derived Store):* If an archive volume is permanently read-only (e.g., optical discs, locked NAS), all metadata and previews live permanently in `~/.pan/_ignore/derived/<store_id>/`.
   * **Graph Representation:**
     ```turtle
@@ -381,10 +381,10 @@ Indexing 1.2 million high-resolution RAW and DNG files presents two major techni
     * Clamps the preview to 3840px long edge (or preserves smaller if already $\le$ 3840px).
     * Fits 4K/5K Retina displays perfectly at 1:1 screen resolution.
     * Footprint: ~1.2–1.5 MB per JPEG (~1.4–1.8 TB total across 1.2M images, easily fitting on a single NVMe SSD).
-    * Used directly for VLM inference downscaling (1024px) and panV full-screen culling.
+    * Used directly for VLM inference downscaling (1024px) and pan-ui full-screen culling.
 * **Derived Asset Hierarchy:**
   1. `pan:thumbnail`: 512px square-padded JPEG/WebP (~25 KB) for rapid grid scrolling.
-  2. `pan:previewImage`: 4K display-tier JPEG (~1.2 MB) for instant full-screen culling and 100% inspection in `panV`.
+  2. `pan:previewImage`: 4K display-tier JPEG (~1.2 MB) for instant full-screen culling and 100% inspection in `pan-ui`.
   3. `pan:sourceUri`: Pointer to the original, untouched RAW/DNG on the storage volume.
 
 #### 2. Harvesting Existing Lightroom XMP into the Graph
@@ -484,23 +484,22 @@ CREATE INDEX idx_crawl_volume ON crawl_tasks(volume_uuid);
 #### 3. pand Live Status Telemetry (SSE `/api/status`)
 To give human users and autonomous agents full visibility into background activities, `pand` continuously broadcasts a live telemetry feed:
 * **Payload:** `{ "state": "indexing", "currentTask": "Extracting 4K previews (1,420 of 3,200)", "activeShoot": "2026/05_studio_dance", "runnerStatus": "Salad 3060: Qwen 27B active", "queueDepth": 1780 }`
-* **UI Rendering:** Rendered as an ambient status ticker in `panV` and queryable by agents via CLI (`pansee status`).
+* **UI Rendering:** Rendered as an ambient status ticker in `pan-ui` and queryable by agents via CLI (`pansee status`).
 
 ---
 
-## 4. panV: The High-Speed Local Graph Viewer & Curation Client
+## 4. pan-ui: The High-Speed Local Graph Viewer & Curation Client
 
-`panV` is the dedicated, ultra-fast visual exploration and curation interface for a single Pan instance. It runs in the local browser (served by `pand` on `localhost:7401`) or in a lightweight local desktop webview. 
+`pan-ui` is the dedicated, ultra-fast visual exploration and curation interface for a single Pan instance. It runs in the local browser (served by `pand` on `localhost:7401`) or in a lightweight local desktop webview. 
 
 > [!NOTE]
 > **Naming & Scope Boundary:**
-> * **`panV`:** The unified viewer, shoot navigator, fast culler, and annotation client for a single Pan instance. It replaces the browsing, rating, and triage phases of Lightroom or Xee.
-> * **`PanUI`:** Reserved for future multi-instance fleet management (monitoring multiple `pand` daemons across nodes, cluster orchestration, and high-level daemon admin).
-> * **Local Focus:** `panV` is strictly a high-performance local tool on macOS/workstation hardware. No mobile/iPad adaptations, no OS filesystem drag-and-drop.
+> * **`pan-ui`:** the one user interface for Pan: viewer, shoot navigator, fast culler, annotation client, and daemon status. It replaces the browsing, rating, and triage phases of Lightroom or Xee. There is no second UI name; multi-daemon fleet views, if ever needed, are a screen inside pan-ui (goodlux, 2026-09-16).
+> * **Local Focus:** `pan-ui` is strictly a high-performance local tool on macOS/workstation hardware. No mobile/iPad adaptations, no OS filesystem drag-and-drop.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                          panV (BROWSER / DESKTOP WEBVIEW)                   │
+│                          pan-ui (BROWSER / DESKTOP WEBVIEW)                   │
 │      High-Speed Canvas Viewport • Ring Buffer • Single-Keypress Triage      │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ 100% Graph Mutations & Queries
@@ -513,14 +512,14 @@ To give human users and autonomous agents full visibility into background activi
 │ • Controls preview JPEG extraction from external RAW/DNG references         │
 │ • Mutates sidecar .xmp and photosets/<setId>.xml                            │
 │ • Manages vector similarity index (HNSW)                                    │
-│ • NO DIRECT FILESYSTEM ACCESS FROM panV. THE GRAPH IS THE ONLY INTERFACE.   │
+│ • NO DIRECT FILESYSTEM ACCESS FROM pan-ui. THE GRAPH IS THE ONLY INTERFACE.   │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 4.1 The Ironclad Graph Invariant (No Filesystem Access)
-* **Hard Invariant:** **`panV` NEVER touches the filesystem directly.**
+* **Hard Invariant:** **`pan-ui` NEVER touches the filesystem directly.**
 * There is no moving files around on disk, no folder renaming via shell, no direct reading of arbitrary directories, and no OS drag-and-drop.
-* **Everything in `panV` is pulled and asserted strictly through the graph:**
+* **Everything in `pan-ui` is pulled and asserted strictly through the graph:**
   * Navigating folders queries `pan:folderPath` and `pan:shootName` from Oxigraph.
   * Viewing an image fetches the pre-extracted `pan:previewImage` stream from `pand`.
   * Rating an image (`1-5`, `p`, `x`) sends a graph assertion to `pand` (`pan:rating`, `pan:isPicked`).
@@ -529,12 +528,12 @@ To give human users and autonomous agents full visibility into background activi
 
 ---
 
-### 4.2 Xee-Speed Web Architecture (How panV Reaches 120fps)
+### 4.2 Xee-Speed Web Architecture (How pan-ui Reaches 120fps)
 
-`panV` matches the instantaneous speed of legendary native tools like Xee³ through a dedicated web pipeline:
+`pan-ui` matches the instantaneous speed of legendary native tools like Xee³ through a dedicated web pipeline:
 
 #### 1. 5-Image Off-Thread Ring Buffer (`createImageBitmap`)
-* Rather than swapping HTML `<img>` elements (which causes layout reflow and paint hitching), `panV` decodes images off the main thread using `createImageBitmap` inside a dedicated Web Worker.
+* Rather than swapping HTML `<img>` elements (which causes layout reflow and paint hitching), `pan-ui` decodes images off the main thread using `createImageBitmap` inside a dedicated Web Worker.
 * Maintains an in-memory GPU buffer: `[Frame N-2, Frame N-1, ► CURRENT ◄, Frame N+1, Frame N+2]`.
 * When the user presses `→`, frame $N+1$ is **already resident in VRAM as an uncompressed bitmap**. Latency is literally 0ms.
 
@@ -567,7 +566,7 @@ To give human users and autonomous agents full visibility into background activi
 * Selecting a shoot immediately loads its frames into the culling ring buffer without scanning external hard drives.
 
 #### 5. The Multi-Modal Omnibox (Hybrid Rank Fusion UI)
-* Accessible via `Cmd+K` or `/` from anywhere in `panV`.
+* Accessible via `Cmd+K` or `/` from anywhere in `pan-ui`.
 * **Hybrid Natural Language + SPARQL Facets:** Blends dense vector search with graph filters in a single fluid input:
   * Example: `"ballerina mid-air jump rating:>=4 shoot:2026_05_* aesthetic:>80"`
   * Example: `"mood:dramatic low-key studio lighting lens:85mm isPicked:true"`
@@ -616,13 +615,13 @@ To give human users and autonomous agents full visibility into background activi
 * Side-by-side inspection of different vision models (Qwen 3.8 27B vs. Gemma 4 12B) with critique rationales.
 * Visual curation for Photosets (`Cmd+N`, drag/append, markdown descriptions) directly bound to disk-first XML persistence.
 
-#### 12. Unified App & The Instance Switcher (Resolving the PanV/PanUI Split)
-* Rather than splitting into two separate apps (`panUI` vs `panV`), **a single interface—`panV`—handles everything.**
+#### 12. Unified App & The Instance Switcher
+* One interface, `pan-ui`, handles everything; there is no separate admin app.
 * **The Instance Selector:** An elegant dropdown in the header allows the user to switch seamlessly between different Pan instances running locally or across the private mesh:
   * `[ Instance: Primary Photo Archive (localhost:7401) ▼ ]`
   * `[ Instance: Horae Generative Render Pool (localhost:7402) ]`
   * `[ Instance: Squad 7R1PL3F0RC3 Shared Library (localhost:7403) ]`
-* Selecting an instance points `panV`'s SPARQL client, WebSocket event stream, and media endpoints to that instance's `pand` daemon without restarting or opening new tabs.
+* Selecting an instance points `pan-ui`'s SPARQL client, WebSocket event stream, and media endpoints to that instance's `pand` daemon without restarting or opening new tabs.
 
 #### 13. LoRA Ground-Truth vs. Generated Evaluation Split View (`L`)
 * Dedicated side-by-side verification view comparing synthetic renders generated by a fine-tuned LoRA against the actual training ground-truth source photos:
@@ -638,13 +637,13 @@ To give human users and autonomous agents full visibility into background activi
 To support multi-instance federation, non-destructive Lightroom archival indexing, standardized preview rendering, and monocular depth analysis, the Pan ontology (`pan.ttl`, currently v0.3.4) must advance to **v0.4.0**.
 
 #### 1. The `pan:Instance` Specification
-Formalizes deployment boundaries across primary Oxigraph, the local panV cache, and the filesystem root:
+Formalizes deployment boundaries across primary Oxigraph, the local pan-ui cache, and the filesystem root:
 
 ```turtle
 pan:Instance a rdfs:Class ;
     rdfs:subClassOf git-lex:Thing ;
     rdfs:label "Pan Instance" ;
-    rdfs:comment "A complete Pan deployment comprising a primary Oxigraph store, an ephemeral panV local cache, and a backing filesystem storage root." .
+    rdfs:comment "A complete Pan deployment comprising a primary Oxigraph store, an ephemeral pan-ui local cache, and a backing filesystem storage root." .
 
 pan:primaryGraph a rdf:Property ;
     rdfs:domain pan:Instance ;
@@ -652,7 +651,7 @@ pan:primaryGraph a rdf:Property ;
 
 pan:localGraph a rdf:Property ;
     rdfs:domain pan:Instance ;
-    rdfs:comment "In-memory or ephemeral local Oxigraph instance used by panV for sub-millisecond UI buffering." .
+    rdfs:comment "In-memory or ephemeral local Oxigraph instance used by pan-ui for sub-millisecond UI buffering." .
 
 pan:fsRoot a rdf:Property ;
     rdfs:domain pan:Instance ;
@@ -698,7 +697,7 @@ Declares the standardized 4K display preview tier on `pan:PreviewImage`:
 pan:PreviewImage a rdfs:Class ;
     rdfs:subClassOf git-lex:Thing ;
     rdfs:label "Preview Image" ;
-    rdfs:comment "A display-sized JPEG preview extracted from a referenced RAW/DNG file, optimized for 120fps culling in panV." .
+    rdfs:comment "A display-sized JPEG preview extracted from a referenced RAW/DNG file, optimized for 120fps culling in pan-ui." .
 
 pan:previewImage a rdf:Property ;
     rdfs:domain pan:Image ;
@@ -891,11 +890,11 @@ An image file's own XMP packet records its set memberships so the context travel
 </rdf:Description>
 ```
 
-### 5.5 In User Interfaces (`panV` and `panUI`)
+### 5.5 In User Interfaces (`pan-ui`)
 * Photosets live in the sidebar alongside **"Shoots (Folders)"** and **"Smart Collections"**.
-* **Instant Creation & Curation:** In `panV`, hit `Cmd+N` to create a Photoset, type a label/description, and press a hotkey (or drag-and-drop) to append selected images.
+* **Instant Creation & Curation:** In `pan-ui`, hit `Cmd+N` to create a Photoset, type a label/description, and press a hotkey (or drag-and-drop) to append selected images.
 * **Many-to-Many Membership:** An image can belong to multiple photosets (e.g., "Best of 2026", "Black & White Dancers", "Print Candidates") with zero file duplication.
-* **Persistence Guarantee:** Creating or editing a Photoset in either `panV` or `panUI` writes immediately to `photosets/<setId>.xml` on disk before committing to Oxigraph.
+* **Persistence Guarantee:** Creating or editing a Photoset in `pan-ui` writes immediately to `photosets/<setId>.xml` on disk before committing to Oxigraph.
 
 ### 5.6 LoRA & Fine-Tuning: Dataset Curation, Training Provenance & Ground-Truth Evaluation
 
@@ -1022,7 +1021,7 @@ To prevent motor-drive burst redundancy, Pan applies graph-aware Maximal Margina
 * Pan retrieves $M$ candidate vector matches (e.g., $M = 200$).
 * The graph partitions candidates into burst clusters based on `(pan:folderPath, pan:cameraBody, pan:dateTimeOriginal \pm 5s)` or `pan:burstId`.
 * For each burst cluster, Pan selects only the single highest-scoring exemplar (factoring in `pan:rating` and `pan:aestheticAppeal`), suppressing the remaining 29 identical frames unless the user explicitly expands the burst.
-* The result in `panV` is 20 visually diverse, distinct conceptual moments rather than a single burst repeated 20 times.
+* The result in `pan-ui` is 20 visually diverse, distinct conceptual moments rather than a single burst repeated 20 times.
 
 #### 6. In-Graph SPARQL Vector Distance Predicates
 Pan enables Oxigraph SPARQL queries to evaluate vector distance directly as an inline virtual function:
@@ -1092,7 +1091,7 @@ Pan implements a continuous, non-blocking cloud replication engine targeting any
    * Total storage footprint for metadata across 1.2M files is only ~3–5 GB.
 4. **Tier 4: Derived Thumbnails (`thumbnails/...`)**
    * Extracts of 512px square-padded JPEG previews are synced to the cloud.
-   * *Benefit:* Remote web users on `panV` or a secondary laptop can browse and visually curate the entire 1.2M photo archive without mounting cold-storage hard drives.
+   * *Benefit:* Remote web users on `pan-ui` or a secondary laptop can browse and visually curate the entire 1.2M photo archive without mounting cold-storage hard drives.
 5. **Tier 5: Vector Index Snapshots (`vectors/embeddings.hnsw.zst`)**
    * Compressed binary snapshots of the HNSW cosine graph.
 6. **Tier 6: Oxigraph Graph Snapshots (`graph/pan_store_YYYYMMDD.nq.zst`)**
@@ -1116,14 +1115,14 @@ If a workstation drive fails or a new curation machine is provisioned:
 6. **DNG & RAW Fast Ingest:** Extract embedded preview JPEGs (~50ms) to bypass CPU raw de-mosaicing for 4K display previews (3840px clamp) and 512px thumbnails; harvest existing Lightroom star ratings, flags, and EXIF into Oxigraph on scan.
 7. **Verbatim Lightroom XMP Archiving:** Store verbatim copies of Adobe develop settings in `lightroom/YYYY/MM/DD/<id>.lightroom.xmp` (linked via `pan:sourceXmpPath`) ensuring non-destructive preservation of photographer edits.
 8. **Native Photosets with Disk Serialization:** Model `pan:Photoset` as an RDF class in Oxigraph, serialized to standalone `photosets/<setId>.xml` disk files to guarantee 100% database reconstructibility without SQLite.
-9. **panV Unified Local Viewer & Graph-Only Invariant:** Build `panV` as the dedicated high-speed local culling and exploration client (web canvas + ring buffer) communicating strictly via the graph API (zero direct filesystem manipulation, zero moving files around).
-10. **Pan Ontology v0.4.0 Updates:** Advance `pan.ttl` to formalize `pan:Instance` (triad of primary graph, panV local graph, and fsRoot), Lightroom develop sidecar tracking (`pan:hasLightroomSidecar`, `pan:lightroomSidecarPath`), 4K preview image sizing standards (`pan:PreviewImage`, `pan:targetMaxEdge 3840`), and monocular depth data structures (`pan:DepthEstimation`, `pan:depthMap`, `pan:groundPlaneContact`).
+9. **pan-ui Unified Local Viewer & Graph-Only Invariant:** Build `pan-ui` as the dedicated high-speed local culling and exploration client (web canvas + ring buffer) communicating strictly via the graph API (zero direct filesystem manipulation, zero moving files around).
+10. **Pan Ontology v0.4.0 Updates:** Advance `pan.ttl` to formalize `pan:Instance` (triad of primary graph, pan-ui local graph, and fsRoot), Lightroom develop sidecar tracking (`pan:hasLightroomSidecar`, `pan:lightroomSidecarPath`), 4K preview image sizing standards (`pan:PreviewImage`, `pan:targetMaxEdge 3840`), and monocular depth data structures (`pan:DepthEstimation`, `pan:depthMap`, `pan:groundPlaneContact`).
 11. **Advanced Hybrid Retrieval Engine:** Upgrade `pand` from monolithic SPARQL pre-filtered HNSW search to bidirectional graph-vector traversal, multi-channel Reciprocal Rank Fusion (Qwen semantics + SigLIP texture + BM25 caption tokens + graph aesthetic priors), segmented multi-vector indexes (RTMW pose, SAM 3 object crops, Depth Anything geometry), and vector delta arithmetic.
 12. **Cloud Disaster Recovery:** Non-blocking background replication of metadata, thumbnails, photosets, vectors, and graph dumps to an S3-compatible cloud object store.
 13. **Hardware & Model Economics:** Apple Silicon MLX for local real-time development and critical aesthetic scoring (Gemma 4 12B in ~5s); RTX 5090 FP8 exclusively for Salad.ai batch offload ($0.00062/caption, 1/10th the cost of Phala).
 14. **Portable SSD Topology & Lightroom Scope Discipline:** When Pan is hosted on a portable SSD, 4K previews and Oxigraph enable 100% offline culling with zero cold-storage RAID dependence. To avoid the development time-sinks encountered during Kalliste, Pan remains strictly read-only regarding Lightroom develop data (harvesting ratings on scan, preserving sidecars verbatim); active two-way write-back to Adobe catalogs is explicitly deferred to Stage 2.
 15. **Continuous 24/7 Background Perception Queue:** Deploy an always-on Salad RTX 3060 runner ($50/month flat cost) continuously processing ~10,000 images/day with automated queue priority for picked/rated photos.
 16. **Face Identity & dHash Deduplication:** Integrate InsightFace (ArcFace 512) for instant zero-shot person clustering across historical shoots, paired with 64-bit gradient difference hashing (dHash) for $O(1)$ duplicate triage.
-17. **Ephemeral SQLite Indexing Queue & pand Telemetry:** Decouple filesystem discovery and preview extraction from Oxigraph by using an ephemeral SQLite crawler ledger (`~/.pan/queue.db`) to eliminate write amplification and enable crash-resilient resumption across 1.2M files, coupled with live status telemetry broadcasting to panV.
+17. **Ephemeral SQLite Indexing Queue & pand Telemetry:** Decouple filesystem discovery and preview extraction from Oxigraph by using an ephemeral SQLite crawler ledger (`~/.pan/queue.db`) to eliminate write amplification and enable crash-resilient resumption across 1.2M files, coupled with live status telemetry broadcasting to pan-ui.
 
 
