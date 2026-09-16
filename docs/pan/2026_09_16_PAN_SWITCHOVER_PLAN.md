@@ -9,9 +9,9 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 |---|---|---|---|---|
 | 1 | pan.ttl 0.3.5: pan:id, pan:dateCreated, pan:relatedToId declared the same as the git-lex universals; dead pan:caption line out; pan:importedFrom out; mirrored to kit-pan | #17 | **done** pan 3d9cadd, kit-pan cf96aed | — |
 | 2 | How an image links its records (captionItem): pick A, B, C or D | #18 | **done** option B, pan 8e31593 | — |
-| 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | ready to fork | rating/isPicked/isRejected declared in 0.3.8 |
+| 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | **done** pan 89f012f, installed | — |
 | 4 | Go-live check: data-landing review, one row per property | #20 | queued | pand up with all stages complete on one specimen |
-| 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | queued | item 1 landed; item 2 ruled |
+| 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | Photoset landed as 0.4.0 (pan df289c3); Instance, index-in-place, PreviewImage, Depth, Face, PNG facts still to declare | one at a time with goodlux |
 | 6 | Go-live check: model-call log, one file per day, retention setting | #21 | **done** pan 9e57ac9, merged 616c7d3, installed | — |
 | 8 | pan.ttl written to `~/.config/pan/ontology/pan.ttl` at every pand start; store copy removed | — | **done** pan b6f42d3, 73b5914, installed | — |
 | 7 | PNG-only ingest: convert, carry ICC/EXIF/XMP, verify pixels, pixelHash | #23 | queued | item 5 (pixelHash, sourceMediaType, decoder declared) |
@@ -32,3 +32,5 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 - 2026-09-16 item 6: model-call log merged and installed (pan 616c7d3). One JSON line per model call in `~/.config/pan/logs/calls/YYYY-MM-DD.jsonl`, `log_keep_days` default 30.
 - 2026-09-16 item 8: pand no longer writes pan.ttl into stores; it writes `~/.config/pan/ontology/pan.ttl` at start (pan 73b5914).
 - 2026-09-16 items 2, 9, 10: option B record links (#18 closed); every node carries pan:id; count only on RegionData; all dates `<what>Date` in pan, the base kit, autoknow and squad; git-lex writes the new keys and warns on old ones. tr1p and nomia informed.
+- 2026-09-16 item 3: `pan set` / `pan unset` landed and installed (pan 89f012f); settable = rating, isPicked, isRejected, derived from the ontology. #19 closed.
+- 2026-09-16 item 5 (part): Photoset declared, pan.ttl 0.4.0 (pan df289c3, kit-pan 2334b3b). Code for the set file and commands stays on #4.
