@@ -8,8 +8,8 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | # | Item | Issue | State | Waiting on |
 |---|---|---|---|---|
 | 1 | pan.ttl 0.3.5: pan:id, pan:dateCreated, pan:relatedToId declared the same as the git-lex universals; dead pan:caption line out; pan:importedFrom out; mirrored to kit-pan | #17 | **done** pan 3d9cadd, kit-pan cf96aed | — |
-| 2 | How an image links its records (captionItem): pick A, B, C or D | #18 | waiting | goodlux ruling |
-| 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | queued | item 5 (rating fields declared) |
+| 2 | How an image links its records (captionItem): pick A, B, C or D | #18 | **done** option B, pan 8e31593 | — |
+| 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | ready to fork | rating/isPicked/isRejected declared in 0.3.8 |
 | 4 | Go-live check: data-landing review, one row per property | #20 | queued | pand up with all stages complete on one specimen |
 | 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | queued | item 1 landed; item 2 ruled |
 | 6 | Go-live check: model-call log, one file per day, retention setting | #21 | **done** pan 9e57ac9, merged 616c7d3, installed | — |
@@ -23,8 +23,12 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 - Decisions are marked "waiting on goodlux ruling" and asked one at a time in the main thread.
 - When a fork finishes, its row goes to **done** with the commit SHA.
 
+| 9 | pan.ttl 0.3.6–0.3.9: id on every node, count on RegionData only, thumbnail id, createdDate naming | #17 | **done** pan e3dd6ec, 296a2e3, 8e31593, 565f8d7 | — |
+| 10 | Base kit 0.18.0: createdDate/updatedDate, git-lex:Set; git-lex c9992ab; kit-autoknow 0.3.2, kit-squad 0.2.1 | — | **done**, tr1p told | — |
+
 ## Done
 
 - 2026-09-16 item 1: pan.ttl 0.3.5 landed (pan 3d9cadd, kit-pan cf96aed). Checker 0 errors, cargo test 53 passed. Issue #17 closed.
 - 2026-09-16 item 6: model-call log merged and installed (pan 616c7d3). One JSON line per model call in `~/.config/pan/logs/calls/YYYY-MM-DD.jsonl`, `log_keep_days` default 30.
 - 2026-09-16 item 8: pand no longer writes pan.ttl into stores; it writes `~/.config/pan/ontology/pan.ttl` at start (pan 73b5914).
+- 2026-09-16 items 2, 9, 10: option B record links (#18 closed); every node carries pan:id; count only on RegionData; all dates `<what>Date` in pan, the base kit, autoknow and squad; git-lex writes the new keys and warns on old ones. tr1p and nomia informed.
