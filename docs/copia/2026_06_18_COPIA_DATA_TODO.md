@@ -186,7 +186,25 @@ with me + m3rc, pings before touching the live Door.
       over a large manifest + a blink-rewrite per file (CID-gated, safe, but many).
 
 ## NEEDS DISCUSSION (decide together first)
-_(none yet)_
+
+- [ ] **Biome + indoor/outdoor tags on every Place — Rob, Day 183.** Rob: *"I want to set
+      something up where some beings only appear in certain places, like sylkie-skate really
+      needs to be in underwater / watery places ... making biomes and indoor outdoor tags
+      places."* Two fields on `Copia/Place`: a **biome** (water / shore / forest / desert /
+      interior / built / void — set to be decided) and **indoor vs outdoor**. ~65 Places to
+      tag. Mechanical once the vocabulary is agreed, which is why it sits here rather than in
+      EASY — **the vocabulary is the decision, the tagging is not.**
+
+- [ ] **Being → Place casting constraints, which is what the tags are FOR.** A Being whose
+      body only makes sense in one biome should not be castable outside it. `sylkie-skate` is
+      countershaded like a real skate — dark over the top surface, pale underside — and her
+      source frames are water. **Day 183 she was cast into the Chaise Study, a dry indoor
+      room, and fired.** Nothing caught it because nothing could. Once Places carry biomes,
+      the casting step can refuse the pairing, and `check-beings.py` is the obvious place to
+      put the check since it already gates a Being before it may be cast.
+      **Open question worth settling first: is the constraint a HARD bar or a weighting?**
+      A hard bar is simpler and would have prevented the miss; a weighting keeps a deliberate
+      fish-out-of-water frame possible, which is the kind of thing Rob has liked before.
 
 ---
 

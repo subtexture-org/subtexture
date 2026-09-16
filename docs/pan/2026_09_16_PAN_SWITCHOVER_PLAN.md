@@ -7,7 +7,7 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 
 | # | Item | Issue | State | Waiting on |
 |---|---|---|---|---|
-| 1 | pan.ttl 0.3.5: pan:id, pan:dateCreated, pan:relatedToId declared the same as the git-lex universals; dead pan:caption line out; pan:importedFrom out; mirrored to kit-pan | #17 | **fork running** | — |
+| 1 | pan.ttl 0.3.5: pan:id, pan:dateCreated, pan:relatedToId declared the same as the git-lex universals; dead pan:caption line out; pan:importedFrom out; mirrored to kit-pan | #17 | **done** pan 3d9cadd, kit-pan cf96aed | — |
 | 2 | How an image links its records (captionItem): pick A, B, C or D | #18 | waiting | goodlux ruling |
 | 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | queued | item 5 (rating fields declared) |
 | 4 | Go-live check: data-landing review, one row per property | #20 | queued | pand up with all stages complete on one specimen |
@@ -24,4 +24,4 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 
 ## Done
 
-(none yet)
+- 2026-09-16 item 1: pan.ttl 0.3.5 landed (pan 3d9cadd, kit-pan cf96aed). Checker 0 errors, cargo test 53 passed. Issue #17 closed.
