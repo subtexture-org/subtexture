@@ -19,8 +19,9 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 12 | Six test stores wiped so disk is one shape | — | **done** 2026-09-16 | — |
 | 13 | Move to /Volumes/f00: media_volume now /Volumes/f00/_pan with the six store folders (2026-09-16); repos stay put until goodlux moves them | — | **done** (media) | repo move |
 | 14 | Base kit 0.18.1: git-lex:Set and git-lex:member removed (unused) | — | **done** kit-base 7b25e4c, tr1p told | — |
-| 15 | image/img/upscale/ folder in spec + layout.rs | — | fork running | — |
-| 16 | Photoset code: photosets/<id>.xml, `pan photoset` commands, rebuild on start | #4 | fork running (after 15, same repo) | — |
+| 15 | image/img/upscale/ folder in spec + layout.rs | — | **done** pan f3dae4a | — |
+| 16 | Photoset code: photosets/<id>.xml, `pan photoset` commands, HTTP routes, rebuild on start | #4 | **done** pan 1b80546, installed (pand still on the older binary until restart) | — |
+| 20 | pan.ttl 0.4.4: pan:Node base class, pan-scoped property domains (committed by lux 2026-09-16 20:29, mirrored to kit-pan, ExifTool config unchanged) | — | **done** pan 1df784c | — |
 | 17 | SQLite ingest tracker design doc: 2026_09_16_PAN_INGEST_TRACKER_SQLITE_DESIGN.md | #2 #22 | **done** subtexture c6f3eba | seven decisions listed at the end of the doc |
 | 18 | Ontology proposals doc: depth, face, index-in-place, PreviewImage | #24 #10 #22 #1 | fork running | goodlux, one at a time |
 | 19 | Go-live data-landing review; pand running on f00 since 2026-09-17T06:22Z | #20 | fork running | Salad nodes (offline at start) |
