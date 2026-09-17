@@ -23,7 +23,7 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 16 | Photoset code: photosets/<id>.xml, `pan photoset` commands, HTTP routes, rebuild on start | #4 | **done** pan 1b80546, installed (pand still on the older binary until restart) | — |
 | 20 | pan.ttl 0.4.4: pan:Node base class, pan-scoped property domains (committed by lux 2026-09-16 20:29, mirrored to kit-pan, ExifTool config unchanged) | — | **done** pan 1df784c | — |
 | 17 | SQLite ingest tracker design doc: 2026_09_16_PAN_INGEST_TRACKER_SQLITE_DESIGN.md | #2 #22 | **done** subtexture c6f3eba | seven decisions listed at the end of the doc |
-| 18 | Ontology proposals doc: depth, face, index-in-place, PreviewImage | #24 #10 #22 #1 | fork running | goodlux, one at a time |
+| 18 | Ontology proposals doc: 2026_09_16_PAN_ONTOLOGY_PROPOSALS_DEPTH_FACE_INDEX_PREVIEW.md (every option checker-proven) | #24 #10 #22 #1 | **done** subtexture 219d8e1 | goodlux, one section at a time |
 | 19 | Go-live data-landing review; pand running on f00 since 2026-09-17T06:22Z | #20 | fork running | Salad nodes (offline at start) |
 
 ## Rules for this plan
