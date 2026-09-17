@@ -27,6 +27,14 @@ should be able to start from here without the conversation.
 - **#13 Hermes:** research corrected. A memory-provider plugin covers the
   adapter, including a hook before compaction. See W4R3Z
   `Soul/Exploration/hermes-harness-integration.md`.
+- **Later on 2026-09-17:** the 20x measurement landed (one-file sync 912s at
+  260,000 documents; #15 stays open). #24 (horizon date moved with the time of
+  day) fixed in `4dc376a`. Filed #23 (sync can skip commits after a fetch) and
+  #25 to #29 from a vocabulary audit:
+  `2026_09_17_FILE_VOCABULARY_USAGE_AUDIT.md`. goodlux ruled that file-tree
+  queries must keep working; the rest of the file-tree decision is open, and
+  he wants one query path instead of two (#25). Full state: W4R3Z
+  `Soul/Exploration/file-tree-and-the-four-file-definitions.md`.
 - **Still unruled:** the kit-update/save churn guard, the SOUL.md overwrite on
   init, the Gemini prune safety, #4, the simplification list.
 
