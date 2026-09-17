@@ -14,10 +14,16 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | Photoset 0.4.0→0.4.2 (under subtexture:Set; id/description/createdDate; membership by relatedToId), Instance 0.4.1, sourceFile 0.4.3 in flight; depth, face, index-in-place, PreviewImage, PNG facts still to declare | one at a time with goodlux |
 | 6 | Go-live check: model-call log, one file per day, retention setting | #21 | **done** pan 9e57ac9, merged 616c7d3, installed | — |
 | 8 | pan.ttl written to `~/.config/pan/ontology/pan.ttl` at every pand start; store copy removed | — | **done** pan b6f42d3, 73b5914, installed | — |
-| 7 | PNG-only ingest: JPEG/WebP → PNG with original kept (landed, pan 38ed165); ICC/EXIF/XMP carry-over, pixel verify, pixelHash/sourceMediaType/decoder still to do | #23 | part done | pixelHash, sourceMediaType, decoder declared |
+| 7 | PNG-only ingest: JPEG/WebP → PNG with original kept (landed, pan 38ed165). pixelHash/sourceMediaType/decoder and ICC/EXIF/XMP carry-over PARKED (goodlux 2026-09-16: not needed yet, the kept original holds its own metadata; low priority) | #23 | parked | — |
 | 11 | Media layout img/ (original, source, jpg/_<edge>) and data/ (caption, pose, sam3, vectors); model ids flattened in file names; spec in pan/docs | — | **done** pan 38ed165 | — |
 | 12 | Six test stores wiped so disk is one shape | — | **done** 2026-09-16 | — |
-| 13 | Move to /Volumes/f00: config store paths + media_volume | — | waiting | goodlux moving repos |
+| 13 | Move to /Volumes/f00: media_volume now /Volumes/f00/_pan with the six store folders (2026-09-16); repos stay put until goodlux moves them | — | **done** (media) | repo move |
+| 14 | Base kit 0.18.1: git-lex:Set and git-lex:member removed (unused) | — | **done** kit-base 7b25e4c, tr1p told | — |
+| 15 | image/img/upscale/ folder in spec + layout.rs | — | fork running | — |
+| 16 | Photoset code: photosets/<id>.xml, `pan photoset` commands, rebuild on start | #4 | fork running (after 15, same repo) | — |
+| 17 | SQLite ingest tracker design doc | #2 #22 | fork running | goodlux rulings on its open decisions |
+| 18 | Ontology proposals doc: depth, face, index-in-place, PreviewImage | #24 #10 #22 #1 | fork running | goodlux, one at a time |
+| 19 | Go-live data-landing review; pand running on f00 since 2026-09-17T06:22Z | #20 | fork running | Salad nodes (offline at start) |
 
 ## Rules for this plan
 
