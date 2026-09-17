@@ -234,6 +234,15 @@ with; that is the one thing the caption row above could not confirm.
 | [#30](https://github.com/repolex-ai/pan/issues/30) | sam3 and vector `.json` sidecars on disk, named by no declared property | P1 |
 | [#31](https://github.com/repolex-ai/pan/issues/31) | the Embedding record lives only in the graph; the server's model id is not on it | P1 |
 
+**#29 is not one image.** By 06:55Z every image that reached sam3 with more
+than a handful of scene objects shows the same shape: 2bejcbpj (W4R3Z store,
+13 scene objects) has four `regionData` references of count 24 each, one
+data file naming only the last (qoms7ydf); 6te4wd7m, 7p2feudx, eczitqrq,
+gkte77jr, iqiy2ywf and iwtttatl each recorded sam3 four times, muzomyhc twice,
+gi5ecxg7 once. Four is the batch size in config; the pending query hands one
+image back once per scene object, and a batch of four is claimed before the
+first result lands.
+
 #29 is the one to fix first: it burns three paid calls per image and leaves
 graph references pointing at a file that no longer holds their records. The
 bytes lost today are duplicates, but the same overwrite would hit any real
