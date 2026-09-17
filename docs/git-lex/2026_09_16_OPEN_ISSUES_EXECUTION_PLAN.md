@@ -35,6 +35,27 @@ should be able to start from here without the conversation.
   queries must keep working; the rest of the file-tree decision is open, and
   he wants one query path instead of two (#25). Full state: W4R3Z
   `Soul/Exploration/file-tree-and-the-four-file-definitions.md`.
+- **Evening of 2026-09-17, the no-ruling sweep:** git-lex main is `a193006`,
+  pushed, installed, CI green. Landed: the startup-context wording fixes
+  (`d6226dc`); #29's comments and docs plus two real bugs it uncovered (the viz
+  file lookup refused every File address; verify called a file missing when
+  its name held a quote or backslash); #32 (panics on a wrong-shaped
+  `.claude/settings.json`), closed. Filed #31 (the viz markdown viewer cannot
+  open any document; three options) and, from m4rq's code-graph audit after
+  re-checking every number, #33 exit calls, #34 git2 versus the git program,
+  #35 the `date` calls, #36 `.lex` paths, #37 six oversized functions. All of
+  #31 and #33 to #37 need goodlux. Two audit claims did not hold: the unwrap
+  count was mostly test code, and nothing embeds the library today except
+  syrinx, which calls one function.
+- **Rebuild memory (#15, item 8):** branch `w4r3z/rebuild-batched-history`
+  (`8333102`), NOT merged, waiting on goodlux. Output byte-identical at 1x and
+  2x. Full rebuild at 20x: 36.5 GB peak to 6.6 GB, 1,427s to 1,124s. It
+  changes three behaviours: a failed rebuild leaves a partial store (the next
+  sync rebuilds), "already synced" reads HEAD's commit ordinal and the
+  ordinals are written last, and the now view is written before the proof on
+  a rebuild. The same ordinal change on ordinary syncs would fix #23, which
+  now has a second reproduction (a sync killed or failing between the git
+  layer load and the history walk).
 - **Still unruled:** the kit-update/save churn guard, the SOUL.md overwrite on
   init, the Gemini prune safety, #4, the simplification list.
 
