@@ -25,9 +25,11 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 17 | SQLite ingest tracker design doc: 2026_09_16_PAN_INGEST_TRACKER_SQLITE_DESIGN.md | #2 #22 | **done** subtexture c6f3eba | seven decisions listed at the end of the doc |
 | 18 | Ontology proposals doc: 2026_09_16_PAN_ONTOLOGY_PROPOSALS_DEPTH_FACE_INDEX_PREVIEW.md (every option checker-proven) | #24 #10 #22 #1 | **done** subtexture 219d8e1 | goodlux, one section at a time |
 | 19 | Go-live data-landing review: 2026_09_17_PAN_GO_LIVE_DATA_LANDING_REVIEW.md; six issues filed #26–#31 | #20 | **done** subtexture 1039463; #20 stays open until #29 is fixed | #29 |
-| 21 | #29 P0: sam3 runs once per scene object (pending_for lacks DISTINCT); 4x regionData refs per image | #29 | fork running (worktree) | pand restart after install (goodlux) |
-| 22 | Depth enrichment like the others: tr1p places the ontology, fork builds stage + verifies on percept-v1.7 | #24 | fork running | tr1p |
-| 23 | pand restart to pick up 0.4.4 + photosets + #29 fix + depth | — | waiting | goodlux |
+| 21 | #29 P0: sam3 (and embed) work list returned an image once per scene object; now FILTER EXISTS + DISTINCT | #29 | **done** on branch fix-29-pending-once bd95fc9, installed, pand restarted 2026-09-17T07:04Z; merge into main when depth commits | — |
+| 22 | Depth: pan.ttl 0.4.5 landed by tr1p (pan 97bfd67, kit-pan 4077ce5) BEFORE goodlux saw it; polarity comment wrong (255 = nearest); stage code + tests built, UNCOMMITTED in pan working tree; ExifTool config stale vs 0.4.5 | #24 | held | goodlux: keep/rename/revert 0.4.5; id spelling (pan:id vs git-lex:id in graph + restrictions) |
+| 23 | pand restarted on the #29 binary (0.4.5 ttl, photosets, no depth stage yet) | — | **done** 07:04Z | depth restart later |
+| 24 | GitHub Actions CI for pan (fmt, clippy, test, kit checker, ExifTool drift, kit-pan mirror) | — | landed pan d742381; fork still watching first run; ExifTool-drift gate red until config regenerated for 0.4.5 | — |
+| 25 | kira adding repolex parsing on pushes (goodlux, 2026-09-17) | — | kira | — |
 
 ## Rules for this plan
 
