@@ -28,7 +28,7 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 21 | #29 P0: sam3 (and embed) work list returned an image once per scene object; now FILTER EXISTS + DISTINCT | #29 | **done** on branch fix-29-pending-once bd95fc9, installed, pand restarted 2026-09-17T07:04Z; merge into main when depth commits | — |
 | 22 | Depth: pan.ttl 0.4.5 landed by tr1p (pan 97bfd67, kit-pan 4077ce5) BEFORE goodlux saw it; polarity comment wrong (255 = nearest); stage code + tests built, UNCOMMITTED in pan working tree; ExifTool config stale vs 0.4.5 | #24 | held | goodlux: keep/rename/revert 0.4.5; id spelling (pan:id vs git-lex:id in graph + restrictions) |
 | 23 | pand restarted on the #29 binary (0.4.5 ttl, photosets, no depth stage yet) | — | **done** 07:04Z | depth restart later |
-| 24 | GitHub Actions CI for pan (fmt, clippy, test, kit checker, ExifTool drift, kit-pan mirror) | — | landed pan d742381; fork still watching first run; ExifTool-drift gate red until config regenerated for 0.4.5 | — |
+| 24 | GitHub Actions CI for pan (fmt, clippy, test, kit checker, ExifTool drift, kit-pan mirror) | — | **done** pan d742381; first run 35192311992: rust green (test passes; fmt and clippy red but advisory only), ontology green, kit-mirror green, exiftool-config red until config regenerated for 0.4.5 (depth fork's step) | goodlux: whether fmt/clippy should gate |
 | 25 | kira adding repolex parsing on pushes (goodlux, 2026-09-17) | — | kira | — |
 
 ## Rules for this plan
