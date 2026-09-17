@@ -24,7 +24,10 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 20 | pan.ttl 0.4.4: pan:Node base class, pan-scoped property domains (committed by lux 2026-09-16 20:29, mirrored to kit-pan, ExifTool config unchanged) | — | **done** pan 1df784c | — |
 | 17 | SQLite ingest tracker design doc: 2026_09_16_PAN_INGEST_TRACKER_SQLITE_DESIGN.md | #2 #22 | **done** subtexture c6f3eba | seven decisions listed at the end of the doc |
 | 18 | Ontology proposals doc: 2026_09_16_PAN_ONTOLOGY_PROPOSALS_DEPTH_FACE_INDEX_PREVIEW.md (every option checker-proven) | #24 #10 #22 #1 | **done** subtexture 219d8e1 | goodlux, one section at a time |
-| 19 | Go-live data-landing review; pand running on f00 since 2026-09-17T06:22Z | #20 | fork running | Salad nodes (offline at start) |
+| 19 | Go-live data-landing review: 2026_09_17_PAN_GO_LIVE_DATA_LANDING_REVIEW.md; six issues filed #26–#31 | #20 | **done** subtexture 1039463; #20 stays open until #29 is fixed | #29 |
+| 21 | #29 P0: sam3 runs once per scene object (pending_for lacks DISTINCT); 4x regionData refs per image | #29 | fork running (worktree) | pand restart after install (goodlux) |
+| 22 | Depth enrichment like the others: tr1p places the ontology, fork builds stage + verifies on percept-v1.7 | #24 | fork running | tr1p |
+| 23 | pand restart to pick up 0.4.4 + photosets + #29 fix + depth | — | waiting | goodlux |
 
 ## Rules for this plan
 
