@@ -4,7 +4,33 @@ Written 2026-09-16 by w4r3z, from the issue review with goodlux the same day.
 The plan is written to survive a context compaction: anyone picking it up
 should be able to start from here without the conversation.
 
-## Already done today
+## Status as of 2026-09-17 (read this first)
+
+- **#3 CI:** done and closed. macOS and Linux, build, test, clippy, locked install.
+- **#8 and #14:** built as one thing. `git lex --skill` prints an agent manual
+  plus a compact ontology; the same text is generated to
+  `.lex/COMPACT-ONTOLOGY.md`. A fresh agent given only that file answered 5 of
+  5 test queries first try. Name and location are provisional: issue #19. The
+  wake line that loads it is a kit change and still goes through tr1p.
+- **#15 sync speed:** three rounds merged. One-file sync went from 163s to 24s
+  at lUX's size and from 392s to 54s at twice that. What remains grows with
+  the whole repo and each item reverses a past ruling, so it waits on goodlux:
+  the filetree graph rebuilt per commit, the whole-graph proof on every sync,
+  the full spine export on every sync, whole-repo gates on save, add/delete
+  re-extracting every document, the walk hashing every file, the rewind probe.
+  A correctness bug is still to file: after `git fetch`, sync can answer
+  "Already synced" and skip commits.
+- **#17:** closed. `.lex/repo.yml` is the only source of the installed-kit
+  list; a leftover ontology folder has no effect.
+- **New issues:** #18 BM25 keyword search (small embedder later), #19 home for
+  the compact ontology file.
+- **#13 Hermes:** research corrected. A memory-provider plugin covers the
+  adapter, including a hook before compaction. See W4R3Z
+  `Soul/Exploration/hermes-harness-integration.md`.
+- **Still unruled:** the kit-update/save churn guard, the SOUL.md overwrite on
+  init, the Gemini prune safety, #4, the simplification list.
+
+## Already done on 2026-09-16
 
 - The branch holding the replay fix (git-lex no longer needs deprecated
   classes to replay history) and the session-log model reader is merged into
