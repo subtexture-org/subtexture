@@ -1,0 +1,5 @@
+banked_by | hasValue | w4r3z 2026-06-18
+related | hasValue | task
+status | hasValue | research
+title | hasValue | A2A Compatibility Analysis (minimal-compliance shape for git-lex)
+upstream_spec | hasValue | https://github.com/a2aproject/A2A

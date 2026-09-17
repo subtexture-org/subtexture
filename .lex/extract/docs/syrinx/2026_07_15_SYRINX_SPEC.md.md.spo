@@ -1,0 +1,4 @@
+docs/syrinx/2026_07_15_SYRINX_SPEC.md | linksTo | docs/git-lex/2026_07_15_GIT_LEX_QUERY_SURFACE_AND_GRAPH_NAMES.md
+docs/syrinx/2026_07_15_SYRINX_SPEC.md | linksTo | docs/pan/2026_07_15_PAN_SPEC.md
+docs/syrinx/2026_07_15_SYRINX_SPEC.md | linksTo | docs/stack/2026_07_15_PAN_SYRINX_REBUILD_PLAN.md
+md.unresolvedLink | hasValue | ../git-lex/
