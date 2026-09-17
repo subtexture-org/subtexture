@@ -11,10 +11,13 @@ Milestone for all of this: **v0.3.5 — Switchover: Pan replaces Pool**.
 | 2 | How an image links its records (captionItem): pick A, B, C or D | #18 | **done** option B, pan 8e31593 | — |
 | 3 | `pan set <id> rating=4`: declared pan facts written to XMP and graph | #19 | **done** pan 89f012f, installed | — |
 | 4 | Go-live check: data-landing review, one row per property | #20 | queued | pand up with all stages complete on one specimen |
-| 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | Photoset landed as 0.4.0 (pan df289c3); Instance, index-in-place, PreviewImage, Depth, Face, PNG facts still to declare | one at a time with goodlux |
+| 5 | pan.ttl 0.4.0: Instance, rating/isPicked/isRejected/tag, Photoset, index-in-place fields, PreviewImage, Depth, Face, PNG facts | #5 | Photoset 0.4.0→0.4.2 (under subtexture:Set; id/description/createdDate; membership by relatedToId), Instance 0.4.1, sourceFile 0.4.3 in flight; depth, face, index-in-place, PreviewImage, PNG facts still to declare | one at a time with goodlux |
 | 6 | Go-live check: model-call log, one file per day, retention setting | #21 | **done** pan 9e57ac9, merged 616c7d3, installed | — |
 | 8 | pan.ttl written to `~/.config/pan/ontology/pan.ttl` at every pand start; store copy removed | — | **done** pan b6f42d3, 73b5914, installed | — |
-| 7 | PNG-only ingest: convert, carry ICC/EXIF/XMP, verify pixels, pixelHash | #23 | queued | item 5 (pixelHash, sourceMediaType, decoder declared) |
+| 7 | PNG-only ingest: JPEG/WebP → PNG with original kept (landed, pan 38ed165); ICC/EXIF/XMP carry-over, pixel verify, pixelHash/sourceMediaType/decoder still to do | #23 | part done | pixelHash, sourceMediaType, decoder declared |
+| 11 | Media layout img/ (original, source, jpg/_<edge>) and data/ (caption, pose, sam3, vectors); model ids flattened in file names; spec in pan/docs | — | **done** pan 38ed165 | — |
+| 12 | Six test stores wiped so disk is one shape | — | **done** 2026-09-16 | — |
+| 13 | Move to /Volumes/f00: config store paths + media_volume | — | waiting | goodlux moving repos |
 
 ## Rules for this plan
 
