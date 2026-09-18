@@ -30,7 +30,7 @@ Open:
   in every store; the build uses `https://repolex.ai/pan/graph/pan` as a
   single constant until goodlux names it.
 
-## 2. Store id is six characters (being built now)
+## 2. Store id is six characters (LANDED 2026-09-18, pan main 050f509)
 
 Decided 2026-09-18: the store id is the first six characters of the soul's
 genesis hash, e.g. `700c5b`, everywhere: the health route, the
@@ -38,7 +38,28 @@ genesis hash, e.g. `700c5b`, everywhere: the health route, the
 media folder. pand had been using the full 40-character hash in the routes and
 IRIs; that was never brought to goodlux and is the same mistake that Pool made.
 
-Open: nothing, once the build lands.
+Built and installed, separately from the layout rework:
+
+- The id is cut once, where a store is resolved, so nothing downstream can
+  lengthen it. `STORE_ID_LEN` is the only place the length is written down.
+- The media folder is the id itself. The function that used to cut a long id
+  to six for the folder alone is why the disk looked right while the graph did
+  not.
+- Opening a store removes any `<pan/Store/…>` node that is not the current one,
+  so the four facts each store carries under its long id go away at open.
+- A caller naming a store by the whole genesis hash is cut the same way and
+  lands in the same store, so Horae keeps delivering. Pan answers to the long
+  form and never writes it.
+- The ontology sentence that gave the long hash its authority is corrected
+  (pan.ttl 0.4.9, comment only), and the daemon config and `~/.pan/pan.yml` say
+  six characters.
+
+Not decided, and left alone: which characters a store id may contain, and what
+happens to an id that is not a genesis hash. A bare directory's `storage_id` is
+simply cut to its first six characters.
+
+Open: pand is still running the previous binary, so the long ids stay in the
+graph until it is restarted.
 
 ## 3. Quads, not triples (being built now)
 
