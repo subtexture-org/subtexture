@@ -212,6 +212,14 @@ All on pan main, installed, pand restarted on each.
   pending instead of marking it failed for good. That marking was w4r3z's,
   from 2026-09-08, and nobody asked for it.
 
+- 0.4.16 (2026-09-20): pan:imageAnatomyScore and pan:imageAnatomyCritique,
+  the same 0 to 100 bounded datatype and the same direction as the other two
+  scores — high is good, 100 is a body with nothing wrong with it. A score
+  rather than a true/false, because generators fail anatomy by degree. The
+  shipped prompt asks the model to count fingers, hands, arms, legs, feet,
+  eyes and heads, to judge animals the same way, and to omit both keys when
+  no body is in the frame. Names ruled by goodlux 2026-09-20.
+
 ## 15. Open, and waiting on goodlux
 
 - Whether a key the ontology does not declare should fail the whole caption.
@@ -219,7 +227,6 @@ All on pan main, installed, pand restarted on each.
   with the rule that everything Pan writes is declared first.
 - Two permanent failures remain in the caption stage (no prompt configured, a
   request that cannot be built) and several in the other stages.
-- Anatomy score and critique: raised, not ruled.
 - The caption window (item 6).
 - The layout rework, the six-character folder names on disk and quads: item 1
   and item 3 are still unbuilt.
