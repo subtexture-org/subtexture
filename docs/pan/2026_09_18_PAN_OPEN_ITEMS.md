@@ -90,7 +90,7 @@ Open, one decision: keep the files and add one field on the record holding
 the path, or stop writing the files. The layout build keeps writing them
 under the new names until ruled.
 
-## 6. Caption image size on the Salad caption node (parked by goodlux)
+## 6. Caption image size on the Salad caption node (OPEN — never parked)
 
 m3rc measured on 2026-09-18: the Salad caption node's window is 2048 tokens
 for image, prompt and answer together. pand sends the full 1536 px source PNG,
@@ -99,8 +99,14 @@ about one caption in fifteen is cut off mid-JSON and fails to parse. pand now
 logs `finish_reason`, `prompt_tokens` and `completion_tokens` on every caption
 call. Options recorded: send the 512 px thumbnail always; send the full image
 and retry with the thumbnail when cut off; m3rc widens the node's window at
-the cost of half its throughput. goodlux parked this; it stays parked until
-he raises it.
+the cost of half its throughput. This was recorded on 2026-09-18 as "parked by goodlux". That is wrong and
+w4r3z wrote it: what goodlux actually said was that we were not talking about
+it at that moment. He has never ruled on it. It is open.
+
+Evidence since, from Pan's own call log: 2026-09-18, 221 captions recorded and
+14 unusable, the two that carry diagnostics both cut off with the window
+exhausted; 2026-09-19, 440 recorded and 1 unusable, cut off mid-object. Adding
+the four image judgement fields on 2026-09-19 makes the answer longer.
 
 ## 7. pand's lifetime
 
@@ -164,3 +170,56 @@ XMP (#27); Instance node named by its storage root (#28); poisoned-lock
 recovery; ExifTool config derived from the ontology (#32); caption call
 diagnostics; GitHub Actions CI; repolex parse-on-push; go-live review passed
 on the switchover binary (#20).
+
+
+## 14. Landed 2026-09-19 and 2026-09-20
+
+All on pan main, installed, pand restarted on each.
+
+- Store id is the first six characters of the genesis hash, everywhere
+  (0.4.9). The forty-character form is gone from the routes, the store node,
+  the daemon's endpoint fact and the logs. pand still answers to the long form
+  so Horae keeps delivering.
+- One name per model in the config: `model:` is the name, lowercase letters,
+  digits and single dashes, refused at start otherwise. An endpoint-string
+  field was added and then removed: nothing between pand and the node reads
+  it.
+- Pan checked against Iris's five published routes with a probe image; a
+  client method calling a route that no longer exists was deleted.
+- Prompts: one flat folder, `~/.config/pan/prompts/`. A name ending
+  `.default.md` is Pan's and is rewritten when the text pand ships changes;
+  every other name is a person's. The config names the file in full and pand
+  refuses to start without it. `config.example.yml` ships beside the code.
+- 0.4.10: pan:sceneSubjectOrientation; pan:modelPromptPath on the object and
+  the Caption record; pan:modelReplyPath on the reference. The caption prompt
+  asks for coded gaze values.
+- Segmentation: `always: person, face` is asked for on every image on top of
+  the caption's nouns; `min_confidence` and `polygon_verts` are config and are
+  sent rather than left to the node; the request is recorded on the reference
+  (pan:requestNouns, pan:requestMinConfidence, pan:requestPolygonVerts).
+- 0.4.13: pan:renderRequestInformation on the media object holds the PNG
+  render chunk as one string. Versions 0.4.11 and 0.4.12 had built a class per
+  setting and then a name/value class for the open key set; both tied Pan's
+  ontology to one image generator's format and were deleted the same day.
+- 0.4.14: pan:readyDate renamed pan:enrichmentCompleteDate.
+- 0.4.15: pan:imageTechnicalScore, pan:imageAestheticScore (0 to 100, the
+  bounded datatype pan:ScoreValue) and pan:imageTechnicalCritique,
+  pan:imageAestheticCritique. Specced by kira 2026-09-13, names by goodlux.
+- The embedding text is now the two captions, the scene objects, the scene
+  fields, the scores with their critiques and the render information. It was
+  the whole XMP packet as raw markup.
+- A caption reply pand cannot read, and an empty reply, leave the image
+  pending instead of marking it failed for good. That marking was w4r3z's,
+  from 2026-09-08, and nobody asked for it.
+
+## 15. Open, and waiting on goodlux
+
+- Whether a key the ontology does not declare should fail the whole caption.
+  It currently does not: the key is stored under its own name. This conflicts
+  with the rule that everything Pan writes is declared first.
+- Two permanent failures remain in the caption stage (no prompt configured, a
+  request that cannot be built) and several in the other stages.
+- Anatomy score and critique: raised, not ruled.
+- The caption window (item 6).
+- The layout rework, the six-character folder names on disk and quads: item 1
+  and item 3 are still unbuilt.
