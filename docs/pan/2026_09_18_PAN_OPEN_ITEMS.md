@@ -251,10 +251,20 @@ sit in the lUX store with nothing in the graph naming them — 5,701 from depth,
 2026-09-19. Either the remaining stages record `pan:modelReplyPath` the way
 segmentation now does, or they stop writing the files.
 
-Marked partly done, with what remains spelled out: #5 (the ontology roadmap —
-`pan:Instance` landed, the preview image and depth classes did not) and #23
-(PNG conversion landed, the colour profile and EXIF carry-over and the pixel
-hash did not).
+Marked partly done, with what remains spelled out: #23 (PNG conversion landed,
+the colour profile and EXIF carry-over and the pixel hash did not).
+
+Closed and split: #5, the ontology roadmap. It bundled four unrelated changes
+behind a version number that no longer means anything, and each part now lives
+where it can be worked. `pan:Instance` was already done and closed as #28. The
+depth vocabulary was already done under the names that were ruled on
+2026-09-16 — `pan:Depth`, `pan:depthMapPath`, `pan:depthMin`, `pan:depthMax`,
+reached by `pan:depthData` — and closed as #24. The five facts that would be
+read out of a depth map are #46, deferred because nothing produces them. The
+preview-image question is #45, a real decision with four options that blocks
+the graph side of #1. The two Lightroom sidecar properties moved to #3, where
+they are the only thing that needs them, alongside a competing generic
+spelling proposed in #22.
 
 New issues, from the items above:
 
@@ -271,6 +281,8 @@ New issues, from the items above:
 | pan #42 | per-object, pose and depth vector indexes |
 | pan #43 | search by the difference between two images |
 | pan #44 | duplicate detection by perceptual hash |
+| pan #45 | how the graph describes more than one reduced-size copy of an image |
+| pan #46 | the five facts read out of a depth map, deferred for want of a producer |
 | pan-ui #6 | pan-ui runs on invented data and has never talked to pand |
 
 Five user-interface issues moved from `pan` to `pan-ui`, where they belong:
