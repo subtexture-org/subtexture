@@ -5,6 +5,14 @@
 # The base ontology that sits under everything in the Subtexture ecosystem.
 # Sits below application and substrate kits.
 #
+# v0.2.0 (2026-09-21, Rob-ruled): NAMED GRAPH VOCABULARY.
+#   (1) + subtexture:NamedGraph a owl:Class ; rdfs:subClassOf sd:NamedGraph —
+#   the ecosystem-wide root for typed named graph descriptors in any Subtexture
+#   store (git-lex, Pan, etc.). Anchored to W3C SPARQL Service Description
+#   sd:NamedGraph. The NamedGraph object is the queryable description resource,
+#   carrying the graph's IRI via sd:name.
+#   (2) git-lex:NamedGraph rdfs:subClassOf subtexture:NamedGraph .
+#
 # v0.1.0 (2026-09-16, Rob-ruled): FIRST CUT.
 #   (1) + subtexture:Thing — the universal root entity with its own identity and
 #   lifetime, independent of the file or record that carries it. Sits below
@@ -24,11 +32,12 @@
 @prefix rdf:        <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:       <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
+@prefix sd:         <http://www.w3.org/ns/sparql-service-description#> .
 
 <https://repolex.ai/ontology/subtexture> a owl:Ontology ;
     rdfs:label "Subtexture Base Ontology" ;
-    rdfs:comment "The foundational vocabulary for the Subtexture ecosystem, defining the universal concepts of Thing, Set, and Sequence." ;
-    owl:versionInfo "0.1.0" .
+    rdfs:comment "The foundational vocabulary for the Subtexture ecosystem, defining the universal concepts of Thing, Set, Sequence, and NamedGraph." ;
+    owl:versionInfo "0.2.0" .
 
 
 # =============================================================================
@@ -95,3 +104,15 @@ subtexture:Sequence a owl:Class ;
     rdfs:subClassOf subtexture:Thing ;
     rdfs:label "Sequence" ;
     rdfs:comment "An ordered collection of Things." .
+
+
+# =============================================================================
+# 3. GRAPHS
+# =============================================================================
+
+subtexture:NamedGraph a owl:Class ;
+    rdfs:subClassOf sd:NamedGraph ;
+    rdfs:label "NamedGraph" ;
+    rdfs:comment "A named graph maintained in a Subtexture store. Anchored to W3C SPARQL Service Description sd:NamedGraph. The NamedGraph object is the queryable description resource, carrying the graph's IRI via sd:name." .
+
+git-lex:NamedGraph rdfs:subClassOf subtexture:NamedGraph .
