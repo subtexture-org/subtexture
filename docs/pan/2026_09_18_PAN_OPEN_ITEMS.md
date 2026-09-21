@@ -230,3 +230,67 @@ All on pan main, installed, pand restarted on each.
 - The caption window (item 6).
 - The layout rework, the six-character folder names on disk and quads: item 1
   and item 3 are still unbuilt.
+
+## 16. Everything in this document is now a GitHub issue (2026-09-20)
+
+goodlux asked for the open items to live on GitHub rather than only here. They
+do now. This document stays as the narrative record; GitHub is where the work
+is tracked. Pan issues are on `repolex-ai/pan`, user-interface issues on
+`repolex-ai/pan-ui`, and both repositories feed the `Subtexture` project.
+
+Closed as done, with the resolution written on the issue:
+
+- #7, single-pass caption. One call returns the captions, the object list,
+  thirteen scene fields and six judgement values. The spec asked for four.
+- #33, the old `git-lex:` spelling and the doubled store nodes. Verified zero
+  in all four stores holding images.
+
+Reopened in plainer words: #30, the raw model reply files. About 7,000 of them
+sit in the lUX store with nothing in the graph naming them — 5,701 from depth,
+886 from embedding, and 422 written by segmentation before it was fixed on
+2026-09-19. Either the remaining stages record `pan:modelReplyPath` the way
+segmentation now does, or they stop writing the files.
+
+Marked partly done, with what remains spelled out: #5 (the ontology roadmap —
+`pan:Instance` landed, the preview image and depth classes did not) and #23
+(PNG conversion landed, the colour profile and EXIF carry-over and the pixel
+hash did not).
+
+New issues, from the items above:
+
+| issue | item |
+|---|---|
+| pan #34 | the enrichment file layout rework, N-Quads records, one named graph per store |
+| pan #35 | image set files serialized as N-Quads rather than RDF/XML |
+| pan #36 | the caption node's 2048-token window |
+| pan #37 | what pand does with an undeclared caption key |
+| pan #38 | review every permanent failure marking |
+| pan #39 | `pan:ImageSet` never exercised against a live store |
+| pan #40 | pand stopped by the terminal's memory guard, unnoticed |
+| pan #41 | whether format and clippy become blocking CI gates |
+| pan #42 | per-object, pose and depth vector indexes |
+| pan #43 | search by the difference between two images |
+| pan #44 | duplicate detection by perceptual hash |
+| pan-ui #6 | pan-ui runs on invented data and has never talked to pand |
+
+Five user-interface issues moved from `pan` to `pan-ui`, where they belong:
+the ring buffer and wide gamut display, the omnibox, burst stacking, the
+hero-and-outtake split view, and the training-set curation view.
+
+Two existing issues had their scope narrowed rather than split badly: #10 is
+face identity only, with duplicate detection moved to #44; #12 keeps graph
+traversal and multi-channel ranking together, because they share a query
+planner and splitting them would split one piece of work in half.
+
+## 17. Ruled and closed without code: one model's view per image
+
+goodlux ruled on 2026-09-20 that the image object holds the latest caption
+only. When an image is captioned again, the new values replace the old ones on
+the object, which is what pand already does.
+
+The per-run history is not lost. Every caption run writes its own record file
+naming the model and the date, and the reference to it stays in the graph. That
+is sufficient, and no work follows from it.
+
+This closes the model-pluralism decision from the 2026-09-13 spec, section 2.2,
+which had asked that an assertion never overwrite a prior model's assertion.
