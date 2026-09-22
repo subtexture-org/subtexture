@@ -213,9 +213,18 @@ beats that fail only in some rooms are casting knowledge.
 
 ### 5.2 Claude Looks
 
-Outside the loop. A Claude Look happens only when the human asks for one or approves one, it is
-never on the timer, and every look writes a `FamiliarLookNote`. The loop's image budget is zero.
-`cosee shortlist` is how the Soul Agent hands the human something to look at instead.
+**The system never requires a Claude Look.** Subtexture (git-lex, CoPIA, Ravel, Pan) has to run
+end to end on open and local models, so no step of the loop may depend on a Claude model reading an
+image. Pan's perception stack does the looking, and verdicts read its data by query.
+
+**Looking while we develop is welcome.** When the human wants the Soul Agent to look, it looks:
+that is how we find what the Pan data misses, and what it misses becomes a field or a caption-prompt
+change, never a permanent look step. Every look writes a `FamiliarLookNote`. A look is never on the
+timer and never a step a fork skill prescribes.
+
+The test for any step, looks included: would it still work if the agent were a local model? If
+not, it is a dependency to design out. `cosee shortlist` is how the Soul Agent hands the human
+something to look at.
 
 ---
 
@@ -226,7 +235,7 @@ never on the timer, and every look writes a `FamiliarLookNote`. The loop's image
 | no one-off scripts | no file that runs: no `.py`, no `.sh`, no heredoc program, no template that assembles lines | write the lines by hand into the file; a shell line that reads (`grep -c`, `wc -l`, `sort -u`) is fine; a file that executes is not |
 | tooling is `git lex` and `cosee` only | if either cannot answer, that is a feature request | write the ask in the fork report's fourth line; the Soul Agent carries it to the tooling owner |
 | no gates in skills | a skill teaches how to write, never how to check | the fork reads its own file once against the Brief and reports doubts; the verdict measures the pictures |
-| no Claude Looks in the loop | the Read tool is never pointed at an image by any layer during a take | §5 |
+| the loop never requires a Claude Look | no step depends on a Claude model reading an image; the loop must run on open and local models | §5; looking during development is fine when the human wants it (§5.2) |
 | skills read-only during a run | a change a fork wants goes in its report | the Soul Agent edits the skill between takes, with the human's word |
 | Briefs are documents | never prose inside an Agent call | `git lex create brief`, then pass the id |
 | one fire per file, on its own line | a read is idempotent, a fire is not | redirect coquette's output to a file and read the file |
