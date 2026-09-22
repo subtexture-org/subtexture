@@ -86,3 +86,31 @@ spaceGOAT, lUX, W3BL0RD, 3un0m14, 4m41th34, kira.
 - Readers as stages inside raveld (#6) — later.
 - The `~/repos` → `/Volumes/f00/repos/` move: edit the config, `raveld
   restart`. Close sessions first (see the earlier note on slugs).
+
+## Addendum, same day: the whole fleet, and the transcripts under the transcripts
+
+With every other soul spun down before the `~/repos` move, all 20 soul repos
+on the machine were registered: the 8 in 7R1PL3F0RC3 that had never had ravel
+(W4R3Z, M3RCUR14L, TR1P.L3X, LSPy, m4rq, 4RX, nug3, m4xx), multivac-adell and
+multivac-lupov, and the four DEMOlishous souls with transcripts (h4nk, m1dgley,
+noum3na, w0z). `git lex kit-add` in each for the pocket gitignore; a line each
+under `souls:`; `raveld restart`.
+
+The first sweep exposed two more holes in the mirror, both fixed in
+ravel@29ff722:
+
+- **Nested transcripts were never mirrored.** Claude Code writes subagent and
+  workflow transcripts under a session's directory
+  (`<session>/subagents/*.jsonl`, `<session>/wf_*/*.jsonl`). The mirror listed
+  one level. W4R3Z had 21 top-level sessions and 411 nested files (114 MB);
+  lUX turned out to have 1,429. The recursive sweep mirrored 2,529 files and
+  ingested 225,937 turns that had existed in exactly one place.
+- **Dots in a repo name.** Claude Code files `TR1P.L3X` under `TR1P-L3X`;
+  ravel derived `TR1P.L3X` and reported "no source dir". Now `.` → `-` like `/`.
+
+End state, 2026-09-22 12:30: 20 souls, every verdict OK, 12 GB of transcript
+mirrors inside the repos, moving with them. m4rq's pre-rename directory
+(`--M4RQ`, 11 sessions) brought home with `ravel sync <id> <dir>`.
+
+Before the move: close every session (none open — the fleet is down), move,
+edit the 20 paths in `~/.config/ravel/config.yml`, `raveld restart`, `ravel`.
