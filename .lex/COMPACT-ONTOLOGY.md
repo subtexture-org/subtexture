@@ -11,7 +11,7 @@ This file is generated. `git lex --skill` prints it fresh.
 git lex list                       # every document class you can create
 git lex create <class> <id>        # new document; the id becomes the filename
 git lex save "what changed — you"  # validate, extract, commit. Use this, not git commit
-git lex query "<sparql>"           # ask the graph; sees unsaved edits too
+git lex query "<sparql>"           # ask your soul's graph, history included
 ```
 
 Add `--json` to `list`, `create` or `query` for structured output.
@@ -42,8 +42,12 @@ committed until the whole save passes.
 - A document is `?d a <kit>:<Class>`. Its properties are the IRIs in the
   ontology section, for example `git-lex:title`.
 - `git lex query <name>` runs a stored query from `.lex/query/<name>.md`.
-- For history ("when did this change?") use `git lex serve sparql`, which
-  serves the synced store. `git lex query` shows the present only.
+- `git lex query` answers from your soul's store through gitlexd: current
+  documents, files, commits, and the history of every statement ("when did
+  this change?"). It is tied to the soul your session started in, and
+  starts gitlexd itself if none is running.
+- `git lex direct "<sparql>"` builds a view of the working tree in memory
+  instead — unsaved edits included, no history, no gitlexd needed.
 - What else is in the graph, what addresses look like, and queries that run:
   the "Querying" section after this manual, written for this repo.
 
@@ -73,6 +77,11 @@ committed until the whole save passes.
   documents.
 - Body links run FILE to FILE: `?fromFile md:linksTo ?toFile`. A document
   points at its file with `git-lex:fileId`; hop through it to get documents.
+- Not every file is a document. A markdown file whose header has no `id` (or
+  that has no header) is a `git-lex:File` and nothing more, so a `?doc` joined
+  through `git-lex:fileId` comes back blank for it.
+- `__<Class>.md` in a class folder is the kit's template for that class, not a
+  document: a File with no `git-lex:id`.
 
 ## The ontology of this repo
 
@@ -92,13 +101,7 @@ How to read it:
 Installed: git-lex.
 
 ```shaclc
-PREFIX fm: <https://repolex.ai/ontology/git-lex/fm/>
-PREFIX git: <https://repolex.ai/ontology/git-lex/git/>
 PREFIX git-lex: <https://repolex.ai/ontology/git-lex/>
 PREFIX git2: <https://repolex.ai/ontology/git-lex/git2/>
 PREFIX md: <https://repolex.ai/ontology/git-lex/md/>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 ```

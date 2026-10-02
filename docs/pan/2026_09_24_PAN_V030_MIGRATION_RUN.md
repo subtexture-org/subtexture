@@ -71,12 +71,31 @@ files a second end to end.
 Media in `lUX/.pan/_ignore/media`: 465 GB. Graph: 7.9 GB. The table is
 `/Volumes/p02/_pan_migration/mapping.csv`, one row per file considered.
 
+## After the run (2026-09-26 to 2026-09-28)
+
+- Set files moved out of git into `.pan/_ignore/ImageSet/` (goodlux,
+  2026-09-26: store data, not soul; sets are made and edited through Pan).
+  Selkie committed the deletion of the 1,893 files her save had swept in.
+- pand's idle cost fixed (pan #71): an in-memory work list replaces the
+  per-pass graph queries; the ready mark runs only after a write; health
+  answers from counts refreshed once a minute. Idle CPU two cores to zero,
+  health 7 s to 0.01 s.
+- Squad images in (2026-09-28): W4R3Z 1,928 into 495d8c, 4 left with no
+  XMP; 3un0m14 282 into 91cd73. nug3 and spaceGOAT had none. Exported to
+  `/Volumes/p02/_copia_exported/squad/<name>/`. 1,013 of W4R3Z's carry
+  copia under the older `ontology/kit/copia/` namespace, loaded as written.
+
 ## Still to do
 
-1. The 523 files left in the Pool tree, case by case.
-2. The squad repos back into `~/.config/pan/config.yml`; W4R3Z's and
-   3un0m14's `.pool` images into their own stores with the same script.
-3. The flights folder and the July 31 gallery into lUX, the gallery as one
-   set, last.
-4. Enrichment back on, when goodlux says.
-5. goodlux's data massaging; then Horae delivering to Pan alone.
+Three piles, kept apart:
+
+1. **Two sources never in the Pool**: the flights folder
+   `/Volumes/p02/_copia/_flights/studio_range_2` (360) to lUX, and the
+   July 31 gallery `/Volumes/p02/_copia_for_import/f4b1f02e/tmp/gallery`
+   (1,110) to lUX as one ImageSet, last. The script needs a `--set` option
+   and goodlux names the set id.
+2. **Leftovers inside the migrated trees**, case by case: 523 in the Pool
+   tree and 4 in W4R3Z's `.pool`, each with its reason in `mapping.csv`.
+3. **Data massaging** (goodlux): the two copia namespaces; the 17 Selkie
+   images with no copia facts. Then enrichment back on; then Horae
+   delivering to Pan alone with `pan:relatedToId <pan/ImageSet/…>` per set.
