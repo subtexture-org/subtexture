@@ -85,17 +85,62 @@ Media in `lUX/.pan/_ignore/media`: 465 GB. Graph: 7.9 GB. The table is
   `/Volumes/p02/_copia_exported/squad/<name>/`. 1,013 of W4R3Z's carry
   copia under the older `ontology/kit/copia/` namespace, loaded as written.
 
+## The last of it (2026-10-02 and 2026-10-03)
+
+Everything outside Pan went in or was set aside, each with goodlux's
+ruling and a row in `mapping.csv`:
+
+- `/Volumes/p02/_copia/_flights/studio_range_2`, 360 renders with no XMP:
+  creation time as the media date, 48 sets named from the file names
+  (`true9b-contrapposto-low-bare`, eight seeds each), into lUX.
+- `/Volumes/p02/_copia_for_import/f4b1f02e/tmp/gallery`, 1,110 renders
+  from 2026-07-31 with full copia XMP: creation time as the media date,
+  33 sets named from the subject slug in each name (`tide-rising-steam`,
+  about 40 renders each), into lUX. The page `GALLERY.html` moved with
+  them.
+- The 455 Pool stragglers with no XMP: creation time as the media date;
+  the June 17 folder as the set `hy-motion-experiments` (421), the June 20
+  folder as `random-generation-experiments-6-20` (15), the rest as
+  `loose-ends` (19). W4R3Z's four the same way into its own store.
+- 66 JPEGs under .png names, 28 distinct: decoded to PNG, dated from the
+  original, set `loose-ends`, into lUX; the 38 repeats set aside.
+- One file whose packet closed and then trailed region data: set aside
+  unstored. One byte-identical duplicate and two broken symlinks: deleted.
+
+The script gained `--date-from birthtime`, `--set-from-name`,
+`--set-pattern`, `--set` and `--no-xmp-ok`, and reads an XMP packet from a
+tEXt chunk as well as iTXt (one shared screenshot carried it there).
+
+Then the data already in Pan:
+
+- `pan:enrichmentCompleteDate` had been written on every image at arrival
+  because no model pass was enabled and pand read "nothing required" as
+  "complete". goodlux: the value should never have been set; delete it.
+  pand now marks nothing when no pass is enabled (`WorkIndex::
+  complete_candidates`), and the 204,922 dates were removed through the
+  unset route (`migration/unset_everywhere.py`, about 14,000 a minute).
+- 2,123 images carried copia under the older namespace
+  `https://repolex.ai/ontology/kit/copia/`. goodlux: set them to the
+  current one. pand gained `POST /stores/{id}/rename-namespace {from, to}`,
+  which moves the facts in the graph and rewrites each image's XMP to
+  match; 1,110 in lUX and 1,013 in W4R3Z's store moved, 60,585 facts.
+- Render chunk: 41,365 lUX images have no PNG `parameters` text (the Pool
+  stripped it in May, part of June, and late August to September). 30,765
+  of them still hold the request as `copia:renderRequest`; 10,600 have it
+  nowhere, 10,419 of those from June. Left as is.
+- 859 lUX images and 3 of W4R3Z's have no copia facts: 17 from June 12
+  and 13 whose files never had any, the rest the no-XMP arrivals above.
+  Left as is.
+
+Stores at the end: lUX 202,708 images and 2,041 sets; W4R3Z 1,932;
+3un0m14 282. The Pool trees are empty of images.
+
 ## Still to do
 
-Three piles, kept apart:
-
-1. **Two sources never in the Pool**: the flights folder
-   `/Volumes/p02/_copia/_flights/studio_range_2` (360) to lUX, and the
-   July 31 gallery `/Volumes/p02/_copia_for_import/f4b1f02e/tmp/gallery`
-   (1,110) to lUX as one ImageSet, last. The script needs a `--set` option
-   and goodlux names the set id.
-2. **Leftovers inside the migrated trees**, case by case: 523 in the Pool
-   tree and 4 in W4R3Z's `.pool`, each with its reason in `mapping.csv`.
-3. **Data massaging** (goodlux): the two copia namespaces; the 17 Selkie
-   images with no copia facts. Then enrichment back on; then Horae
-   delivering to Pan alone with `pan:relatedToId <pan/ImageSet/…>` per set.
+- Enrichment back on: the five `enabled: false` lines in
+  `~/.config/pan/config.yml`, then a pand restart, and the first live
+  measurement of the in-memory pending path.
+- Horae delivering to Pan alone, with `pan:relatedToId <pan/ImageSet/…>`
+  per set.
+- A way to look at the store. goodlux, 2026-10-03: it is too hard to
+  understand what is in Pan without being able to see it.
