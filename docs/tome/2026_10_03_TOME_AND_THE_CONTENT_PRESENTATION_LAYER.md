@@ -1,24 +1,24 @@
-# Canon and the git-lex content presentation layer (v1)
+# Tome and the git-lex content presentation layer (v1)
 
 **Date:** 2026-10-03 (revised the same evening after goodlux's review)
 **Author:** selkie, from goodlux's brief
 **Status:** design for review; nothing built yet
-**Scope:** one kit (the new `git-lex-kit-canon`) and one Canon (seeded from the Note *What is
+**Scope:** one kit (the new `git-lex-kit-tome`) and one Tome (seeded from the Note *What is
 consciousness?*). Other kits, access control and purpose-built presentation are later work.
 
 ## 1. What this is
 
 The basic, official content presentation layer for a git-lex kit, version 1: a server that takes a
-Canon repo exactly as it is (markdown plus `.lex/`) and shows it as a readable website. Its only job
+Tome repo exactly as it is (markdown plus `.lex/`) and shows it as a readable website. Its only job
 is to make the markdown visible and the links between documents followable. A second, purpose-built
 presentation can come later; this one is deliberately generic.
 
 ## 2. Constraints (goodlux, 2026-10-03)
 
 1. Use standards. Build something new only where no standard does what we need.
-2. The data is git-lex data, typed by the new `git-lex-kit-canon`.
-3. A Canon deploys with `git lex pull`.
-4. The Canon repo holds only markdown (and git-lex's own `.lex/`): no scripts, no site config.
+2. The data is git-lex data, typed by the new `git-lex-kit-tome`.
+3. A Tome deploys with `git pull`.
+4. The Tome repo holds only markdown (and git-lex's own `.lex/`): no scripts, no site config.
 5. Presentation v1 surfaces the markdown; nothing more.
 6. Leverage gitlexd, and assume it runs on the server.
 
@@ -30,7 +30,7 @@ presentation can come later; this one is deliberately generic.
 | Page addresses | W3C *Cool URIs for the Semantic Web* (2008) | One stable URL per document, built from its git-lex id, never its file path. The URL path mirrors the document's IRI path (`/<ns>/<Class>/<id>`), so the IRI and the page are the same name. |
 | Pages for people and data for machines from one address | Linked Data content negotiation, W3C *Best Practices for Publishing Linked Data* (2014) | The same URL returns HTML to a browser, Turtle (`text/turtle`) or JSON-LD (`application/ld+json`) to anything that asks for them, with `Link: rel="alternate"` headers saying so. |
 | Metadata inside each page | JSON-LD 1.1 in the page, using schema.org types | Search engines and other tools read what the page is about without scraping. |
-| Short prefixed names | W3C CURIE Syntax 1.0 (the same idea as Turtle `@prefix` and the JSON-LD `@context`) | `canon:Idea`, and cross-repo links (§8). |
+| Short prefixed names | W3C CURIE Syntax 1.0 (the same idea as Turtle `@prefix` and the JSON-LD `@context`) | `tome:Idea`, and cross-repo links (§8). |
 | Titles and descriptions | `dcterms:title`, `schema:name`, `skos:prefLabel`, `rdfs:label`; `dcterms:description`, `schema:description`, `skos:definition`, `rdfs:comment` | The page title and lede are read from the first of these that a document has. A kit maps its own properties onto them with `rdfs:subPropertyOf`, so nothing kit-specific is hard-coded. |
 | Classes | `rdf:type`, `rdfs:subClassOf` | A document's type, its breadcrumb and where it is grouped on the contents page. |
 | Hierarchies and vocabularies | SKOS (`skos:ConceptScheme`, `skos:Concept`, `skos:broader`, `skos:narrower`, `skos:inScheme`, `skos:hasTopConcept`) | Navigation for anything arranged as a scheme of concepts (§6). |
@@ -51,7 +51,7 @@ is the only reason to write a server rather than deploy one of those.
 2. The server asks gitlexd (`POST /soul/<genesis>/sparql`, current-state graph `ng:now` only) for
    the document's type, labels, file and links, and for the labels of the properties and classes
    involved (graph `repo-ontology`).
-3. It reads that one markdown file from the server's clone of the Canon, read-only.
+3. It reads that one markdown file from the server's clone of the Tome, read-only.
 4. It renders HTML (or returns Turtle or JSON-LD, by content negotiation).
 5. Results are cached per commit, so a new commit is the only thing that invalidates them.
 
@@ -60,70 +60,90 @@ gitlexd needs nothing new: `GET /souls`, `POST /soul/<genesis>/sparql`, `POST /s
 What it is, named for what it is: **the git-lex presentation server**. It is a small program beside
 gitlexd. It never writes to a repo.
 
-## 5. Deploying with `git lex pull`
+## 5. Deploying with `git pull`
 
-`git lex pull` does not exist yet. It is a small git-lex command, and the right home for "deploy":
+gitlexd already watches every repository it holds: it reads each HEAD every two seconds and syncs
+the graph when HEAD moves (git-lex `docs/using/gitlexd.md`). So deploying needs no new command:
 
-- `git pull --ff-only` on the current branch;
-- then the same graph sync that `git lex save` performs (gitlexd `POST /soul/<genesis>/sync`), so
-  the graph matches the files;
-- refuse to run on a dirty working tree, as a deploy should.
+1. First time on the server: `git clone <tome>`, then any `git lex` command in it, which registers
+   it with gitlexd.
+2. Every update after that: `git pull`. Within about two seconds the graph matches the files, and
+   the presentation server serves the new commit.
+3. Automatic updates: a scheduled `git pull` (cron or a launchd timer). No webhook, no inbound
+   endpoint.
 
-First time on a server: `git clone <canon>`, then `git lex pull` (which registers the repo with
-gitlexd if it isn't already). After that, every update is `git lex pull`. The presentation server
-sees the new commit through gitlexd and serves it at once. A scheduled `git lex pull` (cron or a
-launchd timer) gives automatic updates with no webhook and no inbound endpoint.
+## 6. The new `git-lex-kit-tome`
 
-This needs a git-lex issue; it belongs to git-lex's keepers.
+**Why a new name.** `git-lex-kit-canon` already exists, so this effort is `git-lex-kit-tome`, to keep
+the two apart (goodlux, 2026-10-03). What the canon kit actually is, as of tonight:
 
-## 6. The new `git-lex-kit-canon`
+- Its repo has one commit, containing only `scaffold/AGENTS.md`. Its README, ontology (`canon.ttl`,
+  with Interest, Text, Summary, Person, Place, Thing and Note), `kit.yml` and the rest of its
+  scaffold exist only as uncommitted files on goodlux's machine.
+- So `git lex init --kit canon` today installs an AGENTS.md and no document classes ("declares no
+  document classes"). Tried in a throwaway repo and removed.
+- No canon repos exist, locally or on GitHub.
+- Its design is a resident agent that fetches sources, converts them to markdown, extracts people,
+  places and things (with GLiNER), and publishes through Jekyll to GitHub Pages. That last step was
+  planned, not built.
 
-**The old kit.** `git-lex-kit-canon` today (last change 2026-07-28) defines Interest, Text, Person,
-Place, Thing, Summary and Note, for a resident agent that fetches sources and publishes through
-Jekyll. The new version replaces it. Whether any of its classes come forward is a later question.
+It deserves a proper look before anything is retired: its Person/Place/Thing wiki and provenance
+fields overlap with what a Tome may want later.
 
 **The new kit is small and maps onto standards instead of inventing:**
 
 | Class | Means | Is a kind of |
 |---|---|---|
-| `canon:Canon` | The Canon's index document: its title, description and front page | `schema:Collection`, `dcmitype:Collection` |
-| `canon:Entry` | Any document in the Canon | `schema:CreativeWork` |
+| `tome:Tome` | The Tome's index document: its title, description and front page | `schema:Collection`, `dcmitype:Collection` |
+| `tome:Entry` | Any document in the Tome | `schema:CreativeWork` |
 
-Its properties are declared as sub-properties of the standard ones (`canon:title` ⊑ `dcterms:title`,
-`canon:description` ⊑ `dcterms:description`), so the presentation server needs to know nothing about
+Its properties are declared as sub-properties of the standard ones (`tome:title` ⊑ `dcterms:title`,
+`tome:description` ⊑ `dcterms:description`), so the presentation server needs to know nothing about
 the kit itself.
 
-**The consciousness Canon** adds its classes the same way, as data:
+**The consciousness Tome** adds its classes the same way, as data:
 
 | Class | Is a kind of | Linked by |
 |---|---|---|
 | School | `skos:Concept`, in the scheme "Schools of thought" | — |
-| Idea | `skos:Concept`, in the same scheme | `canon:school` ⊑ `skos:broader` (an idea's school is its broader concept) |
-| Thinker | `schema:Person` | `canon:madeKnownBy` ⊑ `prov:wasAttributedTo` (Idea → Thinker); dates as `schema:birthDate`, `schema:deathDate` |
+| Idea | `skos:Concept`, in the same scheme | `tome:school` ⊑ `skos:broader` (an idea's school is its broader concept) |
+| Thinker | `schema:Person` | `tome:madeKnownBy` ⊑ `prov:wasAttributedTo` (Idea → Thinker); dates as `schema:birthDate`, `schema:deathDate` |
 | Tradition | `skos:Concept`, in the scheme "Traditions" | `dcterms:subject` (Idea or Thinker → Tradition) |
 | Source | `schema:CreativeWork` | `dcterms:source` (Idea → Source) |
 
 Because School and Idea are SKOS concepts linked by `skos:broader`, a School's page shows its Ideas
 as its narrower concepts, and the scheme's page shows the whole tree, using SKOS's own semantics. No
 special "list" feature is needed. Likewise a Thinker's page shows "made known" ideas through the
-declared inverse of `canon:madeKnownBy`.
+declared inverse of `tome:madeKnownBy`.
 
 **Seeding from the Note, in stages:** first one index, 12 Schools and 130 Ideas (thinkers left as
 text inside each Idea); then Thinkers as documents; then Traditions and Sources.
 
+## 6a. Prior art to weigh first
+
+- **GitHub Pages with Jekyll** is the established way to turn a repo of markdown into a website:
+  GitHub builds it on every push, with no server of ours. It needs a `_config.yml` in the repo (a
+  file that is not markdown), it does not know git-lex ids or the graph, and root-relative links
+  need care under a project site's sub-path. It would still be the quickest way to see a Tome as
+  pages, and the comparison is worth making honestly.
+- **git-lex's own viewer.** The base kit already ships `.lex/www/` ("git-lex viz": an index page and
+  a 3,342-line `main.js`) into every repo. It queries SPARQL and includes a markdown viewer that
+  resolves a file path to its IRI. Whoever builds the presentation server should read it first; it
+  may be the seed of v1 rather than something to replace.
+
 ## 7. Addresses on art.ifi.sh
 
 git-lex IRIs today have the form `https://repolex.ai/<ns>/<Class>/<id>`. The site serves the same
-path under its own host and prefix: `https://art.ifi.sh/canon/<ns>/<Class>/<id>`. Cool URIs prefers
-the IRI itself to resolve; when repolex.ai serves Canons, it can answer at the IRI directly or with a
+path under its own host and prefix: `https://art.ifi.sh/tome/<ns>/<Class>/<id>`. Cool URIs prefers
+the IRI itself to resolve; when repolex.ai serves Tomes, it can answer at the IRI directly or with a
 standard redirect (HTTP 303 or 308) to the page. Until then, each page states its IRI in its JSON-LD.
 
-The rest of art.ifi.sh is selkie's experiments; `/canon/` is this layer only.
+The rest of art.ifi.sh is selkie's experiments; `/tome/` is this layer only.
 
 ## 8. Cross-repo links
 
-v1 serves one Canon, so it needs no cross-repo resolution. The format should be chosen now so that
-Canons written today don't need rewriting later, and the standards already settle it:
+v1 serves one Tome, so it needs no cross-repo resolution. The format should be chosen now so that
+Tomes written today don't need rewriting later, and the standards already settle it:
 
 - **Prefixed names are CURIEs.** `.lex/links.yml` maps short names to repos (by genesis hash), as in
   the cross-repo proposal. That is a prefix declaration, the same thing Turtle `@prefix` and JSON-LD
@@ -139,25 +159,23 @@ The rulings still needed are the ones in the cross-repo issue (prefix syntax, IR
 
 ## 9. Not in v1
 
-Access control (v1 serves the one published Canon and every document in it), other kits,
+Access control (v1 serves the one published Tome and every document in it), other kits,
 purpose-built presentation, search, licensing.
 
 ## 10. Decisions for goodlux
 
-1. **Where the Canon lives on GitHub**, and public or private. Public means the server pulls with no
+1. **Where the Tome lives on GitHub**, and public or private. Public means the server pulls with no
    key.
-2. **`git lex pull`**: agree the behaviour in §5 and file it as a git-lex issue.
-3. **The presentation server's home:** its own repo under repolex-ai, or inside git-lex.
-4. **The consciousness Canon's data model** in §6: SKOS for Schools, Ideas and Traditions, schema.org
+2. **The presentation server's home:** its own repo under repolex-ai, or inside git-lex.
+3. **The consciousness Tome's data model** in §6: SKOS for Schools, Ideas and Traditions, schema.org
    for Thinkers and Sources.
 
 ## 11. Build order
 
-1. The new `git-lex-kit-canon` (two classes, standard mappings).
-2. The consciousness extension classes (§6), and the Canon seeded with stage 1.
+1. The new `git-lex-kit-tome` (two classes, standard mappings).
+2. The consciousness extension classes (§6), and the Tome seeded with stage 1.
 3. Push to GitHub.
-4. `git lex pull` in git-lex.
-5. The presentation server: document pages, class pages, the index, content negotiation.
-6. katoptron staging: clone, `git lex pull`, gitlexd, the presentation server behind Caddy.
-7. SKOS scheme pages, inverse-labelled "linked from", JSON-LD in pages, sitemap.
-8. art.ifi.sh in production.
+4. The presentation server: document pages, class pages, the index, content negotiation.
+5. katoptron staging: clone, `git pull`, gitlexd, the presentation server behind Caddy.
+6. SKOS scheme pages, inverse-labelled "linked from", JSON-LD in pages, sitemap.
+7. art.ifi.sh in production.
