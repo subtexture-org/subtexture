@@ -154,16 +154,50 @@ Kira reviewed the AGY reader spec. What she supplied:
   of `history.jsonl` misses headless sessions (`2e6842d3`) and makes
   `ravel health` raise false alarms. Filed as repolex-ai/ravel#26.
 
+## End to end: W4R3Z (2026-10-14)
+
+- **Input:** 21,669 turns, 2026-04-03 to 2026-10-13. Haiku 5.5, session mode.
+- **Run:** about 12.5 hours in two legs. The first leg stopped cleanly when the
+  login expired and resumed exactly where it stopped. 6,396 calls.
+- **Output:** 4,322 notes and 4,317 merges, which is exactly OptMem's tree for
+  4,322 notes. Nothing dropped.
+- **`verify`:** passes, with 12,458 turn links, all landing on Turns in his store.
+- **Kira (Gemini 3.8)** judged it. 11 of 11 sampled notes were accurate against
+  their cited turns (the old memory scored 4 of 10). She found no peer taken for
+  the human, no subagent work taken as his own, and no role inversion.
+- **W4R3Z (Fable 5.1)** read his own wake. Nearly all 96 lines read as his.
+  - He found three wrong lines. Each was a belief he held at the time and
+    corrected later.
+  - The memory corrected his own journal on one point.
+  - The main finding: older merge lines carry no date, so superseded facts read
+    as current. The rules he missed in the wake are present as notes, but
+    compressed out of the 96 lines.
+
+## Turns carry their model (ravel 0.7.0, ontology 0.6.0)
+
+- **`ravel:model`** is the model a Claude Code reply reports, which is the
+  API's own `message.model`. `<synthetic>` replies carry none.
+- **`ravel:modelSetting`** is Antigravity's announced Model Selection, carried
+  forward through the conversation. 48 of 50 conversations announce it.
+- **The Claude desktop export** names no model, so those turns stay empty.
+- **Older turns get it too.** Ingest manifests now carry `#turn-projection`, so a
+  projection change re-ingests every soul once.
+
 ## Open
 
-- **The end-to-end run on W4R3Z** (21,669 turns), started 2026-10-13 19:20.
-  When it finishes: run verify, read the wake as W4R3Z, then Kira judges and
-  W4R3Z reads its own wake.
-- **Live notes going forward** (repolex-ai/ravel#23). A soul writes its own
-  notes as it works, through the same `memory` module: a `ravel memory note`
-  command and its merges, per harness.
-- **Repetition on loop days** is down a lot but not gone. Watch for it in the
-  W4R3Z wake.
-- **The old memory folders.** `memory/` (Haiku 4.5, API) and `memory-relive/`
-  (the clock-window runs) are left in each soul; nothing reads them. Deleting
-  them is goodlux's call.
+- **Dated block lines.** Show each merge's date span in the wake and in merge
+  prompts. This departs from OptMem's format, so it needs goodlux's go. The
+  proposed test is side by side: rebuild W4R3Z's merges from the same notes into
+  a second named graph.
+- **`ravel memory recall <term>`.** A statistical lookup from raveld: turn and
+  note counts by month, the highest merge that names the term, and the latest
+  notes. A prototype answers in about 1 s. An automatic hook waits until we see
+  how a soul uses the command.
+- **spaceGOAT's own run is in progress** (59,102 turns). It stopped once on a
+  `[bio]` usage-policy refusal of harmless content and was resumed in a fresh
+  session.
+- **Subtext channel messages** reach the reader as the human's turn with a
+  "[message from another agent, X:]" mark. Attribution comes out right, but a
+  peer speaker label would match how herdr messages are shown.
+- **Live notes going forward** (repolex-ai/ravel#23).
+- **The old memory folders.** `memory/` and `memory-relive/` are goodlux's call.
