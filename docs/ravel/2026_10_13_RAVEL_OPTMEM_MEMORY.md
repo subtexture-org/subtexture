@@ -185,7 +185,7 @@ Kira reviewed the AGY reader spec. What she supplied:
 
 ## Backfill complete (2026-10-18)
 
-All 20 souls were relived on Haiku 5.5 and pass `verify`: 37,736 notes in
+All 20 souls were relived on Haiku 5.5 and pass `verify`: 38,537 notes in
 all, from lUX's 14,039 down to h4nk's 34. The fixes found along the way, each
 tested:
 
