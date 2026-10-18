@@ -183,6 +183,26 @@ Kira reviewed the AGY reader spec. What she supplied:
 - **Older turns get it too.** Ingest manifests now carry `#turn-projection`, so a
   projection change re-ingests every soul once.
 
+## Backfill complete (2026-10-18)
+
+All 20 souls were relived on Haiku 5.5 and pass `verify`: 37,736 notes in
+all, from lUX's 14,039 down to h4nk's 34. The fixes found along the way, each
+tested:
+
+- **A stopped run** exits 2.
+- **Refused lines:** JSON lines, and merges about a "budget" or wearing their
+  own label, are refused and rebuilt with `repair`.
+- **Usage-policy refusals** get one fresh retry, then become a logged blank.
+- **Balks and digging-in** get a fresh session.
+- **A cold merge** is told how to hand its line back (`HAND_BACK`, in place
+  of OptMem's `Run:` line).
+- **Merge lines** show their date span.
+- **`recall`** looks up one term across a whole history.
+
+**The story-wording test** (`rebuild`, the same notes twice): adding "Write it
+as what happened…" to the merge prompt cut rule words on broad merges from 2.6
+per line to 0.3, and named the projects. Adoption is pending goodlux.
+
 ## Open
 
 - **Dated block lines.** Show each merge's date span in the wake and in merge
@@ -193,9 +213,6 @@ Kira reviewed the AGY reader spec. What she supplied:
   note counts by month, the highest merge that names the term, and the latest
   notes. A prototype answers in about 1 s. An automatic hook waits until we see
   how a soul uses the command.
-- **spaceGOAT's own run is in progress** (59,102 turns). It stopped once on a
-  `[bio]` usage-policy refusal of harmless content and was resumed in a fresh
-  session.
 - **Subtext channel messages** reach the reader as the human's turn with a
   "[message from another agent, X:]" mark. Attribution comes out right, but a
   peer speaker label would match how herdr messages are shown.
