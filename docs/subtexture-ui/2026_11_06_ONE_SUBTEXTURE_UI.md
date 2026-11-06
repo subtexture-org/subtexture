@@ -64,6 +64,12 @@ is asked of the daemon, never of subtexture-ui.
    the daemon offers it as an API. (Example: Sets, the map of sets by look,
    comes in only once pand serves set centroids and the layout can be drawn
    from API results in the browser.)
+   Caching API results is allowed (goodlux, 2026-11-06): pan-ui's per-store
+   image index (three SPARQL queries to pand, kept in memory and in
+   `~/.pan-ui/index/<store>.json`, 6.7 MB for lUX's 211,000 images) stays.
+   It holds only what pand returned and can be deleted at any time. Today it
+   refreshes when a store's image count changes; marks made outside the app
+   show up only then, until pand reports a per-store "last changed" time.
 1. **A section talks only to its daemon, over HTTP.** No reading a store's
    files; no section importing another section's code. Enforced by folder:
    `sections/pan/`, `sections/ravel/`, `sections/gitlex/`, `shell/`, `shared/`.
