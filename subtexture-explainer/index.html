@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtexture explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The standard agent, step by step"></svg>
+<div id="hud"><div id="ep"></div><div id="step"></div><div id="name"></div><div id="say"></div></div>
+<div id="nav" data-ep="index.html"><button id="prev" type="button" aria-label="Previous step">←</button><button id="next" type="button" aria-label="Next step">→</button></div>
+
+<script src="stage.js"></script>
+<script>
+// Prologue: the standard agent. It lives in a harness and runs on a model up in the cloud.
+// Closed harnesses lock you to both; an open harness frees the model but is API-only. What we want: a portable agent.
+
+// A padlock, centred on (x, y).
+function lock(x, y, s, parent) {
+  el("path", { d: `M${x - s * .32} ${y - s * .1} v-${s * .25} a${s * .32} ${s * .32} 0 0 1 ${s * .64} 0 v${s * .25}`, fill: "none", stroke: "var(--lock)", "stroke-width": 5 }, parent);
+  el("rect", { x: x - s * .5, y: y - s * .12, width: s, height: s * .78, rx: s * .12, fill: "var(--lock)" }, parent);
+  el("circle", { cx: x, cy: y + s * .22, r: s * .1, fill: "var(--bg)" }, parent);
+}
+
+// A harness: a barred cage with a tab naming it, the agent inside, the model's cloud above, and the things it holds.
+// st names the stage each part appears at; parts left out of st appear with the cage.
+const SLOTS = [[-290, -250], [290, -250], [-290, -95], [290, -95], [-290, 60], [290, 60], [-290, 215], [290, 215]];
+function harness(cx, cy, k, o) {
+  const st = Object.assign({}, o.st), base = st.cage;
+  const g = el("g", { transform: `translate(${cx} ${cy}) scale(${k})` });
+  const gc = layer(base, g);
+  el("rect", { x: -440, y: -340, width: 880, height: 700, rx: 40, fill: "var(--panel)", stroke: o.dim ? "var(--dim)" : "var(--ink)", "stroke-width": 3 }, gc);
+  for (let x = -400; x <= 400; x += 50) el("line", { x1: x, y1: -340, x2: x, y2: 360, stroke: "var(--muted)", "stroke-width": 1.5, opacity: .25 }, gc);
+  const tw = 60 + o.name.length * 25;
+  el("path", { d: `M-410 -340 v-52 q0 -14 14 -14 h${tw} q14 0 18 14 l14 52`, fill: "var(--panel)", stroke: o.dim ? "var(--dim)" : "var(--ink)", "stroke-width": 3 }, gc);
+  mono(-380, -356, o.name, 40, o.dim ? "var(--muted)" : "var(--ink)", gc, { "font-weight": 500 });
+  const gb = layer(st.bot || base, g);
+  if (!o.nobot) bot(0, -60, o.empty ? 80 : 95, gb);
+  if (o.model) {
+    const gm = layer(st.model || base, g);
+    el("line", { x1: 0, y1: -560, x2: 0, y2: -200, stroke: "var(--sub)", "stroke-width": 4 }, gm);
+    cloud(0, -640, 340, o.model, gm, o.dim ? "var(--dim)" : null);
+  }
+  (o.pills || []).forEach((p, i) => {
+    const [x, y] = SLOTS[i], late = i >= (o.early ?? 99);
+    const gp = layer(late ? st.more : (st.pills || base), g, late ? .5 + (i - o.early) * .35 : .2 + i * .15);
+    pill(x - 120, y, 240, 56, p, o.dim ? "var(--dim)" : "var(--fam)", gp);
+  });
+  if (o.empty) mono(0, 140, "starts blank", 34, "var(--muted)", gb, { "text-anchor": "middle" });
+  if (st.lock) {
+    const gl = layer(st.lock, g, .2);
+    lock(440, 0, 90, gl);
+    if (o.lockModel) lock(0, -455, 66, gl);
+  }
+  return g;
+}
+const CLOSED = [
+  { name: "Claude Code", model: "Claude", pills: ["skills", "CLAUDE.md", "memory", "hooks", "history"] },
+  { name: "Codex", model: "GPT", pills: ["skills", "AGENTS.md", "history", "settings"] },
+  { name: "agy", model: "Gemini", pills: ["skills", "GEMINI.md", "history", "settings"] },
+];
+const MODELS = ["Claude", "GPT", "Gemini", "local model"];
+
+// ---------- 1. The standard agent ----------
+{
+  const g = layer("p1");
+  bot(0, -70, 80, g);
+  mono(-360, -70, "task", 30, "var(--muted)", g, { "text-anchor": "middle" });
+  arrow(-300, -80, -110, -80, "var(--dim)", g);
+  arrow(110, -80, 300, -80, "var(--dim)", g);
+  mono(370, -70, "result", 30, "var(--muted)", g, { "text-anchor": "middle" });
+  [0, 1, 2].forEach(i => {
+    const s = layer("p1", null, .4 + i * .25), x = -330 + i * 230, y = 140;
+    el("rect", { x, y, width: 200, height: 130, rx: 12, fill: "var(--panel)", stroke: "var(--rule)", "stroke-width": 2 }, s);
+    mono(x + 100, y + 45, `session ${i + 1}`, 24, "var(--ink)", s, { "text-anchor": "middle" });
+    mono(x + 100, y + 95, "starts blank", 20, "var(--muted)", s, { "text-anchor": "middle" });
+  });
+}
+
+// ---------- 2 to 5. One agent, in its harness, on its model; you work with it; it's locked in ----------
+const H = { x: 2200, y: 0 };
+harness(H.x, H.y, 1, {
+  name: "harness", model: "model", early: 3, lockModel: true,
+  pills: ["tools", "skills", "settings", "memory files", "preferences", "history", "your notes", "custom skills"],
+  st: { cage: "p2", model: "p3", more: "p4", lock: "p5" },
+});
+{
+  const g = layer("p3", null, .4);
+  mono(H.x + 260, H.y - 630, "the substrate", 34, "var(--sub)", g);
+}
+{
+  const g = layer("p4"), px = H.x - 760;
+  person(px, -60, 120, g);
+  mono(px, 140, "you", 30, "var(--ink)", g, { "text-anchor": "middle" });
+  [[0, 210], [1, 170], [0, 240], [1, 150], [0, 190]].forEach(([side, w], i) => {
+    const b = layer("p4", g, .3 + i * .3), y = -230 + i * 80, x = side ? H.x - 470 - w : px + 150;
+    el("rect", { x, y, width: w, height: 50, rx: 25, fill: side ? "var(--dim)" : "var(--ink)", opacity: side ? .7 : .85 }, b);
+  });
+}
+
+// ---------- 6. Closed harnesses: each locked to its maker's models ----------
+const CX0 = 5200, CGAP = 1000;
+CLOSED.forEach((h, i) => harness(CX0 + i * CGAP, 0, .95, Object.assign({ st: { cage: "p6", lock: "p6" }, lockModel: true }, h)));
+
+// ---------- 7. Switching means starting over ----------
+const W0 = 10000;
+harness(W0, 0, .95, Object.assign({ st: { cage: "p7", lock: "p7" }, dim: true, lockModel: true }, CLOSED[0]));
+harness(W0 + 1150, 0, .95, { name: "Codex", model: "GPT", st: { cage: "p7", lock: "p7" }, lockModel: true, empty: true, pills: [] });
+{
+  const g = layer("p7", null, .6);
+  mono(W0, 420, "left behind", 40, "var(--muted)", g, { "text-anchor": "middle" });
+  mono(W0 + 1150, 420, "from nothing, again", 40, "var(--lock)", g, { "text-anchor": "middle" });
+  person(W0 + 575, 620, 110, g);
+  el("path", { d: `M${W0 + 150} 520 Q${W0 + 575} 820 ${W0 + 1000} 520`, fill: "none", stroke: "var(--ink)", "stroke-width": 4, "stroke-dasharray": "12 10" }, g);
+  el("path", { d: `M${W0 + 1012} 500 l-36 14 l26 26 z`, fill: "var(--ink)" }, g);
+}
+
+// ---------- 8 and 9. An open harness: Hermes switches models, but only through their APIs ----------
+const O = { x: 15000, y: 0 };
+harness(O.x, O.y, 1, { name: "Hermes", pills: ["skills", "memory", "history", "settings", "profile"], st: { cage: "p8", lock: "p9" } });
+const wires = MODELS.map((m, i) => {
+  const x = O.x + (i - 1.5) * 470, g = layer("p8", null, .3 + i * .15), w = el("g", { class: "chip" }, g);
+  el("path", { d: `M${x} -620 C${x} -400 ${O.x} -420 ${O.x} -200`, fill: "none", stroke: "var(--sub)", "stroke-width": 4 }, w);
+  cloud(x, -700, 330, m, w);
+  if (i < 3) pill(x - 105, -480, 210, 50, "API · $/token", "var(--sub)", layer("p9", w, .6 + i * .2));
+  return w;
+});
+let wireTimer = null;
+function cycleWires(on) {
+  clearInterval(wireTimer); wireTimer = null;
+  wires.forEach(w => w.classList.remove("off"));
+  if (!on) return;
+  let k = 0;
+  const pick = () => wires.forEach((w, i) => w.classList.toggle("off", i !== k % wires.length));
+  pick(); wireTimer = setInterval(() => { k++; pick(); }, 1300);
+}
+{
+  const g = layer("p9", null, .4), x = O.x + 1580;
+  el("line", { x1: O.x + 1020, y1: -800, x2: O.x + 1020, y2: 520, stroke: "var(--lock)", "stroke-width": 5, "stroke-dasharray": "16 12" }, g);
+  mono(O.x + 1020, 620, "no subscriptions", 56, "var(--lock)", g, { "text-anchor": "middle", "font-weight": 500 });
+  CLOSED.forEach((h, i) => {
+    const y = (i - 1) * 460;
+    harness(x, y, .5, Object.assign({ st: { cage: "p9" }, dim: true }, h, { model: null, pills: h.pills.slice(0, 2) }));
+    pill(x + 260, y, 230, 54, "subscription", "var(--muted)", g);
+  });
+}
+
+// ---------- 10. The jailbreak: the cage and the cloud lift away, and the agent turns out to be something else ----------
+const Q = { x: 20000, y: 0 };
+const gQ = layer("p10");
+const gLift = el("g", { class: "lift" }, gQ);
+gLift.appendChild(harness(Q.x, Q.y, 1, { name: "harness", model: "model", nobot: true, lockModel: true, st: { cage: "p10", lock: "p10" } }));
+const gGrey = el("g", { class: "greybot" }, gQ);
+bot(Q.x, Q.y - 60, 95, gGrey);
+const gFree = el("g", { class: "freed" }, gQ);
+fam(Q.x, Q.y - 60, 100, gFree);
+const BIRDS = [[-560, -380, "var(--eye1)"], [-330, -620, "var(--fam)"], [-60, -720, "var(--eye2)"], [220, -660, "var(--eye1)"], [470, -470, "var(--fam)"], [-700, -120, "var(--eye2)"], [690, -200, "var(--eye1)"], [-450, 80, "var(--fam)"], [520, 60, "var(--eye2)"]];
+BIRDS.forEach(([tx, ty, c], i) => {
+  const b = el("g", { class: "bird" }, gFree);
+  el("path", { d: `M${Q.x - 40} ${Q.y - 60} q20 -30 40 0 q20 -30 40 0`, fill: "none", stroke: c, "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, b);
+  b.style.setProperty("--tx", tx + "px"); b.style.setProperty("--ty", ty + "px"); b.style.setProperty("--d", (i * .12) + "s");
+});
+let jailTimers = [];
+function jailbreak(on) {
+  jailTimers.forEach(clearTimeout); jailTimers = [];
+  gQ.classList.remove("up", "free");
+  if (on) jailTimers.push(setTimeout(() => gQ.classList.add("up"), 1700), setTimeout(() => { gQ.classList.add("free"); STAGE.fly(cam(Q.x - 520, -560, Q.x + 520, 420)); }, 3000));
+}
+
+// ---------- Steps ----------
+function cam(x0, y0, x1, y1) {
+  const r = svg.getBoundingClientRect(), aspect = r.height / Math.max(1, r.width), narrow = r.width < 760;
+  const useW = narrow ? .92 : .58, useH = narrow ? .5 : .78;
+  const W = Math.max((x1 - x0) / useW, (y1 - y0) / (aspect * useH));
+  const cx = (x0 + x1) / 2 - (narrow ? 0 : W * .17), cy = (y0 + y1) / 2 - (narrow ? W * aspect * .14 : 0);
+  return [cx, cy, W];
+}
+const BOX = {
+  1: [-380, -230, 420, 300],
+  2: [H.x - 480, -430, H.x + 480, 400],
+  3: [H.x - 480, -780, H.x + 560, 400],
+  4: [H.x - 920, -780, H.x + 560, 400],
+  6: [CX0 - 460, -800, CX0 + 2 * CGAP + 460, 380],
+  7: [W0 - 460, -800, W0 + 1610, 800],
+  8: [O.x - 960, -860, O.x + 960, 400],
+  9: [O.x - 960, -860, O.x + 2050, 680],
+  10: [Q.x - 480, -820, Q.x + 480, 400],
+};
+const STEPS = [
+  { name: "The standard agent", box: 1, say: "Most agents today work like this: a model in a loop, given a task, returning a result. Each new session starts from nothing." },
+  { name: "It lives in a harness", box: 2, say: "The agent runs inside a <b>harness</b>: the program that runs the loop and holds the agent's tools, skills and settings." },
+  { name: "It runs on a model", box: 3, say: "The thinking happens in a <b>model</b>, usually up in the cloud. We call the model the <b>substrate</b>." },
+  { name: "You teach it", box: 4, say: "As you work together, you build things up: skills, preferences, notes, history. All of it collects inside the harness." },
+  { name: "Locked in", box: 4, say: "That work lives in the harness's own formats and folders, so it can't easily leave. And the harness decides which models you can use." },
+  { name: "Closed harnesses", box: 6, say: "<b>Closed harnesses</b> like Claude Code, Codex and agy each run their own maker's models. Your agent is tied to the harness <i>and</i> to the model." },
+  { name: "Switching means starting over", box: 7, say: "Move to a different harness, and your agent starts from nothing again. What it learned stays behind." },
+  { name: "An open harness", box: 8, say: "An <b>open harness</b> like Hermes can switch between models. Change the model, and your agent keeps its skills and memory." },
+  { name: "But: API only", box: 9, say: "Open harnesses reach models through their APIs, paid by the token. Claude Code, Codex and agy run on subscriptions that only work inside their own harness. And your agent still lives inside Hermes." },
+  { name: "What if…", box: 10, say: "What if your agent isn't the model, and isn't the harness, but something else completely?" },
+];
+const camFor = s => cam(...BOX[s.box]);
+STEPS.forEach(s => s.cam = camFor(s));
+window.addEventListener("resize", () => STEPS.forEach(s => s.cam = camFor(s)));
+
+const STAGE = stepper(STEPS, { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, p7: 7, p8: 8, p9: 9, p10: 10 }, s => {
+  // Each scene keeps to itself: hide the ones the camera has moved past.
+  const zone = { p1: [1], p2: [2, 3, 4, 5], p3: [3, 4, 5], p4: [4, 5], p5: [5], p6: [6], p7: [7], p8: [8, 9], p9: [9], p10: [10] };
+  document.querySelectorAll("#stage [data-in]").forEach(g => { const z = zone[g.dataset.in]; if (z) g.classList.toggle("gone", !z.includes(s)); });
+  cycleWires(s === 8);
+  jailbreak(s === 10);
+});
+</script>
+</body>
+</html>

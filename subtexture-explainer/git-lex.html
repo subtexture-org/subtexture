@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>git-lex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body data-cut>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="git-lex, step by step"></svg>
+<div id="hud"><div id="ep"></div><div id="step"></div><div id="name"></div><div id="say"></div></div>
+<div id="nav" data-ep="git-lex.html"><button id="prev" type="button" aria-label="Previous step">←</button><button id="next" type="button" aria-label="Next step">→</button></div>
+
+<script src="stage.js"></script>
+<script>
+// Episode 2: git-lex. Three ideas: a repo of markdown, exposed as a graph; kits; gitlexd and git-lex-ui.
+// Then how Subtexture uses it. Every scene sits at the origin; steps cut between scenes, which fade.
+// Every claim is something the code does today (inventory of git-lex HEAD 5576a1a, 2026-11-06).
+
+const S = "var(--soul)", K = "var(--fam)";
+
+// ---------- The visual language ----------
+// A markdown file: a page with a folded corner and a few lines.
+function page(x, y, w, h, color, g, lines, size) {
+  el("path", { d: `M${x} ${y} h${w - 30} l30 30 v${h - 30} h${-w} z`, fill: "var(--panel)", stroke: color, "stroke-width": 3 }, g);
+  const fs = size || 24;
+  (lines || []).forEach((l, i) => mono(x + 20, y + fs * 2.2 + i * fs * 1.55, l, fs, i === 0 ? color : "var(--ink)", g));
+}
+// A repo of markdown: a git canister holding pages. Used for every repo in the episode.
+function repo(x, y, s, label, g, color) {
+  const c = color || S, w = 380 * s, h = 420 * s;
+  el("path", { d: `M${x - w / 2} ${y} v${h} a${w / 2} ${w / 7} 0 0 0 ${w} 0 v${-h}`, fill: "var(--panel)", stroke: c, "stroke-width": 3 }, g);
+  el("ellipse", { cx: x, cy: y, rx: w / 2, ry: w / 7, fill: "var(--panel)", stroke: c, "stroke-width": 3 }, g);
+  [[-90, 120], [0, 180], [90, 130], [-40, 260], [60, 310]].forEach(([dx, dy]) => {
+    const px = x + dx * s - 40 * s, py = y + dy * s;
+    el("path", { d: `M${px} ${py} h${50 * s} l${30 * s} ${30 * s} v${70 * s} h${-80 * s} z`, fill: "var(--panel)", stroke: c, "stroke-width": 2.5 }, g);
+    [0, 1].forEach(j => el("line", { x1: px + 12 * s, y1: py + (38 + j * 22) * s, x2: px + 66 * s, y2: py + (38 + j * 22) * s, stroke: c, "stroke-width": 2, opacity: .6 }, g));
+  });
+  if (label) mono(x, y + h + w / 7 + 46 * Math.max(s, .6), label, 30 * Math.max(s, .7), c, g, { "text-anchor": "middle", "font-weight": 500 });
+}
+// A kit: a carrying case with a handle and a latch, a small graph on its lid.
+function kit(x, y, s, label, g, color, dashed) {
+  const c = color || K, w = 300 * s, h = 210 * s, d = dashed ? "10 8" : "none";
+  el("path", { d: `M${x - 60 * s} ${y - h / 2} v${-34 * s} q0 ${-16 * s} ${16 * s} ${-16 * s} h${88 * s} q${16 * s} 0 ${16 * s} ${16 * s} v${34 * s}`, fill: "none", stroke: c, "stroke-width": 6 * Math.max(s, .6) }, g);
+  el("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 22 * s, fill: "var(--panel)", stroke: c, "stroke-width": 3, "stroke-dasharray": d }, g);
+  el("line", { x1: x - w / 2, y1: y - h / 2 + 46 * s, x2: x + w / 2, y2: y - h / 2 + 46 * s, stroke: c, "stroke-width": 2, opacity: .5 }, g);
+  el("rect", { x: x - 22 * s, y: y - h / 2 + 34 * s, width: 44 * s, height: 26 * s, rx: 6 * s, fill: c }, g);
+  const gy = y + 30 * s, P = [[0, 0], [-60, -30], [-60, 40], [60, -30], [60, 40]];
+  [[0, 1], [0, 2], [0, 3], [0, 4]].forEach(([a, b]) => el("line", { x1: x + P[a][0] * s, y1: gy + P[a][1] * s, x2: x + P[b][0] * s, y2: gy + P[b][1] * s, stroke: c, "stroke-width": 2.5 }, g));
+  P.forEach(([dx, dy], i) => el("circle", { cx: x + dx * s, cy: gy + dy * s, r: (i ? 9 : 13) * s, fill: i ? "var(--panel)" : c, stroke: c, "stroke-width": 2.5 }, g));
+  if (label) mono(x, y + h / 2 + 46 * Math.max(s, .6), label, 28 * Math.max(s, .7), c, g, { "text-anchor": "middle", "font-weight": 500 });
+}
+// A graph: hub and spokes, popping out of something.
+function graph(x, y, s, color, g) {
+  const N = [[0, 0], [-150, -90], [-170, 90], [120, -130], [140, 110], [-20, -190], [30, 190]];
+  [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [3, 5], [2, 6], [4, 6], [1, 2]].forEach(([a, b]) => el("line", { x1: x + N[a][0] * s, y1: y + N[a][1] * s, x2: x + N[b][0] * s, y2: y + N[b][1] * s, stroke: color, "stroke-width": 3 }, g));
+  N.forEach(([dx, dy], i) => el("circle", { cx: x + dx * s, cy: y + dy * s, r: (i ? 15 : 22) * s, fill: i ? "var(--panel)" : color, stroke: color, "stroke-width": 3 }, g));
+}
+function node(x, y, label, color, g, hub) {
+  el("circle", { cx: x, cy: y, r: hub ? 22 : 15, fill: hub ? color : "var(--panel)", stroke: color, "stroke-width": 3 }, g);
+  if (label) mono(x, y + (hub ? 52 : 44), label, 24, "var(--ink)", g, { "text-anchor": "middle" });
+}
+function edge(a, b, color, g) { el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": 3 }, g); }
+function term(x, y, w, cmd, g, out) {
+  const h = 70 + (out || []).length * 40;
+  el("rect", { x, y, width: w, height: h, rx: 14, fill: "#15181c" }, g);
+  mono(x + 26, y + 46, "$ " + cmd, 26, "#d6e4dc", g);
+  (out || []).forEach((l, i) => mono(x + 26, y + 88 + i * 40, l, 24, "#8fa39a", g));
+}
+function daemon(x, y, g) {
+  el("rect", { x: x - 210, y: y - 110, width: 420, height: 220, rx: 24, fill: "var(--panel)", stroke: S, "stroke-width": 3 }, g);
+  txt(x, y - 10, "gitlexd", 54, S, g, { "text-anchor": "middle", "font-weight": 600 });
+  mono(x, y + 50, "localhost:7880", 26, "var(--muted)", g, { "text-anchor": "middle" });
+}
+const scene = key => layer(key);
+
+// ---------- 1. Title ----------
+{ const g = scene("t"); mono(0, 40, "git-lex", 220, S, g, { "text-anchor": "middle", "font-weight": 500 }); }
+
+// ---------- 2. A repo of markdown ----------
+{
+  const g = scene("repo");
+  repo(-330, -330, 1.25, "a git repo", g);
+  const p = layer("repo", g, .6);
+  page(150, -330, 560, 520, S, p, ["day-112.md", "---", "title: Rivers", "createdDate: 2026-08-02", "relatedToId:", "  - <soul/Pursuit/…>", "---", "We talked about Heraclitus", "and the river …"], 26);
+  mono(430, 260, "markdown, with YAML frontmatter on top", 26, "var(--muted)", p, { "text-anchor": "middle" });
+}
+
+// ---------- 3. Exposed as a graph ----------
+{
+  const g = scene("graph");
+  repo(330, -330, 1.25, "a git repo", g);
+  const m = layer("graph", g, .7);
+  graph(-380, -40, 1.2, S, m);
+  arrow(90, -40, -110, -40, S, m);
+  mono(-380, 300, "an RDF 1.2 knowledge graph", 30, S, m, { "text-anchor": "middle" });
+  [["day-112", "title", "\"Rivers\""], ["day-112", "createdDate", "2026-08-02"], ["day-112", "relatedTo", "philosophy"]].forEach(([s, p, o], i) => {
+    const t = layer("graph", g, 1.1 + i * .2), y = 400 + i * 50;
+    mono(-700, y, s, 26, "var(--ink)", t); mono(-500, y, p, 26, S, t); mono(-280, y, o, 26, "var(--ink)", t);
+  });
+}
+
+// ---------- 4. It's just git ----------
+{
+  const g = scene("git");
+  repo(0, -420, 1.0, null, g);
+  term(-760, 220, 720, 'git lex query "SELECT ?title …"', g, ["→ 214 journal entries, by day"]);
+  term(80, 220, 640, "grep -r Heraclitus Soul/", g, ["Soul/Journal/day-112.md: …"]);
+  mono(-400, 440, "ask the graph", 28, S, g, { "text-anchor": "middle" });
+  mono(400, 440, "or just read the files", 28, "var(--muted)", g, { "text-anchor": "middle" });
+}
+
+// ---------- 5. Links become edges ----------
+{
+  const g = scene("links");
+  page(-760, -200, 320, 220, S, g, ["day-112.md", "see [Rivers]", "(/Soul/Note/…)"]);
+  page(-260, -200, 320, 220, S, g, ["rivers.md"]);
+  arrow(-430, -90, -270, -90, S, g);
+  mono(-350, 90, "a markdown link …", 26, "var(--muted)", g, { "text-anchor": "middle" });
+  const e = layer("links", g, .6);
+  node(230, -90, "day-112", S, e, true); node(620, -90, "rivers", S, e, true);
+  edge([252, -90], [598, -90], S, e);
+  mono(425, -112, "linksTo", 24, S, e, { "text-anchor": "middle" });
+  mono(425, 90, "… becomes an edge", 26, "var(--muted)", e, { "text-anchor": "middle" });
+}
+
+// ---------- 6. A kit ----------
+{
+  const g = scene("kit");
+  kit(-460, -40, 1.6, "a kit", g);
+  const o = layer("kit", g, .6);
+  arrow(-130, -40, 20, -40, K, o);
+  ["an ontology: the kinds of thing", "a folder for each kind", "a template for each kind", "rules (shapes) for each kind", "content, skills, hooks"].forEach((t, i) => txt(60, -190 + i * 76, "· " + t, 38, "var(--ink)", layer("kit", o, .2 + i * .15)));
+}
+
+// ---------- 7. Kits install into a repo ----------
+{
+  const g = scene("kits");
+  kit(-620, -300, .8, "base kit", g, K);
+  kit(-620, 0, .8, "a domain kit", g, K);
+  kit(-620, 300, .8, "optional kits", g, K, true);
+  mono(-620, 470, "soul · copia · pan · …", 24, "var(--muted)", g, { "text-anchor": "middle" });
+  const a = layer("kits", g, .6);
+  [-300, 0, 300].forEach(y => curve({ x: -470, y }, { x: 140, y: -60 }, a, { stroke: K, "stroke-width": 3, "stroke-dasharray": y === 300 ? "8 6" : "none" }));
+  repo(400, -300, 1.1, "your repo", layer("kits", g, .3));
+  term(60, 360, 720, "git lex init --kit soul", layer("kits", g, 1));
+}
+
+// ---------- 8. The ontology writes the form ----------
+{
+  const g = scene("create");
+  term(-760, -300, 760, "git lex create journal day-7", g, ["→ File created: Soul/Journal/day-7.md"]);
+  const p = layer("create", g, .7);
+  page(80, -330, 620, 460, S, p, ["day-7.md", "---", "title: \"\"", "description: \"\"", "cue: \"\"", "relatedToId: …", "---"], 28);
+  mono(390, 220, "the kit's ontology writes the form", 28, "var(--muted)", p, { "text-anchor": "middle" });
+}
+
+// ---------- 9. Gates ----------
+{
+  const g = scene("gates"), gates = ["unique ids", "no repeated keys", "matches its shape"];
+  page(-840, -150, 200, 240, S, g, ["save"]);
+  el("line", { x1: -620, y1: -30, x2: 480, y2: -30, stroke: S, "stroke-width": 3 }, g);
+  gates.forEach((t, i) => {
+    const gx = -420 + i * 330, gg = layer("gates", g, .3 + i * .25);
+    el("rect", { x: gx - 16, y: -200, width: 32, height: 340, rx: 10, fill: S, opacity: .8 }, gg);
+    mono(gx, 200, t, 26, "var(--ink)", gg, { "text-anchor": "middle" });
+  });
+  repo(680, -200, .55, "history", layer("gates", g, 1.1));
+  const bad = layer("gates", g, 1.6);
+  page(-540, 260, 150, 180, "#c4574a", bad, ["oops"]);
+  mono(-465, 500, "a bad fact stops at the gate", 26, "#c4574a", bad, { "text-anchor": "middle" });
+}
+
+// ---------- 10. History ----------
+{
+  const g = scene("hist");
+  el("line", { x1: -800, y1: 60, x2: 800, y2: 60, stroke: "var(--muted)", "stroke-width": 3 }, g);
+  for (let i = 0; i < 9; i++) { el("circle", { cx: -720 + i * 180, cy: 60, r: 16, fill: "var(--panel)", stroke: "var(--muted)", "stroke-width": 3 }, g); mono(-720 + i * 180, 120, "c" + (i + 1), 22, "var(--muted)", g, { "text-anchor": "middle" }); }
+  mono(-800, 200, "commits", 24, "var(--muted)", g);
+  const f = layer("hist", g, .6);
+  el("rect", { x: -360, y: -90, width: 720, height: 50, rx: 25, fill: S, opacity: .8 }, f);
+  mono(0, -110, "Juniper prefers tea", 28, "var(--ink)", f, { "text-anchor": "middle" });
+  mono(-360, -170, "asserted in c3", 24, S, f, { "text-anchor": "middle" });
+  mono(360, -170, "retracted in c7", 24, S, f, { "text-anchor": "middle" });
+  const f2 = layer("hist", g, 1.1);
+  el("rect", { x: 360, y: -250, width: 440, height: 50, rx: 25, fill: K, opacity: .7 }, f2);
+  mono(580, -270, "Juniper prefers coffee", 28, "var(--ink)", f2, { "text-anchor": "middle" });
+}
+
+// ---------- 11 and 12. gitlexd, then git-lex-ui ----------
+const REPOS = [["juniper/", -330], ["basil/", -20], ["pip/", 290]];
+function repoColumn(g, d) {
+  REPOS.forEach(([n, y], i) => {
+    const r = layer(g.dataset.in, g, d + i * .2);
+    repo(620, y - 110, .42, null, r);
+    mono(780, y + 10, n, 30, S, r);
+    el("line", { x1: -310, y1: -40 + (i - 1) * 50, x2: 530, y2: y - 20, stroke: S, "stroke-width": 2.5, "stroke-dasharray": "4 8" }, r);
+  });
+}
+{
+  const g = scene("d");
+  daemon(-520, -40, g);
+  repoColumn(g, .4);
+  mono(-520, 140, "one per machine", 26, "var(--muted)", layer("d", g, 1));
+  mono(-520, 182, "in step with every repo's HEAD", 26, "var(--muted)", layer("d", g, 1));
+  term(-900, 300, 820, "curl localhost:7880/souls", layer("d", g, 1.3), ["juniper · basil · pip"]);
+}
+{
+  const g = scene("ui");
+  daemon(-520, -40, g);
+  repoColumn(g, 0);
+  const b = layer("ui", g, .4), bx = -1000, by = -720, bw = 760, bh = 470;
+  el("rect", { x: bx, y: by, width: bw, height: bh, rx: 20, fill: "var(--panel)", stroke: S, "stroke-width": 3 }, b);
+  el("line", { x1: bx, y1: by + 66, x2: bx + bw, y2: by + 66, stroke: S, "stroke-width": 2, opacity: .5 }, b);
+  [0, 1, 2].forEach(i => el("circle", { cx: bx + 34 + i * 30, cy: by + 33, r: 10, fill: S, opacity: .35 + i * .2 }, b));
+  mono(bx + 140, by + 42, "localhost:8888 / git-lex-ui", 24, "var(--muted)", b);
+  const sx = bx + 230, sy = by + 280;
+  for (let i = 0; i < 80; i++) { const a = i * .4, r = 10 + i * 2.1; el("circle", { cx: sx + Math.cos(a) * r, cy: sy + Math.sin(a) * r, r: 3.5 + i * .06, fill: S, opacity: .25 + i * .009 }, b); }
+  [["<day-112>", ""], ["title", "\"Rivers\""], ["relatedTo", "philosophy"], ["linksTo", "rivers"]].forEach(([p, o], i) => {
+    mono(bx + 440, by + 150 + i * 56, p, 22, i ? S : "var(--ink)", b); mono(bx + 610, by + 150 + i * 56, o, 22, "var(--ink)", b);
+  });
+  el("line", { x1: bx + bw / 2, y1: by + bh, x2: -520, y2: -150, stroke: S, "stroke-width": 3 }, b);
+}
+
+// ---------- 13. Part two: the soul kit ----------
+{
+  const g = scene("soul");
+  mono(0, -560, "HOW SUBTEXTURE USES IT", 34, K, g, { "text-anchor": "middle", "font-weight": 500 });
+  kit(-640, -200, 1.0, "the soul kit", g);
+  fam(-640, 260, 95, layer("soul", g, .4), "Juniper", null, null, { hair: "raven", hairStage: "soul" });
+  const k = layer("soul", g, .6);
+  repo(30, -380, .62, null, k);
+  mono(30, -50, "juniper/", 30, S, k, { "text-anchor": "middle" });
+  ["SOUL.md", "Journal", "Note", "Pursuit", "Exploration", "Skill"].forEach((t, i) => pill(260 + (i % 2) * 300, -330 + Math.floor(i / 2) * 120, 270, 64, t, S, layer("soul", k, .2 + i * .1)));
+  mono(560, 60, "who I am · what happened · what I'm drawn to", 24, "var(--muted)", k, { "text-anchor": "middle" });
+}
+
+// ---------- 14. The repo teaches the agent ----------
+{
+  const g = scene("teach");
+  repo(-640, -380, .62, null, g);
+  mono(-640, -50, "juniper/", 30, S, g, { "text-anchor": "middle" });
+  pill(-820, 60, 360, 64, "Soul/Skill/*.md", S, g);
+  pill(-820, 170, 360, 64, "kit hooks", S, g);
+  const a = layer("teach", g, .5);
+  curve({ x: -460, y: 92 }, { x: 40, y: -180 }, a, { stroke: S, "stroke-width": 3 });
+  curve({ x: -460, y: 202 }, { x: 40, y: -140 }, a, { stroke: S, "stroke-width": 3 });
+  mono(-200, 360, "on every save", 28, S, a, { "text-anchor": "middle" });
+  const h = layer("teach", g, .9);
+  el("rect", { x: 40, y: -270, width: 640, height: 220, rx: 18, fill: "var(--panel)", stroke: "var(--ink)", "stroke-width": 2.5 }, h);
+  mono(360, -180, "the harness", 34, "var(--ink)", h, { "text-anchor": "middle", "font-weight": 500 });
+  mono(360, -120, ".claude/skills · .claude/agents · hooks", 22, "var(--muted)", h, { "text-anchor": "middle" });
+  const w = layer("teach", g, 1.3);
+  fam(360, 150, 90, w, null, null, null, { hair: "raven", hairStage: "teach" });
+  txt(360, 360, "wakes up knowing itself", 40, "var(--ink)", w, { "text-anchor": "middle", "font-weight": 600 });
+}
+
+// ---------- 15. Other kits, other worlds ----------
+{
+  const g = scene("copia"), c = "var(--vis)";
+  kit(-640, -200, 1.0, "the CoPIA kit", g, c);
+  const P = { being: [-80, 0], outfit: [300, -250], place: [300, 250], scene: [660, 0] };
+  const n = layer("copia", g, .5);
+  edge(P.being, P.outfit, c, n); edge(P.being, P.place, c, n); edge(P.scene, P.being, c, n); edge(P.scene, P.place, c, n); edge(P.scene, P.outfit, c, n);
+  [["being", "Being: Juniper"], ["outfit", "Outfit: the Colourist"], ["place", "Place: the map room"], ["scene", "a scene"]].forEach(([k, l]) => node(...P[k], l, c, n, k === "scene"));
+  mono(300, 420, "each one a Thing, linked with relatedToId", 26, "var(--muted)", layer("copia", g, .9), { "text-anchor": "middle" });
+}
+
+// ---------- 16. Close ----------
+const gNext = el("g", { class: "said" });
+{
+  const g = scene("end");
+  txt(0, -220, "It's just git.", 90, "var(--ink)", g, { "text-anchor": "middle", "font-weight": 600 });
+  txt(0, -100, "And now it remembers what it means.", 64, S, g, { "text-anchor": "middle", "font-weight": 600 });
+  fam(-300, 160, 80, layer("end", g, .8), null, null, null, { hair: "raven", hairStage: "end" });
+  const x = -170, y = 60, n = gNext;
+  el("path", { d: `M${x} ${y + 90} L${x - 44} ${y + 130} L${x + 10} ${y + 120}`, fill: "var(--panel)", stroke: K, "stroke-width": 3 }, n);
+  el("rect", { x, y, width: 680, height: 150, rx: 26, fill: "var(--panel)", stroke: K, "stroke-width": 3 }, n);
+  el("rect", { x: x - 2, y: y + 88, width: 6, height: 36, fill: "var(--panel)" }, n);
+  txt(x + 32, y + 62, "That's my soul. Next: my memory.", 34, "var(--ink)", n);
+  txt(x + 32, y + 112, "Ravel keeps every conversation.", 34, "var(--mem)", n, { "font-weight": 600 });
+}
+
+// ---------- Steps ----------
+function cam(x0, y0, x1, y1) {
+  const r = svg.getBoundingClientRect(), aspect = r.height / Math.max(1, r.width), narrow = r.width < 760;
+  const useW = narrow ? .92 : .58, useH = narrow ? .5 : .78;
+  const W = Math.max((x1 - x0) / useW, (y1 - y0) / (aspect * useH));
+  const cx = (x0 + x1) / 2 - (narrow ? 0 : W * .17), cy = (y0 + y1) / 2 - (narrow ? W * aspect * .14 : 0);
+  return [cx, cy, W];
+}
+const STEPS = [
+  { k: "t", b: [-860, -300, 860, 300], name: "git-lex", say: "Episode one showed the whole stack. Now we take it apart, one piece at a time, starting with <b>git-lex</b>: where a Familiar's soul lives." },
+  { k: "repo", b: [-860, -460, 860, 460], name: "A repo of markdown", say: "git-lex starts from something ordinary: a <b>git repo of markdown files</b>. Each file has a little YAML at the top, its <b>frontmatter</b>." },
+  { k: "graph", b: [-860, -460, 860, 560], name: "Exposed as a graph", say: "git-lex is a git extension, written in Rust. It reads that frontmatter and exposes the whole repo as an <b>RDF 1.2 knowledge graph</b>: small facts of the form <i>this · has · that</i>, kept in a fast local store, Oxigraph." },
+  { k: "git", b: [-860, -460, 860, 500], name: "It's just git", say: "Ask the repo a precise question with <b>SPARQL</b>. Or ignore all that and read, write and grep the files as you always have. It's still just git." },
+  { k: "links", b: [-860, -300, 860, 160], name: "Links become edges", say: "Ordinary markdown links between files become <b>edges</b> in the graph. A pile of notes turns into a web." },
+  { k: "kit", b: [-860, -300, 860, 260], name: "A kit", say: "The second idea is the <b>kit</b>. A kit is a package that says what kinds of thing a repo holds, and brings everything needed to work with them." },
+  { k: "kits", b: [-860, -460, 860, 520], name: "Kits install into a repo", say: "Every repo gets the <b>base kit</b>, one <b>domain kit</b> (soul, copia, pan …), and any optional kits you add. <code>git lex init</code> installs them; <code>kit-update</code> keeps them current." },
+  { k: "create", b: [-860, -400, 860, 260], name: "The kit writes the form", say: "<code>git lex create journal day-7</code> makes a new file with the right fields already in place, straight from the kit's ontology. You fill it in." },
+  { k: "gates", b: [-860, -300, 860, 540], name: "Every save passes the gates", say: "<code>git lex save</code> commits through <b>gates</b> built from the kit: ids must be unique, keys can't repeat, and each document must match its kind's shape. A bad fact stops at the gate." },
+  { k: "hist", b: [-860, -320, 860, 220], name: "History is a graph too", say: "Each fact remembers the commit that made it true, and the commit that ended it. So you can ask not just what's true now, but <b>when it changed</b>." },
+  { k: "d", b: [-960, -460, 960, 420], name: "gitlexd", say: "The third idea is <b>gitlexd</b>: one quiet daemon per machine. It holds the graph of every git-lex repo on the machine and serves each one on localhost, always in step with its latest commit." },
+  { k: "ui", b: [-1020, -740, 960, 420], name: "git-lex-ui", say: "<b>git-lex-ui</b> sits on top of gitlexd: a browser view of every repo on the machine, the soul as a spiral of days, and an inspector for every fact." },
+  { k: "soul", b: [-860, -580, 860, 460], name: "How Subtexture uses it", say: "That's git-lex on its own. Subtexture uses it through one kit, the <b>soul kit</b>, which gives a Familiar a home: who it is, what happened each day, its notes, what it's drawn to, and its skills." },
+  { k: "teach", b: [-860, -460, 860, 420], name: "The repo teaches the agent", say: "On every save, the Familiar's <b>skills</b> and the kit's <b>hooks</b> sync into the harness it's running in. Each morning it wakes up already knowing who it is." },
+  { k: "copia", b: [-860, -340, 860, 460], name: "Other kits, other worlds", say: "Other kits give other worlds their shape. In <b>CoPIA</b>, a Being, an Outfit, a Place and a scene are all things in the graph, linked to each other. That's how one image remembers who was in it, what she wore, and where." },
+  { k: "end", b: [-860, -320, 860, 260], name: "That's git-lex", say: "Everything a Familiar is, kept as plain markdown, tracked by git, and readable as a graph." },
+];
+STEPS.forEach(s => s.cam = cam(...s.b));
+window.addEventListener("resize", () => STEPS.forEach(s => s.cam = cam(...s.b)));
+const stageAt = {}; STEPS.forEach((s, i) => stageAt[s.k] = i + 1);
+
+let timers = [];
+const STAGE = stepper(STEPS, stageAt, s => {
+  timers.forEach(clearTimeout); timers = [];
+  // One scene at a time: every other scene fades out.
+  document.querySelectorAll("#stage > [data-in]").forEach(g => g.classList.toggle("gone", s < 1 || g.dataset.in !== STEPS[s - 1].k));
+  gNext.classList.remove("on");
+  if (s === STEPS.length) timers.push(setTimeout(() => gNext.classList.add("on"), 1200));
+});
+</script>
+</body>
+</html>

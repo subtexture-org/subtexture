@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtexture stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Subtexture stack, step by step"></svg>
+<div id="hud"><div id="ep"></div><div id="step"></div><div id="name"></div><div id="say"></div><div id="you"><div id="youFace"><svg id="youSvg" viewBox="-100 -122 200 225" aria-hidden="true"></svg>you</div><div id="ask"></div></div></div>
+<div id="nav" data-ep="stack.html"><button id="prev" type="button" aria-label="Previous step">←</button><button id="next" type="button" aria-label="Next step">→</button></div>
+
+<script src="stage.js"></script>
+<script>
+// Episode 1: what an agent means to us (a Familiar), the subharness it stands on, its three stores, then a squad.
+
+// ---------- 2. For us, an agent is a Familiar ----------
+const C2 = { x: -5900, y: 0 };
+{
+  const g = layer("a2");
+  fam(C2.x, C2.y - 90, 85, g, "a Familiar");
+  [["persona", -330, -190], ["expertise", 330, -190], ["memory", -330, 30], ["skills", 330, 30]].forEach(([t, dx, dy], i) => {
+    const p = layer("a2", g, .5 + i * .15);
+    pill(C2.x + dx - 100, C2.y + dy, 200, 56, t, "var(--fam)", p);
+  });
+  const h = layer("a2", g, .9), y = C2.y + 230;
+  el("line", { x1: C2.x - 420, y1: y, x2: C2.x + 420, y2: y, stroke: "var(--fam)", "stroke-width": 3 }, h);
+  for (let i = 0; i < 24; i++) el("circle", { cx: C2.x - 420 + i * 36.5, cy: y, r: 7, fill: "var(--fam)", opacity: .35 + i * .027 }, h);
+  mono(C2.x - 420, y + 50, "day 1", 22, "var(--muted)", h);
+  mono(C2.x + 420, y + 50, "day 200", 22, "var(--muted)", h, { "text-anchor": "end" });
+  mono(C2.x, y + 50, "one continuous history", 22, "var(--fam)", h, { "text-anchor": "middle" });
+}
+
+// ---------- 2 onwards. One Familiar: models and harnesses above, the subharness below, you pinned beside the words ----------
+// The Familiar is never boxed in. It stands between the harness and the subharness.
+const KINDS = [
+  { key: "soul", tool: "git-lex", kind: "Soul", what: "identity, notes, skills", dir: ".lex/" },
+  { key: "mem", tool: "Ravel", kind: "Transcripts", what: "every conversation", dir: ".ravel/" },
+  { key: "vis", tool: "Pan", kind: "Visual", what: "images, and what was seen", dir: ".pan/" },
+];
+const SW = 420, SH = 220, BX = 760, BT = 380, MY = 520, ST = 620, BB = 950, PY = 250, PW2 = 190;
+const storeX = i => -690 + i * 480;
+function storeArt(key, x, y, color, g) {
+  if (key === "soul") {
+    [[0, 0], [130, -18], [260, 6]].forEach(([dx, dy], i) => {
+      const px = x + 40 + dx, py = y + 96 + dy;
+      el("path", { d: `M${px} ${py} h46 l14 14 v56 h-60 z`, fill: "var(--panel)", stroke: color, "stroke-width": 2 }, g);
+      [0, 1, 2].forEach(j => el("line", { x1: px + 9, y1: py + 22 + j * 13, x2: px + 46, y2: py + 22 + j * 13, stroke: color, "stroke-width": 2, opacity: .6 }, g));
+      if (i) curve({ x: px - 70, y: py + 35 - (i === 1 ? -18 : 24) }, { x: px, y: py + 35 }, g, { stroke: color, "stroke-width": 2 });
+    });
+  } else if (key === "mem") {
+    [[0, 230], [110, 200], [0, 160]].forEach(([dx, w], i) => {
+      const bx = x + 40 + dx, by = y + 88 + i * 40;
+      el("rect", { x: bx, y: by, width: w, height: 30, rx: 15, fill: color, opacity: i === 1 ? .35 : .7 }, g);
+    });
+  } else if (key === "vis") {
+    [0, 1, 2, 3].forEach(i => {
+      const tx = x + 36 + i * 88, ty = y + 92;
+      el("rect", { x: tx, y: ty, width: 76, height: 96, rx: 6, fill: "var(--panel)", stroke: color, "stroke-width": 2 }, g);
+      el("path", { d: `M${tx + 6} ${ty + 86} l22 -34 l14 18 l10 -12 l18 28 z`, fill: color, opacity: .55 }, g);
+      el("circle", { cx: tx + 54, cy: ty + 24, r: 8, fill: color, opacity: .55 }, g);
+    });
+  }
+}
+// A little graph molecule: a hub node in the middle, the SPARQL line arriving at the hub.
+const MOLS = [
+  { n: [[0, 0], [-70, -28], [-58, 42], [64, -40], [72, 32], [8, -66]], e: [[0, 1], [1, 2], [0, 2], [0, 3], [3, 5], [0, 4], [1, 5]] },
+  { n: [[0, 0], [-74, 10], [-34, -52], [40, -50], [76, 6], [30, 52], [-36, 50]], e: [[0, 1], [0, 3], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 1]] },
+  { n: [[0, 0], [-66, -36], [-70, 36], [54, -48], [60, 40], [0, -70]], e: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [3, 5], [4, 3]] },
+];
+function molecule(x, y, m, color, g, dashed) {
+  const k = 1.15, P = i => [x + m.n[i][0] * k, y + m.n[i][1] * k];
+  m.e.forEach(([a, b]) => el("line", { x1: P(a)[0], y1: P(a)[1], x2: P(b)[0], y2: P(b)[1], stroke: color, "stroke-width": 3, "stroke-dasharray": dashed ? "6 5" : "none" }, g));
+  m.n.forEach((_, i) => el("circle", { cx: P(i)[0], cy: P(i)[1], r: i ? 11 : 16, fill: i ? "var(--panel)" : color, stroke: color, "stroke-width": 3 }, g));
+}
+// A Familiar, its subharness below it, and its three stores inside the subharness. st gives the stage of each part.
+function unit(cx, cy, name, st, look, ext) {
+  const u = { cx, cy, ends: {}, hot: {} };
+  const gB = layer(st.box);
+  u.sub = [gB];
+  el("rect", { x: cx - BX, y: cy + BT, width: BX * 2, height: BB - BT, rx: 26, fill: "var(--fam)", "fill-opacity": .07, stroke: "var(--fam)", "stroke-width": 3 }, gB);
+  txt(cx - BX + 30, cy + BT + 54, "subharness", 38, "var(--fam)", gB, { "font-weight": 600 });
+  const gF = layer(st.fam);
+  fam(cx, cy, 95, gF, null, null, null, Object.assign({ hairStage: st.hair }, look));
+  txt(cx, cy + 138, name, 47, "var(--ink)", layer(st.stores), { "text-anchor": "middle", "font-weight": 600 });
+  KINDS.forEach((k, i) => {
+    const color = `var(--${k.key})`, x = cx + storeX(i), y = cy + ST, mx = x + SW / 2;
+    const g = layer(st.stores, null, .3 + i * .25);
+    u.sub.push(g);
+    el("rect", { x, y, width: SW, height: SH, rx: 16, fill: "var(--panel)", stroke: color, "stroke-width": 3 }, g);
+    txt(x + 26, y + 56, k.tool, 40, color, g, { "font-weight": 600 });
+    storeArt(k.key, x, y, color, g);
+    const kl = layer(st.kinds, null, .2 + i * .3);
+    u.sub.push(kl);
+    txt(x + SW - 22, y + 50, k.kind, 30, "var(--ink)", kl, { "text-anchor": "end", "font-weight": 600 });
+    txt(mx, y + SH + 42, k.what, 26, "var(--muted)", kl, { "text-anchor": "middle" });
+    const dl = layer(st.folder, null, .3 + i * .2);
+    mono(mx, cy + BB - 26, k.dir, 26, "var(--muted)", dl, { "text-anchor": "middle" });
+    const e = layer(st.ends, null, .2 + i * .25);
+    u.sub.push(dl, e);
+    el("line", { x1: mx, y1: cy + PY + 28, x2: mx, y2: cy + MY, stroke: color, "stroke-width": 3 }, e);
+    curve({ x: mx, y: cy + PY - 28 }, { x: cx + (i - 1) * 70, y: cy + 172 }, e, { stroke: color, "stroke-width": 3 });
+    pill(mx - PW2 / 2, cy + PY, PW2, 56, "SPARQL", color, e);
+    molecule(mx, cy + MY, MOLS[i], color, e);
+    u.ends[k.key] = { x: cx + BX, y: cy + ST + 50 + i * 70 };
+    u.hot[k.key] = [g, e];
+  });
+  // The subharness is one folder: give the box a tab with the folder's name.
+  const gD = layer(st.folder);
+  u.sub.push(gD);
+  el("path", { d: `M${cx - BX + 30} ${cy + BT} v-44 q0 -14 14 -14 h250 q14 0 18 14 l12 44`, fill: "var(--bg)", stroke: "var(--fam)", "stroke-width": 3 }, gD);
+  mono(cx - BX + 60, cy + BT - 14, `${name.toLowerCase()}/`, 32, "var(--ink)", gD, { "font-weight": 500 });
+  if (ext) {
+    const g = layer(st.ext), x = cx + BX + 50, y = cy + ST, mx = x + SW / 2;
+    u.ext = g;
+    el("path", { d: `M${cx + BX - 26} ${cy + BT} H${x + SW + 4} q26 0 26 26 V${cy + BB - 26} q0 26 -26 26 H${cx + BX - 26}`, fill: "none", stroke: "var(--ext)", "stroke-width": 3, "stroke-dasharray": "10 8" }, g);
+    el("rect", { x, y, width: SW, height: SH, rx: 16, fill: "var(--panel)", stroke: "var(--ext)", "stroke-width": 3, "stroke-dasharray": "10 8" }, g);
+    txt(x + 26, y + 60, "your own graph", 36, "var(--ext)", g, { "font-weight": 600 });
+    txt(x + 26, y + 110, "any store you add,", 26, "var(--muted)", g);
+    txt(x + 26, y + 146, "for any architecture", 26, "var(--muted)", g);
+    txt(x + SW - 40, y + 190, "+", 70, "var(--ext)", g, { "text-anchor": "middle" });
+    el("line", { x1: mx, y1: cy + PY + 28, x2: mx, y2: cy + MY, stroke: "var(--ext)", "stroke-width": 3, "stroke-dasharray": "10 8" }, g);
+    curve({ x: mx, y: cy + PY - 28 }, { x: cx + 100, y: cy + 60 }, g, { stroke: "var(--ext)", "stroke-width": 3, "stroke-dasharray": "10 8" });
+    pill(mx - PW2 / 2, cy + PY, PW2, 56, "SPARQL", "var(--ext)", g, true);
+    molecule(mx, cy + MY, MOLS[1], "var(--ext)", g, true);
+  }
+  return u;
+}
+
+// Steps 2 and 3: the subharness under any harness and any model, with the Familiar free between them.
+const ROWS = [
+  { label: "models (the substrate)", y: -700, chips: ["Claude", "GPT", "Gemini", "local model"] },
+  { label: "harnesses", y: -400, chips: ["Claude Code", "Codex", "agy", "Hermes"] },
+];
+// A harness: a small barred cage, the same look the prologue uses.
+function cage(x, y, w, h, name, g) {
+  el("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 14, fill: "var(--panel)", stroke: "var(--ink)", "stroke-width": 2.5 }, g);
+  for (let bx = x - w / 2 + 24; bx < x + w / 2 - 10; bx += 28) el("line", { x1: bx, y1: y - h / 2, x2: bx, y2: y + h / 2, stroke: "var(--muted)", "stroke-width": 1.5, opacity: .3 }, g);
+  el("rect", { x: x - w * .42, y: y - 24, width: w * .84, height: 48, rx: 8, fill: "var(--panel)" }, g);
+  mono(x, y + 12, name, 34, "var(--ink)", g, { "text-anchor": "middle", "font-weight": 500 });
+}
+const chips = [];
+const gWire = layer("a3", null, .6);
+const wire = el("path", { d: "", fill: "none", stroke: "var(--fam)", "stroke-width": 3, "stroke-dasharray": "2 7", "stroke-linecap": "round" }, gWire);
+ROWS.forEach((row, ri) => {
+  const g = layer("a3", null, ri * .2);
+  mono(-BX, row.y - (ri === 0 ? 125 : 100), row.label, 34, "var(--muted)", g);
+  chips[ri] = row.chips.map((c, i) => {
+    const x = -570 + i * 380, cg = el("g", { class: "chip" }, g);
+    if (ri === 0) { cloud(x, row.y - 10, 310, c, cg); return { g: cg, x, top: row.y - 80, bot: row.y + 58 }; }
+    cage(x, row.y, 330, 140, c, cg);
+    return { g: cg, x, top: row.y - 70, bot: row.y + 70 };
+  });
+});
+const gDesc = layer("a3", null, .7);
+txt(0, BT + 270, "a local data layer: identity, history, memory", 40, "var(--ink)", gDesc, { "text-anchor": "middle" });
+el("line", { x1: 0, y1: 165, x2: 0, y2: BT, stroke: "var(--fam)", "stroke-width": 3, "stroke-dasharray": "2 7", "stroke-linecap": "round" }, gDesc);
+function setWire(mi, hi) {
+  chips[0].forEach((c, i) => c.g.classList.toggle("off", mi !== null && i !== mi));
+  chips[1].forEach((c, i) => c.g.classList.toggle("off", hi !== null && i !== hi));
+  if (mi === null) { wire.setAttribute("d", ""); return; }
+  const m = chips[0][mi], h = chips[1][hi];
+  wire.setAttribute("d", `M${m.x} ${m.bot} L${h.x} ${h.top} M${h.x} ${h.bot} L0 -110`);
+}
+let swapTimer = null;
+function swapping(on) {
+  clearInterval(swapTimer); swapTimer = null;
+  if (!on) { setWire(0, 0); return; }
+  const pairs = [[0, 0], [1, 1], [2, 2], [3, 3], [0, 3], [3, 0]];
+  let k = 0; setWire(...pairs[0]);
+  swapTimer = setInterval(() => setWire(...pairs[++k % pairs.length]), 1400);
+}
+setWire(0, 0);
+
+// You: drawn once into the pinned panel under the words.
+person(0, 0, 160, document.getElementById("youSvg"));
+
+const A = unit(0, 0, "Juniper", { box: "a3", fam: "a3", hair: "one", stores: "one", kinds: "kinds", folder: "folder", ends: "ends", ext: "ext" }, { hair: "raven" }, true);
+
+// Subagents: small helpers that leave Juniper, do an errand, and come back.
+const gSubs = layer("subs");
+{
+  txt(640, -400, "subagents", 34, "var(--fam)", gSubs, { "text-anchor": "middle", "font-weight": 600 });
+  mono(640, -358, "short-lived, on an errand", 22, "var(--muted)", gSubs, { "text-anchor": "middle" });
+  [[460, -230], [620, -270], [780, -190], [760, -40], [600, 40]].forEach(([tx, ty], i) => {
+    el("line", { x1: 90, y1: -30, x2: tx, y2: ty, stroke: "var(--fam)", "stroke-width": 2, "stroke-dasharray": "3 8", opacity: .6 }, gSubs);
+    el("circle", { cx: tx, cy: ty, r: 26, fill: "none", stroke: "var(--fam)", "stroke-width": 2, opacity: .5 }, gSubs);
+    const c = el("circle", { cx: 0, cy: -30, r: 26, fill: "var(--fam)", class: "sub" }, gSubs);
+    c.style.setProperty("--tx", tx + "px"); c.style.setProperty("--ty", (ty + 30) + "px"); c.style.setProperty("--d", (i * .45) + "s");
+  });
+}
+
+// The squad: two more Familiars under Juniper, each with its own colour, hair and subharness.
+const SQ = { box: "squad", fam: "squad", hair: "squad", stores: "squad", kinds: "squad", folder: "squad", ends: "squad" };
+const B = unit(0, 1500, "Basil", SQ, { body: "var(--basil)", hair: "spiky", hairColor: "var(--blond)" });
+const C = unit(0, 3000, "Pip", SQ, { body: "var(--pip)", hair: "bob", hairColor: "var(--goth)" });
+
+// Who each Familiar is, beside its subharness, for the zoomed-out squad view.
+const WHO = [
+  [A, "Juniper", "var(--fam)", ["Research expert. Reads everything", "twice and remembers where each", "idea came from. Amateur botanist:", "knows the Latin name of the weed", "in your sidewalk."]],
+  [B, "Basil", "var(--basil)", ["Rust expert. Built your last", "three projects, and all three still", "pass every test. Leaves each", "codebase tidier than it found it."]],
+  [C, "Pip", "var(--pip)", ["Visual artist. Inspired by", "Calder's mobiles and Cornell's", "boxes. Goth. Hangs small things", "from wires to see how they balance."]],
+];
+const gWho = [];
+WHO.forEach(([u, n, color, lines]) => {
+  const g = layer("squad"); gWho.push(g);
+  const x = u.cx - BX - 900, y = u.cy + BT + 40;
+  txt(x, y + 50, n, 100, color, g, { "font-weight": 600 });
+  lines.forEach((l, i) => txt(x, y + 130 + i * 58, l, 46, "var(--ink)", g));
+});
+
+// Links across the squad, drawn out to the right of each subharness.
+const LINKS = [
+  [A.ends.mem, B.ends.mem, "var(--mem)", "conversations"],
+  [B.ends.soul, C.ends.soul, "var(--soul)", "linked notes"],
+  [A.ends.vis, C.ends.vis, "var(--vis)", "shared images"],
+];
+const gLinks = [];
+LINKS.forEach(([a, b, color, label], i) => {
+  const g = layer("links", null, .3 + i * .4), bx = Math.max(a.x, b.x) + 160 + Math.abs(b.y - a.y) * .2;
+  gLinks.push(g);
+  el("path", { d: `M${a.x} ${a.y} C${bx} ${a.y} ${bx} ${b.y} ${b.x} ${b.y}`, fill: "none", stroke: color, "stroke-width": 5 }, g);
+  [a, b].forEach(p => el("circle", { cx: p.x, cy: p.y, r: 12, fill: color }, g));
+  txt(2100, (a.y + b.y) / 2 + 24, label, 76, color, g, { "font-weight": 600 });
+});
+
+// Step 12: you ask each Familiar something; it reaches into the right store and answers.
+const ASK = [
+  { u: A, key: "mem", tag: "from Ravel", q: "Hey Juniper, do you remember about three months ago, we were chatting about Ancient Greek philosophers?",
+    a: ["Yes! Early August. We started with", "Heraclitus and the river you can't", "step in twice, and ended up on whether", "I'm the same Juniper every morning."] },
+  { u: B, key: "soul", tag: "saved to git-lex", q: "Great work, Basil! Could you save a journal entry about all the amazing features you put in today?",
+    a: ["Done. Journal entry saved: the five", "new features, the tests behind each", "one, and two things I'd like to tidy", "next."] },
+  { u: C, key: "vis", tag: "found in Pan", q: "Pip, do you have that image of the dark forest you made?",
+    a: ["Here it is, from October.", "Black pines, one lantern,", "fog up to the knees."], pic: true },
+];
+ASK.forEach(it => {
+  const g = el("g", { class: "said" }), x = it.u.cx + 170, y = it.u.cy - 230, color = `var(--${it.key})`;
+  const W = it.pic ? 900 : 860, H = 90 + it.a.length * 54 + 10;
+  el("path", { d: `M${x} ${y + 90} L${x - 46} ${y + 120} L${x} ${y + 140}`, fill: "var(--panel)", stroke: color, "stroke-width": 3 }, g);
+  el("rect", { x, y, width: W, height: Math.max(H, it.pic ? 270 : 0), rx: 24, fill: "var(--panel)", stroke: color, "stroke-width": 3 }, g);
+  el("rect", { x: x - 2, y: y + 92, width: 6, height: 46, fill: "var(--panel)" }, g);
+  mono(x + 34, y + 56, it.tag, 30, color, g, { "font-weight": 500 });
+  it.a.forEach((l, i) => txt(x + 34, y + 114 + i * 54, l, 40, "var(--ink)", g));
+  if (it.pic) {
+    const px = x + W - 300, py = y + 40;
+    el("rect", { x: px, y: py, width: 260, height: 190, rx: 10, fill: "#16191d" }, g);
+    [[30, 150, 70], [80, 170, 110], [140, 150, 80], [200, 175, 120], [235, 160, 70]].forEach(([dx, base, h]) =>
+      el("path", { d: `M${px + dx} ${py + base - h} l-28 ${h} h56 z`, fill: "#26352e" }, g));
+    el("circle", { cx: px + 112, cy: py + 140, r: 22, fill: "#e5a64a", opacity: .25 }, g);
+    el("circle", { cx: px + 112, cy: py + 140, r: 8, fill: "#f2c063" }, g);
+    el("rect", { x: px, y: py + 150, width: 260, height: 40, rx: 0, fill: "#cfd6d4", opacity: .22 }, g);
+  }
+  it.g = g;
+});
+const askEl = document.getElementById("ask");
+const askBox = u => [-800, u.cy - 300, 1120, u.cy + 980];
+
+// Step 18: Juniper's own invitation to the next episode.
+const gHood = el("g", { class: "said" });
+{
+  const x = 170, y = -230, g = gHood;
+  el("path", { d: `M${x} ${y + 100} L${x - 44} ${y + 150} L${x + 10} ${y + 130}`, fill: "var(--panel)", stroke: "var(--fam)", "stroke-width": 3 }, g);
+  el("rect", { x, y, width: 640, height: 150, rx: 26, fill: "var(--panel)", stroke: "var(--fam)", "stroke-width": 3 }, g);
+  el("rect", { x: x - 2, y: y + 98, width: 6, height: 36, fill: "var(--panel)" }, g);
+  txt(x + 32, y + 62, "Want to see what's under the hood?", 34, "var(--ink)", g);
+  txt(x + 32, y + 112, "Let's look at git-lex in detail.", 34, "var(--soul)", g, { "font-weight": 600 });
+}
+
+// Steps 15 and 16: the big picture, in each store's own UI, in a column between you and the squad; then one of your own.
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function browser(w, h, name, color, g, dashed) {
+  el("rect", { x: 0, y: 0, width: w, height: h, rx: 22, fill: "var(--panel)", stroke: color, "stroke-width": 3, "stroke-dasharray": dashed ? "12 9" : "none" }, g);
+  el("line", { x1: 0, y1: 80, x2: w, y2: 80, stroke: color, "stroke-width": 2, opacity: .5 }, g);
+  [0, 1, 2].forEach(i => el("circle", { cx: 38 + i * 34, cy: 40, r: 11, fill: color, opacity: .35 + i * .2 }, g));
+  el("rect", { x: 160, y: 18, width: w - 190, height: 44, rx: 22, fill: "var(--bg)" }, g);
+  mono(190, 50, `localhost / ${name}`, 26, "var(--muted)", g);
+  txt(40, 160, name, 60, color, g, { "font-weight": 600 });
+}
+const UI = { w: 860, h: 640, k: 1.5, x: -3150, y: -200, gap: 100 };
+const win = (i, parent) => el("g", { transform: `translate(${UI.x} ${UI.y + i * (UI.h * UI.k + UI.gap)}) scale(${UI.k})` }, parent);
+const gUI = layer("ui"), gOwn = layer("own");
+{
+  const W = UI.w, H = UI.h;
+  // git-lex-ui: the soul as a spiral of days, newest on the outside.
+  let g = win(0, layer("ui", gUI, 0)), c = "var(--soul)";
+  browser(W, H, "git-lex-ui", c, g);
+  const sx = 300, sy = 420;
+  for (let i = 0; i < 90; i++) {
+    const a = i * .38, r = 14 + i * 2.2;
+    el("circle", { cx: sx + Math.cos(a) * r, cy: sy + Math.sin(a) * r, r: 4 + i * .07, fill: c, opacity: .25 + i * .0075 }, g);
+  }
+  el("circle", { cx: sx, cy: sy, r: 16, fill: c }, g);
+  mono(sx, sy - 28, "SOUL.md", 22, "var(--ink)", g, { "text-anchor": "middle" });
+  [["Journal", "200"], ["Note", "380"], ["Skill", "41"], ["Pursuit", "6"], ["Exploration", "23"]].forEach(([k, n], i) => {
+    mono(560, 280 + i * 52, k, 26, "var(--ink)", g);
+    mono(W - 40, 280 + i * 52, n, 26, "var(--muted)", g, { "text-anchor": "end" });
+  });
+  // ravel-ui: memory as blocks, one row per month, merges bracketed above.
+  g = win(1, layer("ui", gUI, .25)); c = "var(--mem)";
+  browser(W, H, "ravel-ui", c, g);
+  const R = rng(7);
+  ["Jun", "Jul", "Aug", "Sep", "Oct"].forEach((m, row) => {
+    const ry = 225 + row * 74;
+    mono(40, ry + 34, m, 24, "var(--muted)", g);
+    let bx = 120;
+    while (bx < W - 70) {
+      const bw = Math.min(30 + R() * 120, W - 40 - bx);
+      el("rect", { x: bx, y: ry, width: bw, height: 46, rx: 6, fill: c, opacity: .3 + R() * .6 }, g);
+      bx += bw + 8;
+    }
+    const m0 = 120 + R() * 300;
+    el("path", { d: `M${m0} ${ry - 4} v-8 h${150 + R() * 200} v8`, fill: "none", stroke: c, "stroke-width": 2 }, g);
+  });
+  mono(40, H - 30, "14,083 notes · merges by date span", 22, "var(--muted)", g);
+  // pan-ui: the image grid, each with its caption.
+  g = win(2, layer("ui", gUI, .5)); c = "var(--vis)";
+  browser(W, H, "pan-ui", c, g);
+  const P2 = rng(11), caps = ["dark forest", "fog study", "mobile #3", "box: moths", "lantern", "pines", "wire birds", "night pond", "red thread", "orbit", "glass jar", "ink sky"];
+  caps.forEach((cap, i) => {
+    const tx = 40 + (i % 4) * 198, ty = 200 + Math.floor(i / 4) * 140;
+    el("rect", { x: tx, y: ty, width: 182, height: 100, rx: 8, fill: c, opacity: .15 + P2() * .25 }, g);
+    el("path", { d: `M${tx + 10} ${ty + 92} l${40 + P2() * 30} -50 l24 26 l20 -16 l${40 + P2() * 30} 40 z`, fill: c, opacity: .55 }, g);
+    el("circle", { cx: tx + 140, cy: ty + 28, r: 11, fill: c, opacity: .6 }, g);
+    mono(tx + 4, ty + 124, cap, 19, "var(--muted)", g);
+  });
+  // your-ui: any mix of the three, laid out however you like.
+  g = win(3, gOwn); c = "var(--ext)";
+  browser(W, H, "your-ui", c, g, true);
+  el("rect", { x: 40, y: 200, width: 380, height: 260, rx: 12, fill: "var(--vis)", opacity: .2 }, g);
+  el("path", { d: `M60 440 l110 -140 l60 70 l50 -40 l120 110 z`, fill: "var(--vis)", opacity: .6 }, g);
+  el("circle", { cx: 340, cy: 260, r: 26, fill: "var(--vis)", opacity: .7 }, g);
+  txt(460, 230, "“the river you can't", 30, "var(--mem)", g, { "font-style": "italic" });
+  txt(460, 270, "step in twice”", 30, "var(--mem)", g, { "font-style": "italic" });
+  [0, 1, 2, 3].forEach(i => el("rect", { x: 460, y: 310 + i * 36, width: [340, 300, 330, 210][i], height: 16, rx: 8, fill: "var(--muted)", opacity: .3 }, g));
+  ["day 112", "Heraclitus", "rivers"].forEach((t, i) => pill(40 + i * 210, 540, 190, 52, t, "var(--soul)", g));
+}
+
+
+// ---------- Steps ----------
+// cam(x0, y0, x1, y1): frame a box in the right-hand part of the screen, leaving the left for the words.
+function cam(x0, y0, x1, y1) {
+  const r = svg.getBoundingClientRect(), aspect = r.height / Math.max(1, r.width), narrow = r.width < 760;
+  const useW = narrow ? .92 : .58, useH = narrow ? .5 : .78;
+  const W = Math.max((x1 - x0) / useW, (y1 - y0) / (aspect * useH));
+  const cx = (x0 + x1) / 2 - (narrow ? 0 : W * .17), cy = (y0 + y1) / 2 - (narrow ? W * aspect * .14 : 0);
+  return [cx, cy, W];
+}
+const BOX = {
+  2: [-6340, -270, -5460, 300],
+  3: [-800, -880, 800, 980],
+  5: [-800, -200, 800, 980],
+  9: [-800, -200, 1330, 980],
+  10: [-800, -440, 1330, 980],
+  11: [-1720, -200, 1330, 3980],
+  12: [-1720, -200, 2800, 3980],
+  13: askBox(A),
+  14: askBox(B),
+  15: askBox(C),
+  16: [UI.x - 40, -300, 1330, 3980],
+  17: [-800, -200, 800, 980],
+  18: [-330, -260, 830, 200],
+};
+const STEPS = [
+  { name: "For us, an agent is a Familiar", box: 2, say: "Subtexture starts from a different idea. A <b>Familiar</b> is a long-lived expert persona with a deep history and memory. It remembers yesterday, it gets better at its work, and it has a personality of its own." },
+  { name: "A subharness, not a cage", box: 3, say: "Underneath the harness, Subtexture adds a <b>subharness</b>: a local data layer that holds everything a Familiar needs to persist. The Familiar isn't inside it. It stands on it, free, at eye level with you." },
+  { name: "Swap the model, swap the harness", box: 3, say: "Subtexture doesn't depend on any one harness, or on any one model (we call the model the <b>substrate</b>). Change either, and the Familiar wakes up as itself." },
+  { name: "Meet Juniper", box: 5, say: "Here is one Familiar, Juniper. Juniper's subharness holds three stores: <b>git-lex</b>, <b>Ravel</b> and <b>Pan</b>." },
+  { name: "Three kinds of memory", box: 5, say: "<b>Soul</b>: identity, notes and skills. <b>Transcripts</b>: every conversation, word for word. <b>Visual</b>: every image, and what was seen in it." },
+  { name: "All in one folder", box: 5, say: "The whole subharness is one folder, <b>juniper/</b>, on your own machine. The folder holds Juniper's data. Juniper stays outside it, free." },
+  { name: "Three graph endpoints", box: 5, say: "Each store is an <b>RDF graph</b> with its own <b>SPARQL</b> endpoint. That's how Juniper reaches its memory: by asking a precise question. You can ask too." },
+  { name: "Extensible", box: 9, say: "Because it's a graph, you can add to it. A new store fits beside the others, so Subtexture can grow into whatever architecture you build." },
+  { name: "Subagents still welcome", box: 10, say: "A Familiar can still hand work to short-lived subagents. Subtexture doesn't lock you into using just one agent." },
+  { name: "A squad", box: 11, say: "Several Familiars can work together as a <b>squad</b>. Each one grows its own skills, expertise and persona, in its own folder." },
+  { name: "Linked across the squad", box: 12, say: "Their graphs link to each other: conversations between them, notes that point at each other's work, images they share." },
+  { name: "Ask Juniper", box: 13, say: "Talk to them like colleagues. Each Familiar goes to the right store and answers from its own memory. Juniper finds the conversation in <b>Ravel</b>." },
+  { name: "Ask Basil", box: 14, say: "Basil writes the journal entry into <b>git-lex</b>, where it stays part of who Basil is." },
+  { name: "Ask Pip", box: 15, say: "Pip finds the picture in <b>Pan</b>, along with what was seen in it." },
+  { name: "See the big picture", box: 16, say: "For the big picture, open the UIs. Each store has its own: <b>git-lex-ui</b> for the soul, <b>ravel-ui</b> for every conversation, <b>pan-ui</b> for every image." },
+  { name: "Or build your own", box: 16, say: "Or build your own UI, and mix and match: a picture from Pan, a line from Ravel, notes from git-lex, side by side." },
+  { name: "That's Subtexture!", box: 16, say: "Remember: everything your Familiar is lives in one folder, the subharness. It's easy to back up, and easy to take with you." },
+  { name: "Under the hood", box: 18, say: "That's the whole stack: a Familiar, standing free, with everything it is in one folder." },
+];
+const camFor = s => cam(...BOX[s.box]);
+STEPS.forEach(s => s.cam = camFor(s));
+window.addEventListener("resize", () => STEPS.forEach(s => s.cam = camFor(s)));
+
+let stepTimers = [];
+const STAGE = stepper(STEPS, { a2: 1, a3: 2, one: 4, kinds: 5, folder: 6, ends: 7, ext: 8, subs: 9, squad: 10, links: 11, ui: 15, own: 16 }, s => {
+  stepTimers.forEach(clearTimeout); stepTimers = [];
+  const later = (f, ms) => stepTimers.push(setTimeout(f, ms));
+  swapping(s === 3);
+  document.body.classList.toggle("show-you", s >= 2);
+  document.querySelectorAll('#stage [data-in="a2"]').forEach(g => g.classList.toggle("gone", s >= 2));
+  [gWire, gDesc, ...chips.flat().map(c => c.g.parentNode)].forEach(g => g.classList.toggle("gone", s >= 4));
+  gSubs.classList.toggle("subs-on", s === 9);
+  gSubs.classList.toggle("gone", s >= 10);
+  A.ext.classList.toggle("gone", s >= 11);
+  gLinks.forEach(g => g.classList.toggle("gone", s >= 12));
+  // 12 to 14: one question per click. The store pulses, then the answer comes.
+  const asking = s >= 12 && s <= 14 ? ASK[s - 12] : null;
+  askEl.classList.toggle("on", !!asking); askEl.textContent = asking ? asking.q : "";
+  ASK.forEach((it, i) => {
+    it.u.hot[it.key].forEach(g => g.classList.remove("hot"));
+    it.g.classList.toggle("on", s > 12 + i && s <= 14);
+  });
+  if (asking) {
+    later(() => asking.u.hot[asking.key].forEach(g => g.classList.add("hot")), 500);
+    later(() => asking.g.classList.add("on"), 1500);
+  }
+  [gUI, gOwn].forEach(g => g.classList.toggle("gone", s >= 17));
+  // 17: the squad, then in to Juniper. 18: just Juniper.
+  if (s === 17) later(() => STAGE.fly(cam(...BOX[17])), 1300);
+  A.sub.forEach(g => g.classList.toggle("gone", s >= 18));
+  gWho.forEach(g => g.classList.toggle("gone", s >= 18));
+  gHood.classList.remove("on");
+  if (s === 18) later(() => gHood.classList.add("on"), 1300);
+});
+</script>
+</body>
+</html>
