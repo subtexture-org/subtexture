@@ -108,3 +108,21 @@ is asked of the daemon, never of subtexture-ui.
 - Whether the old repos are archived or kept as thin standalone builds.
 - Whether CoPIA becomes a section of subtexture-ui later, or stays its own
   app.
+
+## Status, 2026-11-06 (evening)
+
+Built in `~/repos/repolex-ai/subtexture-ui` (local only, first commit
+b4392fb), running on 8880. The old three keep running beside it.
+
+- **Pan**: pan-ui's Library from main, complete, no Lab, no Config.
+- **ravel**: ravel-ui, complete.
+- **git-lex**: soul list (grouped by kit, newest commit first, from
+  `GET /souls`, `/soul/<g>/info` and a count over the commits graph) and
+  syncs. Three things wait on gitlexd, asked of w4r3z today:
+  G1 a repo's HEAD and commits-behind in `/souls`; G2 a document's text;
+  G3 each commit's changed files, without which the spiral cannot be dated.
+- **pand**, asked of w4r3z today: P1 config over HTTP (the Config page
+  comes back on it), P2 a `name` on `/stores` rows.
+- Rules 1 and 2 are enforced by the build (`build.rs`,
+  `web/scripts/check-sections.mjs`); both were proven by planting a
+  cross-section import.
