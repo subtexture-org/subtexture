@@ -57,6 +57,13 @@ is asked of the daemon, never of subtexture-ui.
 
 ## Rules for the build
 
+0. **API calls only (goodlux, 2026-11-06).** The app stays light: every
+   feature is made of calls to a daemon's API. Nothing downloads a store's
+   embeddings in bulk, and nothing needs an offline build step. A feature
+   that needs more than API calls belongs in the Lab or CoPIA, or waits until
+   the daemon offers it as an API. (Example: Sets, the map of sets by look,
+   comes in only once pand serves set centroids and the layout can be drawn
+   from API results in the browser.)
 1. **A section talks only to its daemon, over HTTP.** No reading a store's
    files; no section importing another section's code. Enforced by folder:
    `sections/pan/`, `sections/ravel/`, `sections/gitlex/`, `shell/`, `shared/`.
