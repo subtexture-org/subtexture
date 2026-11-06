@@ -203,18 +203,101 @@ tested:
 as what happened…" to the merge prompt cut rule words on broad merges from 2.6
 per line to 0.3, and named the projects. Adoption is pending goodlux.
 
+## raveld keeps memories current (ravel 0.8.0, 2026-11-05)
+
+goodlux asked for automatic updates, with three conditions: ravel stays a
+self-contained tool, needs nothing outside itself (no crontab), and runs on
+the subscription first. It must also not assume Claude: other harnesses have
+to be planned for, even if only Claude Code is built.
+
+**What raveld does now.** Its memory loop, which used to only project the
+memory into the graph, now also writes it. Every 10 minutes, for each soul
+whose transcripts gained turns:
+
+1. It reads the soul's conversations, under the daemon's gate, since that is
+   the only step that reads the mirrors a sync pass writes. The writing
+   itself happens outside the gate, so sync passes keep running.
+2. It leaves turns younger than 30 minutes for later, so a conversation still
+   going on is not noted halfway.
+3. It waits until the rest fills a stretch (24,000 characters) or its oldest
+   turn is 6 hours old. Waking costs about 10,000 tokens a call, so small
+   batches would waste the subscription.
+4. It relives what is ready, with the same code as the backfill, in session
+   mode on Haiku 5.5.
+5. It repairs any merge the checks refuse.
+
+Limits and failures:
+- One soul gets at most 60 calls per pass, then the next soul's turn comes.
+- When Claude Code reports its usage limit, every soul waits 30 minutes. The
+  limit's wording could not be tested on this machine, so it is matched
+  loosely (`writer::is_usage_limit`).
+- Any other failure makes that one soul wait an hour. The reason shows on
+  `/souls` and in `ravel status`.
+- A soul's "has new turns" mark is taken when a pass starts and put back
+  wherever work is left. That way a sync that lands turns during a long pass
+  is never lost.
+- On `raveld stop`, a pass makes no new call.
+
+It is off unless `config.yml` names a writer. A leftover `memory_budget_usd`
+line is reported as a config problem rather than silently ignored.
+
+**The writer contract** (`src/writer.rs`). A harness can write memory when
+its command line does five things:
+1. answers one prompt and exits;
+2. answers in JSON that follows a schema;
+3. runs on the user's own login, not an API key;
+4. runs with no tools, no project instructions and no hooks;
+5. keeps its session files out of every folder ravel reads.
+
+Claude Code is built. Codex, Gemini CLI, Antigravity and Hermes are named in
+the config, and each one refuses with what it still needs. Their flags and
+their usage-limit messages are marked "to check"; none has been tried.
+
+**Peers.** The reader used to take a soul's peers from the folders sitting
+next to it. goodlux called this a weak spot that existed only because of how
+the folders happened to be set up. Peers now come from the souls in
+`config.yml`: raveld's own list.
+
+**A smaller command surface.** The count went from 21 commands to 11.
+- `ravel-relive` is no longer installed. raveld covers `run` and `repair`.
+- `verify` became `ravel memory check`.
+- The developer tools moved to `cargo run --example relive`: plan, dump,
+  subagents, unread, pass and rebuild. Nothing depends on them.
+- `ravel health` and `ravel stats` became `ravel status <soul>`, which also
+  shows the memory.
+- `ravel emojikeys` left the command surface. It was a soul-kit feature, and
+  ravel should stand alone. The reader still runs during ingest.
+- The API backend is gone: the `Anthropic` client, the spend ledger and
+  `memory_budget_usd`.
+
+The daemon's HTTP routes for health, stats and memory-progress stay, because
+ravel-ui reads them. Only the emojikeys route is gone.
+
+**Trial.** kira had 43 turns unread since Nov 2. Running the daemon's own
+pass (`--example relive pass`) wrote 10 notes and 12 merges in 2 minutes, and
+`ravel memory check` passed. Then the writer was turned on for all 20 souls.
+The first pass catches up everything since the Oct 29 manual catch-up, which
+is about 2,000 turns, most of them lUX's and 3un0m14's.
+
+**Measured.** Reading lUX's conversations and every soul's sends takes 20
+seconds and about 1.5 GB at peak. It happens only when a soul has new turns.
+
+**Still soul-kit shaped.** ravel still says "soul" throughout, and takes a
+soul's name from its folder name. A rename is a larger job and has not been
+started.
+
 ## Open
 
-- **Dated block lines.** Show each merge's date span in the wake and in merge
-  prompts. This departs from OptMem's format, so it needs goodlux's go. The
-  proposed test is side by side: rebuild W4R3Z's merges from the same notes into
-  a second named graph.
-- **`ravel memory recall <term>`.** A statistical lookup from raveld: turn and
-  note counts by month, the highest merge that names the term, and the latest
-  notes. A prototype answers in about 1 s. An automatic hook waits until we see
-  how a soul uses the command.
+- **Dated block lines in the wake and merge prompts.** The display shows
+  date spans now. Putting them into what the soul is shown would depart from
+  OptMem's format, so it still needs goodlux's go.
+- **The story wording for merges** waits on goodlux (see the story-wording
+  test above).
 - **Subtext channel messages** reach the reader as the human's turn with a
   "[message from another agent, X:]" mark. Attribution comes out right, but a
   peer speaker label would match how herdr messages are shown.
-- **Live notes going forward** (repolex-ai/ravel#23).
+- **Live notes going forward** (repolex-ai/ravel#23): souls writing their own
+  notes as they work. raveld's pass now keeps every memory current without it.
+  A trial would compare a soul's own notes with Haiku's for the same days.
+- **Other writers:** try Codex, Gemini CLI and Hermes against the contract.
 - **The old memory folders.** `memory/` and `memory-relive/` are goodlux's call.
