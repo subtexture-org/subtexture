@@ -286,13 +286,83 @@ seconds and about 1.5 GB at peak. It happens only when a soul has new turns.
 soul's name from its folder name. A rename is a larger job and has not been
 started.
 
+## Story wording for merges (ravel 0.9.0, 2026-11-07)
+
+goodlux wants memories that read as a story, a broad past narrowing to the
+present, not a list of rules. Under OptMem's own prompt, spaceGOAT's top line
+for Nov 2023 to Nov 2024 was "Verify; 'I don't know' if unverified; no
+invented fallbacks; …", with not one project named. ravel now adds a paragraph
+to the merge prompt (`memory_log::STORY`), after `HAND_BACK`. The OptMem
+conformance test still passes, because it compares OptMem's part of the
+prompt only.
+
+**How it was chosen.** Three rounds on spaceGOAT's first 1,024 notes, each
+rebuilding every merge cold (`--example relive rebuild`, about 2 hours of
+Haiku, 1,023 merges). Kira judged 103 sections: every merge of 32 or more
+notes, plus every 24th smaller one. Each was judged against the lines it was
+built from. In rounds 2 and 3 she judged the story version and the current
+OptMem merge side by side, blind, as A and B (`--example relive side`), each
+against its own sources.
+
+| Wording | Unsupported | Dropped |
+|---|---|---|
+| OptMem | 3 | 106 |
+| story-1 | five kinds of error, not counted | — |
+| story-2 | 11 | 73 |
+| story-3 | 7 | 72 |
+
+The totals are from Kira's per-row table, unblinded by spacegoat. Her prose
+summaries gave other numbers, so the table is the record.
+
+- **story-1** ("what that led to… a rule belongs only if it changed what
+  happened next") had five kinds of error:
+  - rules rewritten as events ("ask the model first" became "heater awaits
+    model");
+  - the actor dropping out level by level ("my rm -rf purge ran" became
+    "clxbox purged");
+  - cause and effect spliced between unrelated notes;
+  - "ravel" leaking into 2024 notes from the SOUL.md in the system prompt;
+  - safety rules lost while stale "Open:" items survived.
+- **OptMem** has errors of its own. It inverted a note ("wrongly agreed
+  entropy sampling fails"), and it leaked the writer's knowledge cutoff into
+  2024 notes ("Cutoff June 2026").
+- **story-2** fixed almost all of story-1's errors. But "keep 'unverified'"
+  let the hedge outlive its noun and land on confirmed work ("credit
+  unverified" became "rambleC recovered (unverified)").
+- **story-3** says the hedge once, on the work it belongs to. That drift is
+  gone. Three of its seven errors were the ravel leak again, triggered by
+  "Name the projects". The shipped text says "Name the projects the lines
+  name". That fix is untested; Kira will check a sample of the first real
+  soul's rewritten merges.
+- **The bar.** spacegoat set it before round 3: 5 or fewer unsupported, else
+  ship story-2. story-3 missed it, but it beats story-2 on both counts.
+  goodlux chose story-3 with the fix.
+
+**Rules.** Rules a soul must keep are not the merges' job. Merges are built to
+lose detail. Rules belong in SOUL.md and the harness memories. A proposal
+(not decided): tag each note as a decision, rule, event or fact when it is
+written, so every rule stays findable by query.
+
+**Rewording.** Every merge records its wording (`Summary.wording`; absent
+means OptMem's). `memory.reword` in config.yml takes on, off, or a list of
+soul names. raveld then rewrites the merges in an older wording, smallest
+first, 40 per soul per pass, after any new turns.
+- Planned: the 17 smaller souls (about 7,400 merges) first; lUX, spaceGOAT
+  and W4R3Z (about 31,000) near the end of the week.
+- Held on 2026-11-07: the 5-hour usage window was at 86%. The list is under
+  `reword_held:` in config.yml.
+- Defect: an unknown config key like `reword_held:` is silently ignored. It
+  should be reported.
+
+The trial copies are in `~/.config/ravel/trials/spaceGOAT-story-{1,2,3}/`,
+with the packets and Kira's verdicts. They will be deleted once the sample
+audit is done.
+
 ## Open
 
 - **Dated block lines in the wake and merge prompts.** The display shows
   date spans now. Putting them into what the soul is shown would depart from
   OptMem's format, so it still needs goodlux's go.
-- **The story wording for merges** waits on goodlux (see the story-wording
-  test above).
 - **Subtext channel messages** reach the reader as the human's turn with a
   "[message from another agent, X:]" mark. Attribution comes out right, but a
   peer speaker label would match how herdr messages are shown.
