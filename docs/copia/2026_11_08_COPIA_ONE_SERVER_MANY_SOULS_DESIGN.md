@@ -55,27 +55,46 @@ the room.
 
 ### The soul registry: gitlexd, filtered by kit (goodlux, 2026-11-08)
 
-copia keeps **no list of its own**. It asks gitlexd:
+copia keeps **no list of its own**, and gitlexd gains **no new route** and no new
+field (goodlux's direction via w4r3z, 2026-11-08: use what exists). Two calls:
 
-- `GET http://127.0.0.1:7880/souls` → every git-lex repo on the machine, one
-  entry per genesis: `{genesis, path, name, synced_to, syncing, syncs,
-  last_sync_ms, last_error, open_error}`. `name` is the repo name from
-  `.lex/repo.yml`, not `agent_name`.
-- `GET /soul/<genesis>/info` → kit and optional kits.
+1. `GET http://127.0.0.1:7880/souls` → every git-lex repo on the machine, one
+   entry per genesis: `{genesis, path, name, synced_to, syncing, syncs,
+   last_sync_ms, last_error, open_error}`. `name` is the repo name.
+2. For each row, `POST /soul/<genesis>/sparql` against the repo graph:
 
-A repo gets a room when its kit is the soul kit **and** its optional kits include
-the copia kit. Installing the copia kit in a soul repo is what opens its room.
-copia reads the endpoint only, never `~/.lex/repos.json` (the squad rule for
+       PREFIX gl: <https://repolex.ai/ontology/git-lex/>
+       SELECT ?name ?kit ?opt ?agent WHERE {
+         GRAPH <https://repolex.ai/git-lex/NamedGraph/repo> {
+           ?r a gl:Repo ; gl:name ?name ; gl:kit ?kit .
+           OPTIONAL { ?r gl:optionalKit ?opt }
+           OPTIONAL { ?r gl:agentName ?agent }
+         }
+       }
+
+   Verified 2026-11-08: 4m41th34 and lUX answer kit `repolex-ai/git-lex-kit-soul`;
+   commonplace answers `repolex-ai/git-lex-kit-commonplace`. The graph also
+   carries `gl:optionalKit` (copia, pool, ravel for 4m41th34), `gl:agentName`,
+   `gl:agentEmail`, `gl:genesisSha`, `gl:created`.
+
+A repo gets a room when `kit` is the soul kit **and** an `optionalKit` is the
+copia kit. Installing the copia kit in a soul repo is what opens its room.
+copia reads the endpoints only, never `~/.lex/repos.json` (the squad rule for
 UIs: daemons over HTTP, never their files). gitlexd down → copia serves the last
 good list and shows a warning, as it does for the Door today.
+
+On names: `gl:agentName` is the commit-signing identity, not the soul's display
+name; selkie signs both lUX (a soul) and commonplace (a bookmarks repo), which is
+why the name repeats. The kit filter keeps commonplace out of the rooms, so
+`/selkie/` resolves to lUX alone today. The soul's display name is not in the
+graph yet; goodlux is deciding that separately, and copia will take whatever
+git-lex ends up publishing. Until then the shortcut uses `gl:agentName` among
+rooms only, with the ambiguity rule above.
 
 Ruling: git-lex is the source of truth for which souls exist; CoPIA uses
 existing infrastructure rather than inventing a parallel registry. Horae's
 `config.toml` souls list and Ravel's `config.yml` souls list are their owners'
 business; this note only says copia will not add a fourth.
-
-Asked of w4r3z, queued for goodlux's pick with his other gitlexd requests: add
-`agent_name` to `/souls` rows so neither UI reads `repo.yml`.
 
 ### Who is asking: the soul comes from the folder
 
