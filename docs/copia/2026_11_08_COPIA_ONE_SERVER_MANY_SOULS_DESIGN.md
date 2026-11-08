@@ -83,13 +83,26 @@ copia reads the endpoints only, never `~/.lex/repos.json` (the squad rule for
 UIs: daemons over HTTP, never their files). gitlexd down → copia serves the last
 good list and shows a warning, as it does for the Door today.
 
-On names: `gl:agentName` is the commit-signing identity, not the soul's display
-name; selkie signs both lUX (a soul) and commonplace (a bookmarks repo), which is
-why the name repeats. The kit filter keeps commonplace out of the rooms, so
-`/selkie/` resolves to lUX alone today. The soul's display name is not in the
-graph yet; goodlux is deciding that separately, and copia will take whatever
-git-lex ends up publishing. Until then the shortcut uses `gl:agentName` among
-rooms only, with the ambiguity rule above.
+On names (w4r3z with goodlux's okay, 2026-11-08). `gl:agentName` is the
+commit-signing identity, not the soul's name; selkie signs both lUX (a soul) and
+commonplace (a bookmarks repo), which is why it repeats. The kit filter keeps
+commonplace out of the rooms. The soul's **display name** is already in the graph
+as `gl:title` on the `soul:Soul` document (SOUL.md frontmatter `soul.Soul.title`):
+
+       PREFIX gl: <https://repolex.ai/ontology/git-lex/>
+       PREFIX soul: <https://repolex.ai/ontology/soul/>
+       SELECT ?title WHERE {
+         GRAPH <https://repolex.ai/git-lex/NamedGraph/now> {
+           ?s a soul:Soul . OPTIONAL { ?s gl:title ?title }
+         }
+       }
+
+   Keep the `GRAPH <.../now>` clause or the history graph repeats the row.
+   Verified 2026-11-08: 3un0m14 → "Eunomia"; 4m41th34 → "Amalthea" (title added
+   that day); lUX → none. Souls without a title fall back to the repo `name` from
+   `/souls`. A stricter, typeable name rule for URL shortcuts is goodlux's to set
+   later; until then the shortcut matches title or repo name, case-insensitively,
+   among rooms only, with the ambiguity rule above.
 
 Ruling: git-lex is the source of truth for which souls exist; CoPIA uses
 existing infrastructure rather than inventing a parallel registry. Horae's
