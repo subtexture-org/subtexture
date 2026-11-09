@@ -23,7 +23,7 @@ All clips were made with LTX-2.5 in ComfyUI on clxbox, with first-and-last-frame
 4. **Bare stages hold in stills.** In the image model (Krea), a near-empty stage stays identical line to line, while a furnished room moves its furniture around.
 5. **But not ruled stages.** A gridded backdrop gives the eye a ruler, so every warp in the video shows. Stages should be plain and soft: plaster, cloth, boards, warm light.
 6. **The end state steers the action.** Pinning a back view as the last frame produced a real turn. The last frame says where the motion goes.
-7. **Join quality depends on pin strength.** At strength 0.75 a clip ends close to its still, not exactly on it, so joins can hitch. Being tested: strength 1.0 (film F07).
+7. **Joins hitch slightly whatever the pin strength.** At 0.75 or 1.0, a clip ends close to its still but not on it (experiment 2). Smoothing the joins is a stitching job, not a generation one.
 
 ## The design, as it stands
 
@@ -68,9 +68,11 @@ What we don't know yet:
 | # | date | what | result |
 |---|---|---|---|
 | 1 | 2026-11-08 | **Batch-6 clips.** 10 shots at batch 6 (60 images) on one stage, each shot a small step on from the last, as a slow reveal. One clip per shot, using that shot's 6 variations as keyframes in order, ending on the first variation of the next shot. 10 clips stitched into one film. Question: do close batch variations give lifelike motion? | pending |
-| 2 | 2026-11-08 | **Full-strength end pins.** The first four Daguerre transitions re-rendered at pin strength 1.0 instead of 0.75 (F07). Question: do the joins stop hitching? | pending |
+| 2 | 2026-11-08 | **Full-strength end pins.** The first four Daguerre transitions re-rendered at pin strength 1.0 instead of 0.75 (F07). Question: do the joins stop hitching? | **No better, by measurement.** Comparing the last frame of each clip with the first frame of the next (PSNR, a pixel-similarity score where higher means more alike): 0.75 gave 29.2, 32.6, 33.2; 1.0 gave 27.7, 29.7, 29.9. Full strength did not make the joins tighter. The hitch comes from the video model's decoding, not from how hard the pin is held. Next idea: a short crossfade of 2 to 4 frames at each join, or trimming the end frame of one clip before the next. To be confirmed by eye (goodlux). |
+| 3 | 2026-11-08 | **Idle loops in HD.** Three 8 s clips pinned to the same still at both ends (`llbzvat7`, `ejbdophc`, `ju5msalg`), the loop transitions of the graph. | pending |
 | — | later | **Loops.** A set whose last state leads back to its first, so a film can play as a continuous loop. | not started |
 
 ## Log
 
+- 2026-11-08: experiment 2 measured; experiment 3 started.
 - 2026-11-08: started. goodlux named it the state graph and set it as the main generation project for the next few months.
