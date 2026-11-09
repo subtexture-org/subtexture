@@ -69,10 +69,11 @@ What we don't know yet:
 |---|---|---|---|
 | 1 | 2026-11-08 | **Batch-6 clips.** 10 shots at batch 6 (60 images) on one stage, each shot a small step on from the last, as a slow reveal. One clip per shot, using that shot's 6 variations as keyframes in order, ending on the first variation of the next shot. 10 clips stitched into one film. Question: do close batch variations give lifelike motion? | pending |
 | 2 | 2026-11-08 | **Full-strength end pins.** The first four Daguerre transitions re-rendered at pin strength 1.0 instead of 0.75 (F07). Question: do the joins stop hitching? | **No better, by measurement.** Comparing the last frame of each clip with the first frame of the next (PSNR, a pixel-similarity score where higher means more alike): 0.75 gave 29.2, 32.6, 33.2; 1.0 gave 27.7, 29.7, 29.9. Full strength did not make the joins tighter. My guess (not verified): the hitch comes from the video model's decoding, not from how hard the pin is held. One sample of three joins, so treat it as a hint. Next idea: a short crossfade of 2 to 4 frames at each join, or trimming the end frame of one clip before the next. To be confirmed by eye (goodlux). |
-| 3 | 2026-11-08 | **Idle loops in HD.** Three 8 s clips pinned to the same still at both ends (`llbzvat7`, `ejbdophc`, `ju5msalg`), the loop transitions of the graph. | pending |
+| 3 | 2026-11-08 | **Idle loops in HD.** Three 8 s clips pinned to the same still at both ends (`llbzvat7`, `ejbdophc`, `ju5msalg`), the loop transitions of the graph. | **All three close on their still and the rooms hold.** Two faults, seen on one-frame-per-second strips: a skirt lying on the floor near her was back on her for the middle of the loop (a garment in frame is something the video model may dress her in), and a card in her hand changed face. The Blush's tulle turn was clean. **For states: discarded garments go out of frame or far from her; avoid small held props.** |
 | — | later | **Loops.** A set whose last state leads back to its first, so a film can play as a continuous loop. | not started |
 
 ## Log
 
+- 2026-11-08: experiment 3 seen on contact strips.
 - 2026-11-08: experiment 2 measured; experiment 3 started.
 - 2026-11-08: started. goodlux named it the state graph and set it as the main generation project for the next few months.
