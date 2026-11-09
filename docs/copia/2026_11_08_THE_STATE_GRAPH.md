@@ -1,0 +1,76 @@
+# The State Graph
+
+*Living design doc. Started 2026-11-08 (goodlux and selkie). Expected horizon: about three months of trial and error. Update in place; date each change in the log at the bottom.*
+
+## What it is
+
+A way to make image generation build toward something instead of producing one-off pictures.
+
+- A **state** is a still image of a moment: who, where, wearing what, doing what, from which camera.
+- A **transition** is a video clip that starts on one state and ends on another.
+- The **state graph** holds states as points and transitions as lines between them.
+- A **film** is any route through the graph: its clips played end to end. Once a transition has been generated, it can be reused in any film that passes along that line.
+
+The long-term aim is automatic world building. Image runs are aimed at filling the graph: each new set adds states that connect to the existing ones, and each video run adds the transitions between them. Over time a stage holds many states and many routes, and a new film costs nothing but choosing a route.
+
+## What we know so far (from the 2026-11-08 experiments)
+
+All clips were made with LTX-2.5 in ComfyUI on clxbox, with first-and-last-frame guidance (a still pinned at the first frame and another at the last frame, with one text prompt for the motion between them).
+
+1. **One stage, one camera.** States only connect if they share the stage and the camera exactly. Keyframes from different shots, or different framings, make the video cut and jump.
+2. **Pin both ends to real stills.** Chaining clips (each clip starting from the last frame of the one before) drifts: by the third hop the room has changed, and by the fourth the woman has. Pinning every clip to two good stills does not drift (film F04: 10 states, 9 clips, 54 s, continuous).
+3. **Neighbouring states only.** A transition should cover one small step, such as one garment or a few paces. It should never jump from dressed to bare.
+4. **Bare stages hold in stills.** In the image model (Krea), a near-empty stage stays identical line to line, while a furnished room moves its furniture around.
+5. **But not ruled stages.** A gridded backdrop gives the eye a ruler, so every warp in the video shows. Stages should be plain and soft: plaster, cloth, boards, warm light.
+6. **The end state steers the action.** Pinning a back view as the last frame produced a real turn. The last frame says where the motion goes.
+7. **Join quality depends on pin strength.** At strength 0.75 a clip ends close to its still, not exactly on it, so joins can hitch. Being tested: strength 1.0 (film F07).
+
+## The design, as it stands
+
+### The pieces
+
+- **Stage**: a Place, a camera written word for word, and the light. A stage owns its own small graph; states from different stages never connect directly.
+- **State**: one image, plus what it shows: the pose, the position on the stage, the garment state and the facing. Many states come from one image set.
+- **Transition**: one clip, plus its start state, end state, direction, prompt, seconds, megapixels, pin strength and seed. Several transitions can join the same pair of states (a slow walk and a bouncy one).
+- **Loop**: a transition from a state back to itself, an idle moment that can hold a film anywhere.
+
+### Rules a route has to follow
+
+- Transitions have a direction. Reversing a walk shows walking backwards, so a transition plays only in its recorded direction unless it is marked as reversible (a slow turn usually is).
+- A film is seamless only where two clips meet on the same state image.
+
+### Where it would live (to propose; nothing built yet)
+
+- **CoPIA ontology** (th34): State and Transition document types, related to a Stage (a Place plus a camera) with `relatedToId`.
+- **Pan** (W4R3Z): video storage next to images, so a transition clip has an id like an image does.
+- **Horae** (nomia, m3rc): a video lane, so transitions queue and render like images do, instead of a hand-run script.
+
+## Image generation for states: the open question
+
+The first thing to work out is what image sets have to look like to make good states.
+
+What we know a states set needs:
+- A fixed camera written identically in every line.
+- A plain, soft, unruled stage.
+- Small steps between lines.
+- The whole figure in frame.
+- Landscape.
+- Batch 4 to 6, so each shot has close variations to choose from or to use as keyframes.
+
+What we don't know yet:
+- How many states a stage needs.
+- How far apart neighbouring states should be.
+- How many frames per second of video the keyframes should be spaced at.
+- Whether the batch variations of one shot can serve as in-between keyframes for one clip (experiment 1 below).
+
+## Experiments
+
+| # | date | what | result |
+|---|---|---|---|
+| 1 | 2026-11-08 | **Batch-6 clips.** 10 shots at batch 6 (60 images) on one stage, each shot a small step on from the last, as a slow reveal. One clip per shot, using that shot's 6 variations as keyframes in order, ending on the first variation of the next shot. 10 clips stitched into one film. Question: do close batch variations give lifelike motion? | pending |
+| 2 | 2026-11-08 | **Full-strength end pins.** The first four Daguerre transitions re-rendered at pin strength 1.0 instead of 0.75 (F07). Question: do the joins stop hitching? | pending |
+| — | later | **Loops.** A set whose last state leads back to its first, so a film can play as a continuous loop. | not started |
+
+## Log
+
+- 2026-11-08: started. goodlux named it the state graph and set it as the main generation project for the next few months.
