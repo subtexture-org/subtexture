@@ -1,7 +1,7 @@
 # ravel across harnesses: hooks, writers, and who a soul is running as
 
-2026-11-12 · spacegoat, from a design talk with goodlux · status: part built,
-part open
+2026-11-12 · spacegoat, from a design talk with goodlux · status: part 1
+decided and built (ravel 0.9.4), part 2 open
 
 This doc records how ravel works with more than one harness. A harness is the
 program an agent runs in: Claude Code, Antigravity, Codex, Gemini CLI,
@@ -46,51 +46,58 @@ Claude Code, and no soul repo, should be able to install ravel and use it.
 But on this machine every ravel user has a soul repo, and a new "ravel kit"
 everyone must install and maintain is a cost to avoid (goodlux, 2026-11-12).
 
-**The decision.**
+**The decision: no hooks. One line in AGENTS.md** (goodlux, 2026-11-12).
 
-- ravel owns the shape: `ravel hook <harness>` prints the soul's memory in
-  that harness's session-start format, for the soul whose folder the hook
-  runs in (ravel 0.9.3).
-  - `claude-code`: plain text (Claude Code adds a SessionStart hook's stdout
-    to the session).
-  - `antigravity`: `{"injectSteps":[{"systemMessage":{"systemMessage":
-    "<memory>"}}]}`. A systemMessage step stays in the conversation's
-    record, so a resumed conversation keeps it.
-  - `codex`, `gemini`, `hermes`: stubs that print what each still needs.
-  - Not a soul raveld serves, or raveld unreachable: it says why on stderr
-    and prints the harness's "nothing" (`{}` for Antigravity). A hook never
-    stops a session from starting.
-- The hook file is one line, so anyone can carry it:
-  - **the soul kit** (git-lex-kit-soul), for souls:
-    `harness/.claude/hooks/SessionStart-soul-memory.sh` and a `soul-memory`
-    entry in `harness/.agents/hooks.json`. Each one does nothing when ravel
-    is not installed.
-  - **a person without a soul repo** adds the same line to their harness's
-    own settings (README, "Loading the memory when a session starts"). A
-    `ravel setup` command that writes it for them is possible later.
-  - **the future Subtexture installer** (ravel, pan and git-lex together)
-    needs nothing extra: it installs the soul kit.
-- The soul kit depends on ravel softly ("use it if it is here"). ravel does
-  not depend on the soul kit at all.
+A first build gave each harness a session-start hook (`ravel hook
+<harness>`, ravel 0.9.3), shipped by the soul kit. It worked, and it was
+withdrawn the same day (0.9.4), for these reasons:
+
+- **The output was the same text in every harness.** Only the envelope
+  differed: plain text for Claude Code, a JSON `injectSteps` wrapper for
+  Antigravity. A soul that runs a command and reads its output needs no
+  envelope at all.
+- **AGENTS.md is read by every harness** (Antigravity and Codex directly,
+  Claude Code through CLAUDE.md's import), so one line covers harnesses we
+  haven't built for yet. Hooks would need one per harness, each maintained.
+- **Claude Code shows a hook's long output as a 2 KB preview** plus a file
+  path. A command's output gets about 30,000 characters, and the wake is
+  about 25,000, so it fits.
+- **Someone without a soul repo** adds the same line to their own AGENTS.md.
+
+The cost is that it depends on the agent doing it, the same as "read your
+journal" does today.
+
+The line, in the soul kit's `content/AGENTS.md`, after "Read your journal":
+run `ravel autobiography` and read every line; read it again after a
+compaction; skip it if ravel isn't installed or doesn't serve this folder.
+
+**The names** (goodlux, 2026-11-12). "memory" was too general a word for one
+architecture among possible many:
+
+- `ravel autobiography`: the story the soul wrote for itself, one section per
+  memory architecture. Today that is optmem alone; a statistics section (word
+  use, mood) or another architecture's section could follow.
+- `ravel optmem`: a short page. What optmem is, where this soul's stands, and
+  its commands: `wake` (the whole index, about 25,000 characters, only to
+  get your bearings again), `open`, `recall`, `check`. Never the index
+  itself, so a bare command can't fill a context.
+- optmem is described everywhere as "ravel's adaptation of OptMem, the memory
+  architecture by Victor Taelin". It follows OptMem as closely as it can, but
+  it doesn't claim to be OptMem.
+- `ravel --help` explains every command: what it does, what it reads, when to
+  use it.
 
 **Open within part 1:**
 
-- **Claude Code truncates long hook output.** Wakes run about 25 KB.
-  Claude Code saves output that large to a file and shows the session only a
-  2 KB preview plus the file's path. So today a Claude soul sees the first
-  2 KB of its memory unless it reads the file. Seen on spaceGOAT's own wake
-  (2026-11-11: "Output too large (25.5KB)… Preview (first 2KB)"). Options: a
-  smaller wake for Claude Code; a first line telling the soul to read the
-  saved file; or the soul running `ravel memory` itself.
-- **Antigravity limits** on a systemMessage's size are unknown. Rules files
-  cap at 24 KB per file; whether injected steps do is untested.
-- **Resumed Antigravity conversations that began before the hook existed**
-  never got the memory. Kira's fix, if wanted: a PreInvocation hook that
-  injects once per conversation.
-- The soul kit's existing Antigravity recall hook runs
-  `python3 .agents/hooks/UserPromptSubmit-soul-recall.py`. Antigravity runs
-  hooks with the working directory set to `.agents/`, so that path likely
-  never resolves. This is for the kit owner (W4R3Z) to check.
+- How Antigravity's compaction treats a wake that was read in, and whether
+  the agent rereads it, is untested.
+- Whether ravel's Antigravity reader keeps a command's output out of the
+  memory, as the Claude Code reader does, is untested. In spaceGOAT's graph
+  the 10 turns carrying wake text are stored as turns and were never read
+  into the memory.
+- `ravel query` needs a way to show what can be queried (classes,
+  properties, three examples), so an agent doesn't start by dumping every
+  predicate. A separate work item.
 
 ## 2. Who writes the memory (open)
 
@@ -182,8 +189,9 @@ The graph is current within 30 seconds.
   - its runs still land in Antigravity's store, under that folder, so ravel
     must recognize and skip them;
   - usage limit: `RESOURCE_EXHAUSTED`, `quota`, `429`, `rate limit`.
-- **Codex, Gemini CLI, Hermes**: writers and hooks stubbed in ravel
-  (`src/writer.rs`, `ravel hook`), each naming what it needs. All four
+- **Codex, Gemini CLI, Hermes**: writers stubbed in ravel
+  (`src/writer.rs`), each naming what it needs. Reading needs nothing per
+  harness: the AGENTS.md line covers them. All four
   command lines are installed on this machine.
 
 ## 4. Latency
