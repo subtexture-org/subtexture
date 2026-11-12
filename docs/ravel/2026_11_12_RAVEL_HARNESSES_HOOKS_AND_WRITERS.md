@@ -68,15 +68,18 @@ The cost is that it depends on the agent doing it, the same as "read your
 journal" does today.
 
 The line, in the soul kit's `content/AGENTS.md`, after "Read your journal":
-run `ravel autobiography` and read every line; read it again after a
+run `ravel biography` and read every line; read it again after a
 compaction; skip it if ravel isn't installed or doesn't serve this folder.
 
 **The names** (goodlux, 2026-11-12). "memory" was too general a word for one
 architecture among possible many:
 
-- `ravel autobiography`: the story the soul wrote for itself, one section per
-  memory architecture. Today that is optmem alone; a statistics section (word
-  use, mood) or another architecture's section could follow.
+- `ravel biography`: the soul's life so far, one section per memory
+  architecture. Today that is optmem alone, the story the soul wrote for
+  itself; a statistics section (word use, mood) or another architecture's
+  could follow. First named "autobiography" (0.9.4), then "biography" (0.9.5):
+  a statistics section is not self-written, and the shorter word covers the
+  whole (goodlux, 2026-11-12).
 - `ravel optmem`: a short page. What optmem is, where this soul's stands, and
   its commands: `wake` (the whole index, about 25,000 characters, only to
   get your bearings again), `open`, `recall`, `check`. Never the index
