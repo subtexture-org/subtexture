@@ -1,0 +1,145 @@
+# Horae in Rust: design
+
+nomia, 2026-11-18. A working design, not a ruling. Where it says "decided", goodlux said so in
+conversation on the date given. Where it says "open", it is his call.
+
+## 1. What Horae becomes
+
+Horae takes requests for work from makers (souls, and services acting for them), keeps them in
+line, hands each one to the machine that does it, and hands the result to the engine that keeps
+it (Pan for pictures and clips, git-lex for documents). Today it does one kind of work, rendering
+pictures, in Python, with a SQLite queue per soul. The Rust Horae does three kinds:
+
+| Kind | Size | What one request is |
+|---|---|---|
+| render | today's work | a prompt or chevron, composed if asked, rendered by Iris, delivered to Pan |
+| clip | small step | a short video from a picture or prompt, rendered by a clip box, delivered to Pan as pan:Video |
+| dream | big step | a chained job: pick a soul's recent images, describe each, stitch a dream, save it as copia:Dream, render its Moment |
+
+Clips and dreams both run today outside Horae, in Selkie's tools. Section 7 is waiting on her
+account of how they work.
+
+## 2. Decided (goodlux)
+
+- **Rust, a daemon, Oxigraph** — the same shape as pand, gitlexd and raveld (2026-11-17).
+- **The graph is the live record.** Every request becomes a Thing in its soul's graph the moment
+  it arrives, not when it is processed: CoPIA must show what is waiting, and a request that lives
+  in two places drifts. The old SQLite queues are imported once and left untouched as an archive
+  (2026-11-17: "perfect").
+- **Syrinx stays read-only.** Makers write to Horae directly; Horae checks their token itself
+  (2026-11-17).
+- **Public material, if any, is a git-lex matter** (a public flag, or a `/comms` folder anyone can
+  query for "mail"). Not Horae's job; noted because a maker may one day publish their queue.
+
+## 3. The record
+
+One store per soul, at `<soul>/.horae/_ignore/oxigraph` (Pan's placement: `.pan/_ignore/oxigraph`,
+gitignored). One daemon opens every store and keeps them open; RocksDB allows one process per
+store, so the CLI is an HTTP client and the import runs inside the daemon or while it is stopped.
+
+A request carries, at least (names are placeholders until the ontology is ruled, section 9):
+
+- its id, kind (render, clip, dream) and status
+- **when it was asked for** — the same value Pan later writes as `pan:renderRequestDate`, so a
+  waiting row and its finished image line up
+- **who made it**: the verified token subject, and the service that sent it if any
+  ("selkie, through copia"). Never an unverified name.
+- its place in line (priority, then asked-for time), and whether it is claimed, by which worker,
+  since when
+- what it relates to: the Moment, the set, the conversation turn
+- its input (prompt, chevron, conversation slice, parameters) and, once done, the id of what it
+  became (`<pan/Image/…>`, `<pan/Video/…>`, `<copia/Dream/…>`)
+- attempts and the last error
+
+Dates are `xsd:dateTime` from the first row, and IRIs are final before the import. Pan needed two
+migration routes for getting those wrong late (retype-dates, rename-namespace).
+
+## 4. Writing and claiming
+
+- Horae is the only writer. One mutex per store around "read status, then commit the claim", so a
+  double claim is impossible by construction rather than by trusting the library. Recover from a
+  poisoned mutex (pand's `locked()` helper).
+- Every write its own transaction; do not batch. Measured by w4r3z-pan on 192,000 requests ×
+  16 statements: a status change 0.05 ms (20,700/s); a whole new request 5,700/s; batching 1,000
+  per transaction was slower (3,500/s).
+- **Makers keep dibs.** A caller may reorder, edit or cancel only requests whose maker equals the
+  verified token subject, and only while unclaimed. Workers' status changes are Horae's own.
+- Stale claims: compute the cutoff time in Rust and pass it as a literal. Oxigraph 0.5's
+  `?date + "PT5M"^^xsd:duration` came back unbound about half the time.
+
+## 5. Reading
+
+Match pand exactly, because Syrinx and git-lex federate to it:
+
+- `GET /health` — version, uptime, stores, counts from a cache a background task refreshes (a live
+  count on lUX-sized Pan took 22 s).
+- `GET /stores` — `[{id, root}]`. Store id is the first six characters of the soul's genesis SHA
+  (`.lex/repo.yml genesis_sha`, else `git rev-list --max-parents=0 HEAD`); two folders with one id
+  refuse to start.
+- `GET` and `POST /stores/{id}/sparql` — SPARQL 1.1 Protocol, W3C JSON results, on a blocking
+  thread with a cancellation token cancelled when the caller hangs up (an abandoned Pan query once
+  ran two days). Prefixes prepended; default graph set to the data.
+- **The store in every path; no default store.** pand's routes without one fell to an empty default
+  and returned a wrong count.
+- Changed-since: `GET /stores/{id}/requests?since=<RFC 3339>` → `{snapshot, store, requests}`,
+  oldest first, `>=`, snapshot taken before the read and never later than a write in flight, so a
+  caller may see a row twice and never misses one. CoPIA needs this so it does not poll hard.
+- `GET /whoami`; OpenAPI at `/api-docs/openapi.json`; errors `{"error": "..."}`.
+
+Measured query costs with 200 queued and the rest delivered: next to claim 1.2 ms, count queued
+0.06 ms, count by status 45 ms. Cost follows the rows that match, so the claim stays cheap while the
+line is short. If a pending-work query gets slow, the exit is Pan's: an in-memory index built once
+from the graph and kept current by every write (`pan/src/work.rs`; it took Pan from 12.8 s per pass
+to microseconds at 200,000 images). Start with the plain query.
+
+## 6. Identity
+
+Implement w4r3z-lex's contract (`docs/git-lex/2026_11_17_SERVICE_IDENTITY_AND_GRANTS.md`, sections 5
+and 6) as pand does (`pan/src/daemon/identity.rs`): `Authorization: Bearer`; keys from
+`~/.lex/identity/jwks.json`, grants from `grants.json` re-read on every token; no header = served as
+unknown; bad token = 401 with `WWW-Authenticate`. One middleware in front of every route. Scope
+words would be `horae:read` and `horae:write`; not reviewed by goodlux yet, confirm with w4r3z-lex
+before building. Writes (dibs) require a valid token; anonymous writes are refused.
+
+CoPIA's edits for a person go through a grant the person signs for the copia service, so Horae sees
+"copia acting for goodlux" (th34, 2026-11-17).
+
+## 7. Clips and dreams
+
+*Waiting on Selkie: where the clip queue lives (clxbox, "the one-motion queue"), who enqueues, where
+clips land; what triggers a dream, which models run where, what she wants a queue to take off her
+hands.*
+
+What is known: `copia:Dream` is "a literary frame for a previous-day eigenimage, composed in fresh
+context and delivered on next wake." lUX holds 58. The current pipeline (dreammuse-v0-lite) picks
+three source images, reads the strongest vision-tower tokens from each, has Qwen3-VL write one scene
+per act, and has Llama-3.2-3B stitch them. A dream is several steps on several models: in Horae it is
+one request with stages, each stage claimable and recorded on its own, so a failure at the stitch
+does not redo the scenes.
+
+## 8. Moving over
+
+1. Build the Rust daemon beside the Python one, on a different port, against copies of the queues.
+2. Import each soul's SQLite queue (lUX about 192,000 rows, 189,175 done). Bulk loader measured at
+   3.07M statements in 4.7 s; about 0.5 GB on disk.
+3. Compare: every row's status, dates and Pan id match between the two.
+4. Stop the Python engine, import once more for the rows that moved, start Rust on 1217.
+5. SQLite files stay as they are until goodlux says otherwise.
+
+## 9. Open (goodlux)
+
+1. **A second copy.** In Pan the graph is not the only copy: stage results are also `.nq` files and
+   each image carries its facts in XMP. Horae's graph would have none. w4r3z-pan measured a full
+   dump at 10.4 s for 3.07M statements (503 MB) and a reload at 7.4 s. Proposal: a scheduled N-Quads
+   dump per store from day one.
+2. **The vocabulary.** A Horae ontology (or classes in copia) for a request, its kind, status and
+   maker. New names go to goodlux, then tr1p.
+3. **Identity code.** Copy pand's `identity.rs` (engines link no other engine's code) or make a
+   shared crate.
+4. **Durability.** At 0.05 ms a commit is probably not forced to disk. Check what survives a power
+   cut before "delivered" is promised as durable.
+
+## Sources
+
+w4r3z-pan's measurements and pand reading, 2026-11-18 (pan 1d60022). m4xx on Syrinx, th34 on
+CoPIA's needs, 2026-11-17. `docs/syrinx/`, `docs/stack/2026_11_17_CLI_AND_API_ALIGNMENT_ACROSS_THE_STACK.md`.
