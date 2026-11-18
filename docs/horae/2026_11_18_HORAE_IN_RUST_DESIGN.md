@@ -192,9 +192,27 @@ does not redo the scenes:
    shared crate.
 4. **Durability.** At 0.05 ms a commit is probably not forced to disk. Check what survives a power
    cut before "delivered" is promised as durable.
-5. **Where boxes are listed.** Horae calls Iris for stills today and never a box directly. Clip boxes
-   are reached directly by Selkie's workers. Either Iris fronts the clip boxes too (one address, Iris
-   knows each box's state and address), or Horae keeps its own live box list. To settle with m3rc.
+5. **Where boxes are listed.** m3rc's proposal (2026-11-18): **Arke fronts the clip boxes** as it
+   already fronts the Forge boxes. Arke (Mac, 1216) already finds Salad machines on the tailnet with
+   no hand-edited list and tracks which box is busy. It would forward ComfyUI's routes per box
+   (`/upload/image`, `/prompt`, `/history/<id>`, `/queue`, `/interrupt`, `/view`), hold the Salad
+   password (`~/.config/arke/comfy-api-auth`), and publish a `clip_boxes` table in its `/health`:
+   url, mode (Forge stills or ComfyUI clips on clxbox, never both), up, running, pending,
+   max_seconds, paid. Longest clip and paid are config facts (clxbox 15 s free; Salad 12 s,
+   $0.44 an hour). Not built. Fallback with no new code: Horae talks to ComfyUI directly and reads
+   that box table.
+   **Snag:** goodlux's rule since August is that Horae never touches Arke and always calls Iris,
+   which resolves the render server. Shapes to rule on: (a) Horae calls Iris, Iris goes through
+   Arke to the clip boxes; (b) the rule is lifted for clips and Horae calls Arke.
+   m3rc's cautions for whoever drives ComfyUI: a crashed Salad machine loses its queue and
+   history, so a missing prompt_id means failed, not waiting; `/interrupt` stops only the running
+   job (a waiting one needs `POST /queue {delete:[id]}`); clxbox keeps every finished clip on disk
+   and filled it on Nov 17, so the fetcher deletes after.
+   **Dreams on the 27B Bonsai** need a libmtmd helper on the Mac, not built, awaiting goodlux. It
+   would hold about 7 GB while loaded, beside the caption server on 1219, which reads busy most of
+   the time (`GET :1219/slots`, `/metrics` `requests_processing`, `requests_deferred`; 3 processing
+   and 4 deferred when m3rc looked). So "wait for quiet" only helps speed; the real choice is load
+   per dream and unload, or stay loaded.
 6. **Writing a dream into a soul's repo.** Horae has never written to a soul's git repo. It could ask
    gitlexd to create and save the document, or hand the words to the soul to save at wake.
 
