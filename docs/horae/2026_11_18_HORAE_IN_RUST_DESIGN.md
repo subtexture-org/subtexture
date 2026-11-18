@@ -16,8 +16,7 @@ pictures, in Python, with a SQLite queue per soul. The Rust Horae does three kin
 | clip | small step | a short video from a picture or prompt, rendered by a clip box, delivered to Pan as pan:Video |
 | dream | big step | a chained job: pick a soul's recent images, describe each, stitch a dream, save it as copia:Dream, render its Moment |
 
-Clips and dreams both run today outside Horae, in Selkie's tools. Section 7 is waiting on her
-account of how they work.
+Clips and dreams both run today outside Horae, in Selkie's tools (section 7).
 
 ## 2. Decided (goodlux)
 
@@ -106,16 +105,71 @@ CoPIA's edits for a person go through a grant the person signs for the copia ser
 
 ## 7. Clips and dreams
 
-*Waiting on Selkie: where the clip queue lives (clxbox, "the one-motion queue"), who enqueues, where
-clips land; what triggers a dream, which models run where, what she wants a queue to take off her
-hands.*
+From Selkie, 2026-11-18. Both run today as hand-built tools, not services.
 
-What is known: `copia:Dream` is "a literary frame for a previous-day eigenimage, composed in fresh
-context and delivered on next wake." lUX holds 58. The current pipeline (dreammuse-v0-lite) picks
-three source images, reads the strongest vision-tower tokens from each, has Qwen3-VL write one scene
-per act, and has Llama-3.2-3B stitch them. A dream is several steps on several models: in Horae it is
-one request with stages, each stage claimable and recorded on its own, so a failure at the stitch
-does not redo the scenes.
+### Clips today
+
+- **The queue is folders** in `lUX/Sketchbook/video/clips/<n>/`. A clip waits while it has
+  `test.json` and no `<n>-clip.mp4`. `test.json` holds the start still (from a `pan:Image`), one
+  hand-written motion sentence, seconds (12 unless stated), aspect, strength 0.8. Selkie enqueues by
+  hand (`mkclip.py`) from stills goodlux rated 4 or 5. A film is one line in `FILMS-TODO.md`.
+- **Workers:** one `worker.sh` per box takes the lowest waiting clip, claims it with
+  `mkdir clips/<n>/.claimed`, runs LTX-2.5 image-to-video on that box's ComfyUI. Boxes are listed in
+  `boxes.txt` with a longest-clip limit: clxbox `192.168.1.151:8188` (15 s); Salad
+  `100.76.0.94:8000` (12 s, paid by the hour, new address on every restart). About 22 clips an hour
+  per box.
+- **Delivery:** a once-a-minute importer makes each finished clip a `pan:Video` in store 700c5b, in a
+  `pan:VideoSet` named for the film, linked to its start `pan:Image`.
+
+### What broke, and what Horae must do about it
+
+| Seen | Horae's answer |
+|---|---|
+| A box hangs mid-clip with no error | a per-job time limit (600 s today); on expiry interrupt the box and release the claim |
+| A dead box fails every clip it is handed | stop sending to a box after two failures in a row; mark it, say so in `/health` |
+| Salad's address changes on every restart | box addresses come from somewhere live, not a hand-edited file (open: section 9) |
+| A box switches between stills and clips (m3rc) | each box declares what it is doing now; Horae sends only matching work |
+| Salad costs money by the hour | never render a shot twice (ask Pan first, as `find_in_pan` does today); waiting-per-box visible at a glance, so a paid box never idles |
+| Salad's card fails above 12 s | a per-box cap on seconds; a clip longer than every box's cap is refused at enqueue |
+| `git add` fails while workers write logs into the repo | job state lives in the graph under `_ignore`, never in the working tree |
+| Pool once counted the wrong file for three days | `/health` shows each count beside the time of the last finished job |
+
+### Clips in Horae, day one (Selkie's three asks)
+
+1. Enqueue with a start `pan:Image` id, a motion sentence and seconds (aspect, strength optional).
+2. A per-box cap on seconds, and a box can be marked paid.
+3. Each finished clip lands in Pan as a `pan:Video`, in its film's `pan:VideoSet`, linked to its start
+   image, in the same step. No separate importer.
+
+### Dreams today
+
+- **Trigger:** a Claude Code hook (`SessionEnd-copia-dreamstuff.sh`, kit-copia) runs the
+  DreamCatcher once per UTC day at the first session end. So a soul with no session has no dream:
+  lUX's dreams have gaps of weeks (22 Sep, 9 Nov, 17 Nov).
+- **Code:** `copia/dreammuse/`, kept by th34. All on this Mac through mlx-vlm: Qwen3-VL-8B 8-bit vision
+  tower for the strongest unpooled tokens, Qwen3-VL for one scene per act, Llama-3.2-3B to stitch.
+  Writes `Copia/Dream/<date>-<slug>.md` and saves; `SessionStart-copia-dreammuse.sh` shows the newest
+  dream at wake.
+- **Suspected fault:** the 17 Nov dream drew on images named in the old Pool style, so its image
+  picker may not be reading Pan. Unchecked.
+- goodlux (2026-11-18): dreams have never run on the Qwen 27B "bonsai" vision tower and he thinks it
+  suits them. m3rc is checking whether its hidden vision layers can be read out.
+
+### Dreams in Horae
+
+What Selkie would hand over: the trigger (a dream every night whether or not a session ends), the
+retry, and a record of which images fed each dream. What stays hers: the dream's words, never
+edited.
+
+A dream is one request with stages, each claimed and recorded on its own, so a failure at the stitch
+does not redo the scenes:
+
+1. **pick** — choose the source images from Pan (not Pool names); record their `pan:Image` ids
+2. **read** — vision-tower tokens per image
+3. **scenes** — one scene per act
+4. **stitch** — the dream's words
+5. **save** — `copia:Dream` in the soul's repo, through git-lex (open: section 9)
+6. **render**, optional — the dream's Moment as a picture, an ordinary render request
 
 ## 8. Moving over
 
@@ -138,8 +192,13 @@ does not redo the scenes.
    shared crate.
 4. **Durability.** At 0.05 ms a commit is probably not forced to disk. Check what survives a power
    cut before "delivered" is promised as durable.
+5. **Where boxes are listed.** Horae calls Iris for stills today and never a box directly. Clip boxes
+   are reached directly by Selkie's workers. Either Iris fronts the clip boxes too (one address, Iris
+   knows each box's state and address), or Horae keeps its own live box list. To settle with m3rc.
+6. **Writing a dream into a soul's repo.** Horae has never written to a soul's git repo. It could ask
+   gitlexd to create and save the document, or hand the words to the soul to save at wake.
 
 ## Sources
 
-w4r3z-pan's measurements and pand reading, 2026-11-18 (pan 1d60022). m4xx on Syrinx, th34 on
+Selkie on clips and dreams, and w4r3z-pan's measurements and pand reading (pan 1d60022), 2026-11-18. m4xx on Syrinx, th34 on
 CoPIA's needs, 2026-11-17. `docs/syrinx/`, `docs/stack/2026_11_17_CLI_AND_API_ALIGNMENT_ACROSS_THE_STACK.md`.
