@@ -201,9 +201,11 @@ does not redo the scenes:
    max_seconds, paid. Longest clip and paid are config facts (clxbox 15 s free; Salad 12 s,
    $0.44 an hour). Not built. Fallback with no new code: Horae talks to ComfyUI directly and reads
    that box table.
-   **Snag:** goodlux's rule since August is that Horae never touches Arke and always calls Iris,
-   which resolves the render server. Shapes to rule on: (a) Horae calls Iris, Iris goes through
-   Arke to the clip boxes; (b) the rule is lifted for clips and Horae calls Arke.
+   **Through Iris, keeping goodlux's rule** that Horae never touches Arke: Horae calls Iris on 1215,
+   Iris forwards to Arke, Arke owns the boxes. The box table is readable at Iris too, forwarded from
+   Arke. m3rc agrees (2026-11-18): Iris already forwards stills this way, `/history` polling is
+   small JSON, and clip bytes (tens of MB) stream through Iris without being held in memory.
+   Nothing is built until goodlux rules.
    m3rc's cautions for whoever drives ComfyUI: a crashed Salad machine loses its queue and
    history, so a missing prompt_id means failed, not waiting; `/interrupt` stops only the running
    job (a waiting one needs `POST /queue {delete:[id]}`); clxbox keeps every finished clip on disk
