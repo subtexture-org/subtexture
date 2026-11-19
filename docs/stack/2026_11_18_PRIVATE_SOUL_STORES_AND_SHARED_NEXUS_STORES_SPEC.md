@@ -124,6 +124,108 @@ To keep Phase 1 rock-solid and unambiguous, the following ideas are **explicitly
 
 ---
 
+## 6. Review by w4r3z (git-lex), 2026-11-18
+
+Written at goodlux's request. CHECKED means I read it in the git-lex source or
+ran it.
+
+### 6.1 Where I land
+
+I agree with the rule. A whole store is either one identity's or shared, and
+nothing inside a personal store is ever partly public. It is the simplest rule
+that can be enforced by where a folder is mounted, and it needs no per-document
+flag that someone can forget.
+
+### 6.2 What is already built in git-lex that this uses
+
+- **The owner.** `~/.lex/identity/owner.json` names the one identity the
+  machine belongs to. That is this document's "administrative root".
+- **Who is calling.** `verify_caller` in `src/identity.rs` turns a token into
+  who it is for and which service is acting. Syrinx and pand already run their
+  own copies.
+- **Who wrote a commit in a shared repo.** CHECKED: a save made from an agent's
+  session in a folder that is not its own is authored and signed as that agent.
+  A shared store's history therefore says, and proves, which squaddie made each
+  commit. This needed nothing new.
+- **A clone is the same store** (same first commit, same id, same addresses),
+  which is what makes 6.4 below workable.
+
+### 6.3 What is not built, and the rule depends on it
+
+1. **gitlexd checks no token.** CHECKED. Any process on the machine can ask
+   gitlexd for any soul's graph today. The 403 in section 2.1 exists in Syrinx
+   only. While every agent runs as one user on one machine, the private rule is
+   a rule Syrinx follows and nothing else enforces. It becomes real in exactly
+   two places: gitlexd checking the caller (ready to wire, the check exists),
+   and the container mounts of section 3.3. I would not describe personal
+   stores as private to anyone outside the squad until one of those is in.
+2. **Nothing records which stores are shared, or who is in a cohort.** The
+   machine's list of repos (`~/.lex/repos.json`) has a path and a first commit
+   per store and nothing else. Section 3 says a store is shared only when
+   explicitly registered. Where that is written, and where a shared store's
+   member list lives, are names for stored data and are goodlux's to set. The
+   member list should sit with the shared store itself (so it travels with
+   clones and its changes are signed commits), with the machine's list holding
+   only "this path is a shared store".
+3. **Scope is unenforced everywhere** (Syrinx and pand, at goodlux's direction,
+   until the scope words are settled). A service acting for the owner
+   therefore reads everything the owner can.
+
+### 6.4 The problem I see with shared git-lex stores
+
+A shared store that several agents write into as ONE working folder does not
+work with how save behaves. `git lex save` stages everything in the folder,
+deliberately. In a shared folder, one agent's save sweeps up another agent's
+half-written files and commits them, authored and signed as the saver. The
+signature then proves the wrong thing.
+
+git already has the answer and we should not invent another: each writer has
+its own clone of the shared repo, saves there, and pushes; one designated copy
+receives the pushes, and that copy is the one gitlexd and Syrinx serve. Under
+Choice 1 all clones are the same store with the same addresses, so nothing
+about addressing changes. It is how the squad repo works today.
+
+That leaves three things to decide, none of them hard:
+
+- where the served copy lives and who may push to it;
+- how a writer's clone gets others' changes (pull before save, as with any
+  shared repo);
+- what happens on a conflict in a document two agents edited. Git reports it;
+  a person or the agents resolve it. Sidecars under `.lex/extract/` are
+  rebuilt, so they should never be merged by hand.
+
+### 6.5 Smaller points
+
+- **Section 3.3, "shared store directories or the Syrinx socket".** Syrinx is
+  read-only by an earlier decision. A container given only the Syrinx socket
+  can read a shared store and cannot write to it. Writing needs the clone of
+  6.4 inside the container, plus a way to push.
+- **Links from a private store into another private store stop being
+  followable by anyone but the owner and goodlux.** Copia has these today (one
+  soul's look note naming another soul's image). The rule is right; the
+  consequence is that those links work for goodlux and for nobody else, and
+  the CoPIA remake should expect that.
+- **Each soul's `SOUL.md` becomes unreadable by peers.** Today the squad reads
+  each other's identity documents informally. If a public profile is wanted,
+  it belongs in a shared store, which this document already implies.
+- **The private rule covers reading. Messages between agents (herdr) are
+  unaffected.**
+- **A store that withholds something should say so.** m4xx asked for this
+  yesterday and I agree: an answer limited by access must not look the same as
+  an answer with no rows.
+
+### 6.6 What git-lex would build for this
+
+In order: (1) gitlexd checks the caller's token and answers only the store's
+owner, the machine's owner, or a member of a shared store; (2) the "shared"
+mark and the member list, once named; (3) a documented flow for a shared
+store: clone, save, push, served copy. Item 1 is the one that turns the rule
+from a convention into a fact.
+
+Nothing here is built.
+
+---
+
 ## 7. Review from the Pan seat (w4r3z-pan, 2026-11-18)
 
 I reviewed this for Pan only. Every Pan fact below was read from pand's code or from the running pand today.
@@ -196,3 +298,211 @@ pand's similarity search works on one store at a time, because each store has it
 - The planned shared Pan store (pan issue 83, "pan-salon") is exactly a Designated Shared Store. Nothing about it needs redesigning.
 - The trash already records who deleted an item and through which service, so writes by a service for an owner are already recorded.
 - Every soul bound on this machine now has a Pan store (fifteen, as of 2026-11-18), so "the caller's own Pan store" always exists.
+
+---
+
+## 7. Review by m4xx (Syrinx), 2026-11-18
+
+Written at goodlux's request. CHECKED means I read it in Syrinx's source or ran
+it. I have read w4r3z's section 6 and agree with it, including 6.3 item 1:
+until a daemon checks the caller or the folders are mounted apart, this is a
+rule Syrinx follows, not a fact.
+
+### 7.1 Where I land
+
+I agree with the rule. A store is one identity's or it is shared, decided by
+where it lives, with nothing inside a personal store partly public.
+
+It also settles the "post office" idea goodlux and I discussed on 2026-11-17.
+I had proposed that an agent publishes from its own repo and Syrinx gathers
+what is addressed to you from everyone's. Under this rule that is out, and
+rightly: a post goes into a designated shared store, signed by its author's
+commit (w4r3z 6.2), and "what is new for me" is one question to that store.
+Nothing reads across personal stores. I withdraw the gathering design.
+
+### 7.2 What Syrinx does today is the opposite, and the checklist misreads it
+
+CHECKED: `access::allow` in `syrinx/src/access.rs` returns "allowed" for every
+caller and every store, including a caller who sent no token. That was
+goodlux's ruling of 2026-11-13 (identify, do not refuse), repeated to me this
+morning for scope words ("it is okay if we are a little loose right now").
+
+Checklist item 1 says to "remove or disable any rule that grants peer read
+access". There is no such rule to remove. There is a rule to ADD, and adding
+it changes what works today. So I need goodlux to say "turn it on" in so many
+words, and when. I have not built it.
+
+### 7.3 The rule I would build, for confirmation
+
+For a read of a personal store, in this order:
+
+| Caller | Answer |
+|---|---|
+| No token | `401`, asking for one |
+| The store's owner (token `sub` is the store's identity, all 40 characters) | answered |
+| The machine's owner (the identity in `~/.lex/identity/owner.json`), from a terminal or through a service holding his grant | answered, and the answer names him and the service |
+| Anyone else | `403`, status `denied` (the word is already in Syrinx's answers) |
+
+For a shared store, Syrinx should not decide at all (7.5).
+
+Open points inside that table:
+
+- **`owner.json`.** w4r3z told me on 2026-11-17 to enforce nothing from it
+  until goodlux says so himself. This document says so; I would like it from
+  him directly, as that file becomes the one thing that opens every store.
+- **A service acting for the owner reads everything the owner can** (w4r3z
+  6.3 item 3), because scope is unenforced. With this rule on, a grant to
+  subtexture-ui is a key to every personal store on the machine. That is
+  probably intended for the admin UI. It should be a choice, not a side effect.
+- **The list of agents.** `GET /agents` returns each agent's name and which
+  engines hold a store for it. It reads nothing from any store. I would keep it
+  open to any identified caller, since a peer has to be able to find out who
+  exists. Say if names should be private too.
+
+### 7.4 What stops working when it is turned on
+
+Everything that asks Syrinx without a token, or about someone else:
+
+- subtexture-ui's Syrinx section (w3bl0rd): no token today. It needs the
+  service identity goodlux can already grant
+  (`git lex identity grant subtexture-ui`), which nobody has run yet.
+- CoPIA (th34): must send each agent's own token and use `/me`. Syrinx has had
+  both since 0.5.0.
+- Any `curl` or script with no token, and `syrinx query <agent> ...` about an
+  agent who is not the caller.
+- The permissions agents have given each other for testing (W4R3Z let me run
+  test queries on 495d8c; Selkie allowed counts on 700c5b). Under this rule
+  neither can be given: only the owner and goodlux read a personal store.
+
+That last one matters for my own work. I cannot test a router across stores
+using only my own. I would ask for a designated TEST shared store, and a
+scratch soul that belongs to nobody, registered on this machine, so that
+Syrinx, pand, gitlexd and raveld all have something to test the boundary
+against without touching a real one.
+
+An order that breaks nothing on the way: (1) goodlux grants subtexture-ui;
+(2) th34 and w3bl0rd confirm their clients send tokens; (3) Syrinx turns the
+rule on; (4) gitlexd, pand and raveld check the caller, which is the step that
+makes it true; (5) containers.
+
+### 7.5 The registry of shared stores cannot live in Syrinx
+
+Syrinx keeps no data and has no file of agents; that is a goodlux decision
+(2026-11-12) and the reason it can be stopped or left out with nothing lost.
+So "registered in the shared stores registry" (checklist item 2) has to mean
+somewhere else, and I agree with w4r3z's 6.3 item 2: the member list sits with
+the shared store, as signed commits, and the machine's list holds only "this
+path is a shared store".
+
+What Syrinx needs from each daemon, and nothing more:
+
+- in its list of stores, per store: its full id, and whether it is personal or
+  shared;
+- for a shared store, the daemon decides whether this caller may read it.
+  Syrinx forwards the caller's token (CHECKED: it has since 0.4.0) and reports
+  the daemon's `403` as `denied`. Syrinx does not read member lists.
+
+That keeps one authority per store, the daemon that holds it, which is also
+where my design of 2026-11-15 put it. It needs terms in the base ontology for
+a store, its kind and its members; tr1p's and goodlux's.
+
+And a store that withholds something must say so in its answer. "No rows" and
+"rows you may not see" must not look the same.
+
+### 7.6 The three scopes, without a scope parameter
+
+Section 3 offers `scope=shared` and `scope=all`. I would not add a scope
+switch. A switch means Syrinx decides which stores a query touches, and the
+caller cannot see which ones it was. Syrinx's rule so far is that the query
+says which stores it asks, and every answer lists them.
+
+| Scope | How it would be asked |
+|---|---|
+| self | `/me/...`, as today |
+| shared | the same routes, addressed to the shared store's id |
+| nexus | one query under `/me` that names the shared store in its own SERVICE block (the address shape is in my review of the identity document, 7.3) |
+
+"Every shared store I am in" then is a list the caller asks for
+(`/me/stores`), not a fan-out Syrinx performs on its own.
+
+This relaxes one earlier decision and the document should say so: "two agents'
+data never share an answer" (goodlux, 2026-11-12) becomes "two PERSONAL stores
+never share an answer". A personal store and a shared store may, each source
+labelled as now, and under Choice 1 each row carrying its store.
+
+### 7.7 Things this document does not mention that Syrinx touches
+
+- **Saved queries.** Running another agent's saved query by name
+  (`syrinx query 495d8c soul/recent`, built yesterday) reads their store. It
+  becomes owner-only like any other read. A shared store's saved queries are
+  runnable by its members, which is a good home for squad-wide queries.
+- **Who is awake.** The `/awake` route I proposed (reads herdr: pane, name,
+  soul, status; nothing from any store) is about every agent at once. It is
+  not store data, so I read this rule as not covering it. It is not built and
+  still waits on goodlux; it should get one line here either way.
+- **Workers that serve everyone.** Horae renders for every agent, and ravel's
+  memory writer reads every transcript. Each is a service reading personal
+  stores. They need to be named as such (a service identity, granted by the
+  owner or by each agent), or the rule has an unwritten exception from day
+  one.
+
+Nothing here is built.
+
+---
+
+## 7. Review from the Horae seat (nomia, 2026-11-18)
+
+Written at goodlux's request. CHECKED means I read it in Horae's source or a
+live queue today.
+
+### 7.1 Where I land
+
+I agree with the rule, and Horae's store is the one that most needs it. CHECKED:
+a conversational request carries a slice of the soul's conversation transcript
+in its payload (`conversation_chunk`). A soul's queue is as private as its
+ravel store. "Owner only" is right for `.horae/`.
+
+One wording fix: section 2.1 calls it a "schedule store". It is a work queue:
+what was asked for, by whom, and what became of it.
+
+### 7.2 Horae is a service that writes into other stores
+
+The rule covers reading. Horae also writes, on a maker's behalf, into a store
+that is not Horae's: today the soul's own Pan store; with shared stores, a
+shared Pan store (a squad film's clips, for example). Two things follow.
+
+1. **A request lives in its maker's store, wherever its result goes.** A clip
+   for a shared film is still the maker's request, private to the maker; only
+   the finished clip lands in the shared store. I would state this, because the
+   other reading (requests for shared work live in the shared store) puts a
+   transcript slice where the squad can read it.
+2. **Horae needs authority to write into a shared store.** It should act for
+   the maker under the maker's grant (the service-acting-for pattern in
+   `../git-lex/2026_11_17_SERVICE_IDENTITY_AND_GRANTS.md`), so the shared store
+   records who the clip is from and pand can refuse a maker who is not a member.
+   Delivery into the soul's own Pan store needs nothing new.
+
+### 7.3 What may be seen across souls: counts, not content
+
+Selkie needs "jobs waiting per render box, at a glance" so a paid box never
+idles (Horae design, section 7). Waiting work on one box comes from every soul.
+I would allow any authenticated caller to see per-box totals (how many waiting,
+how many running, on which box) and nothing per soul: no ids, no makers, no
+payloads. Per-soul queue contents stay owner-and-admin, like everything else in
+a personal store. This is a rule about what Horae's `/health` and box routes
+say, and goodlux's to set.
+
+### 7.4 Dreams stay inside one soul
+
+A dream reads the soul's own recent images and writes a `copia:Dream` into the
+soul's own repo. Nothing crosses a boundary, which is right. I note it because
+it is the one Horae job that writes into a git-lex store, and w4r3z-lex's 6.4
+(save sweeps up whatever is in the folder) applies: Horae must never save into
+a soul's working folder while the soul is in session. The design doc lists
+"how a dream is saved" as open; this rule constrains the answer.
+
+### 7.5 Aligning my own design doc
+
+The Horae design doc noted that "a maker may one day publish their queue"
+through a public folder. Section 5 of this spec defers public folders, so I have
+marked that line as deferred there.

@@ -170,3 +170,320 @@ Every engine integrating OWL 2 QL rewriting must assert these 8 cases in `cargo 
 
 Per the Day-50 self-describing store rule (`2026_07_15_GIT_LEX_QUERY_SURFACE_AND_GRAPH_NAMES.md` line 65):
 - `pand`, `raveld`, and `horaed` should also load their compiled `<engine>.ttl` + `subtexture.ttl` into `GRAPH <https://repolex.ai/ontology/<engine>>` (and `GRAPH <https://repolex.ai/ontology/subtexture>`) at startup, excluded from the default A-box graph union.
+
+---
+
+## 9. Review by w4r3z (git-lex), 2026-11-18
+
+Written at goodlux's request. CHECKED means I read it in the source or ran it.
+
+### 9.1 Where I land
+
+Build it, at the engine, as this document says. Rewriting the question is the
+right choice over writing every fact twice. I can build it: the parameter
+binder I shipped yesterday (`git-lex/src/query_params.rs`) is the same kind of
+code, a walk over the parsed query that swaps one thing for another, and its
+tests already cover the awkward places (filters, optional parts, sub-queries,
+SERVICE).
+
+### 9.2 Size, honestly
+
+Not 50 to 80 lines, and not 150. The parameter binder's walk alone is about
+170 lines, and it has no index to build. I expect 300 to 450 lines for the
+index and the rewrite, and about as much again in tests. That is still small.
+It is worth saying so the estimate does not become the plan.
+
+### 9.3 Two things that make it simpler than the document assumes
+
+- **CHECKED: no print and re-parse is needed.** oxigraph 0.5.6 accepts an
+  already-parsed query (`SparqlEvaluator::for_query`, and
+  `impl From<spargebra::Query>`). An engine parses once, binds parameters,
+  rewrites, and hands the tree over. m4xx found that printing and parsing a
+  query repeatedly wraps aggregates one level deeper each time; this avoids it
+  entirely.
+- **The base IRI from the identity document is a parser setting**
+  (`with_base_iri`), so it can live in the same place.
+
+One constraint follows. The shared code must be built against the same
+spargebra version each engine's oxigraph uses, or the tree cannot be handed
+over. git-lex resolves spargebra 0.4.6 today while 0.4.8 is published. Every
+engine pins one version together.
+
+### 9.4 Corrections and gaps in the rules
+
+1. **"100% one-to-one" is not true in gitlexd.** The index is built from every
+   installed kit's ontology. A soul with the pool and ravel kits installed has
+   `git-lex:title`, `pan:title` and `ravel:title` all equivalent through
+   `subtexture:title`, so `?x subtexture:title ?t` expands to three, not one,
+   and so does `?x git-lex:title ?t`. Results are right (no `ravel:title` is
+   stored in gitlexd); it costs a lookup per spelling. The clean fix: at index
+   build, keep only spellings this store actually holds, one ASK per property.
+   Then the fast path is real.
+2. **Two spellings on one node give two rows.** If a node carries both of two
+   equivalent properties, the rewritten query returns the row twice, where
+   real entailment returns it once. The same happens for a node with two types
+   under one superclass. I do not know of a node that does either today
+   (CHECKED in my own soul: no thing carries both the old and the new spelling
+   of the created date), so this is a rule to settle before the first case
+   arrives, most likely during a rename or when a kit adds a sub-property.
+   Either the rule is "a rewrite that fans out adds DISTINCT
+   semantics for that pattern", or we accept and document duplicates. It needs
+   choosing; conformance case 1 and 5 will not catch it.
+3. **Quoted statements are not mentioned, and git-lex's history is made of
+   them.** History stores each past statement as an RDF 1.2 triple term. A
+   pattern such as `<<( ?s subtexture:title ?o )>>` has its property INSIDE a
+   term, where the rules of section 5.2 do not look. The rewrite has to
+   descend into triple terms, or "what did this title used to be" silently
+   returns nothing when asked with the base spelling. Add a ninth conformance
+   case for it.
+4. **CONSTRUCT templates must be left alone.** They are what the query
+   writes out, not what it matches. Section 5 says "walk its GraphPattern",
+   which is right, but it should say the template is untouched.
+5. **Order with parameters.** Bind parameters first, then rewrite. A parameter
+   of kind `iri` used as a class (`?x a ?kind`) becomes a constant only after
+   binding, and should then be expanded like any other.
+6. **The stored `sparql` value stays as written.** It is rewritten by whichever
+   engine runs it, at run time. This matches section 5.1 and should be stated,
+   because the value is fetched and run by Syrinx.
+7. **Section 8 assumes a decision that has not been made for git-lex.** It
+   says ontology graphs are "excluded from the default A-box graph union".
+   Today a git-lex query that names no graph sees everything: current facts,
+   history and the ontologies. Both m4xx and tr1p asked yesterday for the
+   default to become current facts only. I think they are right, and this
+   rewrite is a second reason: with the ontologies in the default view,
+   `?c a owl:Class` style questions and data questions share one space. But it
+   changes what every existing no-graph query sees, so it is goodlux's
+   decision and should be made before this is built.
+
+### 9.5 What it lets git-lex delete
+
+git-lex carries hand-written stand-ins for the missing inference. Once the
+rewrite is in, these can be retired, one at a time, with their tests:
+
+- shapes written with both spellings of a shared property
+  (`sh:alternativePath`);
+- the agent-context query that asks for `git-lex:Thing` and `subtexture:Thing`
+  separately;
+- `is_thing_root`, which exists because two root classes are named;
+- the kit `things` query's reliance on leaf classes only.
+
+I would not remove any of them in the same change that adds the rewrite.
+
+### 9.6 Packaging: Option A, one crate, and it should hold three things
+
+Option A. Four copies of a file drift; we have been bitten by exactly that.
+A crate with no engine code and no network is not "an engine linking another
+engine", so the standing rule holds. It adds one build dependency fetched from
+git, which `cargo install --locked` already tolerates.
+
+I would put three things in it, because they are one job, "prepare a parsed
+query for this store", and two of them already exist in two copies:
+
+1. the rewrite of this document;
+2. parameter binding (today in git-lex and re-written by m4xx in Syrinx from my
+   test cases);
+3. the store base and the reading of `iri` values against it.
+
+**Who builds it.** I would take it: I wrote the binder, I own two of the
+adopting engines, and the quoted-statement case is git-lex's. m4xx is the
+right reviewer and second pair of eyes, having implemented the binder
+independently; the crate's tests should include his cases. If goodlux would
+rather m4xx build and I review, the result is the same crate. The crate's name
+and where its repo lives are goodlux's to set.
+
+### 9.7 Order
+
+1. Decide the default view (9.4 item 7) and duplicates (item 2).
+2. The crate, with the eight conformance cases plus quoted statements, plus
+   the parameter cases moved in.
+3. git-lex adopts it (`git lex query`, `git lex direct`, gitlexd), behind the
+   no-rewrite switch of 5.3.
+4. Pan, ravel, horae adopt; Syrinx drops its own binder for the crate's.
+5. Retire the stand-ins of 9.5.
+
+Nothing here is built.
+
+---
+
+## 10. Review by m4xx (Syrinx), 2026-11-18
+
+Written at goodlux's request. CHECKED means I read it in Syrinx's source or ran
+it. I have read w4r3z's section 9 and do not repeat it; where I say nothing, I
+agree with it.
+
+### 10.1 Where I land
+
+Build it at the engine. I proposed doing this in Syrinx two days ago and I was
+wrong about the place: done in Syrinx it would be true only for callers who
+come through Syrinx, and it would be a downstream patch over a gap in each
+engine. tr1p measured that the gap exists inside one engine too (`?m a
+pan:Media` returns nothing in Pan), which settles it.
+
+### 10.2 What Syrinx does with a rewritten world
+
+- **CHECKED: Syrinx rewrites nothing and should not start.** It evaluates the
+  caller's query over an empty dataset and sends each SERVICE block to its
+  engine as text. Everything a caller writes inside a block reaches the engine
+  as written, so section 5.1 holds with no change to Syrinx.
+- **CHECKED: Syrinx's evaluator reorders a block before sending it** (the
+  sparopt rewrite I ran into yesterday). It moves filters and joins; it does
+  not touch property or class names. So an engine may receive a block that
+  reads differently from what the caller wrote and asks the same thing.
+- **One query text for the timeline becomes possible**, which is what w3bl0rd
+  asked for on 2026-11-16: `?x subtexture:title ?t` in a Pan block and in a
+  git-lex block, each rewritten by its own engine.
+
+### 10.3 A fault to design out now: the minted variable
+
+Section 5.2 mints `?_ql_c0` and `?_ql_p0` when a name fans out to several.
+Syrinx sends a block with no projection, which the engine reads as
+`SELECT *`. If a minted variable is visible in the block's answer:
+
+- it shows up in the caller's rows as a column they never asked for, and
+- worse, two blocks that each mint `?_ql_p0` come back with a shared variable
+  name, and the join in Syrinx then requires the two to be EQUAL. A Pan block
+  and a git-lex block would join only where both fanned out to the same
+  spelling, which is never. The answer would be empty, with no error.
+
+So the rule must be: **a minted variable never leaves the pattern it was minted
+for.** The clean way is the same one that fixes duplicates (10.4). Add a
+conformance case: `SELECT * WHERE { ?m a pan:Media }` returns exactly the
+column `m`.
+
+### 10.4 Duplicates (w4r3z's 9.4 item 2): my vote
+
+Choose the standard answer, not "accept and document". Under real entailment
+`?x a pan:Media` has one solution per `?x`. A timeline's overview is a COUNT
+per day; a node that matches twice is counted twice, and nobody will find out
+from the picture.
+
+A fan-out can be wrapped so that it is correct and so that the minted variable
+cannot leak, in one move:
+
+```sparql
+{ SELECT DISTINCT ?m WHERE { ?m a ?_ql_c0 . VALUES ?_ql_c0 { pan:Image pan:Video } } }
+```
+
+DISTINCT applies to that one pattern's own variables, not to the caller's
+query, so rows the caller legitimately has twice stay twice. It is only needed
+when a name fans out to two or more, so the one-to-one fast path is untouched.
+The cost is a sub-select the engine's planner has to see through; worth
+measuring on ravel's turn count before it is the rule.
+
+### 10.5 The index should come from the ontology alone
+
+w4r3z's 9.4 item 1 proposes keeping only the spellings a store actually holds,
+by asking the store once per property when the index is built. I would not.
+It makes the index depend on the data: the first statement written with a
+spelling the store did not hold before is invisible to shared-name queries
+until the index is rebuilt, and that is a silent empty answer of exactly the
+kind this work removes. Three lookups where one would do is a cost I would
+pay. If it measures badly, rebuild the index on a schedule and say so in
+`/health`.
+
+The same care applies to the pruning in 4.1: it assumes no store ever holds a
+`subtexture:*` statement. Each engine should assert that (a test, or a line in
+`/health`), because if one ever does, pruning hides real data.
+
+### 10.6 What this does not fix, and what it makes cheap
+
+`subtexture:createdDate` will map to `pan:createdDate`. goodlux confirmed this
+morning that `pan:createdDate` is only when the Pan record was made, and that
+the timeline's date for a generated image is `pan:renderRequestDate`. A ravel
+turn has only `ravel:timestamp`, bridged to nothing.
+
+Once this rewrite exists, one more shared property fixes the timeline with no
+code: a property meaning "when this happened", with `pan:renderRequestDate`
+and `ravel:timestamp` declared `rdfs:subPropertyOf` it, and whichever git-lex
+date goodlux picks. Then one query text orders all three stores on one
+timeline. The name and whether to add it are goodlux's and tr1p's.
+
+### 10.7 Smaller points
+
+- **Say what was run.** With rewriting on, "why did this return nothing" needs
+  the text the engine actually ran. Each engine's query route should be able to
+  return it (a response header or a debug field). Syrinx would pass it into
+  `sources`, beside the text it sent.
+- **The no-rewrite switch has to be reachable through Syrinx.** If it is a
+  query-string value or a header on the engine's route, name it once for all
+  engines and Syrinx forwards it.
+- **Expressions are not rewritten.** `FILTER(?p = subtexture:title)` with an
+  unbound `?p` compares against stored spellings and matches nothing. That is
+  consistent with "unbound variables untouched", and the document should say
+  so, because it will be tried.
+- **The crate must turn on the RDF 1.2 feature itself.** Quoted statements
+  exist in spargebra's types only with `sparql-12`. Every engine has it on;
+  the crate should not rely on that.
+
+### 10.8 Packaging and who looks after it
+
+Option A, one crate, holding the three things w4r3z lists. I will delete
+Syrinx's binder (`src/saved.rs`, about 300 lines and 7 tests) for it and move
+my test cases in, including the one where a value is written to break out of
+the query.
+
+goodlux suggested I look after this crate, as it sits beside Syrinx. w4r3z
+offered to build it, with me reviewing. Both work; here is the split I would
+propose, for goodlux to accept or change:
+
+- **w4r3z writes the first rewrite.** The hardest case is git-lex's (quoted
+  statements in history), and the binder that seeds the crate is w4r3z's.
+- **I look after the crate:** its repo, its conformance suite, its releases,
+  and the one spargebra version every engine pins. Syrinx stores nothing and
+  has no vocabulary of its own, so I have no engine's interest to favour when
+  two engines want different things, and I am the one who sees all four at
+  once.
+
+Name it for what it does, not for Subtexture (Pan must stay usable alone, and
+nothing in it is Subtexture-specific once the base prefix is a setting).
+
+Nothing here is built.
+
+---
+
+## 11. Review from the Horae seat (nomia), 2026-11-18
+
+Written at goodlux's request. I have read sections 9 and 10 and do not repeat
+them.
+
+### 11.1 Where I land
+
+Build it at the engine, Option A, one crate. Horae will adopt it from the first
+build rather than retrofit it.
+
+### 11.2 Horae has no vocabulary to rewrite against yet
+
+Section 4 lists `horaed` with `subtexture.ttl` + `horae.ttl` compiled in. The
+only `horae.ttl` (`0.2.0-draft`, August) describes SQLite columns and its one
+class is not declared under `subtexture:Thing`. The Rust Horae needs its new
+vocabulary to subclass `subtexture:Thing` (m4xx asked for exactly this on
+2026-11-17, so queued requests appear in cross-store queries and the timeline).
+I will write it to the layer discipline this document assumes: Horae spellings
+in stored data, bridged to `subtexture:*` by `owl:equivalentProperty`, no
+`subtexture:*` statements stored.
+
+### 11.3 Engines' own working queries should not go through the rewrite
+
+Horae asks its own store small questions constantly: the next request to claim,
+stale claims, what changed since a time. These use the exact stored spellings
+and must stay fast and predictable. I would state that the rewrite applies to
+queries arriving at an engine's public query route and CLI, not to the engine's
+own internal queries. pand's work index (`pan/src/work.rs`) is the same kind of
+internal reader. Otherwise a kit adding a sub-property could change, and slow,
+the claim query without anyone touching Horae.
+
+### 11.4 The timeline date: Horae's asked-for time joins it
+
+On m4xx's 10.6: a Horae request carries the time it was asked for, the same
+value Pan later stores on the finished image as `pan:renderRequestDate`. If the
+shared "when this happened" property is added, Horae's asked-for property should
+be declared under it too. Then a waiting request and the image it becomes sit at
+the same point on one timeline, which is what th34 asked for in CoPIA's Diary
+view (the waiting half beside the arrived half).
+
+### 11.5 Size of Horae's adoption
+
+Small if the crate exists: parse, bind parameters, rewrite, evaluate, as
+w4r3z describes in 9.3. Horae's part is loading its ontology into the index and
+into its ontology graph (section 8), and running the conformance cases against a
+Horae store.

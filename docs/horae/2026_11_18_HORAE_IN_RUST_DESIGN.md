@@ -28,7 +28,9 @@ Clips and dreams both run today outside Horae, in Selkie's tools (section 7).
 - **Syrinx stays read-only.** Makers write to Horae directly; Horae checks their token itself
   (2026-11-17).
 - **Public material, if any, is a git-lex matter** (a public flag, or a `/comms` folder anyone can
-  query for "mail"). Not Horae's job; noted because a maker may one day publish their queue.
+  query for "mail"). Not Horae's job. Deferred past Phase 1 by
+  `../stack/2026_11_18_PRIVATE_SOUL_STORES_AND_SHARED_NEXUS_STORES_SPEC.md`: a soul's queue is
+  owner-only, and nothing in it is published.
 
 ## 3. The record
 
