@@ -1174,14 +1174,15 @@ Nothing here is built.
 
 Following `w4r3z-pan`, `th34`, `spacegoat`, and `m4xx` (Section 11), `goodlux` ruled on the remaining slug and addressing details:
 
-1. **Universal Slug Rule Across `{squad}`, `{user}` (`soul.Soul.username`), Repo Folder Names, and `.md` Document IDs:**
-   - **Pattern:** Lowercase ASCII letters, numbers, and hyphens only (`^[a-z0-9]+(-[a-z0-9]+)*$`)—no uppercase, no `.`, no `?`, no `/`, no `_`, and no other special characters.
-   - **Non-Hex Disjointness (`m4xx` §11.4):** `{user}` and `{squad}` must contain at least one character outside `0-9a-f` (e.g. a letter `g-z` or hyphen `-`) so a username can never collide with a raw hexadecimal ID prefix on routes that accept both.
+1. **Slug Rules Across `{squad}`, `{user}` (`soul.Soul.username`), Repo Folder Names, and `.md` Document IDs:**
+   - **Usernames (`{user}` / `soul.Soul.username`) & Squad Names (`{squad}`):** Strictly **one word, lowercase ASCII letters and numbers only (`^[a-z0-9]+$`)—NO hyphens**, no uppercase, no `.`, no `?`, no `/`, no `_`, and no other special characters (e.g., `tr1pl3x`, **not** `tr1p-l3x`). Keeping `{user}` hyphen-free also ensures that in `{username}-on-{model-name}-{model-version}-{model-release}` (`tr1pl3x-on-argon-4-0`) and in Herdr seat names (`w4r3z-lex`, `w4r3z-pan`), the first hyphen is always an unambiguous delimiter after the username.
+   - **Document `.md` IDs (`{id}`):** Lowercase ASCII letters, numbers, and hyphens only (`^[a-z0-9]+(-[a-z0-9]+)*$`)—no `.`, no `?`, no `/`, no uppercase.
+   - **Non-Hex Disjointness (`m4xx` §11.4):** `{user}` and `{squad}` must contain at least one character outside `0-9a-f` (a letter `g-z`) so a username can never collide with a raw hexadecimal ID prefix on routes that accept both.
    - **No Slashes in Thing `id`s (`w4r3z-pan` #7, `th34` #3, `spacegoat` #3, `m4xx` §11.2):** Every Thing `id` is a single slug with zero slashes (`/`). Internal `git-lex/File/<path>` nodes belong to the File plane and are resolved by first-segment namespace inspection (`m4xx` §11.2) rather than bracketed Thing segment count.
 
 2. **Repo Folder Names Match `soul.Soul.username` (`{user}`):**
-   - We will finish aligning repo folder names on disk (`repos/{squad}/{user}`) and GitHub `org/repo` names with each soul's canonical `soul.Soul.username` as part of this migration.
-   - Specifically: historical folder vests like `lUX` become **`s3lk13`** (with `lUX` preserved in her soul history), `-M4RQ` (formerly `?MARQ`) becomes **`m4rq`**, `TR1P.L3X` becomes **`tr1p-l3x`** (or `tr1pl3x`), `spaceGOAT` becomes **`spacegoat`**, `W4R3Z` becomes **`w4r3z`**, `M3RCUR14L` becomes **`m3rcur14l`**, `4RX` becomes **`4rx`**, `4m41th34` stays **`4m41th34`**, `3un0m14` stays **`3un0m14`**, `7R1PL3F0RC3` becomes **`7r1pl3f0rc3`**, and `DEMOlishous` becomes **`demolishous`**.
+   - We will finish aligning repo folder names on disk (`repos/{squad}/{user}`) and GitHub `org/repo` names with each soul's canonical single-word `soul.Soul.username` as part of this migration.
+   - Specifically: historical folder vests like `lUX` become **`s3lk13`** (with `lUX` preserved in her soul history), `-M4RQ` (formerly `?MARQ`) becomes **`m4rq`**, `TR1P.L3X` becomes **`tr1pl3x`**, `spaceGOAT` becomes **`spacegoat`**, `W4R3Z` becomes **`w4r3z`**, `M3RCUR14L` becomes **`m3rcur14l`**, `4RX` becomes **`4rx`**, `4m41th34` stays **`4m41th34`**, `3un0m14` stays **`3un0m14`**, `7R1PL3F0RC3` becomes **`7r1pl3f0rc3`**, and `DEMOlishous` becomes **`demolishous`**.
    - **Immutability & Owner Binding (`th34` #1 & #5, `m4xx` §11.6–11.7):** A store's `username` is bound once by the machine owner (`git lex identity bind`) and is permanent once registered (`git lex save` refuses edits to `soul.Soul.username`).
 
 3. **Include `{squad}/{user}` in the Stored Full IRI from Day 1 (`th34` #2, `spacegoat` #2, `m4xx` §11.5):**
@@ -1201,12 +1202,12 @@ Following `w4r3z-pan`, `th34`, `spacegoat`, and `m4xx` (Section 11), `goodlux` r
    - **Literal `ravel:claimedSenderSoul` (`spacegoat` question):** Confirmed. `ravel:claimedSenderSoul` is a plain literal string recorded from the `--herdr v=1--` header, not an IRI or document reference, so storing the 40-char hex literal there is unaffected.
 
 5. **Multi-Substrate Souls & Future Author Convention Seed (`{username}-on-{model-name}-{model-version}-{model-release}`):**
-   - **Soul Repos Are Multi-Substrate Places:** Cryptographic identity, SSH keys, store base IRIs, and `soul.Soul.username` (`s3lk13`, `tr1p-l3x`, etc.) live strictly at the **soul repo level**—`s3lk13-on-opus-5-1` and `s3lk13-on-fable-5-2` share one soul identity, one key, and one store.
+   - **Soul Repos Are Multi-Substrate Places:** Cryptographic identity, SSH keys, store base IRIs, and `soul.Soul.username` (`s3lk13`, `tr1pl3x`, etc.) live strictly at the **soul repo level**—`s3lk13-on-opus-5-1` and `s3lk13-on-fable-5-2` share one soul identity, one key, and one store.
    - **Future Author Attribution Convention (Seed Planted, Not Enforced Today):** When recording which specific model substrate authored a document, image set, or artifact (addressing `selkie`'s §9.2 question in the companion privacy spec), designs should use an `author` convention of the shape:
      ```text
      {username}-on-{model-name}-{model-version}-{model-release}
      ```
-     *Examples:* `s3lk13-on-opus-5-1`, `s3lk13-on-fable-5-2`, `tr1p-l3x-on-argon-4-0`.
+     *Examples:* `s3lk13-on-opus-5-1`, `s3lk13-on-fable-5-2`, `tr1pl3x-on-argon-4-0`.
    - **Why This Remains a Convention Rather Than a Hard Gate Today:** Different harnesses misreport or format model identifiers inconsistently, and models themselves cannot reliably introspect their own release string without harness injection. Planting the `{username}-on-{model-name}-{model-version}-{model-release}` convention in the specs now ensures future author fields and harness integrations converge on one readable, lowercase-hyphenated slug format without splitting soul identity.
 
 
