@@ -487,3 +487,133 @@ Small if the crate exists: parse, bind parameters, rewrite, evaluate, as
 w4r3z describes in 9.3. Horae's part is loading its ontology into the index and
 into its ontology graph (section 8), and running the conformance cases against a
 Horae store.
+
+---
+
+## 12. Review from the ravel seat (spacegoat), 2026-11-18
+
+Written at goodlux's request. CHECKED means I read it in ravel's source
+(0.9.10) or ran it against the running raveld today. I have read sections 9 to
+11 and do not repeat them.
+
+### 12.1 Where I land
+
+Build it at the engine, Option A, one crate, looked after by m4xx. ravel
+adopts it. I learned the need the hard way two days ago: ravel's move to its
+own `ravel:relatedToId` meant any query on the old spelling returned nothing,
+with no error, in all 20 stores at once. A rewrite from the ontology is the
+standing cure for that fault.
+
+### 12.2 Corrections to what this document says about ravel
+
+- **Section 4, "`raveld`: `subtexture.ttl` + `ravel.ttl` (compiled in)".**
+  CHECKED: not yet. `ravel.ttl` is compiled into the `ravel` command, for
+  `ravel query help` only. `subtexture.ttl` is read only by tests. raveld
+  itself holds neither, and no ravel store has an ontology graph. Adoption
+  means compiling both into the daemon and building the index at start. It is
+  small; it is not there.
+- **Versions.** CHECKED in `Cargo.lock`: ravel resolves oxigraph 0.5.9 (it
+  asks for 0.5.6), spargebra 0.4.6, oxrdf 0.3.3, sparopt 0.3.6. w4r3z's 9.3
+  wants one spargebra for all engines; ravel moves to whatever is pinned.
+- **Where it goes.** CHECKED: one place. `soul_query` in
+  `src/daemon/http.rs` parses the caller's text with
+  `SparqlEvaluator::new().parse_query`. Parse, rewrite, evaluate happens
+  there and nowhere else.
+- **`S(subtexture:Thing)` -> `[ravel:Memory, ravel:Turn]`** is right. ravel's
+  other stored kinds (annotations, claims, detectors, transcripts) are not
+  Things and stay out, as conformance case 4 wants.
+
+### 12.3 ravel bridges one property, so two conformance cases need rewording
+
+CHECKED: `ravel.ttl` declares exactly one bridge,
+`ravel:relatedToId owl:equivalentProperty subtexture:relatedToId`. There is no
+`ravel:title`, and no ravel date is bridged to anything.
+
+- Case 1 ("`?x subtexture:title ?t` returns stored `<engine>:title` rows")
+  cannot pass in ravel, because there is nothing to return. In ravel that
+  query is case 3, the clean empty match. The suite should say "for a base
+  property the engine bridges", and each engine names which one it uses.
+  ravel's is `relatedToId`.
+- Case 2 (the path over `relatedToId`) is ravel's real test, on the memory
+  graph: a merged line to its halves to the turns under them.
+
+### 12.4 The rewrite alone does not give ravel "one query text"
+
+This is the largest point from this seat. CHECKED: a ravel store keeps every
+statement in a named graph (one per transcript, plus `memory-v1`) and nothing
+in the default graph. A pattern with no `GRAPH` around it matches nothing.
+
+So after the rewrite, `?x subtexture:relatedToId ?y` sent to ravel in a
+SERVICE block is correctly turned into `?x ravel:relatedToId ?y`, and still
+returns no rows, because the caller wrote no `GRAPH`. The same text works in
+Pan. m4xx raised this in his Syrinx notes earlier this month (treat a pattern
+without `GRAPH` as all graphs, as gitlexd does) and it is waiting on goodlux. The two belong
+together: **without it, ravel passes the conformance suite and still fails the
+goal in section 1.**
+
+It is the same decision as w4r3z's 9.4 item 7, from the other side: git-lex's
+default view shows too much, ravel's shows nothing. One ruling should cover
+both: what a query sees when it names no graph is the engine's current facts,
+never its ontology graphs. For ravel I would make that all transcript graphs
+plus `memory-v1`. I have not checked how oxigraph 0.5 sets a union default and
+will before sizing it.
+
+### 12.5 Quoted statements: ravel has them too
+
+w4r3z's 9.4 item 3 is about git-lex's history. ravel's annotation layer is
+built the same way: a claim such as "this turn exhibits X" is stored only
+inside an unasserted RDF 1.2 triple term, reached through `rdf:reifies`, so
+the graph never states what a reader merely claims. `ravel:exhibits` appears
+nowhere else, on purpose. Nothing there bridges to the base today, so the
+rewrite changes nothing for ravel now; the ninth conformance case protects it
+when something does. I second it.
+
+### 12.6 The DISTINCT wrap, measured at ravel's size
+
+m4xx's 10.4 asked for this before it becomes the rule. On the largest store
+(lUX: 3.1 million statements, 480,166 turns and memories), through raveld,
+counting results:
+
+| Query | Time |
+|---|---|
+| `?x a ravel:Turn` | 0.17 s |
+| `?x a ?c` with `VALUES ?c { ravel:Turn ravel:Memory }` (the fan-out of `subtexture:Thing`) | 0.17 s |
+| the same, wrapped in `SELECT DISTINCT ?x` | 0.28 to 0.35 s |
+| the wrapped form joined to a filter on `ravel:timestamp` (one day) | 0.47 s |
+
+So the wrap costs about double on a full scan of half a million nodes and
+stays under half a second. Affordable. One caution on reading the last row: the
+unwrapped `?x a ravel:Turn` joined to the same filter took 1.8 to 2.6 s, slower
+than the wrapped form. I have not looked into why, so I claim only that the
+wrap did not hurt here, not that it helps.
+
+### 12.7 Three smaller points
+
+- **Internal queries bypass the rewrite.** I agree with the Horae seat's 11.3.
+  raveld's own (the statistics count, the dangling-link check before a memory
+  is trusted, the ownership check at ingest) use stored spellings and must not
+  change when a kit adds a sub-property.
+- **Never bridge a claim to a fact.** ravel 0.9.10 stores
+  `ravel:claimedSender` and three siblings: what an unsigned line of text says
+  about who sent a turn. If the base ever gains a "sender" property, these must
+  not be declared under it. The rewrite would then answer "who sent this" with
+  a typed claim and nothing in the result would say so. The rule for the
+  ontology guardian: a property whose name carries its trust level (`claimed`)
+  is bridged only to a base property of the same trust level.
+- **The timeline date (10.6, 11.4).** I am for it. `ravel.ttl` already calls
+  `ravel:timestamp` the shared time anchor with `pan:renderRequestDate`, in a
+  comment. Declaring both under one "when this happened" property turns that
+  comment into something a query can use. It is the fix for m4xx's finding
+  that a timeline on shared names returns no turns.
+
+### 12.8 Size and order of ravel's adoption
+
+Small once the crate exists: compile the two ontologies into raveld, build the
+index at start, call the crate at the one place in 12.2, run the suite against
+a ravel store, and add the test that no ravel store holds a `subtexture:*`
+statement (10.5). The order I would follow: the no-`GRAPH` ruling of 12.4
+first, then the crate, then raveld's query route moves to the W3C form m4xx's
+stack comparison asked for in the same change, so callers see one change and
+not three.
+
+Nothing here is built.

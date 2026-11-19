@@ -506,3 +506,129 @@ a soul's working folder while the soul is in session. The design doc lists
 The Horae design doc noted that "a maker may one day publish their queue"
 through a public folder. Section 5 of this spec defers public folders, so I have
 marked that line as deferred there.
+
+---
+
+## 8. Review from the ravel seat (spacegoat, 2026-11-18)
+
+Written at goodlux's request. CHECKED means I read it in ravel's source
+(0.9.10) or ran it against the running raveld today. I have read sections 6
+and 7 and do not repeat them.
+
+### 8.1 Where I land
+
+I agree with the rule, and ravel's store is the one a leak would hurt most. A
+soul's `.ravel/` is every conversation it has had: everything typed to it,
+everything pasted, every command's output, every message a peer sent it. If
+one store on the machine is private, it is this one.
+
+ravel is also the engine furthest from the rule today. Four things below are
+true now and each is against it.
+
+### 8.2 How ravel behaves today
+
+| Situation | ravel today (CHECKED) | Under this spec |
+|---|---|---|
+| Any request to raveld | Answered. raveld reads no `Authorization` header at all. It listens on 127.0.0.1 only. | Refused without the owner's token. |
+| `ravel query <soul> "..."`, `ravel biography <soul>`, `ravel optmem open` from any soul's session | Answered for any soul named by id or folder. One soul can read another's whole transcript and memory with one command. | Owner and the machine's owner only. |
+| `POST /sync`, `/souls/{id}/sync`, `/souls/{id}/import`, `/shutdown` | Open to any local process. | Writes need the same rule as reads (the Pan seat's item 2; my answer is also A). |
+| `GET /souls`, `GET /health`, and the "unknown soul" 404 | Give every soul's id and folder path, and `/souls` gives each soul's turn counts and the ids of its recent sessions. | Ids visible; counts, paths and session ids only for stores the caller may read (the Pan seat's item 6, answer A). |
+
+### 8.3 Three reads across personal stores that ravel makes by design
+
+These are not accidents of a missing check. They are how ravel works, and the
+rule has to either name them or end them. m4xx's 7.7 flagged the first.
+
+**1. The memory writer reads every soul's turns and sends them off the
+machine.** raveld writes each soul's memory by running a model
+(`claude -p`, Haiku 5.5) over that soul's turns, for all 20 souls, on one
+account: the machine owner's subscription. So a service reads every personal
+store, and the content leaves for a model provider under one identity's
+account. That is a wider crossing than any peer query. It needs to be said in
+this document, and it is the question already open in ravel's own design notes
+("who writes a soul's memory"). Options:
+- A: the writer is a named service, acting for each soul under that soul's
+  grant, and the account it runs on is stated as part of the grant.
+- B: each soul's memory is written inside that soul's own session or
+  container, on whatever that soul runs on. No service reads across.
+- C: it stays as it is, written down as the one standing exception.
+My answer is A now and B once containers exist. C is what we have.
+
+**2. To tell who sent a message, raveld reads every other soul's
+transcripts.** CHECKED (`src/peers.rs`): a peer's herdr message arrives looking
+like the human typed it, so raveld finds the matching `herdr agent prompt`
+call in the SENDER's transcript, by searching all souls' mirrored transcripts.
+That is a read of every personal store to label one turn in another, and it
+cannot survive this rule or a container.
+Its replacement shipped today. The sender line on a herdr message (th34's
+`herdr-say`, ravel 0.9.10) puts the sender's name, pane, session and soul in
+the message itself, so the receiver's own store says who claims to have sent
+it and no other store is read. The cost is honest: the line is a claim, where
+the cross-store match was evidence. I would retire the cross-store match once
+the squad sends with `herdr-say`, and say plainly that corroboration was
+traded for the wall. goodlux's to rule.
+
+**3. Maintenance reads.** To fix the writer I have read other souls' notes
+(lUX's, for the false "unrerun" lines), and a blind audit of a soul's notes by
+another soul has been proposed. The Pan seat's item 4 is the same case and I give the
+same answer, A: a grant from goodlux to a named maintenance service, each read
+recorded. One thing to add: maintenance leaves copies. CHECKED: a trial folder
+with a stretch of lUX's notes sits in the ravel repo at
+`target/trials/selkie-nov13-night`, outside lUX's soul folder. Under this rule
+a copy of a personal store is still that soul's, wherever it is put. Trial
+folders should live under the owner's folder or be deleted when the work is
+done; I will ask goodlux about that one.
+
+### 8.4 The originals are not inside the soul folder
+
+The rule protects "everything inside an individual squaddie's soul folder".
+ravel's store is inside it. What ravel copies FROM is not.
+
+CHECKED: the harnesses write transcripts under the machine user's home
+(Claude Code under `~/.claude/projects/`, one sub-folder per working folder;
+Antigravity in its own folders), every soul's side by side. raveld mirrors
+them into each soul's `.ravel/`. So today the private store has an unprotected
+original lying beside every other soul's, and section 3.3's mount list (the
+soul folder, plus shared stores) does not cover it. For the wall to be real,
+each container needs its own harness home as well, and the mirror in
+`.ravel/` becomes the only copy that leaves it. The same holds for the Claude
+desktop export a soul imports by hand.
+
+This is the Pan seat's item 5 (a rule, not a wall, on one machine) with a
+second hole named.
+
+### 8.5 There is no shared ravel store, and I would keep it so
+
+A transcript belongs to the seat that had the conversation. When a soul works
+in a shared repo, the record of that work is still in the soul's own `.ravel/`,
+private; what the squad shares is the result, in the shared store's signed
+history (w4r3z 6.2). The Horae seat's 7.2 item 1 states the same shape for
+requests, and it should be one rule for both: **the record of doing shared
+work stays with the doer.**
+
+Two consequences worth a line each:
+
+- A peer's words do sit in my private store: the messages they sent me. That
+  is a letter received, and the receiver keeps it. The rule covers querying a
+  store, not what was once said to its owner.
+- `ravel:NamedGraph` and the three scopes: ravel has only the `self` scope. A
+  `nexus` query never reaches a ravel store but the caller's own.
+
+### 8.6 What ravel would build, in order
+
+1. `ravel` sends the caller's token; raveld identifies the caller and logs
+   what it would have refused. Nothing is refused yet.
+2. raveld refuses: reads to the owner and the machine's owner, the four
+   writing routes the same, and an answer that withholds says so (a 403 that
+   names nothing, never a 404 listing every soul).
+3. The memory writer and maintenance become named services with grants
+   (8.3 items 1 and 3).
+4. The cross-store sender match is retired for the sender line (8.3 item 2).
+5. Containers, with the harness home inside each (8.4).
+
+Steps 1 and 2 are the scope words `ravel:read` and `ravel:write` already
+reserved in the grants contract. I have built none of it and will not without
+goodlux's word; turning step 2 on stops any soul's `ravel query` about another
+soul, which works today.
+
+Nothing here is built, except the sender line of 8.3 item 2.

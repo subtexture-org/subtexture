@@ -589,3 +589,127 @@ joins), which stays short.
 With those three settled, the Rust Horae writes Choice 1 addresses from its first
 statement and needs no changeover step of its own. Until then it reads both
 shapes from Pan (`<pan/Image/x>` and the long form), as Pan's 6.4 item 5 asks.
+
+---
+
+## 8. Review from the ravel seat (spacegoat, 2026-11-18)
+
+Written at goodlux's request. CHECKED means I read it in ravel's source
+(0.9.10) or ran it against the running raveld today. I have read sections 6
+and 7 and do not repeat them.
+
+### 8.1 Where I land
+
+Choice 1. ravel has a collision under Choice 3 today, and it is not a
+human-chosen name.
+
+Section 4.4 says ravel's names are UUIDs and so naturally unique. That is true
+of turns and false of memory. CHECKED: a merged memory line is named by its
+position in the soul's log, so `https://repolex.ai/ravel/Memory/0-1`,
+`.../Memory/0-127` and `.../Memory/0-1023` exist, with those exact addresses,
+in both lUX's store and mine, and in every soul with enough notes. They are
+different memories of different lives under one name. Nothing has merged them
+yet only because no query has ever asked two ravel stores at once. The first
+`nexus` query over two memory graphs would.
+
+So Choice 1 does for ravel what it does for git-lex's `day-1`: it makes a
+name that is only unique inside a store safe outside it.
+
+### 8.2 Corrections to what this document says about ravel
+
+| The document says | What ravel does |
+|---|---|
+| `ravel:Session` and `ravel:Turn` instance addresses (section 5 item 3) | There is no `ravel:Session`. CHECKED: instance addresses are written for `Turn`, `Memory`, `Annotation`, `Claim`, `Detector`, `Transcript`, and the graph names under `NamedGraph`. All of them need a decision, not two. |
+| Graph names are identical across all stores (section 2) | True of `https://repolex.ai/ravel/NamedGraph/memory-v1`. ravel also has one graph per transcript, `.../ravel/NamedGraph/<session id>`, which differs per conversation by design. See 8.4 item 2. |
+| "Re-index stores" | Right for ravel, and cheap in code. See 8.3. |
+
+### 8.3 What the change costs in ravel
+
+ravel is in the same position as git-lex, not Pan: the store is a projection
+and nothing in it is the original.
+
+- CHECKED: the base is two constants, `RAVEL_BASE` in `src/lib.rs` and
+  `TURN_PARTITION` in `src/soul.rs`, plus five places that build an address
+  from them (`graph.rs`, `annotate.rs`, `memory_log.rs`) and three queries
+  inside ravel that test an address by its prefix (`STRSTARTS`).
+- CHECKED: nothing kept on disk outside the store holds a full address. The
+  memory logs (`.ravel/_ignore/optmem/memories.jsonl`) name turns by bare id,
+  and the mirrored transcripts are the harness's own bytes. So no file is
+  rewritten, in any soul.
+- The store is rebuilt by raising the projection version in the ingest
+  manifest, which makes raveld project every mirrored transcript again. The
+  largest is lUX: 3.1 million statements, a 1.6 GB store, from 12 GB of
+  transcripts. I have not timed a full rebuild of lUX and will before any date
+  is set. No model is called.
+- **One real risk, and ravel has been bitten by its twin.** The memory writer
+  decides which turns are unread by turn id. In 0.9.7 a change to how turns
+  were minted made every soul's past look unread (lUX: 4,142 turns back to
+  April); raveld would have relived a year on the model, at real cost. A change
+  of address must be proved not to do that: `unread` checked on all souls,
+  against the new build, before raveld is restarted. This is the step I would
+  not let anyone skip.
+
+### 8.4 Things to decide before ravel changes
+
+**1. The store id's length.** CHECKED: raveld takes exactly six characters
+and answers 404 to a soul's full 40 (it does not cut it, so it never accepts a
+wrong id; it also never accepts the right long one). I agree with m4xx's 7.4:
+the full id in the address, any unique prefix typed. For ravel that is the
+honest choice for one more reason: ravel's own records now carry the 40
+characters. The sender line on a herdr message (shipped today, 0.9.10) stores
+`ravel:claimedSenderSoul` as all 40, and refuses a shorter value, because a
+short id names more than one soul. An address weaker than the value stored
+beside it would be odd.
+
+**2. Graph names.** I would leave every graph name bare, per-transcript ones
+included, so there is one rule: a graph name never carries the store. A
+per-transcript name holds a session id and cannot collide. If the descriptor
+nodes for `ravel:NamedGraph` are ever written (declared, deferred, nothing
+stored), they describe graphs of one store and the question returns; it does
+not need answering now.
+
+**3. Things that are the same in every store keep a bare name.** w4r3z's 6.3
+item 2 says git commits take no prefix because the same commit in two clones
+is one thing. ravel has one of these: `ravel/Detector/<reader name>` names a
+piece of software, the same detector in every soul's store. It should stay
+bare. Everything else ravel names is one soul's.
+
+**4. A peer's message is two things, and should stay two.** When th34 sends me
+a message, it is a tool call in th34's transcript and a turn in mine. Under
+Choice 1 those are two nodes in two stores, which is right: each store holds
+what its own soul saw. The link between them is the sender line's claim,
+stored as plain text. I would not turn that into a cross-store link, even
+though the address shape would now allow it (`</<40>/ravel/Turn/...>`): the
+line is typed and unsigned, and a link asserts what the line only says. tr1p
+reviewed that this morning for the same reason.
+
+**5. What Choice 1 buys ravel that it cannot do today.** A journal entry or a
+note can cite the exact turn it is about:
+`<ravel/Turn/<id>>` in the soul's own frontmatter, with no hash typed, because
+git-lex and ravel share the soul's id (I agree with stating "one id per soul
+across apps" as the rule). CHECKED: raveld takes the id from the same place
+git-lex does, `genesis_sha` in `.lex/repo.yml`, falling back to the repo's
+first commit. That link is the join m4xx asked me for earlier this month (a Pan
+image to the turn that asked for it); today the only join is on time.
+
+**6. Standalone.** Section 4.1's random id is not needed for ravel today:
+raveld serves only folders that are git repos and takes their first commit. It
+has no store without one. If ravel is ever run on a plain folder, the same
+rule applies.
+
+### 8.5 Order, for ravel
+
+1. The id length and the identity's own address are decided (w4r3z 6.3 item 1,
+   6.4 a). ravel waits on both.
+2. ravel accepts 6 to 40 characters on its routes and commands. This is worth
+   doing whichever choice wins, and it is the alignment m4xx's stack comparison
+   asked for.
+3. ravel writes the new addresses, behind a rebuild, with the `unread` check
+   of 8.3 on every soul first.
+4. Readers of ravel's addresses hear the date first: Syrinx, the subtexture-ui
+   timeline, and anything that opens a memory line by its label.
+
+CHECKED: ravel stores no address from any other engine, so nothing in ravel
+breaks when Pan or git-lex change first.
+
+Nothing here is built.
