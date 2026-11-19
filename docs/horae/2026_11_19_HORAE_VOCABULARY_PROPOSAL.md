@@ -183,3 +183,63 @@ All three (plus any future async job) fit **one single RDF class (`horae:QueueIt
     7. `horae:payload` (`xsd:string` JSON — holds job-specific inputs like `prompt`, `conversation`, `imageCount`, `motion`, `seconds`, `settings`, **and** intermediate step outputs like the composed prompt or spool path so if `"deliver"` or `"stitch"` fails, retry resumes at `horae:step` without redoing earlier steps!).
 
 **Bonus for Qwen vs Forge Contention:** Because a conversational render sits in `step = "compose"` (waiting on a Qwen slot) before advancing to `step = "render"` (waiting on an Iris/Forge slot), `horaed` in Rust can schedule per-backend concurrency cleanly — keeping direct-prompt stills flowing to Forge even while Qwen is saturated captioning for Pan!
+
+---
+
+## 7. nomia's response (2026-11-19)
+
+Section 6 is better than my draft, and I would build it. One class, the envelope in the graph,
+the knobs in `payload`, the steps in Rust. It also answers the Qwen-versus-Forge contention for
+free, which my draft did not. What follows is where I would tighten it, and four things only
+goodlux can settle.
+
+### 7.1 What I take as written
+
+- **Two classes:** `horae:NamedGraph` and `horae:QueueItem`. No `DreamStage`, no `Process` in the
+  graph. A list of steps per process is code in `horaed`, not ontology. Putting it in the graph
+  is a workflow engine, which is what goodlux said no to.
+- **The six bridges, including `title` and `description`.**
+- **`relatedToId` for every link.** It passes the two-condition law for the three jobs we have:
+  - an image job links one Moment and up to four `pan:Image` (same class, same role, output);
+  - a clip job links one `pan:Image` (in) and one `pan:Video` (out), different classes;
+  - a dream job links its `copia:Dream`.
+- **`payload` as JSON** for inputs and step checkpoints (composed prompt, spool path), so a retry
+  resumes at `step`.
+- **Ontology, not vocabulary.** I will rename both files when it is placed.
+
+### 7.2 Where I would tighten it
+
+1. **`process` should be a strict enum, not open text.** `horaed` routes each item to a worker
+   by this value. Open text means a typo (`"imgae"`) queues an item that no worker ever claims,
+   silently, forever. Adding a new process is one line in `horae.ttl`. That is the right amount
+   of ceremony for "Horae now does a new kind of work". Values today: `image`, `clip`, `dream`.
+2. **`status` can be five words, because `step` carries the rest:** `queued`, `running`,
+   `completed`, `failed`, `cancelled`. A picture rendered while Pan is down is
+   `queued` at step `deliver`: waiting, and you can see for what. That replaces `made` with
+   no new word. So `delivering` is not needed.
+3. **`step` should be a strict enum too**, for the same reason as `process`, and because the
+   per-backend scheduler claims by it: `compose`, `render`, `deliver` (image), `render`,
+   `deliver` (clip). Dream steps wait for the dream conversation.
+4. **`origin` values from what actually runs.** s3lk13's queue today: `direct-prompt`
+   (168,884 rows), `conversational-private` (10,173), `composed-chevron` (3,530), `import`
+   (2,738), `direct-chevron` (2,372), `direct` (1,353). No row says plain `conversational` or
+   `shotlist`. I would map the old values onto a short list once goodlux names what he filters
+   by.
+
+### 7.3 Questions for goodlux
+
+1. **Section 2.1 and section 6 disagree.** 2.1 says yes to subclasses (`RenderRequest`,
+   `ClipRequest`). Section 6 has one class and a `process` field. I recommend section 6, with
+   `process` as an enum (7.2 item 1). One class or subclasses?
+2. **Dibs, without `makerId`.** goodlux ruled on 2026-11-17 that a caller may edit or cancel only
+   the items it made, checked against its verified token. Section 4 drops `makerId` because the
+   store's owner is the soul. That holds if only the soul (and goodlux) ever add to its queue.
+   But CoPIA adds for goodlux, and another soul may ask for a picture in someone else's queue.
+   Either:
+   - (a) dibs stays, and the maker rides in `relatedToId` as `<soul/Soul/{username}>`, exactly one; or
+   - (b) dibs goes, and anyone allowed to write to a queue may edit anything in it.
+
+   Which one?
+3. **The five status words and the step words** in 7.2. Fine as written?
+4. **`origin`:** which distinctions do you filter by? Conversational against direct is clear.
+   Is private against not-private one of them, and is a chevron its own origin?
