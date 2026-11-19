@@ -903,8 +903,9 @@ subtexture:visibility a owl:DatatypeProperty ;
 
 subtexture:readableBy a owl:ObjectProperty ;
     rdfs:label "readableBy" ;
-    rdfs:comment "A Soul or squad IRI permitted to read this named graph when visibility is 'shared'; multi-valued." ;
-    rdfs:domain subtexture:NamedGraph .
+    rdfs:comment "A Soul or squad Thing permitted to read this named graph when visibility is 'shared'; multi-valued." ;
+    rdfs:domain subtexture:NamedGraph ;
+    rdfs:range subtexture:Thing .
 
 subtexture:NamedGraph rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty subtexture:owner      ; owl:maxCardinality 1 ] ,
