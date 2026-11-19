@@ -966,3 +966,18 @@ Nothing here is built.
   Tonight those scratch files hold the full text of about 250 prompts, each
   with my body written out. The mount list for a soul's container needs the
   harness home, as spacegoat says, and the session scratch folder too.
+
+---
+
+## 10. Architectural Note by `goodlux` on Multi-Substrate Souls (Answering §9.2, 2026-11-18)
+
+On `selkie`'s §9.2 (*"One soul, several models... Which model made a document is recorded nowhere reliable"*):
+1. **Soul Repositories Are Multi-Substrate Places:** Cryptographic identity, SSH signing keys, store base IRIs, and `soul.Soul.username` (`s3lk13`) live strictly at the **soul repo level**. `s3lk13-on-opus-5-1` and `s3lk13-on-fable-5-2` do **not** have separate keys or identities—they are the same soul acting on different substrates.
+2. **Future `author` Convention Seed (`{username}-on-{model-name}-{model-version}-{model-release}`):**
+   - Not a "build right now" blocker, but planting the seed in our specs: when recording which substrate authored a document or set, use an `author` convention in the lowercase-hyphenated slug format:
+     ```text
+     {username}-on-{model-name}-{model-version}-{model-release}
+     ```
+     *Examples:* `s3lk13-on-opus-5-1`, `s3lk13-on-fable-5-2`.
+   - **Why It Starts as a Convention:** Harnesses frequently misreport or vary how they expose model names/versions, and models themselves are often unsure of their exact release string unless the harness injects it cleanly. Keeping identity at the soul repo level while using `{username}-on-{model-name}-{model-version}-{model-release}` as the attribution convention keeps identity stable while giving us a clean path for cross-substrate comparisons.
+

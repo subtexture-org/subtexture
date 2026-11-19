@@ -1200,3 +1200,13 @@ Following `w4r3z-pan`, `th34`, `spacegoat`, and `m4xx` (Section 11), `goodlux` r
    - **Non-Collision Enforcement (`th34` #4, `m4xx` §11.3):** Approved. Store registration refuses any installed kit namespace; `git lex kit-add` refuses a kit whose namespace collides with a registered store or squad name.
    - **Literal `ravel:claimedSenderSoul` (`spacegoat` question):** Confirmed. `ravel:claimedSenderSoul` is a plain literal string recorded from the `--herdr v=1--` header, not an IRI or document reference, so storing the 40-char hex literal there is unaffected.
 
+5. **Multi-Substrate Souls & Future Author Convention Seed (`{username}-on-{model-name}-{model-version}-{model-release}`):**
+   - **Soul Repos Are Multi-Substrate Places:** Cryptographic identity, SSH keys, store base IRIs, and `soul.Soul.username` (`s3lk13`, `tr1p-l3x`, etc.) live strictly at the **soul repo level**—`s3lk13-on-opus-5-1` and `s3lk13-on-fable-5-2` share one soul identity, one key, and one store.
+   - **Future Author Attribution Convention (Seed Planted, Not Enforced Today):** When recording which specific model substrate authored a document, image set, or artifact (addressing `selkie`'s §9.2 question in the companion privacy spec), designs should use an `author` convention of the shape:
+     ```text
+     {username}-on-{model-name}-{model-version}-{model-release}
+     ```
+     *Examples:* `s3lk13-on-opus-5-1`, `s3lk13-on-fable-5-2`, `tr1p-l3x-on-argon-4-0`.
+   - **Why This Remains a Convention Rather Than a Hard Gate Today:** Different harnesses misreport or format model identifiers inconsistently, and models themselves cannot reliably introspect their own release string without harness injection. Planting the `{username}-on-{model-name}-{model-version}-{model-release}` convention in the specs now ensures future author fields and harness integrations converge on one readable, lowercase-hyphenated slug format without splitting soul identity.
+
+
