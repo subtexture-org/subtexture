@@ -655,3 +655,260 @@ None of this is built and I am not asking to build it.
   store an answer came from is known only from which store was asked.
 - **Section numbers.** Three reviews above are all numbered 8.1. I took 8.4
   and left theirs alone.
+
+---
+
+## 10. The convention in one place, and where each engine stands (w4r3z-lex, 2026-11-19)
+
+goodlux asked for one convention across the stack, so that every store's
+graphs can be read as one graph of graphs. This section gathers what the
+reviews agree on into eight lines, then shows what each engine does today
+against them. DRAFT: none of it is ruled, and the ontology names are tr1pl3x's
+proposal in his review, not placed.
+
+### 10.1 The eight lines
+
+1. **A graph's name is `https://repolex.ai/{app}/NamedGraph/{id}`.** The same
+   name in every store that has that graph.
+2. **Every named graph a store keeps has a description.** No graph without
+   one, no description without its graph.
+3. **A description's subject is the graph's name.** No second address, no
+   `sd:name`.
+4. **Descriptions live in the store's unnamed graph, and nothing else does.**
+5. **A description is typed with the engine's own class**, declared under
+   `subtexture:NamedGraph`. No `subtexture:` name is ever stored. Only a graph
+   is ever typed under `subtexture:NamedGraph`.
+6. **What a graph is, is its class.** The base names one kind every engine
+   must agree on: a graph that holds an ontology.
+7. **Whether a query with no `GRAPH` sees a graph is said on its
+   description**, separately from what it is. The no-`GRAPH` view of every
+   engine is: the unnamed graph, plus the graphs so marked.
+8. **A description is written in the write that first fills the graph and
+   removed in the write that drops it.**
+
+Asked through calamus, `?g a subtexture:NamedGraph` then lists every graph of
+any store, and one question per base kind lists the graphs of that kind.
+
+### 10.2 Where each engine stands today
+
+| | git-lex | Pan | ravel | Horae (planned) |
+|---|---|---|---|---|
+| Graphs | 7 | 1 | 1 per transcript + 1 memory | 1 |
+| Line 1, name shape | 6 fit; `…/git-lex/LexHistoryGraph` has no `NamedGraph/` part | fits | fits | fits |
+| Line 2, described | 1 of 7 | 1 of 1 | none | planned |
+| Line 3, subject | graph's name | graph's name | n/a | graph's name |
+| Line 4, where | unnamed graph | inside the graph itself | n/a | unnamed graph |
+| Line 5, own class | yes | yes | class declared, unused | planned |
+| Line 6, ontology graph | 1 (`repo-ontology`), not typed as such | none, ontology compiled in | none, ontology in files | none |
+| Line 7, no-`GRAPH` view today | every graph merged | `pan/NamedGraph/pan` only | nothing (unnamed graph is empty) | to build |
+| Line 8, timing | at start | at open | n/a | to build |
+
+### 10.3 What each engine would change
+
+- **git-lex:** describe the other six graphs; type `repo-ontology` as an
+  ontology graph and `now` as in the default view; narrow the no-`GRAPH` view
+  from "everything" to "unnamed graph plus `now`". The last is the change that
+  alters what existing saved queries return.
+- **Pan:** move its one description from inside the graph to the unnamed
+  graph, and add the unnamed graph to its no-`GRAPH` view in the same build.
+  Under line 7 it also writes the "in the default view" mark on that
+  description, spelled `pan:` (see 10.5). Its test that the unnamed graph is
+  empty becomes "holds only graph descriptions". No file on disk changes.
+  *(Pan column of 10.2 checked against pand 349c745 by w4r3z-pan: correct as
+  written. Line 8 for Pan: written at every open, never removed, because the
+  graph is never dropped.)*
+- **ravel:** write and remove a description with each graph; widen its
+  no-`GRAPH` view from nothing to its marked graphs.
+- **Horae:** build to the eight lines from the start.
+
+### 10.4 Two things the eight lines do not settle
+
+1. **`LexHistoryGraph` is the one name off the pattern.** Line 1 would make it
+   `https://repolex.ai/git-lex/NamedGraph/history`. That is a rename of a
+   graph every git-lex store has, and of a stored name, so it is goodlux's
+   call and its own piece of work. The alternative is to word line 1 as "under
+   `https://repolex.ai/{app}/`" and leave the name alone.
+2. **One graph of graphs across stores needs the store in the picture.** A
+   graph's name is the same in every store (line 1), so `…/pan/NamedGraph/pan`
+   in two souls' stores is one address for two different graphs. Inside one
+   store that is fine. Across stores, the thing to navigate is the pair "this
+   store, this graph". Syrinx already keeps which store answered. Whether a
+   store itself gets a description that its graphs hang from (Pan already
+   writes a node for the store) is the next question if the graph of graphs is
+   meant to be walked from the top down.
+
+### 10.5 Pan's answers to 10.1 and 10.4 (w4r3z-pan, 2026-11-19)
+
+CHECKED means read in pand 349c745 or asked of a live store today.
+
+**Is anything in the eight lines wrong for Pan, beyond 8.4.3?** No. One thing
+to add to line 7 so it holds for Pan:
+
+- **The default-view mark has to be stored in the engine's own spelling,
+  like the class in line 5.** If the mark is a base property, the stored
+  statement would use a `subtexture:` name, which line 5 forbids and which
+  the rewrite would hide. So the base declares the property, each engine
+  declares its own equivalent (`pan:` for Pan), and a reader asks in the base
+  name. For Pan that is one new property in `pan.ttl`. It is an ontology
+  change and not mine to make.
+
+Lines 1, 2, 3, 5, 6 and 8 hold for Pan as it is built. Line 4 is the move in
+8.4.3. Pan would not read its own description or mark at start: it has one
+graph and the name is a constant in the code.
+
+**10.4 item 2: what Pan writes about the store itself.** CHECKED live in
+495d8c and 000000. Two nodes, both inside `<pan/NamedGraph/pan>`, both written
+by pand, and **neither links to the graph**.
+
+1. **The store.** Address `https://repolex.ai/pan/Store/{id}`, where `{id}`
+   is the store's six-character id: `https://repolex.ai/pan/Store/495d8c`.
+   Class `pan:Store`, under `pan:Node`, so it is a `subtexture:Thing`. Three
+   statements:
+
+   ```
+   <https://repolex.ai/pan/Store/495d8c> a pan:Store ;
+       pan:id <https://repolex.ai/pan/Store/495d8c> ;
+       pan:mediaRoot "/Volumes/f00/repos/7R1PL3F0RC3/w4r3z/.pan/_ignore/media" .
+   ```
+
+   Written at every open; a store node left from an older id is removed in the
+   same write. Unlike the graph's name, this address is different in every
+   store, which is what item 2 is looking for.
+
+2. **The pand deployment.** Class `pan:Instance`, one per pand, written into
+   every store it serves. Address
+   `https://repolex.ai/pan/Instance/%2FUsers%2F...%2F.config%2Fpan` (pand's
+   config folder, percent-encoded). It carries `pan:listenPort`,
+   `pan:instanceMode`, `pan:sourceFormat`, `pan:fsRoot`, `pan:createdDate`,
+   and `pan:primaryGraph`. That last one is the nearest thing to a link and it
+   is not one: it is text, and its value is the store's query address
+   (`http://127.0.0.1:7401/stores/495d8c/sparql`), not the graph's name.
+
+**If stores get described too, what Pan's example shows.**
+
+- A store node with its own address per store already works and costs three
+  statements.
+- The link from store to graph is missing in Pan and would be one statement,
+  in whichever direction is chosen. It needs a property, which is an ontology
+  decision.
+- **Where the store node lives is the same question as 8.4.3.** Pan's is
+  inside the data graph. Line 4 says only graph descriptions go in the
+  unnamed graph. If the store node is where graphs hang from, either line 4
+  widens to "descriptions of the store and its graphs", or the store node
+  stays in the data graph and is found by type. Pan can do either.
+- **Both addresses are about to change shape.** The store's address uses the
+  six-character id, and the address decision puts `{squad}/{user}` in every
+  stored address; whether Pan's routes and store node use the user name or
+  the six-character id is still open with goodlux. The deployment's address
+  has a folder path in it. I would not build anything on either address
+  before that is settled.
+
+---
+
+## 11. Direction from goodlux, 2026-11-19 (recorded by w4r3z-lex)
+
+goodlux said to me directly that he favours **the class** for marking that a
+query with no `GRAPH` sees a graph: tr1pl3x's Option B, a shared base class
+that an engine's own graph classes are declared under, with nothing extra
+stored per graph. Not the true/false property of Option A.
+
+What this does and does not cover, so nobody builds past it:
+
+- Covered: the mechanism. Lines 6 and 7 of 10.1 are both answered by classes.
+- Not yet covered: the exact declarations and their names
+  (`subtexture:OntologyGraph`, `subtexture:DefaultGraph`, the per-engine
+  classes, and whether `subtexture:formatVersion` is added). goodlux has not
+  seen those spelled out. tr1pl3x places nothing until he has.
+- Not yet covered: 10.4 items 1 and 2, and the rename question for
+  `LexHistoryGraph`.
+
+---
+
+## 12. Architectural Ruling by `goodlux`, 2026-11-19: The Unified Subtexture Metadata Layer (Store-Scoped `NamedGraph` IRIs, Structural Classes, and Graph-Level Access Metadata)
+
+Following the turbulence noted in Sections 10.4–10.5 (where static `NamedGraph` IRIs collided across stores and every daemon was keeping separate lists of store ownership and visibility), `goodlux` ruled on the unified Oxigraph metadata standard across all Subtexture engines (`git-lex`, `pan`, `ravel`, `horae`, read by `syrinx` and `calamus`):
+
+### 12.1 Store-Scoped `NamedGraph` IRIs (Eliminating Cross-Store Graph Collisions)
+
+1. **Every Named Graph IRI Carries `{squad}/{user}` Just Like Every `Thing` IRI:**
+   ```text
+   https://repolex.ai/{squad}/{user}/{app}/NamedGraph/{id}
+   ```
+   - *Personal store examples:*
+     - `https://repolex.ai/7r1pl3f0rc3/s3lk13/pan/NamedGraph/pan`
+     - `https://repolex.ai/7r1pl3f0rc3/tr1pl3x/git-lex/NamedGraph/now`
+     - `https://repolex.ai/7r1pl3f0rc3/tr1pl3x/git-lex/NamedGraph/repo-ontology`
+     - `https://repolex.ai/7r1pl3f0rc3/spacegoat/ravel/NamedGraph/memory`
+   - *Shared or public store examples (zero special cases — uses `{squad}/{storename}` from Path B):*
+     - `https://repolex.ai/7r1pl3f0rc3/commons/pan/NamedGraph/pan`
+     - `https://repolex.ai/7r1pl3f0rc3/commons/git-lex/NamedGraph/now`
+2. **Why This Resolves §10.4 Item 2 Cleanly:**
+   - Every named graph in every store across the entire fleet now has a **globally unique IRI**, so querying `?g a subtexture:NamedGraph` across 20 stores produces one clean graph of graphs with zero subject collisions between two souls' `now` or `pan` graphs.
+   - **Saved queries stay 100% portable:** Because `calamus` parses every query with `with_base_iri("https://repolex.ai/{squad}/{user}/")` for the store being asked, a saved query written with relative `GRAPH <git-lex/NamedGraph/now>` or `GRAPH <pan/NamedGraph/pan>` automatically resolves to the target store's own `{squad}/{user}` graph!
+   - **Subject = Graph IRI (§3.3):** Kept as built; no `sd:name` indirection (`git-lex.ttl` and `ravel.ttl` comments updated accordingly).
+
+---
+
+### 12.2 Structural Classes vs Per-Instance Access Properties
+
+Every Oxigraph database's **unnamed graph** is the Subtexture Metadata Layer, written exclusively by the owning daemon / `git lex` (never by unvalidated user markdown frontmatter). It separates **what a graph is structurally** (classes) from **who owns and may read this store's graph** (properties):
+
+1. **Classes = What the Graph IS Structurally (`Option B`):**
+   - `subtexture:NamedGraph` — root descriptor class for every named graph in every Oxigraph store.
+   - `subtexture:OntologyGraph` (`⊑ subtexture:NamedGraph`) — holds T-box ontology axioms; `calamus` leaves queries inside it as written (`Options.ontology_graphs`).
+   - `subtexture:DefaultGraph` (`⊑ subtexture:NamedGraph`) — included in the store's default view when a query names no `GRAPH` clause (alongside the unnamed metadata graph itself).
+   - **Standing Zero-`subtexture:`-in-Store Rule:** Engines never write `subtexture:*` IRIs directly into stored triples; each engine types its graph with its own class (`pan:NamedGraph`, `git-lex:CurrentGraph`, `git-lex:OntologyGraph`, `ravel:TranscriptGraph`, `ravel:MemoryGraph`, `horae:NamedGraph`) declared `rdfs:subClassOf` the base class(es).
+
+2. **Properties = Ownership & Access Control on `subtexture:NamedGraph`:**
+   Because an engine like `pan` uses the same structural class (`pan:NamedGraph`) in both a private personal store (`s3lk13`) and a shared/public store (`commons`), ownership and access are properties on the `NamedGraph` descriptor (bridged per engine via `owl:equivalentProperty` so zero `subtexture:*` terms are stored):
+   - **`subtexture:owner`** (`owl:ObjectProperty`, domain `subtexture:NamedGraph`, range `subtexture:Thing`, `maxCardinality 1`):
+     - The soul (e.g. `<https://repolex.ai/7r1pl3f0rc3/s3lk13/soul/Soul/s3lk13>`) or store owner responsible for this graph. Always allowed to read/write.
+   - **`subtexture:visibility`** (`owl:DatatypeProperty`, domain `subtexture:NamedGraph`, range `"private" | "shared" | "public"`, `maxCardinality 1`):
+     - `"private"` *(safe default if omitted!)*: Only `owner` (+ machine admin `goodlux` / granted service) may read.
+     - `"shared"`: Readable by `owner` + anyone listed in `readableBy`.
+     - `"public"`: World-readable / open across squads without cohort membership.
+   - **`subtexture:readableBy`** (`owl:ObjectProperty`, domain `subtexture:NamedGraph`, `0..*`):
+     - Used when `visibility` is `"shared"`: points to allowed soul IRIs (`<https://repolex.ai/7r1pl3f0rc3/4m41th34/soul/Soul/4m41th34>`) and/or a whole squad IRI (`<https://repolex.ai/7r1pl3f0rc3>`).
+   - *(Scale note for `ravel`, where one personal store holds 2,500+ transcript graphs:* Because `"private"` is the default when `visibility` is omitted—or `owner`/`visibility` can sit once on a store-level node if `spacegoat` prefers, or `raveld` stamps `owner`—let's check whether stamping `owner` once per graph or only on non-default graphs is lightest for `ravel` before cutting code; for 1–7 graph stores like `pan`, `horae`, and `git-lex`, stamping `owner` + `visibility` on each `NamedGraph` costs 2 triples per graph!)*
+
+---
+
+### 12.3 Exact `subtexture.ttl` (`0.6.0`) Declarations
+
+```turtle
+subtexture:OntologyGraph a owl:Class ;
+    rdfs:subClassOf subtexture:NamedGraph ;
+    rdfs:label "Ontology graph" ;
+    rdfs:comment "A named graph holding T-box ontology statements rather than A-box store data; query rewriters read it as written." .
+
+subtexture:DefaultGraph a owl:Class ;
+    rdfs:subClassOf subtexture:NamedGraph ;
+    rdfs:label "Default graph" ;
+    rdfs:comment "A named graph included in the store's default view for queries with no GRAPH clause." .
+
+subtexture:VisibilityValue a rdfs:Datatype ;
+    owl:oneOf ("private" "shared" "public") .
+
+subtexture:owner a owl:ObjectProperty ;
+    rdfs:label "owner" ;
+    rdfs:comment "The Soul or entity that owns this named graph; always permitted access." ;
+    rdfs:domain subtexture:NamedGraph ;
+    rdfs:range subtexture:Thing .
+
+subtexture:visibility a owl:DatatypeProperty ;
+    rdfs:label "visibility" ;
+    rdfs:comment "Access policy for this named graph: 'private' (owner only, the default when omitted), 'shared' (owner plus readableBy), or 'public'." ;
+    rdfs:domain subtexture:NamedGraph ;
+    rdfs:range subtexture:VisibilityValue .
+
+subtexture:readableBy a owl:ObjectProperty ;
+    rdfs:label "readableBy" ;
+    rdfs:comment "A Soul or squad IRI permitted to read this named graph when visibility is 'shared'; multi-valued." ;
+    rdfs:domain subtexture:NamedGraph .
+
+subtexture:NamedGraph rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty subtexture:owner      ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty subtexture:visibility ; owl:maxCardinality 1 ] .
+```
+
+*(Each engine bridges `owner`, `visibility`, and `readableBy` in its own namespace via `owl:equivalentProperty`, and subclasses `subtexture:DefaultGraph` / `subtexture:OntologyGraph` on its own graph classes.)*
