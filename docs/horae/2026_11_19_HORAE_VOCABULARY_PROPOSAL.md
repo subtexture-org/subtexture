@@ -152,3 +152,34 @@ Instead of adding new classes and domain-specific input properties (`imageCount`
 2. **The Real Open Design Question (`Process` / Arbitrary Multi-Step Jobs):**
    - Rather than hardcoding `DreamStage` (`pick`, `read`, `scenes`, `stitch`, `save`, `render`), what is the clean, **generic** shape for an arbitrary multi-step process?
    - For example: a **`Process`** definition that declares the ordered steps to complete a request, while `QueueItem` tracks progress through those steps (or chains generic `QueueItem`s) — so dreams, clips, renders, and future pipelines all run on **one tiny, stable Horae ontology** with zero schema churn when new workflows are invented.
+
+---
+
+### 6. Concrete Sketch for the 7am Sync: "Envelope in the Graph, Steps & Checkpoints in Rust + JSON `payload`" (`goodlux` + `tr1pl3x`)
+
+Why keep Horae in Rust + Oxigraph at all? Because letting every soul and CoPIA **see their queued items via Syrinx SPARQL** and **cancel / requeue / reprioritize** through one uniform Subtexture daemon is genuinely valuable — **provided** we only put the **queue envelope** in Oxigraph and keep worker-specific knobs and step checkpoints in Rust + `horae:payload`!
+
+Look at our actual async jobs today:
+1. **Image gen (`"image"`):**
+   - *Direct / shotlist:* prompt $\rightarrow$ Iris/Forge $\rightarrow$ deliver to Pan.
+   - *Conversational render:* conversation slice $\rightarrow$ **Qwen compose** (competes with Pan's Qwen captioning!) $\rightarrow$ Iris/Forge $\rightarrow$ deliver to Pan.
+2. **Clip gen (`"clip"`):** start `<pan/Image/{id}>` + motion $\rightarrow$ ComfyUI LTX box $\rightarrow$ deliver `<pan/Video/{id}>` to Pan.
+3. **Dream creation (`"dream"`):** recent Pan images $\rightarrow$ Qwen-VL hidden layers $\rightarrow$ dream prose (`copia:Dream`) + optional dream render.
+
+All three (plus any future async job) fit **one single RDF class (`horae:QueueItem`)** with zero per-workflow classes and zero `DreamStage` nodes:
+
+- **Classes (`2` total in `horae.ttl`):**
+  - `horae:NamedGraph` (`⊑ subtexture:NamedGraph , subtexture:DefaultGraph`, with `owner`, `visibility`, `readableBy`)
+  - `horae:QueueItem` (`⊑ subtexture:Thing`)
+- **Properties on `horae:QueueItem` (`13` total — ~10 triples per row):**
+  - **6 `subtexture:Thing` bridges:** `id`, `title`, `description`, `createdDate`, `updatedDate`, `relatedToId` (`<copia/Moment/x>`, `<pan/Image/x>`, `<pan/Video/x>`, `<pan/VideoSet/x>`, `<copia/Dream/x>`).
+  - **7 Queue Envelope fields:**
+    1. `horae:process` (or `horae:jobType`, `xsd:string`, e.g. `"image"`, `"clip"`, `"dream"` — open or extensible without adding OWL classes for every new async job!).
+    2. `horae:origin` (strict enum: `"conversational"`, `"conversational-private"`, `"direct-prompt"`, `"shotlist"`, `"dream"`, etc. — lets CoPIA/souls filter conversational renders vs image sets, and tells `horaed` upfront whether Qwen compose is needed).
+    3. `horae:status` (self-explanatory enum — e.g. `"queued"`, `"running"`, `"delivering"`, `"completed"`, `"failed"`, `"cancelled"` — no ambiguous `"made"`).
+    4. `horae:priority` (`xsd:integer`, `0` most urgent).
+    5. `horae:step` (`xsd:string`, optional — current step name in a multi-step process, e.g. `"compose"` $\rightarrow$ `"render"` $\rightarrow$ `"deliver"`, or `"pick"` $\rightarrow$ `"read"` $\rightarrow$ `"stitch"` $\rightarrow$ `"save"`). Updated in place on the single `QueueItem`!
+    6. `horae:attempts` (`xsd:integer`) & `horae:lastError` (`xsd:string`) *(plus `claimedDate` / `claimedBy` if needed for worker recovery)*.
+    7. `horae:payload` (`xsd:string` JSON — holds job-specific inputs like `prompt`, `conversation`, `imageCount`, `motion`, `seconds`, `settings`, **and** intermediate step outputs like the composed prompt or spool path so if `"deliver"` or `"stitch"` fails, retry resumes at `horae:step` without redoing earlier steps!).
+
+**Bonus for Qwen vs Forge Contention:** Because a conversational render sits in `step = "compose"` (waiting on a Qwen slot) before advancing to `step = "render"` (waiting on an Iris/Forge slot), `horaed` in Rust can schedule per-backend concurrency cleanly — keeping direct-prompt stills flowing to Forge even while Qwen is saturated captioning for Pan!
