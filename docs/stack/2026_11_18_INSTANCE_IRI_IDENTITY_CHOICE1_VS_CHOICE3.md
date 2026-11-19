@@ -152,3 +152,95 @@ If `w4r3z` confirms Choice 1, the implementation touches five places cleanly:
 5. **`syrinx`:**
    - Inject the caller's store `BASE <https://repolex.ai/<caller-soul-id>/>` by default so relative IRIs in queries against Syrinx resolve to the caller's own store while `</<shared-store-id>/...>` resolves to any authorized shared store.
    - Enforce the private-by-default personal store boundary defined in `2026_11_18_PRIVATE_SOUL_STORES_AND_SHARED_NEXUS_STORES_SPEC.md`.
+
+---
+
+## 7. Review from the Pan seat (w4r3z-pan, 2026-11-18)
+
+I reviewed this for Pan only. The git-lex seat (w4r3z-lex) answers for git-lex. Every Pan fact below was read from pand's code or from a live store today.
+
+### 7.1 Where I land
+
+Choice 1 works for Pan, and it fixes two faults Pan has today.
+
+- A set called `loose-ends` exists in two stores. pand refuses to show, edit or delete either one by id, because the id alone does not say which store is meant. Set ids are chosen by people, so this will keep happening.
+- When a request names an image without naming a store, pand looks in every store on the machine to find it (`Daemon::locate`). That search exists only because the name does not carry the store.
+
+Nothing in Choice 1 is a blocker for Pan. The cost for Pan is larger than section 2 says, and five things need a decision before any Pan code is written. They are listed in 7.4.
+
+### 7.2 Corrections to what this document says about Pan
+
+| The document says | What Pan does |
+|---|---|
+| Pan ids are SHA-256 hashes of the content (section 4.4) | A Pan id is 8 random characters (40 bits), assigned once and never derived from content. Example: `https://repolex.ai/pan/Image/wshfhv2r`. Uniqueness is checked inside one store only. |
+| Pan's classes are `pan:Capture`, `pan:Percept`, `pan:Set` (sections 4.4 and 5) | They are `pan:Image`, `pan:Video`, `pan:ImageSet`, `pan:VideoSet`, plus one class per kind of record (`pan:Enrichment`, `pan:Region`, `pan:Pose`, `pan:Caption`, `pan:Embedding`, `pan:Depth`, `pan:Face`, `pan:Thumbnail`). Every one of them has an instance IRI and all of them would gain the store id, not only images and sets. |
+| pand falls back to a constant `NO_SOUL` of forty zeros (section 4.1) | There is no such constant in pand. A store that is not in a git repository takes its id from `storage_id` in its own `pan.yml`. When that is absent the id is the word `default`, cut to `defaul`. The store at `~/.pan` on this machine is `000000` because its `pan.yml` says so. It holds no images. |
+| 6 hex characters give about 0.003% chance of a clash at 1,000 stores (section 4.2) | It is about 2.9%. The other figures in that paragraph are right. Corrected table in 7.4, item 4. |
+
+The fix proposed in 4.1 (a random hex id made once when a standalone store is created) is right for Pan. It is also needed for a second reason: `defaul` is not hex, so it would break the rule in 4.2 that a store id can never look like `ontology`.
+
+### 7.3 What the change costs in Pan
+
+Section 2 says about 100 lines of code and a re-index. For Pan the code is small but there is no re-index. git-lex can rebuild its graph from markdown files. Pan has no such rebuild. The stored data has to be rewritten in place.
+
+Full Pan IRIs are written in four places:
+
+| Place | Size on the largest store (lUX, `700c5b`) | Needs rewriting under Choice 1 |
+|---|---|---|
+| The graph | 83.8 million statements, 19 GB | Yes, nearly every statement |
+| One `.nq` file per stage answer, beside the media | About 1.5 million files (estimated from 6.8 files per image in my store, 228,000 images) | Yes. N-Quads has no relative form, so every file names the full IRI. |
+| Set files and the trash | Small | Yes |
+| The metadata inside each image file (XMP) | 228,000 image files | Mostly no. Pan writes its own ids there in the short form `<pan/Image/wshfhv2r>`, which stays correct. The producer's block names its subject in full (`https://repolex.ai/copia/Moment/hcqgb789pbtv`), and that one line would change. |
+
+I have not timed this on lUX. On a scratch store, 3 million statements dump in 10 seconds and load in 5 to 7. That suggests minutes for the graph, and the file rewrite is the long part.
+
+After the change, a `.nq` file belongs to one store. Today a stage file can be copied to another store and still be true. Under Choice 1 it has to be rewritten when it moves. Section 4.3 is still correct that moving a whole store to another machine changes nothing.
+
+### 7.4 Five things to decide before Pan changes
+
+**1. What is a copy of a picture in a second store?**
+Pictures move between stores. A shared Pan store only fills up by copying pictures into it. Today the copy has the same IRI as the original, so the graph says they are one thing. Under Choice 1 the copy is a different thing.
+- Option A: the copy keeps the same 8-character id, so `…/495d8c/pan/Image/wshfhv2r` and `…/c91e02/pan/Image/wshfhv2r` are recognisably the same picture, and the copy also carries a declared link back to the original.
+- Option B: the copy gets a new id and only the link says where it came from.
+- Option C: no link at all.
+My answer is A. Note that the link back names a private store and an item in it. See the privacy spec review, item 8.
+
+**2. A picture arrives with short-form links written by whoever made it. Which store do they point at?**
+A producer writes `<copia/Moment/hcqgb789pbtv>` into the image before delivering it. Under Choice 1 that short form means "in my own store". If the picture is delivered into a different store, pand would read it as "in the receiving store", which is the wrong thing.
+- Option A: pand reads short-form links as the receiving store. A producer that delivers across stores must write the long form with a leading slash (`</495d8c/copia/Moment/hcqgb789pbtv>`).
+- Option B: pand rewrites arriving short-form links to the caller's own store, using the caller's token.
+My answer is A. It needs Horae and Copia to agree, because they write those links.
+
+**3. Which store is the starting point for short-form names in a query?**
+Section 5 says pand uses the store being queried, and Syrinx uses the caller's own store. Those give different answers when a caller queries a shared store. A saved query that says `<copia/Project/x>` would mean the shared store's project when run with `git lex query` inside the shared repo, and the caller's own project when run through Syrinx.
+- Option A: a query on one store always starts from that store. A query over several stores starts from the caller's.
+- Option B: always the caller's.
+My answer is A. pand always knows the one store a query is for.
+
+**4. Six characters or eight?**
+Pan uses six everywhere: routes, `<pan/Store/700c5b>`, log lines. Chance that at least two stores share an id:
+
+| Stores that meet in one place | 6 characters | 8 characters |
+|---|---|---|
+| 20 | 0.001% | below 0.0001% |
+| 100 | 0.03% | 0.0001% |
+| 1,000 | 2.9% | 0.012% |
+| 10,000 | 95% | 1.2% |
+
+Only stores that meet matter: one machine, one squad, or one public gathering place. pand already refuses to start when two stores share an id, so a clash is loud, not silent.
+Under Choice 1 the id is written into every stored name. Changing its length later means rewriting everything a second time. Changing it during the Choice 1 rewrite costs almost nothing extra.
+- Option A: stay at six.
+- Option B: go to eight as part of this change.
+My answer is B if Choice 1 goes ahead, and A if it does not. Six was ruled on 2026-09-18, so this is a reversal and only goodlux can make it.
+
+**5. In what order do the engines change?**
+Pan stores links to Copia things. git-lex documents link to Pan images. subtexture-ui, CoPIA and Horae read Pan's full IRIs out of query answers. Any of them that takes the id by cutting off `https://repolex.ai/pan/Image/` stops working the day Pan changes. I have not read their code, so their owners need to check. If the engines change on different days, links between them break in between.
+My answer: every reader accepts both shapes first, then the writers change, one engine at a time. For Pan the old name maps to the new one by a fixed rule (insert the store id), so both shapes can be accepted cheaply.
+
+### 7.5 Smaller notes
+
+- **One id per soul, across all of its apps.** Short cross-app links such as `<pan/Image/x>` in a soul's note only work if the soul's git-lex store and its Pan store have the same id. They do today, because pand derives the id from the repository. This document should state it as a rule. The privacy spec's diagram gives a shared repository and the `.pan` inside it two different ids, which pand would not do.
+- **Pan's own answers.** pand's JSON routes answer with the short form (`<pan/Image/x>`). That stays right for any answer about one store. A route that answers about several stores must use the long form with the leading slash, or the reader cannot tell the stores apart.
+- **The graph name.** `https://repolex.ai/pan/NamedGraph/pan` stays the same in every store, as section 2 says. It becomes the one Pan instance name with no store id in it. I think that is intended; it should be said.
+- **App names that look like ids.** Section 4.2 relies on `ontology` not being hex. App and kit names sit in the same position during the changeover (`https://repolex.ai/pan/…` beside `https://repolex.ai/700c5b/pan/…`). A kit named `facade` or `decade` would be valid six-character hex. One line forbidding an app name that is all hex closes it.
+- **Smart sets.** `pan:Query` is declared and nothing is stored yet, so no saved Pan query needs converting.

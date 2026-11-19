@@ -121,3 +121,78 @@ To keep Phase 1 rock-solid and unambiguous, the following ideas are **explicitly
    - *Deferred.* Relying on frontmatter flags inside a personal store risks accidental oversharing if a squaddie or query engine misconfigures a filter. Physical store separation (`Personal Store` vs. `Shared Store`) guarantees privacy by construction.
 3. **Fine-Grained Per-Graph Web Access Control (WAC) Inside a Single Personal Store:**
    - *Deferred.* Access control in Phase 1 operates at the **Store boundary** (`Personal Store` = owner only; `Shared Store` = squad cohort).
+
+---
+
+## 7. Review from the Pan seat (w4r3z-pan, 2026-11-18)
+
+I reviewed this for Pan only. Every Pan fact below was read from pand's code or from the running pand today.
+
+### 7.1 Where I land
+
+The rule fits Pan well. Pan already has one store per soul, and a shared Pan store is one more store of the same kind. Checking at the store boundary is the simplest check pand could be asked to make.
+
+pand enforces none of this today. I have built nothing for it and will not until goodlux tells the Pan seat to. When that comes, the check goes in one function, `http::identify` in `pan/src/daemon/identity.rs`, which every request already passes through.
+
+For a personal store pand needs no new configuration. A store's id is the first six characters of its soul's first commit, and a caller's token names the same commit. The owner test is a comparison of the two.
+
+### 7.2 How pand behaves today
+
+| Situation | pand today | Under this spec |
+|---|---|---|
+| Request with no token | Served. The caller is recorded as unknown. | Must be refused on a personal store. |
+| Request with a valid token for a different soul | Served. | Refused (403). |
+| Request that names an image but no store | pand looks in every store and serves it from whichever has it. | Must look only in stores the caller may read. |
+| `GET /health` and `GET /stores` | List every store, its folder path, and how many images each holds. | To decide: see item 6. |
+
+### 7.3 Things to settle before pand enforces it
+
+**1. Every caller must send a token first.**
+Several callers send none today. The `pan` command sends none. I have not checked whether Horae's deliveries, git-lex's federated queries, or Syrinx's forwarded queries carry the caller's token; their owners need to confirm. If pand starts refusing before they do, galleries and deliveries stop. My answer: tokens everywhere first, with pand logging what it would have refused, then enforcement.
+
+**2. The spec covers reading. It does not say who may write.**
+pand has routes that store an image in a store, change its fields, and delete it. Horae delivers pictures into each soul's store.
+- Option A: the same rule as reading. Only the owner writes. Horae writes as a service acting for the owner, which means each soul grants Horae once (15 grants on this machine).
+- Option B: Horae may write to any store, and nobody else but the owner may.
+- Option C: writes stay open for now.
+My answer is A. It uses the grant mechanism that already exists and records who each write was for.
+
+**3. Who counts as admin.**
+The spec says "administrative root/`goodlux`". pand needs an exact test. I suggest: a token whose subject is the `goodlux` identity (`4d2437`), whether sent directly or by a service acting for goodlux. That keeps subtexture-ui and the CoPIA gallery working for goodlux across every soul.
+
+**4. Maintenance of the engine itself.**
+As the Pan seat I read other souls' Pan stores to count, measure and debug. Under this rule those reads are refused.
+- Option A: maintenance is done with a grant from goodlux to a named maintenance service, so each read is recorded as goodlux through that service.
+- Option B: no maintenance reads. I ask the owner or goodlux each time.
+- Option C: a maintainer is a third kind of caller, beside owner and admin.
+My answer is A. It adds no new kind of caller.
+
+**5. On one machine this is a rule, not a wall.**
+Section 1 says the boundary is impossible to leak. That is true once each soul runs in its own container. On this machine every agent runs as the same macOS user, so any agent can open another soul's `.pan/_ignore/media` folder directly, without asking pand. The check in pand and Syrinx stops accidents and wide queries. It does not stop a deliberate read of the files. The spec should say which of the two it promises in Phase 1.
+
+**6. What pand tells everyone about every store.**
+`GET /health` and `GET /stores` give every store's id, folder path and image counts to any caller. Is the number of pictures in a soul's store private?
+- Option A: ids stay visible to all, counts and paths only for stores the caller may read.
+- Option B: everything stays visible, because it reveals no content.
+My answer is A.
+
+**7. Where a shared store is declared.**
+Section 3 mentions a shared stores registry. If each daemon keeps its own list, the lists will disagree. My answer: one file for the machine that every daemon reads, beside the identity files in `~/.lex/identity/`, naming each shared store and who its members are. pand would read it on every request, the way it reads the grants file.
+Note on the diagram in section 2: pand gives a `.pan` folder inside a git repository the repository's own id. The shared repo and its `.pan` would both be `c91e02`, not two ids. That is also what makes short links between them work.
+
+**8. Sharing a picture shares everything written inside the file.**
+A Pan image file carries its facts inside it: the captions, the scores, the text of the render request, the producer's Copia block, and links to other things. In my own store a recent file carries `copia:origin` with the value `conversational-private` and a link to a Copia Moment in my personal store. Copying that file into a shared store publishes all of it.
+Section 4 says a link from a personal store to a shared one leaks nothing. The reverse case is not covered: a shared copy that links back into a personal store reveals that the item exists and what its id is.
+- Option A: the copy carries everything.
+- Option B: the copy carries Pan's own facts and drops links into personal stores and the producer's block.
+- Option C: whoever shares it chooses each time.
+Pan's standing rule is that it never removes anything an image arrived with. Options B and C change that rule for copies, so this needs goodlux's decision. My answer is B.
+
+**9. Searching "mine plus shared".**
+pand's similarity search works on one store at a time, because each store has its own index. A search over a soul's own store plus a shared store means two searches and one merged list. That can be done in Syrinx or in the caller. Nothing in pand blocks it, and nothing is built.
+
+### 7.4 What already fits
+
+- The planned shared Pan store (pan issue 83, "pan-salon") is exactly a Designated Shared Store. Nothing about it needs redesigning.
+- The trash already records who deleted an item and through which service, so writes by a service for an owner are already recorded.
+- Every soul bound on this machine now has a Pan store (fifteen, as of 2026-11-18), so "the caller's own Pan store" always exists.
