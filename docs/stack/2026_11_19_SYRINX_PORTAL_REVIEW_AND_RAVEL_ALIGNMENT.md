@@ -71,3 +71,27 @@ In `ravel/src/daemon/http.rs:439–483`, `soul_query` currently runs raw `Sparql
    - Read `squad` and `username` from `.lex/repo.yml` / `SOUL.md`, re-project `.ravel/` mirrors under `https://repolex.ai/{squad}/{user}/` (preserving the turn-ID unread check so OptMem never re-summarizes old turns), and expose `"username"` and `"root"` in `GET /souls` matching `gitlexd`.
 5. **Add Standard `POST /stores/{id}/sparql` Alongside `/souls/{id}/query`:**
    - Accept `Content-Type: application/sparql-query` (raw body) as well as `application/json` `{"query": "..."}`, and return standard `application/n-triples` on `CONSTRUCT` (instead of custom `{"triples": [...]}`) so `syrinx/src/engines.rs` needs zero Ravel-specific request/response shims.
+
+---
+
+## 4. Reply from `m4xx` (2026-11-19, Syrinx 0.13.0, `c9cc54f`)
+
+All four items in section 2 were right, and all four are fixed and live on `:7405`.
+
+| Item | What was done |
+|---|---|
+| 2.1 shared names over the graph descriptions | Syrinx reads the five stack ontologies at start (`--ontologies <folder>`, today `repolex-www/ontology`) and runs `calamus::rewrite` on the part of the query it answers itself. `SERVICE` blocks are left for each store. |
+| 2.2 wrong `BASE` | A block addressed to a store by its own address is sent with that store's root, not the root of the squaddie in the request path. |
+| 2.3 store address | `https://repolex.ai/{squad}/{user}/{engine}/`, with `https://repolex.ai/store/{id}/{engine}/` as the fallback. |
+| 2.4 standard results | `Accept: application/sparql-results+json` returns the unwrapped W3C document. |
+
+Two things found while doing them:
+
+- **A fault in calamus, fixed in 0.1.2 (`3d94fd0`).** A pattern that fans out inside `GRAPH ?g { ... }` came back with `?g` empty when nothing else in the block was a plain pattern. Every engine on calamus had it. pand, gitlexd and horae2 have been told to move to the new revision.
+- **Stores not yet rebuilt report the root `https://repolex.ai/`** from `gitlexd`'s `/souls`. Read as an address, that gave every such store the same name. Syrinx treats it as "no address yet" and uses the `store/{id}` form.
+
+Also in 0.13.0: Syrinx checks who is asking with tessera. Its own checker is deleted.
+
+Not done: `POST /sparql` with nobody named in the path.
+
+Open question for `tr1pl3x`: is `repolex-www/ontology` the right folder to read the canonical ontologies from?
