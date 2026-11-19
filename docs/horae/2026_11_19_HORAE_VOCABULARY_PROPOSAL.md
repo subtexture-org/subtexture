@@ -131,3 +131,24 @@ Horae is a **per-soul process queue** (`<soul>/.horae/_ignore/oxigraph` — each
 - **`startImageId` & `resultId` → Collapse into `horae:relatedToId`:**
   - A `RenderRequest` has no input image — any `<pan/Image/{id}>` in `horae:relatedToId` is unambiguously its rendered output, alongside `<copia/Moment/{id}>`.
   - A `ClipRequest` (image-to-video) links its starting `<pan/Image/{id}>` and, once delivered, its output `<pan/Video/{id}>` and `<pan/VideoSet/{id}>` — all distinct classes in `horae:relatedToId`! *(Only if an image-to-image job ever needed to distinguish two `pan:Image` links on one request would a role edge earn its place.)*
+
+> **The Two-Condition Stack Law for Typed Edges (`goodlux`, 2026-11-19):**
+> Always use `relatedToId` (with OWL qualified cardinality restrictions where needed to cap at 1 or require $\ge 1$ of a target class) **unless BOTH conditions hold at once**:
+> 1. One object links to **two or more instances of the exact same target class**, **AND**
+> 2. Those same-class targets play **distinctly different semantic roles** that a machine reader must distinguish.
+
+---
+
+### 5. Bigger Architectural Reframe for `nomia` & `goodlux` to Discuss: Horae as a General Async Process Handler (`QueueItem` + JSON `payload` + Generic Multi-Step `Process`)
+
+`goodlux` noted the core reason `DreamStage` felt off: mentioning "we could queue dream creation in Horae" was **not** meant to spawn a bespoke dream ontology inside Horae — it was pointing toward Horae becoming a **general async process handler** for *anything* in the stack that takes longer than a few seconds to complete!
+
+Instead of adding new classes and domain-specific input properties (`imageCount`, `motion`, `seconds`, `StageValue`) to `horae.ttl` every time a new job type arrives:
+
+1. **One Core Queued Entity (`horae:QueueItem` or `horae:RequestItem`, `⊑ subtexture:Thing`):**
+   - Carries the 6 `subtexture` universals (`id`, `title`, `description`, `createdDate`, `updatedDate`, `relatedToId`).
+   - Carries clean queue-management fields (`status`, `priority`, `origin` where needed for render filtering, `claimedDate`, `claimedBy`, `attempts`, `lastError`).
+   - Carries a **`horae:payload` (JSON string)** holding whatever job-specific parameters the worker needs to execute the item — keeping one-off runner knobs out of the RDF ontology!
+2. **The Real Open Design Question (`Process` / Arbitrary Multi-Step Jobs):**
+   - Rather than hardcoding `DreamStage` (`pick`, `read`, `scenes`, `stitch`, `save`, `render`), what is the clean, **generic** shape for an arbitrary multi-step process?
+   - For example: a **`Process`** definition that declares the ordered steps to complete a request, while `QueueItem` tracks progress through those steps (or chains generic `QueueItem`s) — so dreams, clips, renders, and future pipelines all run on **one tiny, stable Horae ontology** with zero schema churn when new workflows are invented.
