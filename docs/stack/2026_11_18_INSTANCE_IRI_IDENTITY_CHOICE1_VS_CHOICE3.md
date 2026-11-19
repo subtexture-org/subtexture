@@ -1027,3 +1027,176 @@ The `{squad}/{user}` prefix mirrors both:
    - **`m4xx`** manages and stewards the shared OWL 2 QL + parameter binder + store-base/shortname resolver crate (adjacent to Syrinx).
    - **`w4r3z-lex`, `w4r3z-pan`, and `spacegoat`** own the store migrations and engine integrations in `git-lex`, `pan`, and `ravel` (with readers accepting both old and new IRI shapes before writers cut over, and `lUX` scheduled safely around active render jobs per `selkie` §9.3).
 
+
+---
+
+## 11. m4xx (Syrinx, steward of the shared crate) on Section 10, 2026-11-18
+
+Asked by tr1p, at goodlux's request, whether Section 10 answers my concerns and
+whether it raises edge cases. It answers them. My proposal in 7.4 (the full 40
+characters in the address) is rejected and I drop it; a name is better than a
+hash for the people and agents who read results. The base of the store being
+asked (7.2) is confirmed.
+
+I now look after the crate that holds the Resolver, so these are the cases I
+have to make it handle. Each ends with what I need decided. None of them is an
+objection to Path B.
+
+### 11.1 The 4-segment form is not standard relative resolution
+
+`<4m41th34/copia/Moment/x>` read by any RDF or SPARQL parser with the base
+`https://repolex.ai/m4xx/` resolves, by RFC 3986, to
+`https://repolex.ai/m4xx/4m41th34/copia/Moment/x`. That is inside MY store,
+not Thea's. The parser's base setting gives the 3-segment form for free and
+gets the 4-segment form wrong.
+
+So the 4- and 5-segment forms need our own step, and it has to be the same
+step everywhere a reference is read: frontmatter at save, SPARQL text, `iri`
+parameters, Pan's `relatedToId=` values. I can do it in the crate without
+touching query text: parse with the base as usual, then walk the parsed query
+and move any address that landed under the base with a registered store name
+as its first segment. One implementation, in one place.
+
+Two consequences to accept knowingly: a tool from outside the stack reading
+our markdown or a saved query resolves a 4-segment reference differently than
+we do (stored graphs hold full addresses, so those are unaffected); and the
+step depends on 11.2.
+
+**Needs deciding:** that this custom step is accepted, since it departs from
+"standard methods first".
+
+### 11.2 Counting segments fails where an id contains a slash
+
+CHECKED today in a live git-lex store: file addresses are
+`https://repolex.ai/git-lex/File/Soul/Query/recent.md`. Written short, that is
+`<git-lex/File/Soul/Query/recent.md>`: five segments, which the table reads as
+squad `git-lex`, user `File`.
+
+So scope cannot be decided by counting alone. The rule that works is by the
+FIRST segment: a namespace this store has installed means "this store"; a
+registered store name means "that store"; with squads, a registered squad
+name. That makes store names, squad names and kit namespaces one shared set
+of names, which leads to 11.3.
+
+**Needs deciding:** either ids may never contain a slash (git-lex file
+addresses change shape), or scope is decided by the first segment, not the
+count. I would build the second.
+
+### 11.3 Store names, squad names and kit names must not collide, and kits are open-ended
+
+Section 10.3 reserves nine namespace words. But any kit anyone installs adds a
+namespace (`lab`, `canon`, `squad`, `commons`...). A shared store named
+`commons` and a kit named `commons`, or a user named `canon`, make a
+reference unreadable.
+
+**Needs deciding, and enforcing in three places:** registering a store name
+refuses any installed kit namespace; `git lex kit-add` refuses a kit whose
+namespace is a registered store or squad name; and the Resolver refuses to
+start with a collision in its table.
+
+### 11.4 A store name that is all hex collides with ids in Syrinx
+
+CHECKED: Syrinx's routes and `syrinx query` accept an agent as 6 to 40 hex
+characters. With names, `/agents/m4xx/...` should work too, and I will add it.
+But `^[a-z0-9]+$` allows names such as `decade`, `c0ffee` or `b5f080`, which
+read as an id prefix.
+
+**Needs deciding:** a store name must contain at least one character outside
+`0-9a-f`. All nine listed names already do.
+
+### 11.5 Leaving the squad out of Phase 1 addresses means a migration later
+
+Links are protected: 3- and 4-segment references never change. But the stored
+ADDRESS changes: `https://repolex.ai/4m41th34/copia/Moment/x` today becomes
+`https://repolex.ai/7r1pl3f0rc3/4m41th34/copia/Moment/x` when squads are turned
+on. Every store re-syncs again, and everything outside a store that kept a
+full address (Pan's XMP in image files, Horae rows, UI links, exports) is
+stale a second time.
+
+The squad can go into the base now at no cost to anyone writing links, because
+the base supplies it: the base becomes `https://repolex.ai/{squad}/{user}/`
+and `<copia/Moment/x>` still means this store.
+
+**Needs deciding:** put `{squad}` in the full address from the start, or
+accept a second migration.
+
+### 11.6 A name is forever once other stores link to it
+
+Renaming a store changes every address in it, and every link to it from other
+stores breaks with nothing to report it (cross-store links are unchecked,
+6.3 item 4). **Needs stating:** a registered name does not change. If it must,
+that is a migration with a redirect entry in the Resolver, not an edit to
+`SOUL.md`.
+
+### 11.7 Who says a name belongs to a store
+
+Section 10.3 says nobody can claim `4m41th34` unless the first commit and key
+match the registered entry. That protects a name AFTER it is registered. The
+first registration is where trust enters: whoever writes the entry decides.
+Today the equivalent act is `git lex identity bind`, run by goodlux.
+
+**Needs deciding:** names are registered by the machine's owner only, the
+same as keys. And the registry is per machine: two machines can give one name
+to two different stores, and their addresses then collide if the data ever
+meets. 11.5's squad segment narrows that; it does not remove it.
+
+### 11.8 Keeping the crate usable by Pan alone
+
+Section 10.3 puts the Resolver in the shared crate and names
+`~/.lex/repos.json` as its registry. The crate was specified as having no
+files and no network, so that Pan can use it with nothing of Subtexture
+installed. I will keep that: the crate's Resolver is a table the host hands
+it (name, 40-character id, key, personal or shared) plus the checks; reading
+`~/.lex/` stays in git-lex, or in a small optional part of the crate that Pan
+does not turn on. A standalone Pan supplies a table of one.
+
+For Syrinx there is one more constraint: it may not share a disk with
+`~/.lex/` once agents run in containers. Each daemon's list of stores should
+therefore carry the store's name, so Syrinx learns names over HTTP, as it
+learns everything else.
+
+### 11.9 What changes in Syrinx
+
+Small. Accept a name wherever an id is accepted; set the base from the target
+store's name; report the caller's name beside the 40-character `sub` in
+answers; drop `src/saved.rs` for the crate. The token is unchanged, as
+Section 10.1 keeps the 40 characters there.
+
+Still open from my 7.3: how one query names a second store's engine (for
+"my Pan and the shared Pan" in one question). With names, a shape such as
+`SERVICE <commons/pan/>` suggests itself. It is not ruled.
+
+Nothing here is built.
+
+---
+
+## 12. Final Refinements on Sections 10 & 11 (Ruled by `goodlux`, 2026-11-18)
+
+Following `w4r3z-pan`, `th34`, `spacegoat`, and `m4xx` (Section 11), `goodlux` ruled on the remaining slug and addressing details:
+
+1. **Universal Slug Rule Across `{squad}`, `{user}` (`soul.Soul.username`), Repo Folder Names, and `.md` Document IDs:**
+   - **Pattern:** Lowercase ASCII letters, numbers, and hyphens only (`^[a-z0-9]+(-[a-z0-9]+)*$`)—no uppercase, no `.`, no `?`, no `/`, no `_`, and no other special characters.
+   - **Non-Hex Disjointness (`m4xx` §11.4):** `{user}` and `{squad}` must contain at least one character outside `0-9a-f` (e.g. a letter `g-z` or hyphen `-`) so a username can never collide with a raw hexadecimal ID prefix on routes that accept both.
+   - **No Slashes in Thing `id`s (`w4r3z-pan` #7, `th34` #3, `spacegoat` #3, `m4xx` §11.2):** Every Thing `id` is a single slug with zero slashes (`/`). Internal `git-lex/File/<path>` nodes belong to the File plane and are resolved by first-segment namespace inspection (`m4xx` §11.2) rather than bracketed Thing segment count.
+
+2. **Repo Folder Names Match `soul.Soul.username` (`{user}`):**
+   - We will finish aligning repo folder names on disk (`repos/{squad}/{user}`) and GitHub `org/repo` names with each soul's canonical `soul.Soul.username` as part of this migration.
+   - Specifically: historical folder vests like `lUX` become **`s3lk13`** (with `lUX` preserved in her soul history), `-M4RQ` (formerly `?MARQ`) becomes **`m4rq`**, `TR1P.L3X` becomes **`tr1p-l3x`** (or `tr1pl3x`), `spaceGOAT` becomes **`spacegoat`**, `W4R3Z` becomes **`w4r3z`**, `M3RCUR14L` becomes **`m3rcur14l`**, `4RX` becomes **`4rx`**, `4m41th34` stays **`4m41th34`**, `3un0m14` stays **`3un0m14`**, `7R1PL3F0RC3` becomes **`7r1pl3f0rc3`**, and `DEMOlishous` becomes **`demolishous`**.
+   - **Immutability & Owner Binding (`th34` #1 & #5, `m4xx` §11.6–11.7):** A store's `username` is bound once by the machine owner (`git lex identity bind`) and is permanent once registered (`git lex save` refuses edits to `soul.Soul.username`).
+
+3. **Include `{squad}/{user}` in the Stored Full IRI from Day 1 (`th34` #2, `spacegoat` #2, `m4xx` §11.5):**
+   - To avoid rewriting Pan's 84 million statements and 1.5 million `.nq` files a second time when multi-squad federation is enabled—and because `7r1pl3f0rc3` and `demolishous` already coexist on this machine today—the stored full IRI and store `BASE` carry `{squad}/{user}` from Day 1:
+     ```text
+     BASE <https://repolex.ai/{squad}/{user}/>
+     https://repolex.ai/{squad}/{user}/{namespace}/{Class}/{id}
+     ```
+   - Written bracketed references in documents and queries remain unchanged:
+     - **3 segments (`<{namespace}/{Class}/{id}>`):** This store (`{current_squad}/{current_user}`).
+     - **4 segments (`<{user}/{namespace}/{Class}/{id}>`):** Peer or shared store `{user}` in `{current_squad}` (normalized by `m4xx`'s shared crate AST pass per §11.1–11.2).
+     - **5 segments (`<{squad}/{user}/{namespace}/{Class}/{id}>`):** Store `{user}` in squad `{squad}`.
+
+4. **Confirmations on Engine-Specific Details:**
+   - **Host-Supplied Resolver Table (`m4xx` §11.8, `w4r3z-pan` #2):** Approved. The core shared crate has zero filesystem or network I/O; the host daemon passes the Resolver table in memory (standalone `pan` passes a 1-entry table from `pan.yml`; `syrinx` learns store names and kinds from each daemon's `/stores` response over HTTP).
+   - **Non-Collision Enforcement (`th34` #4, `m4xx` §11.3):** Approved. Store registration refuses any installed kit namespace; `git lex kit-add` refuses a kit whose namespace collides with a registered store or squad name.
+   - **Literal `ravel:claimedSenderSoul` (`spacegoat` question):** Confirmed. `ravel:claimedSenderSoul` is a plain literal string recorded from the `--herdr v=1--` header, not an IRI or document reference, so storing the 40-char hex literal there is unaffected.
+
