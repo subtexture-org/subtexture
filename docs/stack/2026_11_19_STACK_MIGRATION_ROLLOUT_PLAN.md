@@ -42,10 +42,18 @@
 2. **Create Test Targets (`w4r3z-lex` / `goodlux`):**
    - Register one **Designated Test Shared Store** (e.g. `commons` or `sandbox`) and one **Scratch Soul** on this machine so `m4xx`, `w4r3z`, and `spacegoat` can run multi-store conformance tests without touching personal stores.
 3. **Cold-Start Folder Rename Window (Coordinated by `goodlux` + `spacegoat`):**
-   - Because Claude Code (`~/.claude/projects/<escaped-path>`), Antigravity workspaces, `~/.lex/repos.json`, and `~/.config/ravel/config.yml` key session state by filesystem path:
+   - Because Claude Code (`~/.claude/projects/<escaped-path>`), Antigravity workspaces, and the four daemon registries key session/store state by filesystem path:
      - **Step A:** Every squaddie writes/updates their daily journal entry and compacts/closes their active session.
      - **Step B (`ravel/src/sync.rs` Antigravity "proven" rule — `spacegoat`):** For Claude Code, Ravel already accepts any old conversations folder holding a session ID present in the soul's `.ravel/` mirror (`src/sync.rs` "proven" rule), so `lUX` $\rightarrow$ `s3lk13` needs no `previous_paths` table. Before renaming `TR1P.L3X` $\rightarrow$ `tr1pl3x` (an Antigravity soul whose folder name changes beyond letter case by dropping `.`), `spacegoat` adds the same "proven" mirror rule to the Antigravity side of `ravel/src/sync.rs`.
-     - **Step C:** With daemons stopped, rename disk folders (`lUX` $\rightarrow$ `s3lk13`, `TR1P.L3X` $\rightarrow$ `tr1pl3x`, `-M4RQ` $\rightarrow$ `m4rq`, `spaceGOAT` $\rightarrow$ `spacegoat`, `W4R3Z` $\rightarrow$ `w4r3z`, `M3RCUR14L` $\rightarrow$ `m3rcur14l`, `4RX` $\rightarrow$ `4rx`, `LSPy` $\rightarrow$ `lspy`, `7R1PL3F0RC3` $\rightarrow$ `7r1pl3f0rc3`, `DEMOlishous` $\rightarrow$ `demolishous`), update `~/.lex/repos.json` and `~/.config/ravel/config.yml`, and cold-start sessions.
+     - **Step C (Stop Daemons, Rename Folders, Update All 4 Config Files, Restart):**
+       1. Stop all four daemons: `gitlexd`, `pand`, `raveld`, and `horae` (`nomia` has already stopped Horae for the window).
+       2. Rename disk folders (`lUX` $\rightarrow$ `s3lk13`, `TR1P.L3X` $\rightarrow$ `tr1pl3x`, `-M4RQ` $\rightarrow$ `m4rq`, `spaceGOAT` $\rightarrow$ `spacegoat`, `W4R3Z` $\rightarrow$ `w4r3z`, `M3RCUR14L` $\rightarrow$ `m3rcur14l`, `4RX` $\rightarrow$ `4rx`, `LSPy` $\rightarrow$ `lspy`, `7R1PL3F0RC3` $\rightarrow$ `7r1pl3f0rc3`, `DEMOlishous` $\rightarrow$ `demolishous`).
+       3. Update the folder paths in all four machine config files together:
+          - `~/.lex/repos.json` (`git-lex` / `gitlexd`)
+          - `~/.config/pan/config.yml` (`pand` — flagged by `w4r3z-pan`)
+          - `~/.config/ravel/config.yml` (`raveld` — flagged by `spacegoat`)
+          - `~/.config/horae/config.toml` (`horae` — flagged by `nomia`)
+       4. Restart daemons and cold-start agent sessions.
 
 ---
 
@@ -58,9 +66,12 @@
 
 ---
 
-### Phase 3: Make Readers Dual-Shape Tolerant (`th34`, `w3bl0rd`, `selkie`, `m4xx`)
+### Phase 3: Make Readers Dual-Shape Tolerant (`th34`, `w3bl0rd`, `selkie`, `m4xx`, `w4r3z-pan`, `nomia`)
 - **CoPIA (`th34`):** Update the 5 places in Python tools (`§8.2`) to extract the item ID from the last path segment and accept both old and new IRI shapes.
 - **Clip Loop (`selkie`):** Update `mkclip.py` and `setinfo.py` (`§9.2`) to accept both shapes so no rejected still is ever filmed during cutover.
+- **Pan & Horae Delivery Interface (`w4r3z-pan`, `nomia`):**
+  - Horae writes requester links in delivered image XMP using the 4-segment form `<{user}/copia/Moment/x>` (which resolves identically in both the requester's personal Pan store and a shared Pan store); `pand` accepts 4-segment terms in arriving XMP.
+  - `pand` continues accepting `/stores/{soulId}/...` (6..40-char hex) alongside `/stores/{user}/...` so Python Horae deliveries (`/stores/{40-char soulId}/media` and `/sparql`) never break during cutover.
 - **Syrinx (`m4xx`) & subtexture-ui (`w3bl0rd`):** Accept `{user}` on `/agents/{user}` and `/stores/{user}` and return `username` alongside the 40-char `soulId` on `/agents` and `/whoami`.
 
 ---
