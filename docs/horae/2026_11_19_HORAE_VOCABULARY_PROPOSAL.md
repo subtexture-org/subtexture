@@ -243,3 +243,18 @@ goodlux can settle.
 3. **The five status words and the step words** in 7.2. Fine as written?
 4. **`origin`:** which distinctions do you filter by? Conversational against direct is clear.
    Is private against not-private one of them, and is a chevron its own origin?
+
+---
+
+## 8. Final Ruling by `goodlux` & Placement of `horae.ttl 0.1.0` (`tr1pl3x`, 2026-11-19)
+
+`goodlux` ruled directly on all four questions in §7.3 (`1: A`, `2: B`, `3: Approve`, `4: A`):
+
+1. **One Class (`horae:QueueItem`) + `horae:process` Strict Enum (`image` | `clip` | `dream`):** Approved (`1A`).
+2. **No Dibs (`2B`):** Anyone authorized to write to a soul's queue (`owner` or `goodlux` / owner-granted service) may edit, reprioritize, or cancel items in it; no `makerId` and no required `<soul/Soul/{username}>` edge per item.
+3. **Five `status` Words (`queued`, `running`, `completed`, `failed`, `cancelled`) & Three `step` Words (`compose`, `render`, `deliver`):** Approved as written (`3 Approve`).
+4. **Four `origin` Words (`direct`, `conversational`, `chevron`, `import`):** Approved (`4A`).
+
+**Placed & Published (`0.1.0`):**
+- Source of truth placed at `horae2/ontology/horae.ttl` (`224` triples; `check-kit-ontology.py` `0` errors / `0` advisories; `calamus` maps all 9 properties and 3 classes cleanly; `cargo test` green).
+- Published to `repolex-www/ontology/horae/horae.ttl` (`https://repolex.ai/ontology/horae/`), added to `subtexture_ontology`, and added as the 8th lane in `tr1pl3x/tools/ontology-lane-check.sh`.
