@@ -184,10 +184,12 @@ does not redo the scenes:
 
 ## 9. Open (goodlux)
 
-1. **A second copy.** In Pan the graph is not the only copy: stage results are also `.nq` files and
-   each image carries its facts in XMP. Horae's graph would have none. w4r3z-pan measured a full
-   dump at 10.4 s for 3.07M statements (503 MB) and a reload at 7.4 s. Proposal: a scheduled N-Quads
-   dump per store from day one.
+1. ~~A second copy.~~ **Ruled (goodlux, 2026-11-18): queue files are the record.** A maker's
+   request is written as a file by Horae; Horae reads the soul's files, ingests each into the
+   graph (quickly, so the graph is just behind the files), marks it in progress when picked,
+   marks it complete when handed off. The file never goes away. The whole of `~/repos` is backed
+   up, so this is the local second copy, not disaster recovery. Open within it: the file format
+   and folder, and how status changes reach the file as well as the graph.
 2. **The vocabulary.** A Horae ontology (or classes in copia) for a request, its kind, status and
    maker. New names go to goodlux, then tr1p.
 3. **Identity code.** Copy pand's `identity.rs` (engines link no other engine's code) or make a
