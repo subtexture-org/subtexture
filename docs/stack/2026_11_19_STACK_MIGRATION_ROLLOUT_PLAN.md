@@ -45,15 +45,15 @@
    - Because Claude Code (`~/.claude/projects/<escaped-path>`), Antigravity workspaces, and the four daemon registries key session/store state by filesystem path:
      - **Step A:** Every squaddie writes/updates their daily journal entry and compacts/closes their active session.
      - **Step B (`ravel/src/sync.rs` Antigravity "proven" rule — `spacegoat`):** For Claude Code, Ravel already accepts any old conversations folder holding a session ID present in the soul's `.ravel/` mirror (`src/sync.rs` "proven" rule), so `lUX` $\rightarrow$ `s3lk13` needs no `previous_paths` table. Before renaming `TR1P.L3X` $\rightarrow$ `tr1pl3x` (an Antigravity soul whose folder name changes beyond letter case by dropping `.`), `spacegoat` adds the same "proven" mirror rule to the Antigravity side of `ravel/src/sync.rs`.
-     - **Step C (Stop Daemons, Rename Folders, Update All 4 Config Files, Restart):**
+     - **Step C (Stop Daemons, Rename Folders, Run `git lex kit-update`, Update Config Files, Restart):**
        1. Stop all four daemons: `gitlexd`, `pand`, `raveld`, and `horae` (`nomia` has already stopped Horae for the window).
        2. Rename disk folders (`lUX` $\rightarrow$ `s3lk13`, `TR1P.L3X` $\rightarrow$ `tr1pl3x`, `-M4RQ` $\rightarrow$ `m4rq`, `spaceGOAT` $\rightarrow$ `spacegoat`, `W4R3Z` $\rightarrow$ `w4r3z`, `M3RCUR14L` $\rightarrow$ `m3rcur14l`, `4RX` $\rightarrow$ `4rx`, `LSPy` $\rightarrow$ `lspy`, `7R1PL3F0RC3` $\rightarrow$ `7r1pl3f0rc3`, `DEMOlishous` $\rightarrow$ `demolishous`).
-       3. Update the folder paths in all four machine config files together:
-          - `~/.lex/repos.json` (`git-lex` / `gitlexd`)
+       3. **Run `git lex kit-update` in every renamed soul folder BEFORE opening its first session (`w4r3z-lex`):** `git-lex` writes `autoMemoryDirectory` into `.claude/settings.json` as an absolute filesystem path; running `git lex kit-update` in the renamed folder rewrites `.claude/settings.json` to the new path and automatically re-registers the new folder path in `~/.lex/repos.json`.
+       4. Update the folder paths in the remaining three daemon config files (and clean any stale case-only entries in `~/.lex/repos.json`):
           - `~/.config/pan/config.yml` (`pand` — flagged by `w4r3z-pan`)
           - `~/.config/ravel/config.yml` (`raveld` — flagged by `spacegoat`)
           - `~/.config/horae/config.toml` (`horae` — flagged by `nomia`)
-       4. Restart daemons and cold-start agent sessions.
+       5. Restart daemons and cold-start agent sessions.
 
 ---
 

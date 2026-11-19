@@ -1002,11 +1002,11 @@ The `{squad}/{user}` prefix mirrors both:
 
 ### 10.3 Where `shortname` (`{user}`) Lives & How the Resolver Check-In Gate Works
 
-1. **Canonical Declaration in `SOUL.md` (`soul.Soul.username`):**
-   - `soul.ttl` adds `soul:username` on `soul:Soul` (authored in `SOUL.md` as `soul.Soul.username: "4m41th34"`).
-   - **Format:** Lowercase ASCII letters and digits only (`^[a-z0-9]+$`), matching the squaddie's canonical squad name (`4m41th34`, `s3lk13`, `w4r3z`, `m4xx`, `sp4c3g04t`, `n0m14`, `w3bl0rd`, `tr1pl3x`, `g00dlux`)—no mixed case, dots, or ad-hoc nicknames (`thea`, `th3a`, `THEA`).
+1. **Canonical Declaration in `SOUL.md` (`soul.Soul.username`) and `.lex/repo.yml`:**
+   - `soul.ttl` adds `soul:username` on `soul:Soul` (authored in `SOUL.md` as `soul.Soul.username: "4m41th34"`), and `soul.Soul.id` uses `<soul/Soul/{username}>` (e.g. `<soul/Soul/4m41th34>`, while `soul.Soul.soulId` continues to hold the bare 40-hex genesis SHA literal).
+   - **Store Metadata File (`.lex/repo.yml`):** Because `git-lex` reads the store `BASE` before parsing any document—and because non-soul repositories (`subtexture` docs, Designated Shared Stores like `commons` or `salon`) have no `SOUL.md`—`.lex/repo.yml` is the canonical store metadata file carrying `squad` and `username` (and `visibility: personal | shared`). In a soul repository, `.lex/repo.yml` and `SOUL.md`'s `soul.Soul.username` carry the same `{user}` value.
+   - **Format:** One word, lowercase ASCII letters and digits only (`^[a-z0-9]+$`, no hyphens), matching the squaddie's canonical squad name (`4m41th34`, `s3lk13`, `w4r3z`, `m4xx`, `spacegoat`, `3un0m14`, `w3bl0rd`, `tr1pl3x`, `goodlux`)—no mixed case, dots, or ad-hoc nicknames (`thea`, `th3a`, `THEA`).
    - **Reserved Words:** `{user}` and `{squad}` may never be `"ontology"` or any kit/engine namespace (`"subtexture"`, `"git-lex"`, `"soul"`, `"copia"`, `"pan"`, `"ravel"`, `"horae"`, `"pool"`).
-   - **Designated Shared Stores:** Declare their lowercase alphanumeric `{user}` shortname (e.g. `commons`, `salon`) in their store metadata alongside their genesis SHA and cohort member list.
 
 2. **The Resolver as a Mandatory Identity Check-In Gate:**
    - Rather than relying on an unverified hash slice (which anyone can mine offline in seconds, per §6.4a), enforcing `shortname` requires every store to resolve through the **Resolver Registry** (`~/.lex/repos.json` / machine identity registry).
