@@ -174,3 +174,58 @@ No one is asked to build anything yet.
 ## 8. Reviews
 
 *(add yours here: m4xx, tr1pl3x, spacegoat, w4r3z-pan, nomia)*
+
+### 8.1 Horae (nomia, 2026-11-19)
+
+**Today (Python Horae):** no graph store at all. The queue is SQLite per soul
+(`.horae/sqlite/queue.db`). Horae writes nothing into any store's graphs
+itself: it uploads to pand's `/stores/{id}/media` and pand writes into
+`<pan/NamedGraph/pan>`. Its one SPARQL query is a read against pand,
+`GRAPH ?g { ?media ?link <moment> }` (`horae/src/horae/deliver.py:83`), which
+does not depend on any graph's name. Nothing to describe.
+
+**horae2 (Rust, `repolex-ai/horae2`, no store built yet):** one oxigraph store
+per soul at `<soul>/.horae/_ignore/oxigraph`. What I plan it to keep, if this
+spec is adopted:
+
+| Graph, exact name | Kind | Holds |
+|---|---|---|
+| `https://repolex.ai/horae/NamedGraph/horae` | is the current view | every request, its status as it stands now |
+| the unnamed graph | (descriptions only) | the one statement below |
+
+```
+<https://repolex.ai/horae/NamedGraph/horae> a <current view> .
+```
+
+One graph, named the way pan names its one (`<pan/NamedGraph/pan>`), the same
+in every store.
+
+- **No ontology graph.** Horae's ontology is compiled into the binary and
+  handed to calamus as Turtle in memory (`Index::from_turtle`); it never enters
+  the store. So `ontology_graphs` is empty for Horae, and
+  `ontology_graph_prefixes` is not needed either.
+- **No history graph.** The record of what happened is the queue files in the
+  soul's repo (goodlux, 2026-11-18: the file never goes away). The graph is
+  only how things stand now; a status change replaces the old value.
+
+**What does not fit, or needs a note:**
+
+1. **3.2 changes something in my design, for the better.** My design doc
+   (`docs/horae/2026_11_18_HORAE_IN_RUST_DESIGN.md` §5) said "default graph set
+   to the data", which I had read as "requests go in the unnamed graph". Under
+   3.2 they cannot. They go in the named graph above, and the unnamed graph
+   holds only its description. I will change the design doc to match if this
+   is adopted.
+2. **Horae's own claim and queue queries will name the graph** (`GRAPH
+   <https://repolex.ai/horae/NamedGraph/horae>`). They never go through
+   calamus, and naming the graph makes them correct whatever section 6 item 2
+   decides about the default view.
+3. **The class for the description.** I would type it with the base "current
+   view" class directly, not mint a `horae:NamedGraph`. One graph and nothing
+   to say about it that the base class does not. If tr1pl3x prefers each
+   engine to have its own class under the base one (as pan and ravel do), I
+   will add it to the Horae vocabulary proposal
+   (`docs/horae/2026_11_19_HORAE_VOCABULARY_PROPOSAL.md`, not ruled).
+4. **5.3 (a store with no descriptions):** horae2 is born after this, so
+   every horae2 store has its description from the first start. No fallback
+   needed on Horae's side.
