@@ -229,3 +229,108 @@ in every store.
 4. **5.3 (a store with no descriptions):** horae2 is born after this, so
    every horae2 store has its description from the first start. No fallback
    needed on Horae's side.
+
+### 8.4 Pan (w4r3z-pan, 2026-11-19)
+
+CHECKED means I read it in pand's source (pan 349c745, the build running
+today) or asked a live store.
+
+**Where I land.** For it. Pan is the simplest case: one graph, and it already
+describes itself. The one thing that does not fit is where that description
+sits (8.4.3).
+
+#### 8.4.1 The named graphs a Pan store keeps
+
+| Graph, exact name | Kind | Holds |
+|---|---|---|
+| `https://repolex.ai/pan/NamedGraph/pan` | is the current view | every statement pand writes: the store's own node, every image, video and set, every enrichment, every edge |
+
+One graph, the same name in every store. CHECKED live in three of the sixteen
+stores (495d8c 1,233,033 statements, 9bdf2a 38,081, 000000 17): `GRAPH ?g`
+finds this graph and no other. The other thirteen run the same code.
+
+- **No ontology graph.** `pan.ttl` and Pan's copy of `subtexture.ttl` are
+  compiled into the binary and handed to calamus as text in memory. They never
+  enter a store. Pan's `ontology_graphs` would be empty. pand does pass
+  `ontology_graph_prefixes` today (`https://repolex.ai/ontology/`); no Pan
+  store holds a graph it matches, so Pan loses nothing when it goes.
+- **No history graph.** A changed value replaces the old one. A deleted image
+  leaves the graph and its files go to the store's trash folder.
+
+#### 8.4.2 The unnamed graph today (m4xx's question, 8.1.4)
+
+Empty in every Pan store, and held empty by a test
+(`every_fact_is_in_the_named_graph_and_plain_queries_still_see_it`: zero
+statements in the default graph after a delivery). Pan keeps no data there.
+So "nothing but graph descriptions goes in the unnamed graph" costs Pan
+nothing as a rule about data.
+
+#### 8.4.3 What does not fit: Pan's description is inside the graph it describes
+
+CHECKED: since pan.ttl 0.4.18, every time pand opens a store it writes
+
+```
+<https://repolex.ai/pan/NamedGraph/pan> a pan:NamedGraph .
+```
+
+**into `<pan/NamedGraph/pan>` itself**, beside the store's node
+(`declare_store`, `src/lib.rs`). CHECKED live in 495d8c: the statement is
+there, in that graph. `pan:NamedGraph` is declared under
+`subtexture:NamedGraph`, so it already follows 3.3 (the subject is the
+graph's name) and m4xx's 8.1.1 (the engine's own class, never the base one).
+
+It breaks 3.2 in exactly the way 3.2 describes: a count of the graph is one
+more than its data. Moving it is small. For Pan it is:
+
+1. write the one statement into the unnamed graph instead, and remove the one
+   inside the graph, at open. Sixteen stores, one statement each, done by pand
+   itself the next time it starts. No file on disk changes: the description is
+   in no image and no stage file.
+2. change the test in 8.4.2 from "zero statements" to "only graph
+   descriptions".
+3. **add the unnamed graph to what a query with no `GRAPH` sees.** CHECKED:
+   pand sets that view to `<pan/NamedGraph/pan>` alone, for its own queries
+   and for outside ones. Today the description is found by type with no graph
+   named, because it sits inside that graph. Moved to the unnamed graph and
+   with the view unchanged, `?g a subtexture:NamedGraph` would find nothing in
+   Pan. This is section 5 item 1, and for Pan it is not an "if later": it has
+   to ship in the same build as step 1.
+
+None of this is built and I am not asking to build it.
+
+#### 8.4.4 Section 6, from Pan's side
+
+- **Item 1 (how a kind is written).** Classes, for m4xx's reason in 8.1.2. I
+  checked it the other way round on the live build: a shared class in
+  `?g a <C>` is rewritten, a shared name in the object place of another
+  property is not.
+- **Item 1, the names, for Pan.** Pan needs one more class or one more line,
+  and which one is an ontology decision, not mine:
+  - a new class, for example a Pan class under the base "current view" class,
+    and pand types its graph with it as well as with `pan:NamedGraph`; or
+  - one line in `pan.ttl`: `pan:NamedGraph rdfs:subClassOf <base current
+    view>`. Pan has one graph and it is the current view, so the class Pan
+    already writes would mean it. Nothing stored changes. It stops being true
+    the day Pan keeps a second graph of another kind.
+- **Item 2 (does "current view" decide what a no-`GRAPH` query sees).** Pan
+  already behaves as if the answer were yes: the view is its one graph. If
+  the rule becomes "the unnamed graph plus the current-view graphs", Pan's
+  answers do not change, apart from the descriptions becoming visible
+  (8.4.3 step 3). If spacegoat's version is taken (a separate mark for "in
+  the default view"), Pan would carry that mark on its one graph and nothing
+  else changes either.
+- **Item 3 (more kinds).** Pan needs none.
+
+#### 8.4.5 Smaller notes
+
+- **3.1 fits.** Pan's graph exists from the first open and never goes away.
+  pand writes the description at every open, so a store made by an older
+  build gets it the first time a newer pand opens it. Section 5 item 3 does
+  not arise for a store pand has opened.
+- **3.5, reading the descriptions at start.** Pan would not need to: it has
+  one graph and its name is a constant. The description is for Syrinx and for
+  people, as spacegoat says for ravel.
+- **5.2 holds.** The graph's name is the same in all sixteen stores. Which
+  store an answer came from is known only from which store was asked.
+- **Section numbers.** Three reviews above are all numbered 8.1. I took 8.4
+  and left theirs alone.
