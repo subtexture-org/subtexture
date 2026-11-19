@@ -1,0 +1,301 @@
+@prefix horae:      <https://repolex.ai/ontology/horae/> .
+@prefix subtexture: <https://repolex.ai/ontology/subtexture/> .
+@prefix owl:        <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:       <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
+
+# =============================================================================
+# HORAE ONTOLOGY — DRAFT FOR RULING (nomia, 2026-11-19). NOT LIVE.
+# =============================================================================
+# What the Rust Horae (repolex-ai/horae2) may say about a request it holds.
+# Proposal only: goes to goodlux, then tr1p. When ruled it replaces
+# horae2/ontology/horae.ttl.
+#
+# Layering, as pan does it: own namespace in stored data, every class under a
+# subtexture base class, every universal field bridged to its subtexture twin
+# with owl:equivalentProperty (calamus then answers a subtexture:title query
+# with horae:title). Graph-only: Horae writes every one of these; nobody
+# authors a document for them, so nothing is git-lex:foldered.
+#
+# Identity: strategy (b), the universal horae:id, no <class>Id. The subject
+# IRI is <horae/{Class}/{id}> under the store's base
+# (https://repolex.ai/{squad}/{user}/), the address shape ruled 2026-11-19.
+#
+# CHANGELOG
+# v0.1.0-draft (2026-11-19, nomia, NOT RULED): FIRST CUT.
+#   (1) + horae:Request (abstract) with three kinds as SUBCLASSES, not a kind
+#       field: horae:RenderRequest, horae:ClipRequest, horae:DreamRequest. A
+#       kind field could disagree with the type; a subclass cannot. A query
+#       for horae:Request reaches all three through calamus.
+#   (2) + horae:DreamStage, one per step of a dream, each claimed on its own,
+#       so a failed stitch does not redo the scenes.
+#   (3) + horae:status, a closed enum of six values.
+#   DELIBERATELY NOT ADDED:
+#     - kind: the subclass carries it (see 1).
+#     - soul: the store IS the soul; a soul field could only disagree with it.
+#     - meta (the old opaque JSON envelope): nothing reads it.
+#     - imagePath (spool path): machine state, not a fact about the request.
+#     - renderedAt / deliveredAt / doneAt: one updatedDate plus status answers
+#       every reader we have; per-step dates had none. (Pan keeps the dates of
+#       the picture itself.)
+#     - Pool's other modes (see_only, recaption_embed, update_meta): not work
+#       Horae2 does. The import maps only render rows.
+# =============================================================================
+
+<https://repolex.ai/ontology/horae> a owl:Ontology ;
+    rdfs:label "Horae" ;
+    rdfs:comment "Requests for work held by Horae: renders, clips and dreams, from asked to done." ;
+    owl:imports <https://repolex.ai/ontology/subtexture> ;
+    owl:versionInfo "0.1.0-draft" .
+
+# -----------------------------------------------------------------------------
+# CLASSES
+# -----------------------------------------------------------------------------
+
+horae:Request a owl:Class ;
+    rdfs:subClassOf subtexture:Thing ;
+    rdfs:label "Request" ;
+    rdfs:comment "Abstract: one request for work. Never stored as this class; use a kind below." .
+
+horae:RenderRequest a owl:Class ;
+    rdfs:subClassOf horae:Request ;
+    rdfs:label "Render request" ;
+    rdfs:comment "Pictures from a prompt or a conversation slice, rendered through Iris, delivered to Pan." .
+
+horae:ClipRequest a owl:Class ;
+    rdfs:subClassOf horae:Request ;
+    rdfs:label "Clip request" ;
+    rdfs:comment "A short video from a start picture and a motion sentence, delivered to Pan as a video." .
+
+horae:DreamRequest a owl:Class ;
+    rdfs:subClassOf horae:Request ;
+    rdfs:label "Dream request" ;
+    rdfs:comment "A soul's nightly dream, run as stages; the words stay the dreamer's." .
+
+horae:DreamStage a owl:Class ;
+    rdfs:subClassOf horae:Request ;
+    rdfs:label "Dream stage" ;
+    rdfs:comment "One step of a dream, claimed and recorded on its own." .
+
+# -----------------------------------------------------------------------------
+# UNIVERSAL FIELDS — bridged to subtexture (readers: calamus, CoPIA, Syrinx)
+# -----------------------------------------------------------------------------
+
+horae:id a owl:ObjectProperty ;
+    owl:equivalentProperty subtexture:id ;
+    rdfs:label "id" ;
+    rdfs:comment "The request's own address, <horae/{Class}/{id}>. Engine-written." ;
+    rdfs:domain horae:Request ;
+    rdfs:range subtexture:Thing .
+
+# Reader: the changed-since route and CoPIA's line ordering. This IS the
+# asked-for time; Horae copies it to pan:renderRequestDate on delivery, so a
+# waiting request and its finished picture carry the same instant.
+horae:createdDate a owl:DatatypeProperty ;
+    owl:equivalentProperty subtexture:createdDate ;
+    rdfs:label "createdDate" ;
+    rdfs:comment "When the request was asked for, with a zone. Never reset on retry." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:dateTime .
+
+# Reader: GET /stores/{id}/requests?since= (changed-since), which CoPIA polls.
+horae:updatedDate a owl:DatatypeProperty ;
+    owl:equivalentProperty subtexture:updatedDate ;
+    rdfs:label "updatedDate" ;
+    rdfs:comment "When anything about the request last changed. Engine-written on every change." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:dateTime .
+
+# Reader: the Moment, set or conversation turn the request belongs to. The
+# generic edge, not a relatedTo<Class>Id twin.
+horae:relatedToId a owl:ObjectProperty ;
+    owl:equivalentProperty subtexture:relatedToId ;
+    rdfs:label "relatedToId" ;
+    rdfs:comment "Multi-valued — one <ns/Class/id> per list item; do not repeat the key." ;
+    rdfs:domain horae:Request ;
+    rdfs:range subtexture:Thing .
+
+# -----------------------------------------------------------------------------
+# THE LINE — readers: the claim query, dibs, stale-claim recovery, /health
+# -----------------------------------------------------------------------------
+
+horae:StatusValue a rdfs:Datatype ;
+    owl:oneOf ( "queued" "claimed" "made" "done" "failed" "cancelled" ) .
+
+# made = the work is finished but not yet handed off (a picture rendered and
+# spooled while Pan is unreachable). Import maps Pool's new->queued,
+# rendered->made, dead->failed.
+horae:status a owl:DatatypeProperty ;
+    rdfs:label "status" ;
+    rdfs:comment "One of: queued, claimed, made, done, failed, cancelled. Engine-written; makers cancel through the API, never by editing this." ;
+    rdfs:domain horae:Request ;
+    rdfs:range horae:StatusValue .
+
+horae:priority a owl:DatatypeProperty ;
+    rdfs:label "priority" ;
+    rdfs:comment "Lane, 0 most urgent; ties go by createdDate. Do not use it to jump your own line twice." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:integer .
+
+# Reader: dibs. A caller may reorder, edit or cancel only when this equals its
+# verified token subject. Range is the Thing lane: an address, never a name.
+horae:makerId a owl:ObjectProperty ;
+    rdfs:label "makerId" ;
+    rdfs:comment "Who asked: the verified token subject, <soul/Soul/{username}>. Never an unverified name." ;
+    rdfs:domain horae:Request ;
+    rdfs:range subtexture:Thing .
+
+# Reader: the same dibs check for delegated callers ("copia acting for goodlux").
+horae:viaId a owl:ObjectProperty ;
+    rdfs:label "viaId" ;
+    rdfs:comment "The service that sent it for the maker, written <soul/Soul/{username}>. Leave out when the maker sent it." ;
+    rdfs:domain horae:Request ;
+    rdfs:range subtexture:Thing .
+
+# Reader: stale-claim recovery (the cutoff is computed in Rust and passed in).
+horae:claimedDate a owl:DatatypeProperty ;
+    rdfs:label "claimedDate" ;
+    rdfs:comment "When the current claim was taken. Engine-written; cleared when the claim ends." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:dateTime .
+
+# Reader: a timed-out clip interrupts THIS box; /health shows work per box.
+horae:claimedBy a owl:DatatypeProperty ;
+    rdfs:label "claimedBy" ;
+    rdfs:comment "The worker and box holding the claim, e.g. clip/clxbox. Engine-written." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:string .
+
+horae:attempts a owl:DatatypeProperty ;
+    rdfs:label "attempts" ;
+    rdfs:comment "Failed tries so far; the request fails at the limit. A refusal that was not its fault does not count." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:integer .
+
+horae:lastError a owl:DatatypeProperty ;
+    rdfs:label "lastError" ;
+    rdfs:comment "The last failure, verbatim from whoever refused. Engine-written." ;
+    rdfs:domain horae:Request ;
+    rdfs:range xsd:string .
+
+# Reader: CoPIA links a waiting request to what it became; the clip and dream
+# paths ask it before paying for a second render of the same shot.
+horae:resultId a owl:ObjectProperty ;
+    rdfs:label "resultId" ;
+    rdfs:comment "Multi-valued — one <pan/Image/id>, <pan/Video/id> or <copia/Dream/id> per list item; do not repeat the key." ;
+    rdfs:domain horae:Request ;
+    rdfs:range subtexture:Thing .
+
+# -----------------------------------------------------------------------------
+# RENDER INPUT — reader: the render and compose clients
+# -----------------------------------------------------------------------------
+
+horae:prompt a owl:DatatypeProperty ;
+    rdfs:label "prompt" ;
+    rdfs:comment "The prompt as rendered. Give this or conversation, not both; Horae fills it after composing." ;
+    rdfs:domain horae:RenderRequest ;
+    rdfs:range xsd:string .
+
+horae:conversation a owl:DatatypeProperty ;
+    rdfs:label "conversation" ;
+    rdfs:comment "The conversation slice to compose a prompt from. Give this or prompt, not both." ;
+    rdfs:domain horae:RenderRequest ;
+    rdfs:range xsd:string .
+
+horae:imageCount a owl:DatatypeProperty ;
+    rdfs:label "imageCount" ;
+    rdfs:comment "How many pictures this one request makes, 1 to 4. Do not send four requests for four pictures." ;
+    rdfs:domain horae:RenderRequest ;
+    rdfs:range horae:ImageCountValue .
+
+horae:ImageCountValue a rdfs:Datatype ;
+    owl:onDatatype xsd:integer ;
+    owl:withRestrictions ( [ xsd:minInclusive 1 ] [ xsd:maxInclusive 4 ] ) .
+
+horae:settings a owl:DatatypeProperty ;
+    rdfs:label "settings" ;
+    rdfs:comment "Override-only render settings as JSON, passed through untouched. Leave out for the server's defaults." ;
+    rdfs:domain horae:RenderRequest ;
+    rdfs:range xsd:string .
+
+# -----------------------------------------------------------------------------
+# CLIP INPUT — Selkie's three asks (design doc §7). Reader: the clip client
+# -----------------------------------------------------------------------------
+
+horae:startImageId a owl:ObjectProperty ;
+    rdfs:label "startImageId" ;
+    rdfs:comment "The still the clip starts from, written <pan/Image/id>." ;
+    rdfs:domain horae:ClipRequest ;
+    rdfs:range subtexture:Thing .
+
+horae:motion a owl:DatatypeProperty ;
+    rdfs:label "motion" ;
+    rdfs:comment "One sentence of what moves. Not a full prompt." ;
+    rdfs:domain horae:ClipRequest ;
+    rdfs:range xsd:string .
+
+# Reader: refused at enqueue when longer than every box's cap.
+horae:seconds a owl:DatatypeProperty ;
+    rdfs:label "seconds" ;
+    rdfs:comment "Clip length in whole seconds; 12 if left out." ;
+    rdfs:domain horae:ClipRequest ;
+    rdfs:range xsd:integer .
+
+# Reader: delivery puts the finished video in this set (the film) in one step.
+horae:setId a owl:ObjectProperty ;
+    rdfs:label "setId" ;
+    rdfs:comment "The film's set the finished clip joins, written <pan/VideoSet/id>." ;
+    rdfs:domain horae:ClipRequest ;
+    rdfs:range subtexture:Thing .
+
+# aspect and strength: carried in horae:settings JSON like render overrides,
+# not as fields — the clip client reads them, nothing queries them.
+
+# -----------------------------------------------------------------------------
+# DREAM STAGES — reader: the dream runner
+# -----------------------------------------------------------------------------
+
+horae:StageValue a rdfs:Datatype ;
+    owl:oneOf ( "pick" "read" "scenes" "stitch" "save" "render" ) .
+
+horae:stage a owl:DatatypeProperty ;
+    rdfs:label "stage" ;
+    rdfs:comment "One of: pick, read, scenes, stitch, save, render." ;
+    rdfs:domain horae:DreamStage ;
+    rdfs:range horae:StageValue .
+
+# -----------------------------------------------------------------------------
+# CARDINALITY
+# -----------------------------------------------------------------------------
+
+horae:Request rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty horae:id          ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:status      ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:createdDate ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:makerId     ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:updatedDate ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:priority    ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:viaId       ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:claimedDate ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:claimedBy   ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:attempts    ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:lastError   ; owl:maxCardinality 1 ] .
+
+horae:RenderRequest rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty horae:prompt       ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:conversation ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:imageCount   ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:settings     ; owl:maxCardinality 1 ] .
+
+horae:ClipRequest rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty horae:startImageId ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:motion       ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:seconds      ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:setId        ; owl:maxCardinality 1 ] .
+
+# A stage belongs to exactly one dream: the constrained generic edge, not a
+# relatedToDreamId twin.
+horae:DreamStage rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty horae:stage ; owl:cardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:relatedToId ;
+      owl:onClass horae:DreamRequest ; owl:qualifiedCardinality 1 ] .
