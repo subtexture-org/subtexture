@@ -16,6 +16,14 @@ everything Horae may say about a request. It follows pan's layering:
 A request's address is `<horae/RenderRequest/{id}>` under the store's base, in the address shape
 ruled today.
 
+## The graph (added after goodlux's named-graph ruling, 2026-11-19)
+
+Every request lives in one graph per soul, `<horae/NamedGraph/horae>`. Written in full that is
+`https://repolex.ai/{squad}/{user}/horae/NamedGraph/horae`. It is typed `horae:NamedGraph`, which
+sits under `subtexture:DefaultGraph`. The store's unnamed graph holds only this graph's
+description, with `horae:owner` (the soul) and `horae:visibility "private"`. Horae has no
+ontology graph and no history graph.
+
 ## The classes
 
 | Class | What one is |

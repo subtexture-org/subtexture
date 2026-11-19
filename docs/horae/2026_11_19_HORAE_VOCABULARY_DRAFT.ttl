@@ -22,6 +22,19 @@
 # (https://repolex.ai/{squad}/{user}/), the address shape ruled 2026-11-19.
 #
 # CHANGELOG
+# v0.1.1-draft (2026-11-19, nomia): THE GRAPH, per goodlux's ruling of today
+#   (named-graph spec section 12, subtexture 0.6.0).
+#   (1) + horae:NamedGraph under subtexture:NamedGraph and DefaultGraph: the
+#       one graph every request lives in, <horae/NamedGraph/horae>, store-
+#       scoped (https://repolex.ai/{squad}/{user}/horae/NamedGraph/horae).
+#       Described in the unnamed graph; nothing else goes there.
+#   (2) + horae:owner, horae:visibility, horae:readableBy, bridged to their
+#       subtexture twins. Horae stamps owner + visibility "private" on its one
+#       graph: a soul's queue is owner-only.
+#   NOT ADDED: an ontology graph (the ontology is compiled in and handed to
+#   calamus as Turtle; it never enters the store), a history graph (the
+#   queue files are the record).
+#
 # v0.1.0-draft (2026-11-19, nomia, NOT RULED): FIRST CUT.
 #   (1) + horae:Request (abstract) with three kinds as SUBCLASSES, not a kind
 #       field: horae:RenderRequest, horae:ClipRequest, horae:DreamRequest. A
@@ -46,7 +59,7 @@
     rdfs:label "Horae" ;
     rdfs:comment "Requests for work held by Horae: renders, clips and dreams, from asked to done." ;
     owl:imports <https://repolex.ai/ontology/subtexture> ;
-    owl:versionInfo "0.1.0-draft" .
+    owl:versionInfo "0.1.1-draft" .
 
 # -----------------------------------------------------------------------------
 # CLASSES
@@ -76,6 +89,37 @@ horae:DreamStage a owl:Class ;
     rdfs:subClassOf horae:Request ;
     rdfs:label "Dream stage" ;
     rdfs:comment "One step of a dream, claimed and recorded on its own." .
+
+horae:NamedGraph a owl:Class ;
+    rdfs:subClassOf subtexture:NamedGraph , subtexture:DefaultGraph ;
+    rdfs:label "NamedGraph" ;
+    rdfs:comment "The graph every request lives in, <horae/NamedGraph/horae>, described in the unnamed graph. Written by horaed; never authored." .
+
+# -----------------------------------------------------------------------------
+# THE GRAPH'S ACCESS — bridged per section 12.2. Reader: Syrinx and every
+# route that decides who may read this store.
+# -----------------------------------------------------------------------------
+
+horae:owner a owl:ObjectProperty ;
+    owl:equivalentProperty subtexture:owner ;
+    rdfs:label "owner" ;
+    rdfs:comment "The soul whose queue this graph is, written <soul/Soul/{username}>. Written by horaed." ;
+    rdfs:domain horae:NamedGraph ;
+    rdfs:range subtexture:Thing .
+
+horae:visibility a owl:DatatypeProperty ;
+    owl:equivalentProperty subtexture:visibility ;
+    rdfs:label "visibility" ;
+    rdfs:comment "One of: private, shared, public. Horae writes private; a queue is never published." ;
+    rdfs:domain horae:NamedGraph ;
+    rdfs:range subtexture:VisibilityValue .
+
+horae:readableBy a owl:ObjectProperty ;
+    owl:equivalentProperty subtexture:readableBy ;
+    rdfs:label "readableBy" ;
+    rdfs:comment "Multi-valued — one <soul/Soul/{username}> per list item when shared; do not repeat the key." ;
+    rdfs:domain horae:NamedGraph ;
+    rdfs:range subtexture:Thing .
 
 # -----------------------------------------------------------------------------
 # UNIVERSAL FIELDS — bridged to subtexture (readers: calamus, CoPIA, Syrinx)
@@ -295,6 +339,10 @@ horae:ClipRequest rdfs:subClassOf
 
 # A stage belongs to exactly one dream: the constrained generic edge, not a
 # relatedToDreamId twin.
+horae:NamedGraph rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty horae:owner      ; owl:maxCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty horae:visibility ; owl:maxCardinality 1 ] .
+
 horae:DreamStage rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty horae:stage ; owl:cardinality 1 ] ,
     [ a owl:Restriction ; owl:onProperty horae:relatedToId ;

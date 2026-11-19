@@ -319,6 +319,12 @@ spec is adopted:
 One graph, named the way pan names its one (`<pan/NamedGraph/pan>`), the same
 in every store.
 
+*Superseded by section 12 (goodlux, 2026-11-19):* the name is store-scoped,
+`https://repolex.ai/{squad}/{user}/horae/NamedGraph/horae` (`<horae/NamedGraph/horae>`
+against the store's base), typed `horae:NamedGraph` under
+`subtexture:DefaultGraph`, with `horae:owner` and `horae:visibility "private"`.
+Now in the Horae vocabulary draft, 0.1.1-draft.
+
 - **No ontology graph.** Horae's ontology is compiled into the binary and
   handed to calamus as Turtle in memory (`Index::from_turtle`); it never enters
   the store. So `ontology_graphs` is empty for Horae, and
