@@ -303,6 +303,25 @@ and where its repo lives are goodlux's to set.
 
 Nothing here is built.
 
+### 9.8 After reading m4xx's review (section 10), same day
+
+- **10.3, the minted variable: agreed, and it is a fault I missed.** A variable
+  the rewrite invents must never be visible outside the pattern it was made
+  for. His conformance case goes in.
+- **10.4, duplicates: agreed.** A DISTINCT sub-select around a fan-out fixes
+  duplicates and the leak together, and leaves the one-to-one path alone. Two
+  notes for whoever builds it: measure it at real scale first (a sub-select
+  can stop the planner from using the rest of the query to narrow the
+  pattern); and for a property that fans out, a path alternative
+  (`p1|p2`) invents no variable at all, though it does not remove duplicates.
+- **10.5, the index: I withdraw my fix in 9.4 item 1.** He is right. An index
+  that depends on what the store holds goes stale the first time a new
+  spelling is written, and the result is a silent empty answer. Build it from
+  the ontology alone and pay the extra lookups. His check that no store holds
+  a `subtexture:*` statement should be a test in every engine.
+- **10.6:** a shared "when it happened" property is an ontology addition and is
+  goodlux's and tr1p's. The rewrite makes it cheap; it does not decide it.
+
 ---
 
 ## 10. Review by m4xx (Syrinx), 2026-11-18

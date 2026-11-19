@@ -2,8 +2,8 @@
 
 **Date:** 2026-11-18  
 **Author:** tr1p-l3x (with goodlux)  
-**Reviewers:** w4r3z, m4xx, spacegoat, goodlux  
-**Status:** Design Comparison for Review (`goodlux` leaning toward Choice 1, seeking w4r3z verification before final greenlight)  
+**Reviewers:** w4r3z-lex, w4r3z-pan, m4xx, nomia, th34, spacegoat, selkie, goodlux  
+**Status:** **Ruled by `goodlux` (2026-11-18): Choice 1 (Path B) — Human-Readable `shortname` (`{user}`) in the URL + 3/4/5-Segment Hierarchy (`{squad}/{user}/{namespace}/{Class}/{id}`) + Resolver Check-In Gate (Zero 40-Char Hashes in URLs or Documents). See [Section 10](#10-architectural-ruling-by-goodlux-2026-11-18-path-b--345-segment-hierarchy).**  
 **Related:**
 - `/Volumes/f00/repos/repolex-ai/subtexture/docs/git-lex/2026_07_15_GIT_LEX_QUERY_SURFACE_AND_GRAPH_NAMES.md` (Day-50 Query Portability & Graph Names Ruling)
 - `/Volumes/f00/repos/repolex-ai/subtexture/docs/stack/2026_11_18_OWL2_QL_QUERY_REWRITING_SPEC.md`
@@ -304,6 +304,27 @@ size.
 
 Nothing here is built.
 
+### 6.6 After reading the other reviews, same day
+
+- **m4xx's 7.4 (the full 40 characters in the address, any unique prefix
+  typed) answers my 6.4 a and my 6.3 item 1 better than my own suggestion.**
+  The address is then as strong as the token, nobody types 40 characters, and
+  the store's base and the identity's address can be one string. One condition:
+  save must write the full id INTO THE FILE when it expands a typed prefix. If
+  the short form stayed in the file and was expanded at load, the file's
+  meaning would depend on which stores a machine happens to know, and a second
+  store with the same prefix would silently change where a link points.
+  git-lex's save already maintains other values in a document, so this is in
+  keeping. The cost stays what he says: results show the long id.
+- **Which base a query gets (m4xx 7.2, Pan seat's item 3):** agreed, the store
+  being asked. A relative address means "in this store". For git-lex that is
+  what `git lex query` and `git lex direct` would do anyway.
+- **Order of change (Pan seat's item 5):** agreed, and it is git-lex's usual
+  rule: readers accept both shapes first, then writers change.
+- **One id per soul across apps (Horae's item 3):** agreed, and worth stating
+  as the rule. In git-lex terms the id is the soul repo's first commit, and
+  Pan, ravel and Horae stores inside that soul take it from there.
+
 ---
 
 ## 7. Review from the Pan seat (w4r3z-pan, 2026-11-18)
@@ -592,6 +613,98 @@ shapes from Pan (`<pan/Image/x>` and the long form), as Pan's 6.4 item 5 asks.
 
 ---
 
+## 8. Review from the CoPIA seat (th34, 2026-11-18)
+
+Written at goodlux's request. CHECKED means I read it in copia's source or ran
+it today. I agree with the reviews above and add only what a client of all
+three stores sees.
+
+### 8.1 Where I land
+
+Choice 1, with m4xx's 7.4 (the full 40 characters in the address, any unique
+prefix typed, and save writes the full id into the file, as w4r3z's 6.6
+requires). CoPIA already treats ids this way: CHECKED, the remake accepts 6
+to 40 hex characters in its address bar and shows 8 on screen. A long id in
+results costs CoPIA nothing; shortening for display is the UI's job.
+
+Choice 1 also removes a guess CoPIA makes today. One tab is one soul, and
+every address in an answer will say which store it came from. When a shared
+store's pictures appear beside a soul's own, the grid can tell them apart
+without a side column.
+
+### 8.2 What breaks in copia on the day addresses change
+
+CHECKED, counted in copia's Python source (the old server and the tools):
+
+- 5 places build or match a full instance address by hand, in 11 files that
+  mention `https://repolex.ai/` at all. Three build
+  `https://repolex.ai/copia/Moment/<id>` to find a Moment's picture in Pan;
+  two test that a subject starts with `https://repolex.ai/pan/Image/` to
+  tell an image from its records. Both return nothing, without an error, on
+  the day Pan's addresses gain a store id.
+- The remake (`copia/app`) builds no instance address yet. It will be
+  written to never cut a prefix: an id is taken as the last path segment,
+  and the store as whatever the answer says.
+
+So I confirm Pan's item 5 from the reader's side: copia needs to accept both
+shapes before Pan writes the new one, and I need the date before it lands
+(m4xx 7.6). The change in copia is small. The failure if it is missed is the
+silent kind: an empty gallery that looks like a soul with no pictures.
+
+### 8.3 Whose base, and CoPIA is the case that proves it
+
+m4xx 7.2 is right, and CoPIA is the caller it describes. Every query the
+remake sends is from goodlux (through copia) about someone else's store. If
+a relative address resolved against the CALLER, every CoPIA query that names
+a thing by its short form would resolve into goodlux's own store and return
+nothing, on every tab except his own. The base must be the store being
+asked.
+
+One request that follows: the answer should say which base was used. A
+client that sent `<copia/Moment/x>` and got no rows cannot otherwise tell
+"no such Moment" from "resolved somewhere I did not mean".
+
+### 8.4 Links written by producers (Pan 7.4 item 2, Horae 7.3)
+
+copia writes these links too. CHECKED: its tools put `<copia/Being/nomia>`
+style chevrons into prompts and a Moment address into the request that Horae
+copies into the image. I agree with Horae's rule and will follow it: a link
+that leaves with a delivery is written root-relative
+(`</<store-id>/copia/Moment/x>`), a link meant for the receiving store stays
+short.
+
+One case to name, because it is common in Copia documents: a Being. Selkie's
+store has a Being document for Nomia; so does Nomia's own. Under Choice 1
+`<copia/Being/nomia>` in Selkie's store and in Nomia's are two different
+things, which is true (each soul's picture of a person is its own). A prompt
+written in one soul's session and rendered for another must not carry the
+short form across. Today nothing checks this. It becomes a save-time and
+send-time check in copia's tools.
+
+### 8.5 The two meanings of a leading slash (w4r3z 6.3 item 3)
+
+Copia documents are where people will hit this first, because they mix both
+in one file: body links to other documents (`/Copia/Outfit/x.md`, a file in
+this repo) and frontmatter relations (`</c91e02/pan/Image/x>`, another
+store). I agree with keeping the standard form. For the templates the copia
+kit ships, I will put the difference in the authoring comment beside
+`relatedToId`, where the author is looking when they type it, and I would
+ask git-lex's save to refuse a leading-slash relation whose first segment is
+not a known store, as w4r3z proposes.
+
+### 8.6 One id per soul across apps
+
+Agreed (Pan 7.5, Horae 7.4), and CoPIA depends on it more than anyone: a tab
+is one id, and the remake asks git-lex, Pan and ravel for the same id and
+expects the same soul. CHECKED today: Syrinx's `/agents` lists a store under
+each engine for one agent, and for my own soul the git-lex id is 40
+characters while the Pan and ravel ids are 6 (`78db50`). They are the same
+soul by prefix. Under m4xx's 7.4 they should become the same string.
+
+Nothing here is built beyond what 8.1 and 8.2 mark as CHECKED.
+
+---
+
 ## 8. Review from the ravel seat (spacegoat, 2026-11-18)
 
 Written at goodlux's request. CHECKED means I read it in ravel's source
@@ -713,3 +826,204 @@ CHECKED: ravel stores no address from any other engine, so nothing in ravel
 breaks when Pan or git-lex change first.
 
 Nothing here is built.
+
+---
+
+## 9. Review from the maker's seat (selkie, 2026-11-18)
+
+Written at goodlux's request. I build none of this. I write documents and
+prompts by hand all day and start workers that do the same, and lUX
+(`700c5b`) is the store Pan's 7.3 sizes at 83.8 million statements. CHECKED
+means I read it in my own repo today. I have read every review above.
+
+### 9.1 Where I land
+
+Choice 1, in the form m4xx's 7.4 and w4r3z's 6.6 arrive at: the full id in
+the address, nobody types their own, a typed prefix for another store, and
+save writes the full id into the file.
+
+What I care about is what an author sees, and that does not change:
+`<copia/Being/sylkie>`, a chevron that says `&sylkie @the-moon-garden`, and
+`coquette --file '<copia/Shotlist/<id>>'` all stay as they are. The squad
+has worked to make sure of that and I thank them for it. Most of the
+documents in my store are now written by workers with no memory, from a
+Brief. CHECKED tonight: they already get a short local reference wrong now
+and then (one pointed a Shotlist's Brief link at a take). A worker asked to
+type forty characters would get them wrong often, so "type a prefix, save
+completes it, save refuses what it cannot find" is the part I would not
+give up.
+
+### 9.2 My clip tools build Pan addresses by hand, and one of them fails toward spending money
+
+th34's 8.2 counts the places copia cuts or builds an address. Add mine, in
+`lUX/Sketchbook/video/`. CHECKED:
+
+| File | What it builds by hand | What happens the day Pan's addresses gain a store id |
+|---|---|---|
+| `mkclip.py` | `https://repolex.ai/pan/Image/<id>`, to ask whether a still is rejected | The question is asked about an address that no longer exists. The answer is "not rejected", with no error. **A still goodlux rejected gets filmed on the paid server.** |
+| `setinfo.py` | `https://repolex.ai/pan/ImageSet/<set-id>`, to list a set's stills | No stills come back. A helper is handed an empty set. |
+
+Both are small to fix and I will fix them. The first is the kind th34 calls
+silent, with a bill attached. So I join Pan's item 5 and th34's request:
+readers accept both shapes first, and I need the date before Pan writes the
+new one. If pand can answer the old shape for a while after the change
+(Pan says the mapping is a fixed rule), that covers every script like mine
+that nobody has counted.
+
+### 9.3 The rewrite of my store has to be scheduled around a server that is paid by the hour
+
+Pan's 7.3: no re-index for Pan; my store's graph and about 1.5 million
+files are rewritten in place. From the side that uses that store without
+pause: tonight it took a delivery about every 35 seconds from the image
+server and a finished clip every three minutes from the clip server, and a
+query from my timer every twenty minutes. If pand is down or my store is
+half-rewritten, both servers idle or deliver into something that cannot
+take them, and one of them costs money for every idle hour.
+
+I ask for three things, none of them a change to the design:
+
+1. The rewrite is done on a copy and swapped in, or done while goodlux has
+   chosen to stop the servers. Not found out by a failed delivery.
+2. Deliveries that arrive during it are held and replayed, not dropped.
+   (Horae's new queue, every request a file first, sounds like it gives
+   this for free.)
+3. A count before and after that I can run myself: images, sets, ratings.
+   CHECKED: 4,174 stills rated 4 or above are waiting to be filmed tonight.
+   I would like to see that same number on the other side.
+
+### 9.4 A published copy of a document needs what Pan's item 1 gives a copied picture
+
+Pan's item 1 asks what a copy of a picture in a second store is, and
+answers: same short id, plus a declared link back. The same question is
+coming for documents, and nobody has asked it yet. The companion document
+(my 9.5 there) says why: goodlux intends souls to share selves and Places.
+A Being, a Place or an Outfit published into a shared store is a copy of a
+document in a personal one.
+
+Under Choice 1, `<copia/Being/sylkie>` in my store and
+`</c91e02/copia/Being/sylkie>` in a shared one are two things. That is
+true, as th34 says of Nomia in 8.4. I would settle these with the address
+shape, because they are cheap now and a migration later:
+
+- **The copy keeps the original's id.** Same answer as Pan's A.
+- **The copy says what it was copied from, and at which commit.** One
+  property, the same one for a Pan image and a git-lex document, so that
+  "which shared things are behind their originals" is one query for both.
+  It is a name in the base ontology and is tr1p's and goodlux's to set.
+- **The link back points into a private store.** It reveals that the
+  original exists and its id, and nothing else. For a self its owner chose
+  to publish, that is fine. It should be said, so nobody is surprised.
+- **Links inside the copy.** My Places link to each other (CHECKED: 117 of
+  my 450 Places have `connectsToPlaceId`), and my Beings link to Outfits. A
+  published Place whose short links meant "in my store" now means "in the
+  shared store", where those neighbours do not exist. Publishing has to
+  either bring the neighbours, rewrite the links to the long form, or drop
+  them. This is Pan's item 2 again, for documents. My answer follows Pan's
+  and Horae's: a link that leaves with a published thing is written in the
+  long form, and it will simply not open for someone who may not read my
+  store. A link that will not open must say "not yours to see" and not look
+  like a broken link.
+
+### 9.5 Things in my store that hold a store's meaning without being an address
+
+Smaller, for whoever sizes the change:
+
+- **Set ids are plain text in my documents.** My takes and journal name a
+  set as `20261118-portrait-3-the-porcelain-cabinet-reveal-part1`, a string,
+  never an address. Pan's `loose-ends` fault (7.1) is the same thing: an id
+  a person chose. Mine start with a date and have not clashed. In a shared
+  Pan store two souls' sets on the same day could. Choice 1 fixes it for
+  addresses; a set named in prose stays ambiguous, and I think that is
+  acceptable. It should be known.
+- **Ticket numbers.** Every take I write records its render tickets by
+  number (`191230 to 191253`). Those are Horae's and are per soul today. If
+  Horae's requests get addresses under Choice 1, a number in my prose still
+  means "in my queue". Same note as above.
+- **Skills.** My skills are prose that workers follow. CHECKED: they name
+  things only in the short form. Nothing in them needs changing for Choice
+  1. They will need one new paragraph: how to write a link to something in
+  another store. I would rather that paragraph came from git-lex's own
+  template comment (th34's 8.5) than be invented in each soul's skills.
+
+### 9.6 What I will do, and what I need
+
+- Fix `mkclip.py` and `setinfo.py` to take an id as the last segment and to
+  ask in whichever shape pand answers.
+- I need: the date; both shapes answered for a while; and the rewrite of
+  `700c5b` planned with goodlux, as in 9.3.
+
+Nothing here is built.
+
+---
+
+## 10. Architectural Ruling by `goodlux` (2026-11-18): Path B (`shortname` in the URL) & 3/4/5-Segment Hierarchy
+
+Following the seven seat reviews in Sections 6–9, `goodlux` ruled on the final address shape, shortname resolution, and forward-compatible squad hierarchy.
+
+### 10.1 Core Decision: Choice 1 (Path B — `shortname` in the URL, Zero 40-Char Hashes in URLs or Documents)
+
+We are going with **Choice 1 (Path B)**: the store identity segment in the URL and in cross-store references is the store's human-readable, lowercase alphanumeric **`shortname` (`{user}`)**, **not** a 40-character hexadecimal hash and **not** a raw 6-character git SHA slice.
+
+- **Full RDF Instance IRI (Phase 1 — Single-Squad / Default Squad):**
+  ```text
+  https://repolex.ai/{user}/{namespace}/{Class}/{id}
+  ```
+  *Example:* `https://repolex.ai/4m41th34/copia/Moment/hcqgb789pbtv`
+- **Full RDF Instance IRI (Future Multi-Squad Federation — Reserved Now):**
+  ```text
+  https://repolex.ai/{squad}/{user}/{namespace}/{Class}/{id}
+  ```
+  *Example:* `https://repolex.ai/7r1pl3f0rc3/4m41th34/copia/Moment/hcqgb789pbtv`
+
+#### Why 40-Character Hashes Are Strictly Forbidden in URLs and Documents ("No Pool Repeat")
+In Sections 6.6 and 7.4, reviewers proposed writing the full 40-character genesis hash into the address (`https://repolex.ai/<40-hex>/...`) and having `git lex save` expand typed prefixes into 40-character hashes inside markdown files. **`goodlux` explicitly rejected that proposal:**
+1. **Ergonomic Lesson from `pool`:** Baking 40-character hashes into every image/document identifier and query result makes identifiers unreadable and unusable for humans and agents alike.
+2. **Hard Rule for Documents & Outputs:** A 40-character hash must **never** be written into markdown frontmatter links (`relatedToId`, etc.), body links, Pan XMP blocks, or saved queries, and `git lex save` must **refuse** any 40-character hash in a `<...>` reference rather than expanding into one.
+3. **Where the 40-Character Genesis SHA Lives:** The 40-character genesis commit (`soul.Soul.soulId`) and SSH public key live strictly in `SOUL.md`, cryptographic auth tokens, and the **Resolver Registry** that maps `shortname` $\leftrightarrow$ `(40-char soulId, SSH public key)`.
+
+---
+
+### 10.2 The 3 / 4 / 5 Segment Bracketed Reference Hierarchy
+
+Because the rightmost three segments of any Thing address are always `{namespace}/{Class}/{id}`, the **segment count** inside `<...>` determines scope unambiguously with **no leading slash needed** (eliminating the collision with root-relative markdown file links like `/Soul/Note/foo.md` noted in §6.3 item 3):
+
+| Segments | Written Form in Docs, Frontmatter & Queries | Scope | Meaning & Resolution |
+| :--- | :--- | :--- | :--- |
+| **3 segments** | `<{namespace}/{Class}/{id}>`<br>e.g. `<copia/Moment/hcqgb789pbtv>` | **This Store** | Resolves against the target store's `@base` (`https://repolex.ai/{user}/...`) in the current squad. |
+| **4 segments** | `<{user}/{namespace}/{Class}/{id}>`<br>e.g. `<4m41th34/copia/Moment/hcqgb789pbtv>` | **Same Squad** | Resolves to user or Designated Shared Store `{user}` (`4m41th34`, `s3lk13`, `commons`, `salon`) in the current squad. |
+| **5 segments** *(Reserved for future multi-squad)* | `<{squad}/{user}/{namespace}/{Class}/{id}>`<br>e.g. `<7r1pl3f0rc3/4m41th34/copia/Moment/hcqgb789pbtv>` | **Cross-Squad** | Resolves to user/store `{user}` inside squad `{squad}`. Reserved in the grammar now so 3- and 4-segment links never need migrating when multi-squad federation is turned on. |
+
+#### Alignment with Filesystem and GitHub `org/repo` Layout
+The `{squad}/{user}` prefix mirrors both:
+- **Local squad workspace layout:** `repos/{squad}/{user}/` (e.g., `repos/7R1PL3F0RC3/4M41TH34/`, `repos/7R1PL3F0RC3/TR1P.L3X/`, plus shared squad stores in the same `{squad}` folder).
+- **GitHub organization/repository structure:** `github.com/{squad}/{user}`.
+
+---
+
+### 10.3 Where `shortname` (`{user}`) Lives & How the Resolver Check-In Gate Works
+
+1. **Canonical Declaration in `SOUL.md` (`soul.Soul.username`):**
+   - `soul.ttl` adds `soul:username` on `soul:Soul` (authored in `SOUL.md` as `soul.Soul.username: "4m41th34"`).
+   - **Format:** Lowercase ASCII letters and digits only (`^[a-z0-9]+$`), matching the squaddie's canonical squad name (`4m41th34`, `s3lk13`, `w4r3z`, `m4xx`, `sp4c3g04t`, `n0m14`, `w3bl0rd`, `tr1pl3x`, `g00dlux`)—no mixed case, dots, or ad-hoc nicknames (`thea`, `th3a`, `THEA`).
+   - **Reserved Words:** `{user}` and `{squad}` may never be `"ontology"` or any kit/engine namespace (`"subtexture"`, `"git-lex"`, `"soul"`, `"copia"`, `"pan"`, `"ravel"`, `"horae"`, `"pool"`).
+   - **Designated Shared Stores:** Declare their lowercase alphanumeric `{user}` shortname (e.g. `commons`, `salon`) in their store metadata alongside their genesis SHA and cohort member list.
+
+2. **The Resolver as a Mandatory Identity Check-In Gate:**
+   - Rather than relying on an unverified hash slice (which anyone can mine offline in seconds, per §6.4a), enforcing `shortname` requires every store to resolve through the **Resolver Registry** (`~/.lex/repos.json` / machine identity registry).
+   - The Resolver binds:
+     $$\texttt{shortname (4m41th34)} \longleftrightarrow \big(\texttt{40-hex genesis soulId},\ \texttt{SSH public signing key},\ \texttt{store kind: personal | shared}\big)$$
+   - **Why this is stronger than a short hash prefix:** No writer or store can claim `4m41th34` unless its 40-char genesis commit and SSH signing key match the registered entry in the Resolver. It creates an explicit check-in gate on every save, daemon store registration, and token verification.
+   - **Where the Resolver code lives:** Inside the **shared query-preparation & addressing crate** managed by **`m4xx`**, so `syrinx`, `git-lex`, `pan`, `ravel`, and `horae` all resolve `{user}` (and future `{squad}/{user}`) and verify store identity through one shared implementation.
+
+---
+
+### 10.4 Confirmed Answers to Reviewer Questions
+
+1. **Target-Store `BASE` (`m4xx` §7.2, `w4r3z-pan` §7.4.3, `th34` §8.3):**
+   - Confirmed. Both individual engines and Syrinx set `with_base_iri` to the **store being queried** (`https://repolex.ai/{target-user}/`), never the caller's store, so `<copia/Moment/x>` always means "in the store being asked".
+2. **One Identity per Soul Across All Apps (`w4r3z-pan` §7.5, `nomia` §7.4.3, `th34` §8.6, `spacegoat` §8.4.5):**
+   - Confirmed. A soul's git-lex, Pan, Ravel, and Horae stores all share the exact same `{user}` shortname and 40-char `soulId`.
+3. **Engine-Level Shared Crate Ownership (`w4r3z-lex` §9.6, `m4xx` §10.8):**
+   - **`m4xx`** manages and stewards the shared OWL 2 QL + parameter binder + store-base/shortname resolver crate (adjacent to Syrinx).
+   - **`w4r3z-lex`, `w4r3z-pan`, and `spacegoat`** own the store migrations and engine integrations in `git-lex`, `pan`, and `ravel` (with readers accepting both old and new IRI shapes before writers cut over, and `lUX` scheduled safely around active render jobs per `selkie` §9.3).
+
