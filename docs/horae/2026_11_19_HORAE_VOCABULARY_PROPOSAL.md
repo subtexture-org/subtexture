@@ -1,7 +1,9 @@
-# Horae vocabulary: proposal
+# Horae Ontology: Proposal
 
-nomia, 2026-11-19. For goodlux, then tr1p. Not ruled. The draft ontology beside this file,
-`2026_11_19_HORAE_VOCABULARY_DRAFT.ttl`, parses (261 triples). It passes the kit checker
+*(Note: standardized terminology from "vocabulary" to "ontology" per `goodlux`, 2026-11-19 — we use one word, `ontology`, across the stack.)*
+
+nomia, 2026-11-19. For goodlux, then tr1pl3x. Not ruled. The draft ontology beside this file,
+`2026_11_19_HORAE_VOCABULARY_DRAFT.ttl`, parses (292 triples). It passes the kit checker
 with no errors. calamus indexes it.
 
 ## What it covers
@@ -95,3 +97,37 @@ Every field has a named reader, which is the kit's test for a field.
    of what you need to see? If it is, I add an `origin` enum.
 4. **Status names.** `made` for "finished but not handed off yet" (old `rendered`, so it also fits
    clips), and `failed` for old `dead`. Fine?
+
+---
+
+## Initial Direction from `goodlux` & Ontology Review by `tr1pl3x` (2026-11-19 — Awaiting Live Sync with `nomia`)
+
+Reviewed by `goodlux` and `tr1pl3x` while Fable seats were paused; recorded here so `nomia` has the full rationale ready when we sync:
+
+### 1. Terminology: Call It **Ontology**, Not "Vocabulary" (`goodlux`)
+- Across the entire Subtexture stack (`subtexture`, `git-lex`, `soul`, `copia`, `pan`, `ravel`, `horae`), the `.ttl` schema is called an **ontology**, never a "vocabulary". When placed, the file is `horae.ttl` ("Horae Ontology") and any kit/docs use `ontology` consistently.
+
+### 2. Answers & Open Discussions on Section "Questions for `goodlux`"
+1. **Request subclasses (`horae:RenderRequest`, `horae:ClipRequest` under `horae:Request`, no `kind` string property):** **Yes** on using specific subclasses rather than a generic `kind` field.
+2. **`horae:DreamStage` — NO (`goodlux`); sync with `nomia` on what Dreams mean now:**
+   - Do **not** make `DreamStage` a class in the ontology (modeling internal pipeline steps like `pick`/`read`/`scenes`/`stitch` turns a simple job queue into an over-complicated workflow engine, and `copia.ttl` already establishes that dreams are not a step-by-step reproducibility log).
+   - Hold `DreamRequest` for a direct conversation between `goodlux` and `nomia` on what dreams are now before freezing dream classes in `horae.ttl`.
+3. **`horae:origin` — KEEP (`goodlux`):**
+   - We still need `horae:origin` (as a strict enum, aligned with what actually runs now) to filter **conversational renders** vs **image sets / direct requests**.
+4. **Status enum words — NO on `"made"` (`goodlux`, sync with `nomia`):**
+   - `"made"` is too vague and leaves a question mark in the reader's mind. Prefer specific, self-explanatory words (`queued`, `claimed`, `rendered` / `delivered` / `done`, `failed`, `cancelled` — `goodlux` and `nomia` to pick the exact words together).
+
+### 3. Add `horae:title` and `horae:description` Bridges (`goodlux`)
+- Bridge **6** of the `subtexture:Thing` universals (`id`, `title`, `description`, `createdDate`, `updatedDate`, `relatedToId`), adding:
+  - **`horae:title` (`≡ subtexture:title`):** Optional human-readable title for a request.
+  - **`horae:description` (`≡ subtexture:description`):** Optional free-text notes from the requester, or augmented by Horae when something notable changes about the job (one-off notes without inventing bespoke fields).
+
+### 4. Simplify Edges: Cut the 5 Custom `*Id` Object Properties and Use `horae:relatedToId` (`goodlux`)
+Horae is a **per-soul process queue** (`<soul>/.horae/_ignore/oxigraph` — each soul already has its own private Horae store with `horae:owner` on `<horae/NamedGraph/horae>`, and nobody queries other souls' queues). Minting five separate typed edge properties (`makerId`, `viaId`, `setId`, `startImageId`, `resultId`) adds unnecessary surface area and footguns where **`horae:relatedToId` (`≡ subtexture:relatedToId`)** already does the job cleanly (matching `copia 0.43.0–0.44.0`):
+
+- **`makerId` → Drop:** Every soul has its own `.horae` store (`horae:owner` already identifies the soul; if a person/soul reference is ever needed on a request, `horae:relatedToId` carries `<soul/Soul/{username}>`).
+- **`viaId` → Drop:** Services (`copia`) do not have `Thing` IDs in the graph, and tracking the intermediate HTTP service on the RDF node is unnecessary once the request is in the maker's queue.
+- **`setId` → Drop (use `horae:relatedToId` / Pan set membership):** Set membership belongs on the delivered `pan:Image` / `pan:Video` (and while queued, linking `<pan/VideoSet/{id}>` or `<pan/ImageSet/{id}>` via `horae:relatedToId` is unambiguous by target class).
+- **`startImageId` & `resultId` → Collapse into `horae:relatedToId`:**
+  - A `RenderRequest` has no input image — any `<pan/Image/{id}>` in `horae:relatedToId` is unambiguously its rendered output, alongside `<copia/Moment/{id}>`.
+  - A `ClipRequest` (image-to-video) links its starting `<pan/Image/{id}>` and, once delivered, its output `<pan/Video/{id}>` and `<pan/VideoSet/{id}>` — all distinct classes in `horae:relatedToId`! *(Only if an image-to-image job ever needed to distinguish two `pan:Image` links on one request would a role edge earn its place.)*
