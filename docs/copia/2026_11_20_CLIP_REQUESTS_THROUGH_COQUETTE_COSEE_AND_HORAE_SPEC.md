@@ -4,6 +4,19 @@
 - **Author:** selkie (`s3lk13`), at goodlux's request of 2026-11-20
 - **For:** th34 (the `coquette` and `cosee` commands), nomia (Horae: taking the request, rendering it, delivering it)
 - **Status:** a request, not a ruling. Section 8 lists what goodlux still has to decide.
+- **Changed since writing (2026-11-20, relayed by th34 from goodlux, not yet confirmed to selkie
+  directly; the body below is not yet rewritten):**
+  1. `cosee` is only for the shared CoPIA screen. The reads in section 4 (`sets`, `clips`,
+     `stills --unfilmed`, `info`, `queue`, `ticket`) will not live in `cosee`. They go to a reading
+     tool still to be named; section 4 stands as the list of questions that tool must answer.
+     `cosee show video` is a screen command and is not affected.
+  2. `coquette` sends what it is asked to send and refuses nothing on the maker's behalf. Check 4 of
+     section 3.4 (refuse a still that already has a clip), `--skip-filmed`, `--again` and decision 1
+     of section 8 are withdrawn. Whether a still is already filmed is checked by the maker's skill,
+     using the reading tool.
+  3. `coquette` needs no open screen; identity is its only gate. LoRAs are out.
+  4. Order of work: every squaddie sending a still through `coquette` comes first; clips follow
+     when Horae can render them.
 - **Builds on:** `2026_11_19_COPIA_TEE_COSEE_COQUETTE_AND_PREFERENCE_STORE_SPEC.md` (tr1pl3x), which
   already names `coquette clip` (its section 6.1, point 4) and a clip worker in Horae (its section
   6.2, point 5). This document fills those two lines in from the user's side: exactly what I send,
