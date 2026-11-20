@@ -3,7 +3,7 @@
 **Date:** 2026-11-20
 **Author:** `m4xx`, at `goodlux`'s request
 **For:** the owners of gitlexd, pand, raveld, horaed and Syrinx
-**Status:** sections 1, 2, 5, 6 and 7 are ruled and mostly built. Sections 3 and 4 are the new part. Section 9 lists what `goodlux` still has to decide.
+**Status:** sections 1, 2, 3, 5, 6 and 7 are ruled. pand is the first daemon on the section 3 shape (live 2026-11-20). Section 4 is proposed. Section 9 lists what `goodlux` still has to decide.
 
 One page that says how every daemon in the stack presents itself, so that there
 is one way to do each thing and not four. If a daemon does something this page
@@ -58,7 +58,7 @@ Examples, all on this machine:
 | Daemon | Query route |
 |---|---|
 | gitlexd | `http://127.0.0.1:7880/git-lex/7r1pl3f0rc3/s3lk13/sparql` |
-| pand | `http://127.0.0.1:7401/pan/7r1pl3f0rc3/s3lk13/sparql` |
+| pand | `http://127.0.0.1:7401/pan/7r1pl3f0rc3/s3lk13/sparql` (live) |
 | raveld | `http://127.0.0.1:7881/ravel/7r1pl3f0rc3/s3lk13/sparql` |
 | horaed | `http://127.0.0.1:1220/horae/7r1pl3f0rc3/s3lk13/sparql` |
 | Syrinx | `http://127.0.0.1:7405/pan/7r1pl3f0rc3/s3lk13/sparql`, and the same for the other three |
@@ -71,8 +71,11 @@ learning anything new.
 The app and the squad are in the path even where a daemon could work them out,
 so that the URL alone says which app, which squad and which store.
 
-**Listing.** `GET /{app}` lists every store that daemon holds.
-`GET /{app}/{squad}` lists that squad's.
+**Routes that name no store** sit under the app too: `/{app}/stores` lists
+the stores, `/{app}/health`, `/{app}/whoami`. Old routes answer 404; there is
+no period with both shapes.
+
+A store that belongs to no squad (a standalone install) is `default/default`.
 
 ## 4. The list of stores: the same five fields from every daemon
 
@@ -162,29 +165,28 @@ header on unchanged, so each daemon judges for itself.
 | tessera | yes | yes | yes | yes | yes, not enforcing |
 | Stores named by username | no: `/soul/{40 characters}/sparql` | yes | yes | accepts both | yes |
 | No hex id in the store list | no: `genesis` | yes | no: `genesis` | no: `id` is 40 characters | yes |
-| URL shape of section 3 | no | no | no | no | no |
-| Store list fields of section 4 | `root`, `path` | `id`, `root` | `id`, `root`, `path` | `id`, `base`, `root` | `name`, `roots`, `folder` |
+| URL shape of section 3 | no | yes | no | no | no |
+| Store list fields of section 4 | `root`, `path` | `org`, `store`, `root` | `id`, `root`, `path` | `id`, `base`, `root` | `name`, `roots`, `folder` |
 
 Stores with no squad and username in `.lex/repo.yml` (test and project
 repositories) cannot be named under section 3. They need the two names written
 into `repo.yml`, or they are not served.
 
-## 9. For `goodlux` to decide
+## 9. Decided, and still to decide
 
-1. **Names in the URL.** The names on record (`7r1pl3f0rc3`, `s3lk13`), or
-   readable aliases (`tripleforce`, `selkie`)? This page assumes the names on
-   record, so URL and data address always match. Aliases would be a second
-   spelling of every squad and squaddie across the whole stack.
-2. **Order of the parts.** This page uses `/{app}/{squad}/{username}/`, as
-   proposed. The data address is ordered `/{squad}/{username}/{app}/`. If the
-   URL used the data address's order, a store's query route would be its data
-   address with the host swapped and `sparql` added:
-   `https://repolex.ai/7r1pl3f0rc3/s3lk13/pan/` becomes
-   `http://127.0.0.1:7405/7r1pl3f0rc3/s3lk13/pan/sparql`. One order to
-   remember instead of two. The cost: on a daemon's own port the app would no
-   longer be the first word.
-3. **No window with both shapes?** pand dropped its old ids in one step. The
-   same rule for the move to section 3 means every client changes on the day.
-4. **What Syrinx's `/squad` becomes.** It stays as the one list of squad
+Decided by `goodlux` on 2026-11-20:
+
+- The names in a URL are the squad name and the username on record
+  (`7r1pl3f0rc3`, `s3lk13`). No aliases and no second layer of translation.
+- The order is app first: `/{app}/{squad}/{username}/...`.
+- No period with both shapes. A daemon moves in one step.
+
+Still to decide:
+
+1. **One pair of words for the two names.** pand's list and request bodies
+   now say `org` and `store`. gitlexd, raveld and this page say `squad` and
+   `username`. They mean the same two things. One pair should be used in
+   every list, body and document.
+2. **What Syrinx's `/squad` becomes.** It stays as the one list of squad
    members. Its per-squaddie routes (`/squad/{name}/sparql`) would be replaced
    by the section 3 routes.
