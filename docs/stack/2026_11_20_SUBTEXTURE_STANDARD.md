@@ -16,10 +16,19 @@ Say which.
 
 A squaddie and its stores are known by two readable names, and only these:
 
-- **squad**: the name on record, such as `7r1pl3f0rc3`
-- **username**: the name on record, such as `s3lk13`
+- **org**: such as `7r1pl3f0rc3`
+- **store**: such as `s3lk13`
 
-Both come from the soul's `.lex/repo.yml`.
+These are the words pan, ravel, git-lex and horae use, because each of them
+also works alone, outside any squad. A store that belongs to nobody is
+`default/default`.
+
+**In a squad** (the Subtexture stack installed), the same two values are read
+as **squad** and **username**: the org is the squad, and a store named after a
+squaddie is that squaddie's own private store. A store in the squad's org
+whose name is not a username is a general squad store. This is a Subtexture
+convention on top of the two words, not a second pair of fields. Both come
+from the soul's `.lex/repo.yml`. (`goodlux`, 2026-11-20.)
 
 The id of a repository's first commit (40 hexadecimal characters, or its first
 6) is **internal**. A daemon may use it inside itself to line things up. It
@@ -43,14 +52,14 @@ When writing to a person, say which kind an address is.
 ## 3. URLs: one shape on every daemon
 
 ```
-/{app}/{squad}/{username}/{what}
+/{app}/{org}/{store}/{what}
 ```
 
 | Part | Values |
 |---|---|
 | `{app}` | `git-lex`, `pan`, `ravel`, `horae`. The app's name, not the program's (`pan`, not `pand`). |
-| `{squad}` | the name on record: `7r1pl3f0rc3` |
-| `{username}` | the name on record: `s3lk13` |
+| `{org}` | the name on record: `7r1pl3f0rc3` (the squad) |
+| `{store}` | the name on record: `s3lk13` (the username, for a squaddie's own store) |
 | `{what}` | `sparql` on every daemon. Each app adds its own after that (`media`, `imagesets`, ...). |
 
 Examples, all on this machine:
@@ -63,8 +72,12 @@ Examples, all on this machine:
 | horaed | `http://127.0.0.1:1220/horae/7r1pl3f0rc3/s3lk13/sparql` |
 | Syrinx | `http://127.0.0.1:7405/pan/7r1pl3f0rc3/s3lk13/sparql`, and the same for the other three |
 
-**Syrinx passes these through.** The same path works on Syrinx's port and on
-the daemon's own port and gives the same answer. So a client needs one port
+**Syrinx passes these through** (built, Syrinx 0.18.0). A SPARQL query and
+anything that reads (`GET`) under an app's name works on Syrinx's port and on
+the daemon's own port and gives the same answer. A request that changes
+something goes to the daemon's own port. Syrinx's own query, joined across
+stores, is on the same shape with Syrinx as the app:
+`POST /syrinx/{org}/{store}/sparql`. So a client needs one port
 (Syrinx, 7405) and one shape, and can still go straight to a daemon without
 learning anything new.
 
@@ -81,8 +94,8 @@ A store that belongs to no squad (a standalone install) is `default/default`.
 
 ```json
 {
-  "username": "s3lk13",
-  "squad": "7r1pl3f0rc3",
+  "org": "7r1pl3f0rc3",
+  "store": "s3lk13",
   "base": "https://repolex.ai/7r1pl3f0rc3/s3lk13/",
   "folder": "/Volumes/f00/repos/7r1pl3f0rc3/s3lk13",
   "as_of": { }
@@ -91,7 +104,7 @@ A store that belongs to no squad (a standalone install) is `default/default`.
 
 | Field | Meaning |
 |---|---|
-| `username`, `squad` | section 1 |
+| `org`, `store` | section 1 |
 | `base` | the data address everything in the store starts with. The word SPARQL itself uses (`BASE <...>`). |
 | `folder` | the folder on this machine that holds the soul's repository. Not the app's hidden folder inside it (`.pan`, `.horae`). |
 | `as_of` | whatever the daemon knows about how current the store is. Free in shape; may be empty. |
@@ -107,7 +120,7 @@ There is no `id` and no `genesis` field (section 1).
 
 ## 5. The query route
 
-`POST /{app}/{squad}/{username}/sparql` follows the W3C SPARQL 1.1 Protocol:
+`POST /{app}/{org}/{store}/sparql` follows the W3C SPARQL 1.1 Protocol:
 
 - The query arrives as the body with `Content-Type: application/sparql-query`.
   `GET` with `?query=` is also accepted.
@@ -163,10 +176,10 @@ header on unchanged, so each daemon judges for itself.
 | Graphs described (section 6) | yes | yes | yes | yes | gathers them |
 | calamus on the query route | yes | yes | yes | yes | yes |
 | tessera | yes | yes | yes | yes | yes, not enforcing |
-| Stores named by username | no: `/soul/{40 characters}/sparql` | yes | yes | accepts both | yes |
+| Stores named by name, not id | built, not yet installed | yes | yes | accepts both | yes |
 | No hex id in the store list | no: `genesis` | yes | no: `genesis` | no: `id` is 40 characters | yes |
-| URL shape of section 3 | no | yes | no | no | no |
-| Store list fields of section 4 | `root`, `path` | `org`, `store`, `root` | `id`, `root`, `path` | `id`, `base`, `root` | `name`, `roots`, `folder` |
+| URL shape of section 3 | built, not yet installed | yes | yes | no | yes |
+| Store list fields of section 4 | built with `squad`, `username`, `base`, `folder`; needs `org`, `store` | `org`, `store`, `root` | `org`, `store`, `genesis`, `root`, `path` | `id`, `base`, `root` | `/squad` is its own list: `name`, `squad`, `folder`, `roots` |
 
 Stores with no squad and username in `.lex/repo.yml` (test and project
 repositories) cannot be named under section 3. They need the two names written
@@ -181,12 +194,15 @@ Decided by `goodlux` on 2026-11-20:
 - The order is app first: `/{app}/{squad}/{username}/...`.
 - No period with both shapes. A daemon moves in one step.
 
+- The two words in every daemon's lists, bodies and paths are `org` and
+  `store`. `squad` and `username` are how a squad reads them (section 1).
+- Syrinx forwards everything that reads. Its older per-squaddie query routes
+  are removed.
+
 Still to decide:
 
-1. **One pair of words for the two names.** pand's list and request bodies
-   now say `org` and `store`. gitlexd, raveld and this page say `squad` and
-   `username`. They mean the same two things. One pair should be used in
-   every list, body and document.
-2. **What Syrinx's `/squad` becomes.** It stays as the one list of squad
-   members. Its per-squaddie routes (`/squad/{name}/sparql`) would be replaced
-   by the section 3 routes.
+1. **Should Syrinx also forward requests that change something** (marks,
+   trash, sync, import)? Today it refuses them and names the daemon's port.
+2. **Repositories with no org and store** in `.lex/repo.yml` (test and project
+   repositories, `commonplace`, `soul`): give them the two names, or stop
+   serving them.
