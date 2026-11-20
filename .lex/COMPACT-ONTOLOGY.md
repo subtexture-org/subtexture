@@ -67,13 +67,16 @@ committed until the whole save passes.
   every document of every class.
 - Optional properties are often absent on real documents (many have no title).
   Put them in `OPTIONAL { }`, or the documents without them silently drop out.
-- Named graphs, all under `https://repolex.ai/git-lex/NamedGraph/`: `now` holds
-  your documents and one `git-lex:File` per file; `commits`, `refs`, `repo` and
-  `filetree/<sha>` hold git itself (`git2:Commit`, `git2:Signature`, `git2:Blob`,
-  `git2:IndexEntry`, `git2:Branch`, `git2:Repository`, `git-lex:Repo`). A query
-  sees all of them at once, and the git layer is most of the graph, so an open
-  pattern like `?s a ?class` is mostly git. Require `git-lex:id` to keep to
-  documents.
+- A query with no GRAPH sees how things stand now: your documents and one
+  `git-lex:File` per file. Everything else is read by naming its graph, written
+  short: `GRAPH <git-lex/LexHistoryGraph>` for every past statement,
+  `GRAPH <git-lex/NamedGraph/commits>` (also `refs`, `repo`, `filetree`) for git
+  itself (`git2:Commit`, `git2:Signature`, `git2:Blob`, `git2:IndexEntry`,
+  `git2:Branch`, `git2:Repository`, `git-lex:Repo`), and
+  `GRAPH <git-lex/NamedGraph/repo-ontology>` for the ontology.
+- Write this store's addresses short: `<soul/Note/my-id>`, not a full
+  `https://...` address. A short address means: in the store being asked.
+- `?g a git-lex:NamedGraph` lists the store's graphs.
 - Body links run FILE to FILE: `?fromFile md:linksTo ?toFile`. A document
   points at its file with `git-lex:fileId`; hop through it to get documents.
 - Not every file is a document. A markdown file whose header has no `id` (or

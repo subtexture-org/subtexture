@@ -55,12 +55,24 @@ the room.
 
 ### The soul registry: gitlexd, filtered by kit (goodlux, 2026-11-08)
 
+**Update 2026-11-13:** goodlux has directed (via m4xx, 2026-11-12) that CoPIA does
+all its querying through Syrinx (`repolex-ai/syrinx`, read-only, 127.0.0.1:7405).
+The two gitlexd calls below become `GET /agents` and
+`POST /agents/{id}/git-lex/sparql` on Syrinx; the kit filter and the title query
+are unchanged. Each Syrinx answer carries `as_of` (git-lex `synced_to` sha, ravel
+`last_sync`), which is the read-after-write check: compare `synced_to` with the
+commit `git lex save` just made. See
+`docs/syrinx/2026_11_12_SYRINX_FIRST_BUILD_NOTES.md` section 8 for the identity
+answers.
+
 copia keeps **no list of its own**, and gitlexd gains **no new route** and no new
 field (goodlux's direction via w4r3z, 2026-11-08: use what exists). Two calls:
 
 1. `GET http://127.0.0.1:7880/souls` → every git-lex repo on the machine, one
    entry per genesis: `{genesis, path, name, synced_to, syncing, syncs,
-   last_sync_ms, last_error, open_error}`. `name` is the repo name.
+   last_sync_ms, last_error, open_error}`. `name` is the repo name. `last_sync_ms`
+   is the DURATION of the last sync in milliseconds, not a time (verified
+   2026-11-13); gitlexd gives no sync time. Freshness is `synced_to`, the commit sha.
 2. For each row, `POST /soul/<genesis>/sparql` against the repo graph:
 
        PREFIX gl: <https://repolex.ai/ontology/git-lex/>
