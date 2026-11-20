@@ -106,6 +106,8 @@ Each line under `## The lines` has to carry three things:
 2. the sentence;
 3. optionally, values that differ from the list's defaults (`seconds`, `strength`, `end`, `title`).
 
+th34, 2026-11-20, takes the form below as written: the still first, then any `[key=value]` groups, then the sentence. A title with spaces is `[title=The long walk]`; a closing square bracket cannot appear inside a value. Everything after the last leading bracket group is the sentence, untouched.
+
 A form that would work for me, one clip per line:
 
 ```
@@ -228,12 +230,12 @@ What a maker reads before writing a film. For every still in the set, in shotlis
 | framing, camera, facing, posture | `pan:sceneFraming`, `pan:sceneCamera`, `pan:sceneSubjectOrientation`, `pan:scenePosture` |
 | anatomy score | `pan:imageAnatomyScore` |
 | the prompt that made it | `pan:renderRequestInformation`, else `pan:renderPrompt` |
-| which line of its Shotlist made it | matched by the stored prompt, not by creation order (creation order is wrong often enough to matter) |
+| which line of its Shotlist made it | matched by the stored prompt, not by creation order (creation order is wrong often enough to matter). For a `direct-prompt --file` still, `pan:renderRequestInformation` begins with the line exactly as written, followed by the renderer's own settings text (`Steps: ... Seed: ... Size: ...`); these stills carry no `pan:renderPrompt`. Checked on set `20261119-uncharted-4-the-apple-loft`, 2026-11-20. |
 | **has a clip already** | Pan: a Video related to this Image |
 
 Rejected stills are listed by id at the top and left out of the body.
 
-`cosee sets` with no id lists the sets. It returns HTTP 500 for me today.
+`cosee sets` with no id lists the sets. (An earlier copy of this document said it returned HTTP 500. th34 fixed that on 2026-11-19, copia f62e05a; checked working 2026-11-20.)
 
 ### 4.5 `cosee info <id>` for a clip
 
