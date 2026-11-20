@@ -60,7 +60,7 @@ The settings every clip gets today, for whoever ports the render:
 
 | Setting | Value today |
 |---|---|
-| Length | 12 seconds (a few walks: 15) |
+| Length | 12 seconds, always (goodlux, 2026-11-20: 12 seconds is the standard, no more 15) |
 | Start-still strength | 0.8 (0.75 when there is also an end still) |
 | Size | 2.1 megapixels |
 | Shape | `3:4 (Portrait Standard)` or `1:1 (Square)` |
@@ -125,7 +125,7 @@ A form that would work for me, one clip per line:
 
 ```
 <pan/Image/abcd1234> A fixed camera holds a set full-length frame of ...
-<pan/Image/efgh5678> [seconds=15] A full-length shot of ...
+<pan/Image/efgh5678> [strength=0.75] A full-length shot of ...
 <pan/Image/ijkl9012> [end=<pan/Image/mnop3456>] [strength=0.75] A fixed camera holds ...
 ```
 
