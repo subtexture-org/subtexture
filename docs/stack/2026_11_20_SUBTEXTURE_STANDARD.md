@@ -3,7 +3,7 @@
 **Date:** 2026-11-20
 **Author:** `m4xx`, at `goodlux`'s request
 **For:** the owners of gitlexd, pand, raveld, horaed and Syrinx
-**Status:** sections 1, 2, 3, 5, 6 and 7 are ruled. pand is the first daemon on the section 3 shape (live 2026-11-20). Section 4 is proposed. Section 9 lists what `goodlux` still has to decide.
+**Status:** sections 1, 2, 3, 5, 6 and 7 are ruled. All four daemons are on the section 3 shape (live 2026-11-20). Section 4 is proposed; horaed already follows it. Section 9 lists what `goodlux` still has to decide.
 
 One page that says how every daemon in the stack presents itself, so that there
 is one way to do each thing and not four. If a daemon does something this page
@@ -67,7 +67,7 @@ Examples, all on this machine:
 | Daemon | Query route |
 |---|---|
 | gitlexd | `http://127.0.0.1:7880/git-lex/7r1pl3f0rc3/s3lk13/sparql` |
-| pand | `http://127.0.0.1:7401/pan/7r1pl3f0rc3/s3lk13/sparql` (live) |
+| pand | `http://127.0.0.1:7401/pan/7r1pl3f0rc3/s3lk13/sparql` |
 | raveld | `http://127.0.0.1:7881/ravel/7r1pl3f0rc3/s3lk13/sparql` |
 | horaed | `http://127.0.0.1:1220/horae/7r1pl3f0rc3/s3lk13/sparql` |
 | Syrinx | `http://127.0.0.1:7405/pan/7r1pl3f0rc3/s3lk13/sparql`, and the same for the other three |
@@ -168,7 +168,7 @@ nothing of its own. The caller sends `Authorization: Bearer <token>`, the token
 tessera's `check_read`, fed by the description in section 6. Syrinx passes the
 header on unchanged, so each daemon judges for itself.
 
-## 8. Where each daemon stands on 2026-11-20
+## 8. Where each daemon stands on 2026-11-21
 
 | | gitlexd | pand | raveld | horaed | Syrinx |
 |---|---|---|---|---|---|
@@ -176,14 +176,19 @@ header on unchanged, so each daemon judges for itself.
 | Graphs described (section 6) | yes | yes | yes | yes | gathers them |
 | calamus on the query route | yes | yes | yes | yes | yes |
 | tessera | yes | yes | yes | yes | yes, not enforcing |
-| Stores named by name, not id | built, not yet installed | yes | yes | accepts both | yes |
-| No hex id in the store list | no: `genesis` | yes | no: `genesis` | no: `id` is 40 characters | yes |
-| URL shape of section 3 | built, not yet installed | yes | yes | no | yes |
-| Store list fields of section 4 | built with `squad`, `username`, `base`, `folder`; needs `org`, `store` | `org`, `store`, `root` | `org`, `store`, `genesis`, `root`, `path` | `id`, `base`, `root` | `/squad` is its own list: `name`, `squad`, `folder`, `roots` |
+| Stores named by name, not id | yes | yes | yes | yes | yes |
+| No hex id in the store list | yes | yes | no: `genesis` | yes | yes |
+| URL shape of section 3 | yes | yes | yes | yes | yes |
+| Store list fields of section 4 | `squad`, `username`, `base`, `folder`, `as_of`; needs `org`, `store` | `org`, `store`, `root` (a folder); needs `base`, `folder`, `as_of` | `org`, `store`, `genesis`, `root` (a data address), `path`; needs `base`, `folder`, `as_of` | all five | `/squad` is its own list: `name`, `squad`, `folder`, `roots` |
+| Tokens up to 7 days (tessera 0.1.1) | yes | yes | yes | not checked | yes |
 
-Stores with no squad and username in `.lex/repo.yml` (test and project
-repositories) cannot be named under section 3. They need the two names written
-into `repo.yml`, or they are not served.
+Repositories with no squad and username in `.lex/repo.yml` (test and project
+repositories) are served by gitlexd as `default/{folder name}`.
+
+A git-lex store whose installed ontology is older than git-lex.ttl 0.22.0 does
+describe its graphs, but returns nothing to the section 6 question, because the
+old ontology does not say git-lex's graph type is a kind of
+`subtexture:NamedGraph`. `git lex kit-update` in that repository cures it.
 
 ## 9. Decided, and still to decide
 
