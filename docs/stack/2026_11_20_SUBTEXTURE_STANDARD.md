@@ -2,8 +2,8 @@
 
 **Date:** 2026-11-20
 **Author:** `m4xx`, at `goodlux`'s request
-**For:** the owners of gitlexd, pand, raveld, horaed and Syrinx
-**Status:** sections 1, 2, 3, 5, 6 and 7 are ruled. All four daemons are on the section 3 shape (live 2026-11-20). Section 4 is proposed; horaed already follows it. Section 9 lists what `goodlux` still has to decide.
+**For:** the owners of gitlexd, pand, raveld, horaed, punctumd and Syrinx
+**Status:** sections 1, 2, 3, 5, 6 and 7 are ruled. All five daemons are on the section 3 shape (four live 2026-11-20, punctumd 2026-11-24). Section 4 is proposed; horaed and punctumd already follow it. Section 9 lists what `goodlux` still has to decide.
 
 One page that says how every daemon in the stack presents itself, so that there
 is one way to do each thing and not four. If a daemon does something this page
@@ -57,7 +57,7 @@ When writing to a person, say which kind an address is.
 
 | Part | Values |
 |---|---|
-| `{app}` | `git-lex`, `pan`, `ravel`, `horae`. The app's name, not the program's (`pan`, not `pand`). |
+| `{app}` | `git-lex`, `pan`, `ravel`, `horae`, `punctum`. The app's name, not the program's (`pan`, not `pand`). |
 | `{org}` | the name on record: `7r1pl3f0rc3` (the squad) |
 | `{store}` | the name on record: `s3lk13` (the username, for a squaddie's own store) |
 | `{what}` | `sparql` on every daemon. Each app adds its own after that (`media`, `imagesets`, ...). |
@@ -70,7 +70,8 @@ Examples, all on this machine:
 | pand | `http://127.0.0.1:7401/pan/7r1pl3f0rc3/s3lk13/sparql` |
 | raveld | `http://127.0.0.1:7881/ravel/7r1pl3f0rc3/s3lk13/sparql` |
 | horaed | `http://127.0.0.1:1220/horae/7r1pl3f0rc3/s3lk13/sparql` |
-| Syrinx | `http://127.0.0.1:7405/pan/7r1pl3f0rc3/s3lk13/sparql`, and the same for the other three |
+| punctumd | `http://127.0.0.1:7406/punctum/7r1pl3f0rc3/s3lk13/sparql` |
+| Syrinx | `http://127.0.0.1:7405/pan/7r1pl3f0rc3/s3lk13/sparql`, and the same for the other four |
 
 **Syrinx passes these through** (built, Syrinx 0.18.0). A SPARQL query and
 anything that reads (`GET`) under an app's name works on Syrinx's port and on
@@ -168,22 +169,27 @@ nothing of its own. The caller sends `Authorization: Bearer <token>`, the token
 tessera's `check_read`, fed by the description in section 6. Syrinx passes the
 header on unchanged, so each daemon judges for itself.
 
-## 8. Where each daemon stands on 2026-11-21
+## 8. Where each daemon stands on 2026-11-24
 
-| | gitlexd | pand | raveld | horaed | Syrinx |
-|---|---|---|---|---|---|
-| Data addresses in the section 2 form | yes | yes | yes | yes | n/a |
-| Graphs described (section 6) | yes | yes | yes | yes | gathers them |
-| calamus on the query route | yes | yes | yes | yes | yes |
-| tessera | yes | yes | yes | yes | yes, not enforcing |
-| Stores named by name, not id | yes | yes | yes | yes | yes |
-| No hex id in the store list | yes | yes | no: `genesis` | yes | yes |
-| URL shape of section 3 | yes | yes | yes | yes | yes |
-| Store list fields of section 4 | `squad`, `username`, `base`, `folder`, `as_of`; needs `org`, `store` | `org`, `store`, `root` (a folder); needs `base`, `folder`, `as_of` | `org`, `store`, `genesis`, `root` (a data address), `path`; needs `base`, `folder`, `as_of` | all five | `/squad` is its own list: `name`, `squad`, `folder`, `roots` |
-| Tokens up to 7 days (tessera 0.1.1) | yes | yes | yes | not checked | yes |
+| | gitlexd | pand | raveld | horaed | punctumd | Syrinx |
+|---|---|---|---|---|---|---|
+| Data addresses in the section 2 form | yes | yes | yes | yes | yes | n/a |
+| Graphs described (section 6) | yes | yes | yes | yes | yes | gathers them |
+| calamus on the query route | yes | yes | yes | yes | yes | yes |
+| tessera | yes | yes | yes | yes | yes | yes, not enforcing |
+| Stores named by name, not id | yes | yes | yes | yes | yes | yes |
+| No hex id in the store list | yes | yes | no: `genesis` | yes | yes | yes |
+| URL shape of section 3 | yes | yes | yes | yes | yes | yes |
+| Store list fields of section 4 | `squad`, `username`, `base`, `folder`, `as_of`; needs `org`, `store` | `org`, `store`, `root` (a folder); needs `base`, `folder`, `as_of` | `org`, `store`, `genesis`, `root` (a data address), `path`; needs `base`, `folder`, `as_of` | all five | all five | `/squad` is its own list: `name`, `squad`, `folder`, `roots` |
+| Tokens up to 7 days (tessera 0.1.1) | yes | yes | yes | not checked | not checked | yes |
 
 Repositories with no squad and username in `.lex/repo.yml` (test and project
 repositories) are served by gitlexd as `default/{folder name}`.
+
+**How each daemon is started** (Syrinx says this in its error when one is
+not running): `gitlexd start`; `pand`; any `ravel` command, such as
+`ravel status`; `target/release/horaed` from the `horae2` folder (not
+confirmed by its owner); `punctum start`.
 
 A git-lex store whose installed ontology is older than git-lex.ttl 0.22.0 does
 describe its graphs, but returns nothing to the section 6 question, because the
