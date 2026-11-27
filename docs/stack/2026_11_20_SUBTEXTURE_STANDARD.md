@@ -76,8 +76,8 @@ Examples, all on this machine:
 **Syrinx passes these through** (built, Syrinx 0.18.0). A SPARQL query and
 anything that reads (`GET`) under an app's name works on Syrinx's port and on
 the daemon's own port and gives the same answer. So does the one `POST`
-that reads, the stored-query fetch `POST /git-lex/{org}/{store}/query/{name}`
-(Syrinx 0.21.0, 2026-11-27). A request that changes something goes to the
+that reads, the stored-query fetch `POST /git-lex/{org}/{store}/query`
+(Syrinx 0.22.0, 2026-11-27). A request that changes something goes to the
 daemon's own port. Syrinx's own query, joined across
 stores, is on the same shape with Syrinx as the app:
 `POST /syrinx/{org}/{store}/sparql`. So a client needs one port
