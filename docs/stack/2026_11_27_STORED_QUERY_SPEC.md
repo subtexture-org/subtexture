@@ -97,7 +97,7 @@ is `null` for a Query that has none yet. Syrinx forwards both on 7405.
 
 - `query` runs a **stored** query by its id. `sparql` runs SPARQL text. The two
   never overlap: `query` given SPARQL text says "That is SPARQL text. `query`
-  runs a stored query by name; run text with `<tool> sparql`."
+  runs a stored query by its id; run text with `<tool> sparql`."
 - Parameters are `name=value`, as `git lex query` takes them now.
 - Output: the same as that tool's `sparql` command prints today. `--json`
   prints W3C SPARQL JSON results.
@@ -134,7 +134,7 @@ Every tool's `--help` says it plainly, near the top:
 | gitlexd | w4r3z | the `/query/{name}` route |
 | git-lex | w4r3z | `git lex query` becomes stored-only; add `git lex sparql` for text; every kit Query gets `service` |
 | Pan | w4r3z | `pan query` becomes stored-only; `pan sparql` takes text |
-| Syrinx | m4xx | `syrinx query <name>`, any service |
+| Syrinx | m4xx | `syrinx query '<id>'`, any service |
 | Ravel | spacegoat | `ravel query` becomes stored-only; `ravel sparql` takes text |
 | Horae | nomia | `horae query` and `horae sparql` |
 
