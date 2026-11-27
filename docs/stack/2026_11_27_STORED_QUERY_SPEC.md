@@ -131,7 +131,7 @@ Every tool's `--help` says it plainly, near the top:
 | Tool | Owner | Work |
 |---|---|---|
 | ontology | tr1pl3x | `subtexture:service` and the bridges, as above |
-| gitlexd | w4r3z | the `/query/{name}` route |
+| gitlexd | w4r3z | `GET` and `POST /git-lex/{org}/{store}/query` |
 | git-lex | w4r3z | `git lex query` becomes stored-only; add `git lex sparql` for text; every kit Query gets `service` |
 | Pan | w4r3z | `pan query` becomes stored-only; `pan sparql` takes text |
 | Syrinx | m4xx | `syrinx query '<id>'`, any service |
