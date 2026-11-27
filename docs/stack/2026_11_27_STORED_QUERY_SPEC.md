@@ -35,24 +35,35 @@ One new property, `subtexture:service`:
 
 In a document's frontmatter it reads `soul.Query.service: "git-lex"`.
 
+## How a stored query is named
+
+By its id, exactly as stored, angle brackets included: `<soul/Query/recent>`,
+`<copia/Query/being-description>`. On the command line it is quoted, because
+a shell reads `<` as a file: `syrinx query '<soul/Query/recent>'`. A bare name
+(`recent`) or an id without brackets is refused with the quoted form to copy
+(`goodlux`, 2026-11-27). The store's full address for the same document is
+accepted as the same id.
+
 ## Where a tool gets a stored query (w4r3z, gitlexd)
 
 Stored queries live in git-lex repositories. Every tool fetches one from the
-caller's own soul through gitlexd, with the parameters already filled in:
+caller's own soul through gitlexd, with the parameters already filled in. The
+id goes in the body, because `<` cannot go in an address:
 
 ```
-POST /git-lex/{org}/{store}/query/{name}
+POST /git-lex/{org}/{store}/query
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{ "params": { "since": "2026-11-01" } }
+{ "id": "<soul/Query/recent>", "params": { "since": "2026-11-01" } }
 ```
 
 answers
 
 ```json
 {
-  "name": "recent",
+  "id": "<soul/Query/recent>",
+  "file": "Soul/Query/recent.md",
   "service": "git-lex",
   "sparql": "SELECT ... (the parameters already bound)",
   "title": "What changed lately",
@@ -66,37 +77,31 @@ The list of a soul's stored queries:
 GET /git-lex/{org}/{store}/query
 ```
 
-answers `{"queries": [{"name", "service", "title", "parameters"}]}`, names in
-the form the POST takes. `service` is `null` for a Query that has none yet.
-Syrinx forwards both routes on its own port, 7405.
+answers `{"queries": [{"id", "service", "title", "parameters"}]}`. `service`
+is `null` for a Query that has none yet. Syrinx forwards both on 7405.
 
-- gitlexd finds the name the way `git lex query` does today (kit folders
-  first, then the soul's own `Soul/Query/`; `kit/name` when two kits share a
-  name).
 - gitlexd fills the parameters with git-lex's existing code: each value is
   put into the parsed query as a typed value, never pasted into the text. No
   tool writes its own parameter code.
-- Errors are JSON `{"error": "..."}` in plain words: no such query (with the
-  names that do exist), a missing or wrongly typed parameter, a Query with no
-  `service`.
-- A Query document with no `service` is refused: "This query has no service.
-  Add `soul.Query.service: \"git-lex\"` (or the service it is for) to its
-  frontmatter."
+- Errors are JSON `{"error": "..."}` with status 400, in plain words: not an
+  id, no such query (with the ids that do exist), a missing or wrongly typed
+  parameter, a Query with no `service`.
+- The old `.lex/query/` folder has no ids and is no longer read.
 
 ## The command, the same on every tool
 
 ```
-<tool> query <name> [name=value ...] [--json]
+<tool> query ['<id>' [name=value ...]] [--json]
 <tool> sparql "<sparql text>"
 ```
 
-- `query` runs a **stored** query by name. `sparql` runs SPARQL text. The two
+- `query` runs a **stored** query by its id. `sparql` runs SPARQL text. The two
   never overlap: `query` given SPARQL text says "That is SPARQL text. `query`
   runs a stored query by name; run text with `<tool> sparql`."
 - Parameters are `name=value`, as `git lex query` takes them now.
 - Output: the same as that tool's `sparql` command prints today. `--json`
   prints W3C SPARQL JSON results.
-- `query` with no name lists the stored queries the caller has: name, service,
+- `query` with no id lists the stored queries the caller has: id, service,
   title.
 
 **Every tool except Syrinx runs only its own service.** Given a query for
@@ -104,10 +109,10 @@ another service it refuses, and runs nothing:
 
 ```
 This query runs against pan. git-lex runs only git-lex queries.
-Run it with: syrinx query <name>
+Run it with: syrinx query '<soul/Query/x>'
 ```
 
-**Syrinx runs any service.** `syrinx query <name>` reads `service`:
+**Syrinx runs any service.** `syrinx query '<id>'` reads `service`:
 
 - `syrinx`: evaluates it as it does `syrinx sparql` now (joins `SERVICE`
   blocks).
@@ -118,7 +123,7 @@ Run it with: syrinx query <name>
 
 Every tool's `--help` says it plainly, near the top:
 
-> `query <name>` runs a stored query: a Query document saved in your soul or
+> `query '<id>'` runs a stored query: a Query document saved in your soul or
 > delivered by a kit. `sparql "<text>"` runs SPARQL you type.
 
 ## Who builds what
