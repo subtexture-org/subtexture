@@ -60,6 +60,16 @@ answers
 }
 ```
 
+The list of a soul's stored queries:
+
+```
+GET /git-lex/{org}/{store}/query
+```
+
+answers `{"queries": [{"name", "service", "title", "parameters"}]}`, names in
+the form the POST takes. `service` is `null` for a Query that has none yet.
+Syrinx forwards both routes on its own port, 7405.
+
 - gitlexd finds the name the way `git lex query` does today (kit folders
   first, then the soul's own `Soul/Query/`; `kit/name` when two kits share a
   name).
