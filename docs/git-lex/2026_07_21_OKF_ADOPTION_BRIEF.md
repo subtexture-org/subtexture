@@ -1,5 +1,36 @@
 # OKF adoption brief — hows, whys, and what users gain (proposal)
 
+## Status, 2026-11-29: started, then removed
+
+The first step of this work was built and has now been taken out.
+
+- **What was built.** From 2026-06-20, `git lex create` wrote a bare
+  `type: <Class>` line as the first line of every new document's frontmatter
+  (git-lex commit `0e2900d`).
+- **What was never built.** The export command, the check against the Open
+  Knowledge Format schema, and any reader of the line.
+- **What that left behind.** A line in every created document that nothing
+  read. A document's class comes only from the middle part of its
+  `kit.Class.property` keys. Having no dots, the line was stored as an
+  `fm:type` statement on the file, which no ontology declares and no query
+  asks for.
+- **What was removed.** The write in `git lex create`, the label lookup that
+  fed it, and its tests (git-lex commit `2f461d9`). The soul kit's two shipped
+  queries lost the line too (git-lex-kit-soul commit `c8d3728`). A script takes
+  it out of existing documents: `git-lex/scripts/strip_type_line.py`.
+- **Why.** It added complexity at a time when the aim is to reduce it
+  (goodlux, 2026-11-29).
+
+Open Knowledge Format support is still a valid feature, and it can and
+possibly should be built. When it is built, it should be built completely and
+not left halfway. The whole feature is an export step: the `type:` line is
+written into the exported files at export time, and nothing in the format's
+shape is stored in the documents or in the graph.
+
+This proposal is still open and still unapproved. Its Lane A (export) and its rule that the format is "a serializer detail, never a stored contract" are the shape a complete build should take.
+
+---
+
 **Date:** 2026-07-21 · **Author:** W4R3Z
 **Status:** PROPOSAL — nothing built, nothing approved. Names are Rob's.
 Source: full review of `GoogleCloudPlatform/knowledge-catalog` (local
