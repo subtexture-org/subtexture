@@ -92,7 +92,43 @@ Every document is a markdown file with YAML at the top, made with `git lex creat
 agents to read.
 
 The field that holds everything together is `relatedToId`: a list of the other documents this one
-names. Every link in the chain is a `relatedToId`.
+names. Every link in the chain is a `relatedToId`. Each arrow below is one: it points from the
+document that holds the field to the document it names.
+
+```mermaid
+flowchart RL
+    TK[ScenarioTake] --> SC[Scenario]
+    TK --> SK[Skill]
+    TK --> BR[Brief]
+    TK --> PL[Place]
+    TK --> BE[Being]
+    TK --> OU[Outfit]
+    BR --> TK
+    SL[Shotlist] --> BR
+    OU --> IT[Item]
+    LN[FamiliarLookNote] --> IM[Pan image]
+    IM -. "set name = Shotlist name" .-> SL
+```
+
+The Brief also names the same Beings, Place, Outfits and Items as its take. The dotted line is not
+a `relatedToId`: it is the set name, described under [Where the data goes](#where-the-data-goes).
+
+### Why one field, `relatedToId`
+
+Every kind of document links to every other kind through the same field. There is no `shotlistId`
+on a take, no `placeId` on a Brief, no `itemsId` on an Outfit.
+
+The alternative is a separate field for each pair of kinds that can be linked. That grows with
+every new kind of document, every query has to know every field, and every skill has to teach them.
+With one field, linking is always the same: put the other document's id in `relatedToId`.
+
+The meaning of a link comes from the kinds of the two documents. A Shotlist that names a Brief is
+the Shotlist made from that Brief. An Outfit that names an Item wears that Item. Two Places that
+name each other are next to each other. A FamiliarLookNote that names an image is a look at that
+image. Because the process says what each kind is for, the link does not need its own name.
+
+Some older special fields are still in the ontology (for example `includesItemId` on an Outfit).
+They come from before `relatedToId`, and `relatedToId` replaces them.
 
 ### Being, Place, Item, Outfit: the world
 
@@ -207,9 +243,14 @@ it, you can compare what different models wrote for the same Scenario.
 | Pan | every picture, its prompt, and what Pan finds in it: captions, technical, aesthetic and anatomy scores, scene fields (framing, lighting, gaze, mood and more), pose and depth data, and vectors | Pan's address for the picture itself; Syrinx for the data |
 | Syrinx | nothing of its own; it asks the others | `syrinx query`, `syrinx sparql` |
 
-The bridge between Pan and the soul is the **set name**. A picture in Pan names its image set; the
-set has the same name as the Shotlist that made it. That one match connects every picture to the
-whole chain in the soul.
+The bridge between Pan and the soul is the **set name**. A picture has no Pan id until Pan stores
+it, so the Shotlist cannot name its pictures. Instead, `coquette image --shotlist` always puts the
+pictures in a Pan image set with the same name as the Shotlist, and each picture names its set. That
+one match connects every picture to the whole chain in the soul, which is why the Shotlist's name
+matters. Any `--set-id` given as well adds more sets; it never replaces the Shotlist's own.
+
+This reaches the Shotlist, not the line within it. Nothing yet records which line made which
+picture; the prompt Pan stores can be matched against the lines by text.
 
 ## What the chain makes possible
 
@@ -230,6 +271,14 @@ was wrong, and so what to change in the skill or the Scenario.
 
 None of this works if a link is missing. That is why save refuses a take without its Scenario,
 skill, Brief, Place, Being and Outfit.
+
+## Open questions
+
+- **Line to picture.** A picture reaches its Shotlist through the set name, but not its line. A
+  line number carried from `coquette` through Horae to Pan would close that gap.
+- **Queries in `relatedToId`.** Saved Syrinx queries are new. A skill that runs a query could name
+  it in `relatedToId`, so the graph shows which skills depend on which queries. A query can change
+  over time, so the link would say which query, not which version of it.
 
 ## Using and changing the kit
 
