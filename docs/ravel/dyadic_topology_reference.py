@@ -707,7 +707,9 @@ def run_trajectory(
 
             visited_comp: set[str] = set()
             for start in sorted(recheck_nodes):
-                if start not in adj or start in visited_comp:
+                if start in visited_comp:
+                    continue
+                if start not in adj:
                     node_comp.pop(start, None)
                     continue
                 q: deque[str] = deque([start])

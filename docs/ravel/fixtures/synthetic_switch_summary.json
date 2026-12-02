@@ -6,13 +6,13 @@
   "by_assistant_author": {
     "guide-on-model-alpha": {
       "pairs": 2,
-      "mean_assistant_f_open": 0.615,
+      "mean_assistant_f_open": 0.964,
       "mean_human_delta_s": 0.0,
       "human_retractions": 1
     },
     "guide-on-model-beta": {
       "pairs": 2,
-      "mean_assistant_f_open": 1.054,
+      "mean_assistant_f_open": 1.684,
       "mean_human_delta_s": 10.59,
       "human_retractions": 0
     }
