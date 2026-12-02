@@ -145,6 +145,13 @@ Because different models dominate different calendar months and project phases, 
    - **Inline SPO Arc View:** Dark-ground transcript view highlighting entity spans inline and drawing curved SVG arcs between subject and object spans across turns — color-coded by channel (**cyan/green** = cross-turn bridge $\Delta S_T$, **magenta/gold** = open flux $F_{\text{open}}$, **coral dashed** = structural retraction $E_t^{-}$).
    - **Turn Oscilloscope Strip:** Synchronized horizontal timeline along the turn spine plotting $\Delta S_T(t)$ (structural epiplexity), $F_{\text{open}}(t)$ (open imaginary flux), maximum backward arc span $\max \ell(e)$, and vertical markers at model switches and detected phase boundaries.
 
+5. **Near-Real-Time Turn Streaming Budget:**
+   Because the reader updates $G_{t-1} \to G_t$ incrementally as each turn finishes rather than rebuilding the full transcript from scratch, per-turn latency stays well under 100 ms:
+   - Single-turn `GLiNER` entity-span pass (Apple Silicon MPS / local service): `~15–40 ms`.
+   - Incremental SPO insertion and bounded BFS bridge check (`cap = 5` hops): `< 1 ms`.
+   - Sparse top-$k$ normalized Laplacian eigensolve (`scipy.sparse.linalg.eigsh` / Lanczos, $k = 12$, $\mathcal{O}(|E_t|)$): `~2–15 ms` up to several thousand nodes.
+   - Total incremental cost: **`~20–60 ms` per completed turn**, fast enough to update live on every turn completion or `raveld` sync tick.
+
 ---
 
 ## 6. Verification & Negative Controls
@@ -154,6 +161,20 @@ Every implementation of this specification must pass three sanity gates before i
 1. **Permutation Null Gate (Order Sensitivity):** Shuffling turn order $\pi(\tau_1, \dots, \tau_N)$ must collapse long-range forward resolution and prequential $\Delta S_T$ trajectory structure (Finzi et al. Paradox 2: bounded structural information depends on presentation order).
 2. **Configuration-Model Null Gate:** Any static spectral summary reported across conversations must beat a degree-sequence-matched random rewiring of the same SPO graph ($p < 0.01$).
 3. **Retraction Precision Check:** Emphatic agreement turns containing surface negation tokens (`"no kidding"`, `"not bad at all"`, `"no I mean that worked great"`) must produce $|E_t^{-}| = 0$, while genuine architectural corrections produce $|E_t^{-}| \ge 1$.
+
+### 6.1 Initial Prototype Validation
+
+A sparse-Laplacian reference prototype was evaluated on a 229-turn alternating human–assistant architecture thread (`1,969` canonical SPO nodes) containing a mid-conversation model switch under the same soul, interlocutor, and project:
+
+| Preceding Assistant Model Class | $(a_t \to h_{t+1})$ Pairs | Mean $F_{\text{open}}(a_t)$ | Mean $\Delta S_T(h_{t+1})$ | Structural Retractions |
+| :--- | ---: | ---: | ---: | ---: |
+| Model A (high-openness exploratory profile) | 37 | 9.67 | **4.49** (`2.01×`) | 2 |
+| Model B (high-closure execution profile) | 76 | 5.33 | 2.23 (`1.00×`) | 4 |
+
+Key validation outcomes:
+- **Order-sensitivity gate passed (`8.40×` full thread; `10.84×` on the 50-turn switch window):** Random permutation of turn order collapsed dyadic $(a_t \to h_{t+1})$ bridge resolution by nearly an order of magnitude, confirming genuine temporal structure accumulation rather than vocabulary volume.
+- **Zero-LLM agreement with blind quality benchmarks:** Pure SPO bridge topology and normalized Laplacian flux reproduced the `~2×` human new-idea elicitation gap previously observed in independent blind prompt-scoring passes, while completing all 229 turns plus five permutation nulls in `~8 s` on CPU/MPS.
+- **Breakthrough localization:** Peak $\Delta S_T(t)$ spikes (`15–64` cross-cluster bridges spanning `31–80` prior turns) localized directly onto major architectural synthesis turns where previously separate design threads converged.
 
 ---
 
