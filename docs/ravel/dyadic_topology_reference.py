@@ -31,7 +31,7 @@ import json
 import math
 import re
 import urllib.request
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Any
 
@@ -100,6 +100,70 @@ GLINER_SCHEMAS: dict[str, Any] = {
         {"replaces_or_removes": {"head": "", "tail": ""}},
     ],
 }
+
+
+def filter_and_classify_turns(
+    raw_turns: list[dict[str, Any]],
+    human_author: str | None = None,
+) -> list[dict[str, Any]]:
+    """Keep authored dialogue turns only, normalize role dialects, and tag assistant/human/peer.
+
+    Rules:
+      1. Drop turns lacking `author` or `text` (excludes tool results and harness notices).
+      2. Normalize dialect roles (`assistant`/`MODEL` -> `assistant`; `user`/`USER_EXPLICIT` -> `user`;
+         any other role such as `SYSTEM` is dropped).
+      3. Tag `speaker_kind` as `assistant`, `human`, or `peer`:
+         - `peer` turns (carrying `claimed_sender`/`claimed_sender_pane`, `-on-`, or a different
+           username than the conversation's human) stay in `run_trajectory` so `G_t` includes
+           peer-introduced concepts, while never counting as `h_{t+1}` in dyadic human pairs.
+    """
+    preliminary: list[dict[str, Any]] = []
+    for t in raw_turns:
+        txt = t.get("text") or ""
+        auth = (t.get("author") or "").strip()
+        if not txt.strip() or not auth:
+            continue
+        role_low = (t.get("role") or "").strip().lower()
+        if role_low in ("assistant", "model"):
+            norm_role = "assistant"
+        elif role_low in ("user", "user_explicit"):
+            norm_role = "user"
+        else:
+            continue
+        rec = dict(t)
+        rec["author"] = auth
+        rec["norm_role"] = norm_role
+        preliminary.append(rec)
+
+    resolved_human = (human_author or "").strip() or None
+    if resolved_human is None:
+        counts: Counter[str] = Counter()
+        for rec in preliminary:
+            if (
+                rec["norm_role"] == "user"
+                and "-on-" not in rec["author"]
+                and not (rec.get("claimed_sender") or "").strip()
+                and not (rec.get("claimed_sender_pane") or "").strip()
+            ):
+                counts[rec["author"]] += 1
+        if counts:
+            resolved_human = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+
+    out: list[dict[str, Any]] = []
+    for rec in preliminary:
+        if rec["norm_role"] == "assistant":
+            rec["speaker_kind"] = "assistant"
+        elif (
+            "-on-" not in rec["author"]
+            and not (rec.get("claimed_sender") or "").strip()
+            and not (rec.get("claimed_sender_pane") or "").strip()
+            and (resolved_human is None or rec["author"] == resolved_human)
+        ):
+            rec["speaker_kind"] = "human"
+        else:
+            rec["speaker_kind"] = "peer"
+        out.append(rec)
+    return out
 
 
 def mask_preserving_offsets(text: str) -> str:
@@ -769,7 +833,8 @@ def run_trajectory(
         results.append({
             "turn_index": t_idx,
             "event_id": eid,
-            "role": t["role"],
+            "role": t.get("norm_role", t["role"]),
+            "speaker_kind": t.get("speaker_kind", "human" if t["role"] == "user" else "assistant"),
             "author": t.get("author", ""),
             "text_len": len(t["text"]),
             "mentions": mentions,
@@ -881,11 +946,11 @@ def findings_to_jsonl_rows(
 
 
 def dyadic_muse_score(trajectory: list[dict[str, Any]]) -> float:
-    """Order-sensitive dyadic synthesis score across adjacent (assistant -> user) turn pairs."""
+    """Order-sensitive dyadic synthesis score across adjacent (assistant -> human) turn pairs."""
     total = 0.0
     for i in range(len(trajectory) - 1):
         cur, nxt = trajectory[i], trajectory[i + 1]
-        if cur["role"] == "assistant" and nxt["role"] == "user":
+        if cur.get("speaker_kind") == "assistant" and nxt.get("speaker_kind") == "human":
             shared = len({m["node"] for m in cur["mentions"]} & {m["node"] for m in nxt["mentions"]})
             total += nxt["delta_s"] * (0.25 + shared)
     return total
@@ -937,10 +1002,15 @@ def dyadic_permutation_gate(
 
 def summarize_dyadic_by_author(trajectory: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
     """Aggregate (a_t -> h_{t+1}) open-flux and structural-epiplexity gain by assistant author."""
-    # Merge consecutive same-role turns before pairing so tool-split assistant turns act as one turn.
+    # Merge consecutive turns with identical speaker_kind and author; peer turns stay distinct
+    # so assistant -> peer -> human does not mispair the peer or jump across the peer turn.
     merged: list[dict[str, Any]] = []
     for r in trajectory:
-        if merged and merged[-1]["role"] == r["role"] and merged[-1]["author"] == r["author"]:
+        if (
+            merged
+            and merged[-1].get("speaker_kind") == r.get("speaker_kind")
+            and merged[-1]["author"] == r["author"]
+        ):
             merged[-1]["delta_s"] = round(merged[-1]["delta_s"] + r["delta_s"], 3)
             merged[-1]["f_open"] = round(merged[-1]["f_open"] + r["f_open"], 3)
             merged[-1]["retractions"] += r["retractions"]
@@ -950,7 +1020,7 @@ def summarize_dyadic_by_author(trajectory: list[dict[str, Any]]) -> dict[str, di
     grouped: dict[str, list[tuple[dict[str, Any], dict[str, Any]]]] = defaultdict(list)
     for i in range(len(merged) - 1):
         a_turn, h_turn = merged[i], merged[i + 1]
-        if a_turn["role"] == "assistant" and h_turn["role"] == "user":
+        if a_turn.get("speaker_kind") == "assistant" and h_turn.get("speaker_kind") == "human":
             grouped[a_turn["author"] or "unknown"].append((a_turn, h_turn))
 
     summary: dict[str, dict[str, float]] = {}
@@ -970,12 +1040,14 @@ def main() -> None:
     ap.add_argument("--input", required=True, type=Path, help="Input JSON list of {event_id, role, author, text}.")
     ap.add_argument("--output", required=True, type=Path, help="Output JSONL path for entity/relation/regime findings.")
     ap.add_argument("--summary-out", type=Path, help="Optional JSON summary output path.")
+    ap.add_argument("--human-author", default=None, help="Explicit human author username (inferred when omitted).")
     ap.add_argument("--backend", choices=("pattern", "gliner-iris", "gliner-local"), default="pattern")
     ap.add_argument("--iris-url", default="http://127.0.0.1:1215/gliner2-extract")
     ap.add_argument("--threshold", type=float, default=0.48)
     args = ap.parse_args()
 
-    turns = [t for t in json.loads(args.input.read_text(encoding="utf-8")) if t.get("text")]
+    raw_turns = json.loads(args.input.read_text(encoding="utf-8"))
+    turns = filter_and_classify_turns(raw_turns, human_author=args.human_author)
     if args.backend == "pattern":
         extracted = extract_pattern_turns(turns)
     elif args.backend == "gliner-iris":
