@@ -176,6 +176,17 @@ Key validation outcomes:
 - **Zero-LLM agreement with blind quality benchmarks:** Pure SPO bridge topology and normalized Laplacian flux reproduced the `~2×` human new-idea elicitation gap previously observed in independent blind prompt-scoring passes, while completing all 229 turns plus five permutation nulls in `~8 s` on CPU/MPS.
 - **Breakthrough localization:** Peak $\Delta S_T(t)$ spikes (`15–64` cross-cluster bridges spanning `31–80` prior turns) localized directly onto major architectural synthesis turns where previously separate design threads converged.
 
+### 6.2 Rust Port Parity, Neural Extraction Replication, and Methodological Invariants
+
+Subsequent integration into `ravel` (`dyadic_topology_reference.py` and the native Rust `spectral-spo` extractor) verified cross-language parity and replicated the effect on a second long-running multi-model conversation (`1,129` authored turns, `340` $(a_t \to h_{t+1})$ pairs):
+
+- **Exact reference parity and every-turn Chebyshev solver:** Replacing randomized ARPACK subsampling with per-component dirty caching, exact dense solves for $|C| \le 96$, stateless 3-pass Chebyshev-filtered $16 \times 16$ Rayleigh-Ritz for $|C| > 96$, and a portable 64-bit `SplitMix64` Fisher-Yates shuffle achieved `99 / 99` (`pattern`) and `86 / 86` (live Iris `GLiNER2.5`) exact row parity on the synthetic golden fixture and `16,038 / 16,041` (`99.98%`) byte-identical rows on an `866`-turn conversation in `5.8 s` in Rust (including five permutation shuffles, `4.678×` gate).
+- **Independent second-conversation replication across both extractors:** On the `1,129`-turn conversation (`340` dyadic pairs), the exploratory model class elicited `2.69×` higher human $\Delta S_T$ under `pattern` (`47.4` vs. `17.6`, permutation gate `3.97×`) and `3.17×` higher human $\Delta S_T$ under zero-shot `GLiNER2.5` via Iris `batch_extract_long` (`33.9` vs. `10.7`, permutation gate `4.43×`, `0.24 s/turn` on CPU).
+- **Three normative reproducibility rules for benchmark sweeps:**
+  1. **Schema label order is part of the method:** Zero-shot boundary extractors encode entity-type labels sequentially in the prompt, so reordering `GLINER_SCHEMAS` alters span type tie-breaks; the exact label order must be held fixed across runs.
+  2. **Authored-only turn gate and dialect normalization:** Authorless turns (tool outputs and harness notices) are dropped prior to graph construction, and harness role dialects (`assistant`/`MODEL` and `user`/`USER_EXPLICIT`) normalize to one two-sided spine.
+  3. **Peer-turn provenance separation:** Peer agent messages advance $G_t$ so shared concepts enter the graph, while never counting as $h_{t+1}$ in human response pairs. Tagged `herdr` turns are separated via sender-pane metadata; untagged peer relays pasted inside human turns must be detected and separated before cross-squad benchmark claims are finalized.
+
 ---
 
 ## 7. References
