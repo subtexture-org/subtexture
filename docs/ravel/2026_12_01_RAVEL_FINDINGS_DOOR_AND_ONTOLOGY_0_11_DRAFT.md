@@ -1,112 +1,81 @@
-# Ravel findings door and ravel.ttl 0.11: draft for review
+# Ravel graph-topology extractor and ravel.ttl 0.11: draft
 
-Draft by spacegoat, for tr1pl3x to review. It answers section 5 of
-`2026_12_01_DYADIC_CONVERSATIONAL_GRAPH_TOPOLOGY_SPEC.md`: how a reader that
-runs outside ravel hands its findings to ravel, and what ravel stores.
+Draft by spacegoat, reviewed with tr1pl3x. It says how the measurements in
+`2026_12_01_DYADIC_CONVERSATIONAL_GRAPH_TOPOLOGY_SPEC.md` become part of
+ravel, and what ravel stores so the Copia UI can show them.
 
 Nothing here is built yet.
 
-## 1. What stays the same
+## 1. Direction (goodlux)
 
-- ravel stores what a reader claims and never asserts it.
-- No model runs inside raveld. The reader is its own program.
-- Every stored thing has an id made from its own fields, so loading the same
-  file twice changes nothing.
-- A reader's findings live in that reader's own named graph
-  (`ravel:readerName "spectral-spo"`), apart from the transcript.
+- The work is built into ravel. There is no separate program to run.
+- tr1pl3x's spec and prototype lead on what is measured and how.
+- Entity extraction uses the models Iris already serves.
+- th34 shows the result in the Copia UI, reading ravel one soul at a time as
+  the UI does today.
 
-## 2. The door
+An earlier version of this draft had an outside program hand ravel a file of
+findings. That is replaced by section 2.
 
-```
-ravel annotate [<soul>] --reader <name> --reader-version <ver> < findings.jsonl
-```
+## 2. Where the work happens
 
-`--reader-version` is stored once, on the reader's graph. It is not part of
-any entity or claim id, so running a newer reader replaces its findings
-without leaving the old ones behind.
+A ravel extractor named `spectral-spo`, in the ravel repo, in Rust.
 
-One JSON object per line. The whole file is checked before anything is
-stored; one bad line refuses the file and names the line. Loading again
-replaces that reader's findings for the turns the file names.
+For each conversation it:
 
-Later, the same lines can arrive from a turn handler: raveld sends each
-finished turn to a local URL named in its config and stores the lines that
-come back. Off unless configured. Same checks.
+1. Masks pasted material in each turn (fenced blocks, quoted lines, table
+   rows, URLs, file paths) with spaces, so offsets still point into the
+   stored text.
+2. Asks Iris for the entity mentions in the turn. ravel runs no model
+   itself; it calls Iris over HTTP at an address named in ravel's config.
+3. Links mentions into subject, predicate, object relations.
+4. Walks the turns in order, keeping the relation graph, and computes each
+   turn's numbers: `delta_s`, `f_open`, `delta_h`, `bridges`, `retractions`,
+   `max_span`, and `fiedler`.
+5. Stores the mentions, the relations and the per-turn numbers (section 4).
 
-## 3. The lines
+Withdrawn relations are handled inside step 4: the extractor removes them
+from its working graph and reports the count per turn. ravel's ontology has
+no term for them.
 
-Three kinds. `reader` on a line must equal `--reader`.
+Two ways to run it:
 
-### 3.1 `entity`: one mention
+- `ravel topology [<soul>] [--conversation <id>]` for conversations already
+  stored.
+- raveld runs it when a conversation gains turns. Off unless Iris's address
+  is set in the config.
 
-```json
-{"kind": "entity", "reader": "spectral-spo", "event_type": "entity/concept",
- "event_id": "<turn id>", "start": 17, "end": 31, "source_kind": "authored",
- "signal": {"surface": "plugin:subtext", "canonical": "plugin:subtext", "score": 0.694}}
-```
+Running it again replaces the extractor's findings for that conversation.
+A conversation is always computed whole, because every turn's numbers depend
+on the turns before it.
 
-### 3.2 `regime`: one whole-turn finding
+### 2.1 What Iris must provide
 
-```json
-{"kind": "regime", "reader": "spectral-spo", "event_type": "regime/muse-bridge",
- "event_id": "<turn id>", "start": 0, "end": 1529, "source_kind": "authored",
- "signal": {"delta_s": 4.49, "f_open": 8.304, "bridges": 3, "retractions": 0, "max_span": 41}}
-```
+Iris serves GLiNER2.5-Decide today for classification only
+(`POST /gliner2-decide`). This extractor needs entity mentions with
+half-open Unicode code point offsets. That route is a request to m3rc.
 
-### 3.3 `relation`: one subject, predicate, object claim
+Until it exists, the extractor can run with the prototype's own mention
+finder, which is pattern matching and needs no model. The two finders sit
+behind one interface, and the stored findings record which one produced
+them.
 
-```json
-{"kind": "relation", "reader": "spectral-spo", "event_id": "<turn that makes the claim>",
- "subj": "plugin:subtext", "pred": "relates_to", "obj": "w4r3z",
- "polarity": "assert",
- "head": {"event_id": "<turn id>", "start": 17, "end": 31},
- "tail": {"event_id": "<turn id>", "start": 74, "end": 79},
- "supersedes": null,
- "signal": {"channel": "open", "span_turns": 0, "score": 0.93}}
-```
+## 3. Offsets
 
-Changes from the prototype dump:
+`oa:start` and `oa:end` are Unicode code points, half open, everywhere in
+ravel. The emojikey extractor counts bytes today and changes in the same
+release.
 
-| In the dump | In this draft | Why |
-|---|---|---|
-| `head_span`, `tail_span` as bare pairs | `head`, `tail` with their own `event_id` | A cross-turn arc has its two ends in different turns. Without the turn, the span cannot be found. |
-| `channel`, `span_turns` at top level | inside `signal` | They are the reader's measurements, like an entity's score. |
-| numbers as strings (`"8.304"`) | JSON numbers | See 4.4. |
-| `ts: null` | leave `ts` out | ravel takes the time from the turn. |
+## 4. What ravel stores
 
-`supersedes`, when present, identifies the earlier relation being retracted
-by the same five fields ravel builds its id from:
-`{"event_id", "subj", "pred", "obj", "polarity"}`.
+All of it lives in the extractor's own named graph for the conversation,
+apart from the transcript. Ids are made from the fields of the thing stored,
+so a second run writes the same ids.
 
-## 4. The checks
-
-1. **The turn exists.** Every `event_id` is a turn in this soul's store.
-2. **Offsets are Unicode code points, half open.** `0 <= start < end <=
-   length of the turn's text in code points`. This is what
-   `oa:TextPositionSelector` means and what the extractor emits. ravel's
-   emojikey reader counts bytes today; it changes to code points in the
-   same release, so `oa:start` and `oa:end` mean one thing everywhere.
-3. **The surface matches.** When `signal.surface` is present,
-   `text[start:end]` equals it exactly.
-4. **Numbers carry their type.** A JSON integer is stored as `xsd:integer`,
-   a JSON number with a fraction as `xsd:decimal`, a JSON string as text. A
-   number written as a string is stored as text and will not compare as a
-   number in a query, so the door refuses a string that parses as a number
-   unless the key is `surface` or `canonical`.
-5. **Polarity** is `assert`, `retract` or `question`.
-6. **A relation's ends are known.** Each of `head` and `tail` matches an
-   `entity` line in the same file or one already stored for this reader.
-7. **A retraction points at something, and only a retraction does.** A
-   relation with polarity `retract` must carry `supersedes`, naming a
-   relation in the same file or already stored. Any other polarity must not
-   carry it.
-
-## 5. What ravel stores
-
-### 5.1 Entity mentions and regimes: no ontology change
+### 4.1 Mentions and per-turn numbers: no ontology change
 
 Each becomes an `oa:Annotation` with a text position selector, plus an
-unasserted claim, as the emojikey reader's findings do today:
+unasserted claim, as the emojikey extractor's findings are today:
 
 ```turtle
 _:claim rdf:reifies <<( <turn> ravel:exhibits "entity/concept" )>> ;
@@ -114,78 +83,81 @@ _:claim rdf:reifies <<( <turn> ravel:exhibits "entity/concept" )>> ;
         ravel:detectorName "spectral-spo" .
 ```
 
-### 5.2 Entities and relations: new in 0.11
+A turn's numbers are the signal values of one whole-turn annotation whose
+type is the turn's label (`regime/steady`, `regime/muse-bridge` and so on).
+They are stored as numbers, so a query can plot them directly.
 
-An entity is one canonical thing a reader recognises, in that reader's own
-namespace under the soul:
+### 4.2 Entities and relations: new in 0.11
+
+An entity is one canonical thing the extractor recognises, in the
+extractor's own namespace under the soul:
 
 ```turtle
-<…/ravel/reader/spectral-spo/entity/plugin%3Asubtext>
+<…/ravel/reader/spectral-spo/entity/widget-store>
     a ravel:Entity ;
-    ravel:entityId "plugin:subtext" ;
+    ravel:entityId "widget-store" ;
     ravel:readerName "spectral-spo" .
 
-<mention annotation> ravel:mentions <…/entity/plugin%3Asubtext> .
+<mention annotation> ravel:mentions <…/entity/widget-store> .
 ```
 
-A relation is an unasserted claim between two entities:
+A relation is an unasserted claim between two entities, as said in one turn:
 
 ```turtle
 <…/ravel/reader/spectral-spo/relation/<sha256>>
     a ravel:RelationClaim ;
-    rdf:reifies <<( <…/entity/plugin%3Asubtext>
-                    <…/reader/spectral-spo/pred/relates_to>
-                    <…/entity/w4r3z> )>> ;
-    ravel:polarity "assert" ;
+    rdf:reifies <<( <…/entity/widget-store>
+                    <…/reader/spectral-spo/pred/reads>
+                    <…/entity/order-queue> )>> ;
     ravel:atTurn <turn> ;
-    prov:wasDerivedFrom <head annotation>, <tail annotation> ;
-    ravel:detectorName "spectral-spo" ;
-    ravel:supersedes <…/relation/<earlier sha256>> .   # retractions only
+    prov:wasDerivedFrom <subject annotation>, <object annotation> ;
+    ravel:detectorName "spectral-spo" .
 ```
 
-The triple inside `<<( )>>` is never asserted. A query for the active graph
-after turn t is: relation claims with polarity `assert` at or before t, minus
-those named by a `ravel:supersedes` at or before t.
+The triple inside `<<( )>>` is never asserted. The relation's channel
+(bridge, open, local, withdrawn) and its span in turns are signal values on
+the claim, like a mention's score.
 
-### 5.3 Terms added to ravel.ttl
+### 4.3 Terms added to ravel.ttl
 
 | Term | Kind | Meaning |
 |---|---|---|
-| `ravel:Entity` | class | One canonical thing a reader recognises. Scoped to one reader and one soul. |
-| `ravel:entityId` | datatype property | The reader's canonical form for the entity. Named like `ravel:turnId` and `ravel:memoryId`. |
+| `ravel:Entity` | class | One canonical thing an extractor recognises. Scoped to one extractor and one soul. |
+| `ravel:entityId` | datatype property | The extractor's canonical form for the entity. Named like `ravel:turnId` and `ravel:memoryId`. |
 | `ravel:mentions` | object property | From a mention annotation to its entity. |
-| `ravel:RelationClaim` | class | A reader's claim that one entity relates to another, as said in one turn. |
-| `ravel:polarity` | datatype property | `assert`, `retract` or `question`. |
-| `ravel:PolarityValue` | datatype | The three polarity values, declared the way `ravel:TextOriginValue` is. |
-| `ravel:ReaderGraph` | class | A named graph holding one reader's findings. A kind of `ravel:NamedGraph`, with an owner and visibility. Reading transcripts in again never clears it. |
-| `ravel:supersedes` | object property | From a retracting claim to the claim it withdraws. |
+| `ravel:RelationClaim` | class | An extractor's claim that one entity relates to another, as said in one turn. |
+| `ravel:ReaderGraph` | class | A named graph holding one extractor's findings. A kind of `ravel:NamedGraph`, with an owner and visibility. Reading transcripts in again never clears it. |
 
-Predicates are IRIs in the reader's namespace and are not declared in
-ravel.ttl: the vocabulary is the reader's.
+Predicates are IRIs in the extractor's namespace and are not declared in
+ravel.ttl.
 
-## 6. Settled in review with tr1pl3x
+Removed from the earlier draft, agreed with tr1pl3x: `ravel:polarity`,
+`ravel:PolarityValue`, `ravel:supersedes`. They describe how this one
+extractor models a conversation, not something every transcript graph has.
 
-1. **Entity scope: one reader, one soul.** The scores a sweep compares
-   across souls are numbers measured inside one conversation, so no entity
-   needs to be shared between stores.
-2. **Type stays on the mention.** An entity carries no type: the extractor
-   may tag the same thing differently in two turns, and a typed entity would
-   split into two.
-3. **Regime numbers are stored**, as JSON numbers in `signal`: `delta_s`,
-   `f_open`, `delta_h`, `bridges`, `retractions`, `max_span`, and `fiedler`
-   when the reader has it. They cost no ontology terms and can be plotted
-   straight from a query.
-4. **Reader version** is given on the command line and stored on the
-   reader's graph (section 2).
-5. **A retraction always names its target** (check 7). The prototype's
-   first-turn retractions were a counting fault, fixed in the dump.
+## 5. What the Copia UI reads
 
-## 7. Waiting on goodlux
+One ravel query per conversation returns, per turn: the turn's text, author
+and time, its numbers, its mentions with offsets, and its relations with the
+offsets of both ends. That is everything the prototype's page draws: the
+three traces across the top, the marked spans in each turn, and the arcs
+between them. ravel ships the query; the UI calls it through the same
+endpoint it uses now.
 
-These are ontology choices, put to goodlux by tr1pl3x. The code waits for
-the answer on the first; the others change names only.
+## 6. Settled
 
-1. Reader findings live in a `ravel:ReaderGraph`, a new kind of named graph.
-2. `ravel:Entity` and `ravel:RelationClaim` are kinds of `subtexture:Thing`.
-3. The entity's canonical form is `ravel:entityId`, not `ravel:entityKey`.
-4. `ravel:PolarityValue` is declared as a fixed list of three values.
+1. Entity scope: one extractor, one soul.
+2. Type stays on the mention; an entity carries none.
+3. Per-turn numbers are stored as numbers.
+4. The extractor's version is stored once, on its graph, and is not part of
+   any id.
+5. No ontology terms for withdrawn relations.
+
+## 7. Open
+
+1. The entity route on Iris (section 2.1), with m3rc.
+2. The prototype's mention finder, its withdrawal test and its score weights
+   are first guesses, measured on one conversation. The spec's own checks
+   (the shuffled-order comparison and the conversations where the model
+   changed partway) are run inside ravel before the numbers are shown as
+   anything more than experimental.
