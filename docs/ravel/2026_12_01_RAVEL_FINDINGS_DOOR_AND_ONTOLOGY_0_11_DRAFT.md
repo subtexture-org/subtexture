@@ -34,9 +34,9 @@ For each conversation it:
    `max_span`, and `fiedler`.
 5. Stores the mentions, the relations and the per-turn numbers (section 4).
 
-Withdrawn relations are handled inside step 4: the extractor removes them
-from its working graph and reports the count per turn. ravel's ontology has
-no term for them.
+Each relation carries a polarity, as the spec defines it: `assert`,
+`retract` or `question`. A retraction names the earlier relation it
+withdraws, and step 4 removes that relation from the working graph.
 
 Two ways to run it:
 
@@ -109,14 +109,20 @@ A relation is an unasserted claim between two entities, as said in one turn:
     rdf:reifies <<( <…/entity/widget-store>
                     <…/reader/spectral-spo/pred/reads>
                     <…/entity/order-queue> )>> ;
+    ravel:polarity "assert" ;
     ravel:atTurn <turn> ;
     prov:wasDerivedFrom <subject annotation>, <object annotation> ;
-    ravel:detectorName "spectral-spo" .
+    ravel:detectorName "spectral-spo" ;
+    ravel:supersedes <…/relation/<earlier sha256>> .   # retractions only
 ```
 
 The triple inside `<<( )>>` is never asserted. The relation's channel
-(bridge, open, local, withdrawn) and its span in turns are signal values on
-the claim, like a mention's score.
+(bridge, open, local) and its span in turns are signal values on the claim,
+like a mention's score. A claim with polarity `retract` always carries
+`ravel:supersedes`, and no other claim does.
+
+The graph as it stood after turn t is a query: claims with polarity `assert`
+at or before t, minus those named by a `ravel:supersedes` at or before t.
 
 ### 4.3 Terms added to ravel.ttl
 
@@ -126,14 +132,13 @@ the claim, like a mention's score.
 | `ravel:entityId` | datatype property | The extractor's canonical form for the entity. Named like `ravel:turnId` and `ravel:memoryId`. |
 | `ravel:mentions` | object property | From a mention annotation to its entity. |
 | `ravel:RelationClaim` | class | An extractor's claim that one entity relates to another, as said in one turn. |
+| `ravel:polarity` | datatype property | `assert`, `retract` or `question`. |
+| `ravel:PolarityValue` | datatype | The three polarity values, declared the way `ravel:TextOriginValue` is. |
+| `ravel:supersedes` | object property | From a retracting claim to the claim it withdraws. |
 | `ravel:ReaderGraph` | class | A named graph holding one extractor's findings. A kind of `ravel:NamedGraph`, with an owner and visibility. Reading transcripts in again never clears it. |
 
 Predicates are IRIs in the extractor's namespace and are not declared in
 ravel.ttl.
-
-Removed from the earlier draft, agreed with tr1pl3x: `ravel:polarity`,
-`ravel:PolarityValue`, `ravel:supersedes`. They describe how this one
-extractor models a conversation, not something every transcript graph has.
 
 ## 5. What the Copia UI reads
 
@@ -151,7 +156,8 @@ endpoint it uses now.
 3. Per-turn numbers are stored as numbers.
 4. The extractor's version is stored once, on its graph, and is not part of
    any id.
-5. No ontology terms for withdrawn relations.
+5. Polarity and retraction are stored as the spec defines them. A
+   retraction always names the relation it withdraws.
 
 ## 7. Open
 
