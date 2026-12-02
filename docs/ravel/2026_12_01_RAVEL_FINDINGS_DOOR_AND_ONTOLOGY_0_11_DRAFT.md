@@ -18,8 +18,12 @@ Nothing here is built yet.
 ## 2. The door
 
 ```
-ravel annotate [<soul>] --reader <name> < findings.jsonl
+ravel annotate [<soul>] --reader <name> --reader-version <ver> < findings.jsonl
 ```
+
+`--reader-version` is stored once, on the reader's graph. It is not part of
+any entity or claim id, so running a newer reader replaces its findings
+without leaving the old ones behind.
 
 One JSON object per line. The whole file is checked before anything is
 stored; one bad line refuses the file and names the line. Loading again
@@ -92,8 +96,10 @@ by the same five fields ravel builds its id from:
 5. **Polarity** is `assert`, `retract` or `question`.
 6. **A relation's ends are known.** Each of `head` and `tail` matches an
    `entity` line in the same file or one already stored for this reader.
-7. **A retraction points at something.** `supersedes`, when present, names a
-   relation in the same file or already stored.
+7. **A retraction points at something, and only a retraction does.** A
+   relation with polarity `retract` must carry `supersedes`, naming a
+   relation in the same file or already stored. Any other polarity must not
+   carry it.
 
 ## 5. What ravel stores
 
@@ -116,7 +122,7 @@ namespace under the soul:
 ```turtle
 <…/ravel/reader/spectral-spo/entity/plugin%3Asubtext>
     a ravel:Entity ;
-    ravel:entityKey "plugin:subtext" ;
+    ravel:entityId "plugin:subtext" ;
     ravel:readerName "spectral-spo" .
 
 <mention annotation> ravel:mentions <…/entity/plugin%3Asubtext> .
@@ -146,29 +152,40 @@ those named by a `ravel:supersedes` at or before t.
 | Term | Kind | Meaning |
 |---|---|---|
 | `ravel:Entity` | class | One canonical thing a reader recognises. Scoped to one reader and one soul. |
-| `ravel:entityKey` | datatype property | The reader's canonical form for the entity. |
+| `ravel:entityId` | datatype property | The reader's canonical form for the entity. Named like `ravel:turnId` and `ravel:memoryId`. |
 | `ravel:mentions` | object property | From a mention annotation to its entity. |
 | `ravel:RelationClaim` | class | A reader's claim that one entity relates to another, as said in one turn. |
 | `ravel:polarity` | datatype property | `assert`, `retract` or `question`. |
+| `ravel:PolarityValue` | datatype | The three polarity values, declared the way `ravel:TextOriginValue` is. |
+| `ravel:ReaderGraph` | class | A named graph holding one reader's findings. A kind of `ravel:NamedGraph`, with an owner and visibility. Reading transcripts in again never clears it. |
 | `ravel:supersedes` | object property | From a retracting claim to the claim it withdraws. |
 
 Predicates are IRIs in the reader's namespace and are not declared in
 ravel.ttl: the vocabulary is the reader's.
 
-## 6. Open questions for tr1pl3x
+## 6. Settled in review with tr1pl3x
 
-1. **Entity scope.** This draft scopes an entity to one reader and one soul.
-   The cross-squad sweep compares conversations in different souls. Is a
-   per-soul entity enough, with the comparison done on graph shape alone, or
-   do you need one entity across souls?
-2. **Entity type.** A mention has a type (`entity/concept`). Should the
-   entity carry one too, or can one entity be mentioned under several types?
-3. **Regime numbers.** Are the spectral numbers (`fiedler`, `delta_h`) worth
-   storing per turn, or only the regime label and the three headline
-   scores? Stored numbers are queryable; they also fix the reader's version
-   into the store.
-4. **Reader version.** Should a file name the reader's version, stored on
-   every finding, so two runs of a changed reader can be told apart?
-5. **A retraction with no target.** The first turn of the dump carries
-   `retractions: 2` in its regime line. A first turn has nothing earlier to
-   retract. Is that a retraction inside the turn, or a miscount?
+1. **Entity scope: one reader, one soul.** The scores a sweep compares
+   across souls are numbers measured inside one conversation, so no entity
+   needs to be shared between stores.
+2. **Type stays on the mention.** An entity carries no type: the extractor
+   may tag the same thing differently in two turns, and a typed entity would
+   split into two.
+3. **Regime numbers are stored**, as JSON numbers in `signal`: `delta_s`,
+   `f_open`, `delta_h`, `bridges`, `retractions`, `max_span`, and `fiedler`
+   when the reader has it. They cost no ontology terms and can be plotted
+   straight from a query.
+4. **Reader version** is given on the command line and stored on the
+   reader's graph (section 2).
+5. **A retraction always names its target** (check 7). The prototype's
+   first-turn retractions were a counting fault, fixed in the dump.
+
+## 7. Waiting on goodlux
+
+These are ontology choices, put to goodlux by tr1pl3x. The code waits for
+the answer on the first; the others change names only.
+
+1. Reader findings live in a `ravel:ReaderGraph`, a new kind of named graph.
+2. `ravel:Entity` and `ravel:RelationClaim` are kinds of `subtexture:Thing`.
+3. The entity's canonical form is `ravel:entityId`, not `ravel:entityKey`.
+4. `ravel:PolarityValue` is declared as a fixed list of three values.
