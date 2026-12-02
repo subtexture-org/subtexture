@@ -29,7 +29,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import random
 import re
 import urllib.request
 from collections import defaultdict, deque
@@ -37,8 +36,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy import sparse
-from scipy.sparse.linalg import eigsh
 
 READER_NAME = "spectral-spo"
 
@@ -416,65 +413,143 @@ def shortest_path_or_inf(adj: dict[str, dict[str, float]], src: str, dst: str, c
     return 999
 
 
-def normalized_laplacian_spectrum(
+DENSE_COMPONENT_LIMIT = 96
+SUBSPACE_BLOCK_SIZE = 16
+GOLDEN_RATIO_CONJ = 0.6180339887498949
+
+
+def _mgs_orthonormalize(v_mat: np.ndarray, z0: np.ndarray) -> np.ndarray:
+    """Two-pass Modified Gram-Schmidt orthogonal to analytic zero-mode z0."""
+    cols = v_mat.shape[1]
+    q_mat = np.zeros_like(v_mat)
+    kept = 0
+    for j in range(cols):
+        v = v_mat[:, j].copy()
+        for _ in range(2):
+            v -= z0 * float(np.dot(z0, v))
+            for i in range(kept):
+                v -= q_mat[:, i] * float(np.dot(q_mat[:, i], v))
+        nrm = float(np.linalg.norm(v))
+        if nrm > 1e-10:
+            q_mat[:, kept] = v / nrm
+            kept += 1
+    return q_mat[:, :kept]
+
+
+def _sparse_lap_mul(
+    m: int,
+    edge_rows: np.ndarray,
+    edge_cols: np.ndarray,
+    norm_weights: np.ndarray,
+    x_mat: np.ndarray,
+) -> np.ndarray:
+    """Compute (I - D^-1/2 A D^-1/2) @ X directly from directed edge arrays."""
+    nx = np.zeros_like(x_mat)
+    np.add.at(nx, edge_rows, norm_weights[:, None] * x_mat[edge_cols])
+    return x_mat - nx
+
+
+def _chebyshev_filter(
+    m: int,
+    edge_rows: np.ndarray,
+    edge_cols: np.ndarray,
+    norm_weights: np.ndarray,
+    q_mat: np.ndarray,
+    z0: np.ndarray,
+    degree: int,
+    low_cut: float,
+    high_bound: float = 2.0,
+) -> np.ndarray:
+    """Amplify (0, low_cut) modes and damp [low_cut, high_bound] via 3-term Chebyshev recurrence."""
+    center = 0.5 * (high_bound + low_cut)
+    radius = 0.5 * (high_bound - low_cut)
+    t_prev = q_mat
+    lq = _sparse_lap_mul(m, edge_rows, edge_cols, norm_weights, q_mat)
+    t_curr = (center * q_mat - lq) / radius
+    t_curr -= np.outer(z0, z0 @ t_curr)
+    for _ in range(2, degree + 1):
+        lt = _sparse_lap_mul(m, edge_rows, edge_cols, norm_weights, t_curr)
+        t_next = (2.0 / radius) * (center * t_curr - lt) - t_prev
+        t_next -= np.outer(z0, z0 @ t_next)
+        t_prev, t_curr = t_curr, t_next
+    return _mgs_orthonormalize(t_curr, z0)
+
+
+def solve_component_spectrum(
+    comp_nodes: set[str] | list[str],
     adj: dict[str, dict[str, float]],
     max_modes: int = 12,
-) -> tuple[list[str], np.ndarray, np.ndarray]:
-    """Compute smallest eigenmodes of symmetric normalized Laplacian L_sym = I - D^-1/2 A D^-1/2.
+) -> tuple[dict[str, int], np.ndarray, np.ndarray]:
+    """Solve one connected component's smallest non-trivial normalized Laplacian modes.
 
-    Note on cross-language eigensolver parity:
-      1. Sign flips `v_k -> -v_k` cancel in `dot(t_u, t_v)` because both endpoints
-         flip sign simultaneously in mode `k`.
-      2. Zero eigenvalues (`lambda_k <= 1e-7`) span disconnected-component indicator
-         subspaces whose basis rotation is arbitrary when >1 component exists; those
-         trivial zero modes are excluded when computing phase angles `cos_phi`.
+    - Components up to `DENSE_COMPONENT_LIMIT` (96) use exact dense symmetric eigensolve.
+    - Larger components use stateless 3-pass Chebyshev-filtered subspace Rayleigh-Ritz
+      orthogonalized against the exact analytic zero mode `z0_i = sqrt(deg_i) / ||sqrt(deg)||`,
+      projecting onto a `16 x 16` symmetric matrix so Python and Rust execute identical
+      deterministic steps in O(|E|) per dirty component with no sampling gaps.
     """
-    nodes = sorted(adj.keys())
-    n = len(nodes)
-    if n < 2:
-        return nodes, np.zeros(n, dtype=float), np.zeros((n, 0), dtype=float)
-
+    nodes = sorted(comp_nodes)
+    m = len(nodes)
     idx = {u: i for i, u in enumerate(nodes)}
-    if n <= 160:
-        a_mat = np.zeros((n, n), dtype=float)
-        for u, nbrs in adj.items():
+    if m < 2:
+        return idx, np.zeros(0, dtype=float), np.zeros((m, 0), dtype=float)
+
+    if m <= DENSE_COMPONENT_LIMIT:
+        a_mat = np.zeros((m, m), dtype=float)
+        for u in nodes:
             iu = idx[u]
-            for v, w in nbrs.items():
-                if u != v:
+            for v, w in adj[u].items():
+                if u != v and v in idx:
                     a_mat[iu, idx[v]] += w
         deg = a_mat.sum(axis=1)
         inv_sqrt = np.where(deg > 0.0, 1.0 / np.sqrt(np.maximum(deg, 1e-12)), 0.0)
-        lap = np.eye(n) - (inv_sqrt[:, None] * a_mat * inv_sqrt[None, :])
+        lap = np.eye(m) - (inv_sqrt[:, None] * a_mat * inv_sqrt[None, :])
         lap = 0.5 * (lap + lap.T)
         vals, vecs = np.linalg.eigh(lap)
         vals = np.clip(vals, 0.0, 2.0)
-        k = min(max_modes + 4, n)
-        return nodes, vals[:k], vecs[:, :k]
+        mask = vals > 1e-7
+        return idx, vals[mask][:max_modes], vecs[:, mask][:, :max_modes]
 
+    deg = np.zeros(m, dtype=float)
     rows: list[int] = []
     cols: list[int] = []
-    data: list[float] = []
-    deg = np.zeros(n, dtype=float)
-    for u, nbrs in adj.items():
+    weights: list[float] = []
+    for u in nodes:
         iu = idx[u]
-        for v, w in nbrs.items():
-            if u != v:
+        for v in sorted(adj[u].keys()):
+            if u != v and v in idx:
+                w = adj[u][v]
                 iv = idx[v]
                 rows.append(iu)
                 cols.append(iv)
-                data.append(w)
+                weights.append(w)
                 deg[iu] += w
+
+    edge_rows = np.array(rows, dtype=np.int64)
+    edge_cols = np.array(cols, dtype=np.int64)
     inv_sqrt = np.where(deg > 0.0, 1.0 / np.sqrt(np.maximum(deg, 1e-12)), 0.0)
-    norm_data = [-d * inv_sqrt[r] * inv_sqrt[c] for r, c, d in zip(rows, cols, data)]
-    rows.extend(range(n))
-    cols.extend(range(n))
-    norm_data.extend([1.0] * n)
-    lap_sp = sparse.csr_matrix((norm_data, (rows, cols)), shape=(n, n))
-    k = min(max_modes + 4, n - 2)
-    v0 = np.ones(n, dtype=float) / math.sqrt(n)
-    vals, vecs = eigsh(lap_sp, k=k, which="SM", tol=1e-4, maxiter=500, v0=v0)
-    order = np.argsort(vals)
-    return nodes, np.clip(vals[order], 0.0, 2.0), vecs[:, order]
+    norm_weights = np.array(weights, dtype=float) * inv_sqrt[edge_rows] * inv_sqrt[edge_cols]
+
+    z0 = np.sqrt(deg)
+    z0 /= float(np.linalg.norm(z0))
+
+    k = min(SUBSPACE_BLOCK_SIZE, m - 1)
+    ii = np.arange(1, m + 1, dtype=float)[:, None]
+    jj = np.arange(1, k + 1, dtype=float)[None, :]
+    v0 = np.sin(ii * jj * GOLDEN_RATIO_CONJ)
+    q_mat = _mgs_orthonormalize(v0, z0)
+    q_mat = _chebyshev_filter(m, edge_rows, edge_cols, norm_weights, q_mat, z0, degree=10, low_cut=0.35)
+    q_mat = _chebyshev_filter(m, edge_rows, edge_cols, norm_weights, q_mat, z0, degree=12, low_cut=0.12)
+    q_mat = _chebyshev_filter(m, edge_rows, edge_cols, norm_weights, q_mat, z0, degree=12, low_cut=0.12)
+
+    lq = _sparse_lap_mul(m, edge_rows, edge_cols, norm_weights, q_mat)
+    h_proj = 0.5 * (q_mat.T @ lq + (q_mat.T @ lq).T)
+    r_vals, r_vecs = np.linalg.eigh(h_proj)
+    order = np.argsort(r_vals)
+    r_vals = np.clip(r_vals[order], 0.0, 2.0)
+    u_vecs = q_mat @ r_vecs[:, order]
+    mask = r_vals > 1e-7
+    return idx, r_vals[mask][:max_modes], u_vecs[:, mask][:, :max_modes]
 
 
 def classify_regime(
@@ -506,9 +581,10 @@ def run_trajectory(
     open_volatility: dict[str, float] = {}
     active_claims: dict[tuple[str, str], dict[str, str]] = {}
     adj: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    node_comp: dict[str, str] = {}
+    comp_cache: dict[str, tuple[dict[str, int], np.ndarray, np.ndarray]] = {}
 
     results: list[dict[str, Any]] = []
-    total_turns = len(turns)
 
     for t_idx, (t, ext) in enumerate(zip(turns, extracted_turns), 1):
         eid = t["event_id"]
@@ -532,6 +608,7 @@ def run_trajectory(
         span_bits = 0.0
         clique_edges = 0
         emitted_relations: list[dict[str, Any]] = []
+        touched_nodes: set[str] = set()
 
         for e in assertions:
             u, pred, v = e["u"], e["p"], e["v"]
@@ -549,6 +626,8 @@ def run_trajectory(
 
             adj[u][v] += 1.0
             adj[v][u] += 1.0
+            touched_nodes.add(u)
+            touched_nodes.add(v)
 
             polarity = "question" if e["question"] else "assert"
             pair_key = (u, v) if u <= v else (v, u)
@@ -583,6 +662,8 @@ def run_trajectory(
                 # Targetless negative phrasing with no active asserted relation is not a retraction.
                 continue
             retracted_hits += 1
+            touched_nodes.add(u)
+            touched_nodes.add(v)
             adj.get(u, {}).pop(v, None)
             adj.get(v, {}).pop(u, None)
             if u in adj and not adj[u]:
@@ -613,35 +694,67 @@ def run_trajectory(
                 resolved_vol += old_d - new_d
             open_volatility[u] = new_d
 
-        if compute_spectrum and (len(adj) <= 160 or t_idx % 4 == 0 or t_idx == total_turns):
-            nodes, eigvals, eigvecs = normalized_laplacian_spectrum(adj)
-        else:
-            nodes, eigvals, eigvecs = [], np.zeros(0, dtype=float), np.zeros((0, 0), dtype=float)
-        node_idx = {u: i for i, u in enumerate(nodes)}
+        if compute_spectrum and touched_nodes:
+            invalid_roots = {node_comp[u] for u in touched_nodes if u in node_comp}
+            recheck_nodes = set(touched_nodes)
+            if invalid_roots:
+                for w, rk in list(node_comp.items()):
+                    if rk in invalid_roots:
+                        recheck_nodes.add(w)
+                        del node_comp[w]
+                for rk in invalid_roots:
+                    comp_cache.pop(rk, None)
 
-        non_trivial_mask = eigvals > 1e-7
-        non_trivial_vals = eigvals[non_trivial_mask]
-        fiedler = float(non_trivial_vals[0]) if len(non_trivial_vals) > 0 else 0.0
-        nt_vecs = eigvecs[:, non_trivial_mask][:, :12] if eigvecs.shape[1] > 0 else np.zeros((len(nodes), 0))
+            visited_comp: set[str] = set()
+            for start in sorted(recheck_nodes):
+                if start not in adj or start in visited_comp:
+                    node_comp.pop(start, None)
+                    continue
+                q: deque[str] = deque([start])
+                comp: set[str] = {start}
+                visited_comp.add(start)
+                while q:
+                    cur = q.popleft()
+                    for nb in adj[cur]:
+                        if nb not in comp:
+                            comp.add(nb)
+                            visited_comp.add(nb)
+                            q.append(nb)
+                root_key = min(comp)
+                for w in comp:
+                    node_comp[w] = root_key
+                comp_cache[root_key] = solve_component_spectrum(comp, adj)
+
+        fiedler = 0.0
+        if compute_spectrum and comp_cache:
+            # Algebraic connectivity of the primary (largest) connected component; tie-break by root_key.
+            primary_rk = max(comp_cache.keys(), key=lambda rk: (len(comp_cache[rk][0]), rk))
+            primary_vals = comp_cache[primary_rk][1]
+            if len(primary_vals) > 0:
+                fiedler = float(primary_vals[0])
 
         im_flux_pos = 0.0
-        for e in assertions:
-            u, v = e["u"], e["v"]
-            if u in node_idx and v in node_idx and nt_vecs.shape[1] > 0:
-                tu = nt_vecs[node_idx[u]]
-                tv = nt_vecs[node_idx[v]]
-                nu = float(np.linalg.norm(tu))
-                nv = float(np.linalg.norm(tv))
-                if nu > 1e-9 and nv > 1e-9:
-                    cos_phi = max(-1.0, min(1.0, float(np.dot(tu, tv)) / (nu * nv)))
-                    sin_phi = math.sqrt(max(0.0, 1.0 - cos_phi * cos_phi))
-                    deg_u = len(adj[u]) if u in adj else 0
-                    deg_v = len(adj[v]) if v in adj else 0
-                    ru = min(1.0, math.log1p(deg_u) / 2.5 + 0.2)
-                    rv = min(1.0, math.log1p(deg_v) / 2.5 + 0.2)
-                    du = open_volatility.get(u, 0.5)
-                    dv = open_volatility.get(v, 0.5)
-                    im_flux_pos += abs(ru * dv - rv * du) * sin_phi
+        if compute_spectrum:
+            for e in assertions:
+                u, v = e["u"], e["v"]
+                rk = node_comp.get(u)
+                if rk is not None and rk == node_comp.get(v) and rk in comp_cache:
+                    c_idx, _, nt_vecs = comp_cache[rk]
+                    if nt_vecs.shape[1] > 0:
+                        tu = nt_vecs[c_idx[u]]
+                        tv = nt_vecs[c_idx[v]]
+                        nu = float(np.linalg.norm(tu))
+                        nv = float(np.linalg.norm(tv))
+                        if nu > 1e-9 and nv > 1e-9:
+                            cos_phi = max(-1.0, min(1.0, float(np.dot(tu, tv)) / (nu * nv)))
+                            sin_phi = math.sqrt(max(0.0, 1.0 - cos_phi * cos_phi))
+                            deg_u = len(adj[u]) if u in adj else 0
+                            deg_v = len(adj[v]) if v in adj else 0
+                            ru = min(1.0, math.log1p(deg_u) / 2.5 + 0.2)
+                            rv = min(1.0, math.log1p(deg_v) / 2.5 + 0.2)
+                            du = open_volatility.get(u, 0.5)
+                            dv = open_volatility.get(v, 0.5)
+                            im_flux_pos += abs(ru * dv - rv * du) * sin_phi
 
         isolated_new = sum(1 for u in new_nodes if u not in adj or len(adj[u]) == 0)
         delta_s = round(1.5 * bridges + 0.45 * span_bits + 1.2 * resolved_vol, 3)
@@ -776,6 +889,29 @@ def dyadic_muse_score(trajectory: list[dict[str, Any]]) -> float:
     return total
 
 
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def splitmix64_next(state: int) -> tuple[int, int]:
+    """Portable 64-bit SplitMix64 step (identical in Python u64 mask and Rust wrapping u64)."""
+    state = (state + 0x9E3779B97F4A7C15) & MASK64
+    z = state
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK64
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK64
+    z = (z ^ (z >> 31)) & MASK64
+    return state, z
+
+
+def deterministic_shuffle_indices(n: int, state: int) -> tuple[int, list[int]]:
+    """Portable Fisher-Yates shuffle driven by SplitMix64."""
+    arr = list(range(n))
+    for i in range(n - 1, 0, -1):
+        state, rnd = splitmix64_next(state)
+        j = rnd % (i + 1)
+        arr[i], arr[j] = arr[j], arr[i]
+    return state, arr
+
+
 def dyadic_permutation_gate(
     turns: list[dict[str, Any]],
     extracted_turns: list[dict[str, Any]],
@@ -785,11 +921,10 @@ def dyadic_permutation_gate(
 ) -> float:
     """Ratio of true-order dyadic synthesis to mean shuffled-order synthesis."""
     fwd = dyadic_muse_score(forward_trajectory)
-    rng = random.Random(seed)
-    indices = list(range(len(turns)))
+    state = seed & MASK64
     null_scores: list[float] = []
     for _ in range(shuffles):
-        perm = rng.sample(indices, len(indices))
+        state, perm = deterministic_shuffle_indices(len(turns), state)
         s_turns = [turns[i] for i in perm]
         s_ext = [extracted_turns[i] for i in perm]
         s_traj = run_trajectory(s_turns, s_ext, compute_spectrum=False)
