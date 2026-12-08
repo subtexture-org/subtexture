@@ -142,6 +142,22 @@ pub async fn run_doctor(paths: &SubtexturePaths) -> DoctorReport {
         }
     }
 
+    let jwks = paths.jwks_file();
+    checks.push(DoctorCheck {
+        category: "security",
+        name: "identity-keyring".to_string(),
+        level: if jwks.is_file() {
+            CheckLevel::Ok
+        } else {
+            CheckLevel::Warn
+        },
+        detail: if jwks.is_file() {
+            format!("jwks.json present at {}", jwks.display())
+        } else {
+            format!("no jwks.json at {}", jwks.display())
+        },
+    });
+
     // 3. Store registry
     let stores_path = paths.stores_registry_file();
     if stores_path.exists() {

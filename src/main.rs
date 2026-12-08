@@ -119,7 +119,11 @@ async fn main() -> Result<()> {
                     report.total_stores,
                     report.stores_imported
                 );
-                println!("  identity: {}", report.identity_dir.display());
+                println!(
+                    "  identity: {} ({} file(s) imported)",
+                    report.identity_dir.display(),
+                    report.identity_files_imported
+                );
                 println!("  secrets:  {} (0700)", report.secrets_dir.display());
                 println!("  state:    {}", report.state_dir.display());
             }
