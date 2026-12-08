@@ -15,6 +15,7 @@ pub const DEFAULT_BIND_HOST: &str = "127.0.0.1";
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PortsConfig {
+    #[serde(alias = "git-lex")]
     pub gitlex: u16,
     pub ravel: u16,
     pub pan: u16,
@@ -24,7 +25,9 @@ pub struct PortsConfig {
     pub iris: u16,
     pub arke: u16,
     pub copia: u16,
+    #[serde(alias = "subtexture-ui")]
     pub subtexture_ui: u16,
+    #[serde(alias = "punctum-ui")]
     pub punctum_ui: u16,
 }
 
@@ -332,5 +335,19 @@ mod tests {
                 & 0o777;
             assert_eq!(mode, 0o700);
         }
+    }
+
+    #[test]
+    fn ports_config_accepts_hyphenated_toml_aliases() {
+        let raw = r#"
+[ports]
+git-lex = 17880
+subtexture-ui = 15173
+punctum-ui = 18883
+"#;
+        let cfg: GlobalConfig = toml::from_str(raw).unwrap();
+        assert_eq!(cfg.ports.gitlex, 17880);
+        assert_eq!(cfg.ports.subtexture_ui, 15173);
+        assert_eq!(cfg.ports.punctum_ui, 18883);
     }
 }

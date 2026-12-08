@@ -253,7 +253,11 @@ pub async fn probe_one(
                         .map(str::to_string);
                     let last2h = json.as_ref().and_then(|v| v.get("last2h"));
                     let completed_last2h = last2h
-                        .and_then(|l| l.get("completed").or_else(|| l.get("succeeded")))
+                        .and_then(|l| {
+                            l.get("processed")
+                                .or_else(|| l.get("completed"))
+                                .or_else(|| l.get("succeeded"))
+                        })
                         .and_then(|v| v.as_u64());
                     let failed_last2h = last2h
                         .and_then(|l| l.get("failed"))
@@ -316,7 +320,7 @@ mod tests {
                     "version": "0.2.0",
                     "last2h": {
                         "bucketSeconds": 300,
-                        "completed": 42,
+                        "processed": 42,
                         "failed": 1
                     }
                 }))
