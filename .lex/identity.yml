@@ -1,4 +1,0 @@
-# WRITE ONCE. NEVER MODIFY. Soul identity anchor.
-# If you accidentally delete this file, the next `git lex sync`
-# will recompute and rewrite it from the genesis commit.
-genesis_sha: 804d876ca8256fe34af5909034fae3d29a214d39

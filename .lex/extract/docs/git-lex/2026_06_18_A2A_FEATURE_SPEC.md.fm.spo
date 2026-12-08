@@ -1,9 +1,0 @@
-banked_by | hasValue | w4r3z 2026-06-18
-related | hasValue | 2026_06_17_POOL_AS_SUBSTRATE.md (Pool door + HTTP server framing)
-related | hasValue | 2026_06_18_A2A_COMPATIBILITY_ANALYSIS.md (the research)
-related | hasValue | 2026_06_18_OKF_FEATURE_SPEC.md (companion; shares the okfType annotation)
-related | hasValue | task
-review_approved | hasValue | tr1p 2026-06-18 (with inline notes)
-status | hasValue | spec-approved
-title | hasValue | A2A Feature Spec — discovery-only compliance via .well-known/agent-card.json
-upstream_spec | hasValue | https://github.com/a2aproject/A2A
