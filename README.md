@@ -1,54 +1,97 @@
 # Subtexture
 
-Subtexture is user-owned semantic infrastructure for persistent agents: Git-backed documents and ontologies (`git-lex`), structured conversation transcripts and biography (`ravel`), content-addressed media and perceptual vectors (`pan`), federated OWL 2 QL SPARQL (`syrinx`), durable work queues (`horae`), and personal preference probes (`punctum`).
+Subtexture is user-owned local infrastructure for persistent agents: Git-backed documents and ontologies, conversation transcripts and biography, content-addressed media and vectors, federated SPARQL, durable work queues, and personal preference probes.
 
-Every engine in the stack can run standalone or coordinate together under one shared configuration directory (`~/.config/subtexture/`).
+Every program in the stack works on its own, or coordinates together under one shared configuration directory (`~/.config/subtexture/`).
 
-This repository holds:
-- **`subtexture`** — the pure-Rust umbrella CLI for host initialization, store registration, `<500 ms` service health inspection, non-destructive daemon supervision, diagnostics, and component installation.
-- **[`ontology/subtexture.ttl`](ontology/subtexture.ttl)** — the foundational OWL 2 base ontology (`Thing`, `Set`, `Query`, `NamedGraph`, and universal metadata properties).
+This repository provides:
+- **`subtexture`** — the Rust CLI and installer for setting up the host layout, installing stack components, registering repositories, starting local daemons, and checking stack health.
+- **[`ontology/subtexture.ttl`](ontology/subtexture.ttl)** — the shared OWL 2 base ontology (`Thing`, `Set`, `Query`, `NamedGraph`, and core metadata properties).
 
-Documentation and architecture guides live at [subtexture.org](https://subtexture.org).
+Full architecture guides and documentation live at **[subtexture.org](https://subtexture.org)**.
+
+---
+
+## Stack Repositories
+
+### Core Engines (Installed via `subtexture install`)
+
+| Repository | Role | Programs | Default Port |
+| --- | --- | --- | --- |
+| [`repolex-ai/git-lex`](https://github.com/repolex-ai/git-lex) | Git-backed Markdown, YAML frontmatter, and OWL/SHACL graph store | `git-lex`, `gitlexd` | `7880` |
+| [`repolex-ai/ravel`](https://github.com/repolex-ai/ravel) | Conversation transcript graph, live sync, and hierarchical biography | `ravel`, `raveld` | `7881` |
+| [`repolex-ai/pan`](https://github.com/repolex-ai/pan) | Content-addressed media store and multi-index perceptual vectors | `pan`, `pand` | `7401` |
+| [`repolex-ai/horae`](https://github.com/repolex-ai/horae) | Durable local work queues for media generation and enrichment | `horae`, `horaed` | `1220` |
+| [`repolex-ai/syrinx`](https://github.com/repolex-ai/syrinx) | Federated OWL 2 QL SPARQL router across running local stores | `syrinx` | `7405` |
+| [`repolex-ai/punctum`](https://github.com/repolex-ai/punctum) | Multi-channel personal preference probes over Pan vectors | `punctum`, `punctumd` | `7406` |
+| [`repolex-ai/copia`](https://github.com/repolex-ai/copia) | Visual workspace server, agent hook CLI, and render runner | `copia-app`, `cosee`, `coquette` | `8882` |
+
+### Optional Interfaces, Vision & Ontology Kits
+
+| Repository | Role | Install / Run | Default Port |
+| --- | --- | --- | --- |
+| [`repolex-ai/subtexture-ui`](https://github.com/repolex-ai/subtexture-ui) | Browser console for `pan`, `ravel`, `git-lex`, and system health | Rust (`cargo install`) | `8880` |
+| [`repolex-ai/punctum-ui`](https://github.com/repolex-ai/punctum-ui) | Pairwise preference practice and calibration browser app | Rust (`cargo install`) | `8883` |
+| [`repolex-ai/iris`](https://github.com/repolex-ai/iris) | Local Apple Silicon MLX & remote node vision/embedding gateway (`iris`, `arke`) | Python (`uv sync && uv run iris start`) | `1215` / `1216` |
+| [`repolex-ai/git-lex-kit-base`](https://github.com/repolex-ai/git-lex-kit-base) | Base `git-lex` ontology and SHACL validation kit | Installed automatically by `git lex init` | — |
+| [`repolex-ai/git-lex-kit-soul`](https://github.com/repolex-ai/git-lex-kit-soul) | Agent identity, journal, memory, pursuit, and note ontology kit | `git lex init --kit soul` | — |
+| [`repolex-ai/git-lex-kit-copia`](https://github.com/repolex-ai/git-lex-kit-copia) | Visual storytelling and shotlist ontology/skill kit | `git lex kit-add repolex-ai/git-lex-kit-copia` | — |
+
+### Shared Rust Libraries
+
+Compiled directly into the engines above (not installed separately):
+- [`repolex-ai/tessera`](https://github.com/repolex-ai/tessera) — Ed25519 identity tokens, access grants, and `SubtexturePaths` host directory resolution.
+- [`repolex-ai/calamus`](https://github.com/repolex-ai/calamus) — OWL 2 QL query rewriting and RDF vocabulary helpers.
 
 ---
 
 ## Quick Start
 
-Build and install the `subtexture` CLI:
+1. **Install the `subtexture` CLI** (requires [Rust](https://rustup.rs) and Git):
 
-```bash
-cargo install --path .
-```
+   ```bash
+   cargo install --git https://github.com/repolex-ai/subtexture.git --locked
+   ```
 
-Initialize the host configuration and state layout (`~/.config/subtexture/` and `~/.local/state/subtexture/`):
+2. **Initialize the host configuration** (`~/.config/subtexture/` and `~/.local/state/subtexture/`):
 
-```bash
-subtexture init
-```
+   ```bash
+   subtexture init
+   ```
 
-Register a repository folder and inspect stack health:
+3. **Install the Rust engines you want** (pass specific names, or omit to install all core engines):
 
-```bash
-subtexture store add /path/to/your/repository
-subtexture status
-subtexture doctor
-```
+   ```bash
+   subtexture install --dry-run
+   subtexture install git-lex ravel pan syrinx
+   ```
 
-Preview or run component installations from `repolex-ai`:
+4. **Create or register a repository, start daemons, and verify health**:
 
-```bash
-subtexture install --dry-run
-subtexture install git-lex ravel pan
-```
+   ```bash
+   git lex init ~/agents/example-agent --kit soul
+   subtexture store add ~/agents/example-agent
+   subtexture up
+   subtexture status
+   subtexture doctor
+   ```
 
-Start or stop installed local daemons (running daemons are left untouched by `up`):
+---
 
-```bash
-subtexture up
-subtexture down
-```
+## CLI Reference
 
-Add `--json` to any command for structured machine-readable output.
+Every subcommand accepts `--json` for structured machine-readable output.
+
+| Command | Purpose |
+| --- | --- |
+| `subtexture init` | Create `~/.config/subtexture/`, `config.toml`, `stores.toml`, and `0700` `identity/` + `secrets/` folders |
+| `subtexture install [component...]` | Build and install core Rust components from `repolex-ai` (`--dry-run` previews commands) |
+| `subtexture store list\|add\|remove` | Inspect or update the shared repository folder list in `stores.toml` |
+| `subtexture up [service...]` | Start installed local daemons in the background (already-running daemons are left untouched) |
+| `subtexture down [service...]` | Stop daemons managed by `subtexture` via PID files |
+| `subtexture status` | Concurrent `<500 ms` health, version, latency, and 2-hour throughput check across services |
+| `subtexture doctor` | Validate configuration, permissions, keyring, registered folders, binaries, and daemon responses |
+| `subtexture paths` | Print resolved `SubtexturePaths` directories on the current machine |
 
 ---
 
@@ -57,11 +100,11 @@ Add `--json` to any command for structured machine-readable output.
 Resolved through [`tessera::paths::SubtexturePaths`](https://github.com/repolex-ai/tessera):
 
 - `~/.config/subtexture/config.toml` — global `auth_mode` (`"permissive"` or `"enforced"`), `bind_host`, optional `agents_root`, and `[ports]`.
-- `~/.config/subtexture/stores.toml` — atomic folder-list registry of repositories (while `.lex/repo.yml` inside each repository owns per-repository identity).
+- `~/.config/subtexture/stores.toml` — shared list of repository folders (each repository's own `.lex/repo.yml` holds its `org`/`store` identity).
 - `~/.config/subtexture/identity/` (`0700`) — Ed25519 keyring and grants.
 - `~/.config/subtexture/secrets/` (`0700`) — credential files referenced by path.
-- `~/.config/subtexture/<app>/config.toml` — per-service TOML configuration (with standalone fallback to `~/.config/<app>/config.toml` when Subtexture is not installed).
-- `~/.local/state/subtexture/{run,logs,<app>}/` — daemon PID files, logs, and mutable application caches.
+- `~/.config/subtexture/<app>/config.toml` — per-service TOML overrides (each program falls back to `~/.config/<app>/config.toml` when running standalone).
+- `~/.local/state/subtexture/{run,logs,<app>}/` — PID files, daemon logs, and mutable runtime caches.
 
 ---
 
