@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
 # ontology-publish — publish an application's ontology to its kit and the website.
 #
-# THE FLOW (Rob, 2026-07-21): the application repo is the source of truth.
-#   1. copy  app ontology  → kit repo (overwrite), commit, push
-#   2. copy  app ontology  → repolex-www (the repolex.ai site), commit, push
-# Downstream soul repos pick up the kit on their next `git lex kit-update`.
-# The site auto-deploys on push, so the web copy is live immediately at
-# https://repolex.ai/ontology/<app>/...
+# Flow: the application repository is the source of truth.
+#   1. copy app ontology -> kit repository (overwrite), commit, push
+#   2. copy app ontology -> repolex-www (the ontology site), commit, push
+# Downstream repositories pick up the kit on their next `git lex kit-update`.
+# The site deploys on push, serving https://repolex.ai/ontology/<app>/...
 #
-# Usage: run from the app repo root (the directory containing ontology/):
+# Usage: run from the app repository root (the directory containing ontology/):
 #   ontology-publish ["commit message"]
 #
-# Conventions (no config file):
-#   - app name    = the single directory under ontology/  (e.g. ontology/copia/)
+# Conventions:
+#   - app name    = the single directory under ontology/ (e.g. ontology/copia/)
 #                   OR, if ontology/ holds .ttl files directly (flat layout),
-#                   the repo directory's own name (e.g. pan/ontology/pan.ttl).
-#   - kit repo    = ~/repos/repolex-ai/git-lex-kit-<app>
-#                   special case: app "git-lex" → git-lex-kit-base.
-#                   kit repo missing → kit legs are skipped (app has no kit yet).
-#   - website     = ~/repos/repolex-ai/repolex-www/ontology/<app>/
+#                   the repository directory's own name (e.g. pan/ontology/pan.ttl).
+#   - kit repo    = $REPOS/git-lex-kit-<app>
+#                   special case: app "git-lex" -> git-lex-kit-base.
+#                   kit repo missing -> kit legs are skipped.
+#   - website     = $REPOS/repolex-www/ontology/<app>/
 set -euo pipefail
 
 REPOS="${REPOS:-$HOME/repos/repolex-ai}"
@@ -27,7 +26,6 @@ APPROOT="$(pwd)"
 
 [ -d "$APPROOT/ontology" ] || { echo "ERROR: no ontology/ directory here. Run from the app repo root."; exit 1; }
 
-# ── resolve app name + source dir (nested ontology/<app>/ or flat ontology/) ──
 subdirs=$(find "$APPROOT/ontology" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
 if [ "$subdirs" = "1" ]; then
     SRC=$(find "$APPROOT/ontology" -mindepth 1 -maxdepth 1 -type d)
@@ -42,7 +40,6 @@ fi
 MSG="${1:-$APP ontology: published from $(basename "$APPROOT")@$(git -C "$APPROOT" rev-parse --short HEAD 2>/dev/null || echo 'unversioned')}"
 echo "app: $APP    source: $SRC"
 
-# ── leg 1+2: kit ─────────────────────────────────────────────────────────────
 case "$APP" in
     git-lex) KIT="$REPOS/git-lex-kit-base" ;;
     *)       KIT="$REPOS/git-lex-kit-$APP" ;;
@@ -59,22 +56,20 @@ else
         git -C "$KIT" add "ontology/$APP"
         git -C "$KIT" commit -m "$MSG"
         git -C "$KIT" push
-        echo "kit: published + pushed → $(basename "$KIT")"
+        echo "kit: published + pushed -> $(basename "$KIT")"
     else
         echo "kit: already identical — nothing to publish."
     fi
 fi
 
-# ── leg 3: website ───────────────────────────────────────────────────────────
 mkdir -p "$WWW/ontology/$APP"
-# --exclude index.html: the site's namespace index pages (W3BL0RD's) live inside
-# these dirs and are not part of any app's ontology source — never delete them.
+# Keep namespace index.html pages managed by the site repository untouched.
 rsync -a --delete --exclude index.html "$SRC/" "$WWW/ontology/$APP/"
 if [ -n "$(git -C "$WWW" status --porcelain -- "ontology/$APP")" ]; then
     git -C "$WWW" add "ontology/$APP"
     git -C "$WWW" commit -m "$MSG"
     git -C "$WWW" push
-    echo "web: published + pushed → live at https://repolex.ai/ontology/$APP/ on deploy"
+    echo "web: published + pushed -> live at https://repolex.ai/ontology/$APP/ on deploy"
 else
     echo "web: already identical — nothing to publish."
 fi

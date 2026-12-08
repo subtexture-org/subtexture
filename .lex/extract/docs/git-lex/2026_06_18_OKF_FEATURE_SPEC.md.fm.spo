@@ -1,9 +1,0 @@
-banked_by | hasValue | w4r3z 2026-06-18
-related | hasValue | 2026_06_17_POOL_AS_SUBSTRATE.md
-related | hasValue | 2026_06_18_A2A_FEATURE_SPEC.md (companion)
-related | hasValue | lex-o-seed PR
-related | hasValue | task
-review_approved | hasValue | tr1p 2026-06-18 (with inline notes)
-status | hasValue | spec-approved
-title | hasValue | OKF Feature Spec — Open Knowledge Format compliance via lex-o:okfType
-upstream_spec | hasValue | https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf
