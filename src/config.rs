@@ -43,7 +43,7 @@ impl Default for PortsConfig {
             iris: 1215,
             arke: 1216,
             copia: 8882,
-            subtexture_ui: 5173,
+            subtexture_ui: 8880,
             punctum_ui: 8883,
         }
     }
