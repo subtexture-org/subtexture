@@ -137,6 +137,7 @@ pub struct InitReport {
     pub stores_file: PathBuf,
     pub stores_imported: usize,
     pub total_stores: usize,
+    pub identity_files_imported: usize,
     pub secrets_dir: PathBuf,
     pub identity_dir: PathBuf,
 }
@@ -156,6 +157,15 @@ pub fn init_subtexture_home(paths: &SubtexturePaths, opts: &InitOptions) -> Resu
     }
     create_restricted_dir(&secrets_dir)?;
     create_restricted_dir(&identity_dir)?;
+
+    let mut identity_files_imported = 0usize;
+    if opts.import_legacy_repos {
+        let legacy_identity = paths.home_dir().join(".lex/identity");
+        if legacy_identity.is_dir() && legacy_identity != identity_dir {
+            identity_files_imported =
+                copy_missing_tree(&legacy_identity, &identity_dir)?;
+        }
+    }
 
     let config_file = paths.global_config_file();
     let mut cfg = if config_file.exists() && !opts.overwrite_config {
@@ -207,9 +217,37 @@ pub fn init_subtexture_home(paths: &SubtexturePaths, opts: &InitOptions) -> Resu
         stores_file,
         stores_imported: imported,
         total_stores: registry.stores.len(),
+        identity_files_imported,
         secrets_dir,
         identity_dir,
     })
+}
+
+fn copy_missing_tree(src_dir: &Path, dst_dir: &Path) -> Result<usize> {
+    fs::create_dir_all(dst_dir)?;
+    let mut copied = 0usize;
+    for entry in fs::read_dir(src_dir)? {
+        let entry = entry?;
+        let src_path = entry.path();
+        let dst_path = dst_dir.join(entry.file_name());
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            copied += copy_missing_tree(&src_path, &dst_path)?;
+        } else if file_type.is_file() && !dst_path.exists() {
+            fs::copy(&src_path, &dst_path).with_context(|| {
+                format!(
+                    "failed copying {} -> {}",
+                    src_path.display(),
+                    dst_path.display()
+                )
+            })?;
+            if let Ok(meta) = fs::metadata(&src_path) {
+                let _ = fs::set_permissions(&dst_path, meta.permissions());
+            }
+            copied += 1;
+        }
+    }
+    Ok(copied)
 }
 
 pub fn validate_auth_mode(mode: &str) -> Result<()> {
