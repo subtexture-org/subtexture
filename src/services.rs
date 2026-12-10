@@ -33,7 +33,7 @@ pub const SERVICE_CATALOG: &[ServiceSpec] = &[
         repo_name: "git-lex",
         cli_bin: "git-lex",
         daemon_bin: "gitlexd",
-        start_args: &["serve"],
+        start_args: &[],
         health_paths: &["/gitlex/health", "/git-lex/health", "/health"],
         managed_by_up: true,
         rust_installable: true,

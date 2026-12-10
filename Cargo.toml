@@ -15,7 +15,7 @@ name = "subtexture"
 path = "src/main.rs"
 
 [dependencies]
-tessera = { git = "https://github.com/repolex-ai/tessera", rev = "c0efb51917fb0f2022d4349df2dd6040e6f8edcf" }
+tessera = { git = "https://github.com/repolex-ai/tessera", rev = "b3d83914aa6b138a94a6b5d145eaed670c862125" }
 anyhow = "1"
 clap = { version = "4", features = ["derive", "env"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
