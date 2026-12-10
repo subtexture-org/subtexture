@@ -66,14 +66,14 @@ Compiled directly into the engines above (not installed separately):
    subtexture install git-lex ravel pan syrinx
    ```
 
-4. **Create or register a repository, start daemons, and verify health**:
+4. **Create and register a repository, start daemons, and verify health**:
 
    ```bash
-   git lex init ~/agents/example-agent --kit soul
-   subtexture store add ~/agents/example-agent
+   subtexture init ~/agents/example-agent --kit soul
    subtexture up
    subtexture status
    subtexture doctor
+   subtexture auth verify
    ```
 
 ---
@@ -84,7 +84,8 @@ Every subcommand accepts `--json` for structured machine-readable output.
 
 | Command | Purpose |
 | --- | --- |
-| `subtexture init` | Create `~/.config/subtexture/`, `config.toml`, `stores.toml`, and `0700` `identity/` + `secrets/` folders |
+| `subtexture init [<dir>]` | Create `~/.config/subtexture/` layout; when `<dir>` is given, run `git lex init` (`--kit soul` default) and register the repository in `stores.toml` |
+| `subtexture auth status\|mode\|grant-defaults\|verify` | Inspect or switch `auth_mode`, preview or issue standard service grants, and run the 12-invariant two-squad conformance suite (`--live` probes active daemons) |
 | `subtexture install [component...]` | Build and install core Rust components from `repolex-ai` (`--dry-run` previews commands) |
 | `subtexture store list\|add\|remove` | Inspect or update the shared repository folder list in `stores.toml` |
 | `subtexture up [service...]` | Start installed local daemons in the background (already-running daemons are left untouched) |

@@ -1,7 +1,10 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
-use subtexture::config::{init_subtexture_home, GlobalConfig, InitOptions};
+use subtexture::auth::{run_auth_status, run_auth_verify, run_grant_defaults, set_auth_mode};
+use subtexture::config::{
+    init_repo_delegated, init_subtexture_home, GlobalConfig, InitOptions, RepoInitOptions,
+};
 use subtexture::doctor::run_doctor;
 use subtexture::installer::run_install;
 use subtexture::registry::StoresRegistry;
@@ -26,8 +29,23 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    /// Initialize `~/.config/subtexture/` (`config.toml`, `stores.toml`, `0700` `secrets/` & `identity/`) and `~/.local/state/subtexture/`.
+    /// Initialize `~/.config/subtexture/` (and optionally create + register a repository at `<DIR>` via `git lex init`).
     Init {
+        /// Optional target directory to initialize via `git lex init` and register in `stores.toml`.
+        #[arg(value_name = "DIR")]
+        dir: Option<PathBuf>,
+        /// Kit passed to `git lex init` when `<DIR>` is given (defaults to `soul`).
+        #[arg(long)]
+        kit: Option<String>,
+        /// Organization or squad shortname passed to `git lex init` when `<DIR>` is given.
+        #[arg(long)]
+        org: Option<String>,
+        /// Store or agent shortname passed to `git lex init` when `<DIR>` is given.
+        #[arg(long)]
+        store: Option<String>,
+        /// Agent display name passed to `git lex init` when `<DIR>` is given.
+        #[arg(long)]
+        agent_name: Option<String>,
         /// Overwrite existing `config.toml` with default values.
         #[arg(long)]
         force: bool,
@@ -40,6 +58,11 @@ enum Commands {
         /// Optional default root directory containing repositories.
         #[arg(long)]
         agents_root: Option<PathBuf>,
+    },
+    /// Inspect and manage Subtexture authentication mode, default service grants, and security conformance.
+    Auth {
+        #[command(subcommand)]
+        action: AuthCommand,
     },
     /// Check live health, version, latency, and `last2h` throughput across Subtexture services (`<500 ms` probe ceiling).
     Status,
@@ -87,6 +110,29 @@ enum StoreCommand {
     ImportLegacy,
 }
 
+#[derive(Subcommand, Debug)]
+enum AuthCommand {
+    /// Report resolved `AuthMode`, keyring files, active service grants, and live daemon modes.
+    Status,
+    /// Set `auth_mode` (`permissive` or `enforced`) atomically in `config.toml`.
+    Mode {
+        /// Target mode (`permissive` or `enforced`).
+        mode: String,
+    },
+    /// Preview or apply the 5 standard Section 10.2 Subtexture service grants.
+    GrantDefaults {
+        /// Print the exact `git lex identity grant` commands without executing them.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Run the isolated 12-invariant two-squad security conformance suite (and optional `--live` daemon probes).
+    Verify {
+        /// Also probe running daemons on `127.0.0.1` (`/{app}/health` and `/{app}/whoami` with a bogus token).
+        #[arg(long)]
+        live: bool,
+    },
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
@@ -94,40 +140,229 @@ async fn main() -> Result<()> {
 
     match cli.command {
         Commands::Init {
+            dir,
+            kit,
+            org,
+            store,
+            agent_name,
             force,
             import_legacy,
             auth_mode,
             agents_root,
         } => {
-            let report = init_subtexture_home(
-                &paths,
-                &InitOptions {
-                    overwrite_config: force,
-                    import_legacy_repos: import_legacy,
-                    auth_mode,
-                    agents_root,
-                },
-            )?;
-            if cli.json {
-                println!("{}", serde_json::to_string_pretty(&report)?);
+            let home_opts = InitOptions {
+                overwrite_config: force,
+                import_legacy_repos: import_legacy,
+                auth_mode,
+                agents_root,
+            };
+            if let Some(target_dir) = dir {
+                let report = init_repo_delegated(
+                    &paths,
+                    &RepoInitOptions {
+                        dir: target_dir,
+                        kit,
+                        org,
+                        store,
+                        agent_name,
+                        home: home_opts,
+                    },
+                )?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&report)?);
+                } else {
+                    println!("Initialized Subtexture repository and host layout:");
+                    println!("  repo:     {}", report.path.display());
+                    println!("  store:    {}/{} (kit: {})", report.org, report.store, report.kit);
+                    if let Some(ref addr) = report.address {
+                        println!("  address:  {addr}");
+                    }
+                    println!(
+                        "  stores:   {} ({} total, {})",
+                        report.home.stores_file.display(),
+                        report.total_stores,
+                        if report.store_added {
+                            "newly registered"
+                        } else {
+                            "already registered"
+                        }
+                    );
+                    println!("  config:   {}", report.home.config_file.display());
+                }
             } else {
-                println!("Initialized Subtexture host layout:");
-                println!("  config:   {}", report.config_file.display());
-                println!(
-                    "  stores:   {} ({} total, {} imported)",
-                    report.stores_file.display(),
-                    report.total_stores,
-                    report.stores_imported
-                );
-                println!(
-                    "  identity: {} ({} file(s) imported)",
-                    report.identity_dir.display(),
-                    report.identity_files_imported
-                );
-                println!("  secrets:  {} (0700)", report.secrets_dir.display());
-                println!("  state:    {}", report.state_dir.display());
+                if kit.is_some() || org.is_some() || store.is_some() || agent_name.is_some() {
+                    anyhow::bail!(
+                        "--kit, --org, --store, and --agent-name require a target <DIR> (e.g. `subtexture init ./my-agent`)"
+                    );
+                }
+                let report = init_subtexture_home(&paths, &home_opts)?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&report)?);
+                } else {
+                    println!("Initialized Subtexture host layout:");
+                    println!("  config:   {}", report.config_file.display());
+                    println!(
+                        "  stores:   {} ({} total, {} imported)",
+                        report.stores_file.display(),
+                        report.total_stores,
+                        report.stores_imported
+                    );
+                    println!(
+                        "  identity: {} ({} file(s) imported)",
+                        report.identity_dir.display(),
+                        report.identity_files_imported
+                    );
+                    println!("  secrets:  {} (0700)", report.secrets_dir.display());
+                    println!("  state:    {}", report.state_dir.display());
+                }
             }
         }
+        Commands::Auth { action } => match action {
+            AuthCommand::Status => {
+                let rep = run_auth_status(&paths).await?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else {
+                    if rep.overridden_by_env {
+                        println!(
+                            "auth mode:     {} (SUBTEXTURE_AUTH_MODE overriding config.toml = {})",
+                            rep.auth_mode, rep.config_auth_mode
+                        );
+                    } else if rep.config_file_exists {
+                        println!(
+                            "auth mode:     {} ({})",
+                            rep.auth_mode,
+                            rep.config_file.display()
+                        );
+                    } else {
+                        println!("auth mode:     {} (default; config.toml not created yet)", rep.auth_mode);
+                    }
+                    println!("identity dir:  {}", rep.identity_dir.display());
+                    match &rep.owner {
+                        Some(o) => println!(
+                            "owner.json:    present ({}, genesis={})",
+                            o.owner,
+                            &o.genesis[..o.genesis.len().min(8)]
+                        ),
+                        None => println!("owner.json:    absent ({})", rep.owner_file.display()),
+                    }
+                    if rep.jwks_exists {
+                        println!(
+                            "jwks.json:     present ({} key(s) in {})",
+                            rep.jwks_key_count,
+                            rep.jwks_file.display()
+                        );
+                    } else {
+                        println!("jwks.json:     absent ({})", rep.jwks_file.display());
+                    }
+                    println!(
+                        "active grants: {} ({} total record(s))",
+                        rep.active_grants.len(),
+                        rep.total_grant_records
+                    );
+                    for g in &rep.active_grants {
+                        println!(
+                            "  - {:<14} scope=\"{}\" ({}d left)",
+                            g.service, g.scope, g.days_remaining
+                        );
+                    }
+                    let running: Vec<_> = rep
+                        .daemons
+                        .iter()
+                        .filter(|d| d.state.is_running())
+                        .collect();
+                    if running.is_empty() {
+                        println!("live daemons:  none running");
+                    } else {
+                        println!("live daemons:");
+                        for d in running {
+                            println!(
+                                "  - {:<12} :{:<6} {:<24} authMode={}",
+                                d.display_name,
+                                d.port,
+                                d.state.label(),
+                                d.reported_auth_mode.as_deref().unwrap_or("-")
+                            );
+                        }
+                    }
+                }
+            }
+            AuthCommand::Mode { mode } => {
+                let rep = set_auth_mode(&paths, &mode)?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else {
+                    println!(
+                        "Updated auth_mode in {}: {} -> {}",
+                        rep.config_file.display(),
+                        rep.previous_mode,
+                        rep.auth_mode
+                    );
+                    for line in &rep.guidance {
+                        println!("  * {line}");
+                    }
+                }
+            }
+            AuthCommand::GrantDefaults { dry_run } => {
+                let rep = run_grant_defaults(&paths, dry_run)?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else {
+                    if let Some(ref note) = rep.note {
+                        println!("{note}");
+                    }
+                    if let Some(ref repo) = rep.owner_repo {
+                        println!("owner repo: {}", repo.display());
+                    }
+                    for item in &rep.grants {
+                        let tag = if item.executed {
+                            "[granted]"
+                        } else {
+                            "[command]"
+                        };
+                        println!("{tag} {}", item.command);
+                    }
+                }
+            }
+            AuthCommand::Verify { live } => {
+                let rep = run_auth_verify(&paths, live).await?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else {
+                    println!(
+                        "Synthetic two-squad security conformance ({}/{} passed):",
+                        rep.invariants_passed, rep.invariants_total
+                    );
+                    for inv in &rep.invariants {
+                        let tag = if inv.passed { "PASS" } else { "FAIL" };
+                        println!(
+                            "  [{tag}] {:<34} {:<3} {}",
+                            inv.id, inv.actual_status, inv.description
+                        );
+                    }
+                    if rep.live_requested {
+                        if rep.live_daemons.is_empty() {
+                            println!("\nLive daemon probes (127.0.0.1): no running daemons detected.");
+                        } else {
+                            println!("\nLive daemon probes (127.0.0.1):");
+                            for d in &rep.live_daemons {
+                                let tag = if d.passed { "PASS" } else { "FAIL" };
+                                println!(
+                                    "  [{tag}] {:<12} :{:<6} authMode={:<11} whoami={}",
+                                    d.display_name,
+                                    d.port,
+                                    d.reported_auth_mode.as_deref().unwrap_or("-"),
+                                    d.bogus_token_outcome
+                                );
+                            }
+                        }
+                    }
+                }
+                if !rep.ok {
+                    std::process::exit(1);
+                }
+            }
+        },
         Commands::Status => {
             let cfg = GlobalConfig::load_or_default(&paths)?;
             let statuses = probe_all_services(&cfg).await;
@@ -332,4 +567,55 @@ async fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cli_parses_init_delegation_and_auth_subcommands() {
+        let zero_init = Cli::try_parse_from(["subtexture", "init"]).unwrap();
+        match zero_init.command {
+            Commands::Init { dir, .. } => assert!(dir.is_none()),
+            other => panic!("unexpected command: {other:?}"),
+        }
+
+        let repo_init = Cli::try_parse_from([
+            "subtexture",
+            "init",
+            "./agents/alice",
+            "--kit",
+            "soul",
+            "--org",
+            "alpha",
+            "--store",
+            "alice",
+            "--agent-name",
+            "alice",
+        ])
+        .unwrap();
+        match repo_init.command {
+            Commands::Init {
+                dir,
+                kit,
+                org,
+                store,
+                agent_name,
+                ..
+            } => {
+                assert_eq!(dir, Some(PathBuf::from("./agents/alice")));
+                assert_eq!(kit.as_deref(), Some("soul"));
+                assert_eq!(org.as_deref(), Some("alpha"));
+                assert_eq!(store.as_deref(), Some("alice"));
+                assert_eq!(agent_name.as_deref(), Some("alice"));
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+
+        assert!(Cli::try_parse_from(["subtexture", "--json", "auth", "status"]).is_ok());
+        assert!(Cli::try_parse_from(["subtexture", "auth", "mode", "enforced"]).is_ok());
+        assert!(Cli::try_parse_from(["subtexture", "auth", "grant-defaults", "--dry-run"]).is_ok());
+        assert!(Cli::try_parse_from(["subtexture", "auth", "verify", "--live"]).is_ok());
+    }
 }
