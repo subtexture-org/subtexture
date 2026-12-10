@@ -58,11 +58,19 @@ pub const DEFAULT_SERVICE_GRANTS: &[DefaultServiceGrant] = &[
     },
     DefaultServiceGrant {
         service: "punctumd",
-        scope: "pan:read",
+        scope: "pan:read iris:use",
     },
     DefaultServiceGrant {
         service: "horaed",
-        scope: "pan:write",
+        scope: "pan:read pan:write iris:use arke:use",
+    },
+    DefaultServiceGrant {
+        service: "pand",
+        scope: "iris:use",
+    },
+    DefaultServiceGrant {
+        service: "raveld",
+        scope: "iris:use",
     },
 ];
 
@@ -1508,10 +1516,10 @@ mod tests {
         let paths = SubtexturePaths::for_home(tmp.path());
         init_subtexture_home(&paths, &InitOptions::default()).unwrap();
 
-        // Without owner.json, returns the 5 exact Section 10.2 commands unexecuted.
+        // Without owner.json, returns the 7 exact Section 10.2 commands unexecuted.
         let preview = run_grant_defaults(&paths, false).unwrap();
         assert!(!preview.owner_present);
-        assert_eq!(preview.grants.len(), 5);
+        assert_eq!(preview.grants.len(), 7);
         assert!(preview.grants.iter().all(|g| !g.executed));
         assert_eq!(
             preview.grants[0].command,
@@ -1519,7 +1527,7 @@ mod tests {
         );
         assert_eq!(
             preview.grants[4].command,
-            "git lex identity grant horaed --scope \"pan:write\""
+            "git lex identity grant horaed --scope \"pan:read pan:write iris:use arke:use\""
         );
 
         // Register alpha/hostowner in stores.toml + .lex/repo.yml + owner.json.
@@ -1558,7 +1566,7 @@ mod tests {
 
         let executed = run_grant_defaults_with_bin(&paths, false, Some(&stub)).unwrap();
         assert!(executed.owner_present);
-        assert_eq!(executed.grants.len(), 5);
+        assert_eq!(executed.grants.len(), 7);
         assert!(executed.grants.iter().all(|g| g.executed && g.ok));
 
         let lines: Vec<String> = fs::read_to_string(&log_file)
@@ -1566,10 +1574,10 @@ mod tests {
             .lines()
             .map(str::to_string)
             .collect();
-        assert_eq!(lines.len(), 5);
+        assert_eq!(lines.len(), 7);
         let canonical_owner = fs::canonicalize(&owner_repo).unwrap();
         assert!(lines[0].starts_with(&format!("{}|identity grant subtexture-ui", canonical_owner.display())));
-        assert!(lines[4].ends_with("identity grant horaed --scope pan:write"));
+        assert!(lines[4].ends_with("identity grant horaed --scope pan:read pan:write iris:use arke:use"));
     }
 
     #[tokio::test]
