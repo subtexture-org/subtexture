@@ -174,6 +174,7 @@ pub struct ServiceStatus {
     pub latency_ms: Option<u64>,
     pub health_path: Option<String>,
     pub version: Option<String>,
+    pub auth_mode: Option<String>,
     pub completed_last2h: Option<u64>,
     pub failed_last2h: Option<u64>,
     pub has_last2h: bool,
@@ -230,6 +231,7 @@ pub async fn probe_one(
             latency_ms: None,
             health_path: None,
             version: None,
+            auth_mode: None,
             completed_last2h: None,
             failed_last2h: None,
             has_last2h: false,
@@ -249,6 +251,11 @@ pub async fn probe_one(
                     let version = json
                         .as_ref()
                         .and_then(|v| v.get("version"))
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                    let auth_mode = json
+                        .as_ref()
+                        .and_then(|v| v.get("authMode").or_else(|| v.get("auth_mode")))
                         .and_then(|v| v.as_str())
                         .map(str::to_string);
                     let last2h = json.as_ref().and_then(|v| v.get("last2h"));
@@ -271,6 +278,7 @@ pub async fn probe_one(
                         latency_ms: Some(elapsed),
                         health_path: Some((*path).to_string()),
                         version,
+                        auth_mode,
                         completed_last2h,
                         failed_last2h,
                         has_last2h: last2h.is_some(),
@@ -300,6 +308,7 @@ pub async fn probe_one(
         latency_ms: None,
         health_path: None,
         version: None,
+        auth_mode: None,
         completed_last2h: None,
         failed_last2h: None,
         has_last2h: false,
@@ -318,6 +327,7 @@ mod tests {
             get(|| async {
                 Json(serde_json::json!({
                     "version": "0.2.0",
+                    "authMode": "enforced",
                     "last2h": {
                         "bucketSeconds": 300,
                         "processed": 42,
@@ -340,6 +350,7 @@ mod tests {
         let status = probe_one(&client, spec, "127.0.0.1", port).await;
         assert_eq!(status.state, ProbeState::Healthy);
         assert_eq!(status.version.as_deref(), Some("0.2.0"));
+        assert_eq!(status.auth_mode.as_deref(), Some("enforced"));
         assert!(status.has_last2h);
         assert_eq!(status.completed_last2h, Some(42));
         assert_eq!(status.failed_last2h, Some(1));

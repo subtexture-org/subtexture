@@ -17,13 +17,14 @@ path = "src/main.rs"
 [dependencies]
 tessera = { git = "https://github.com/repolex-ai/tessera", rev = "b3d83914aa6b138a94a6b5d145eaed670c862125" }
 anyhow = "1"
+axum = "0.8"
+base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }
+ed25519-dalek = "2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tempfile = "3"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "process"] }
 toml = "0.8"
-
-[dev-dependencies]
-axum = "0.8"
-tempfile = "3"
+tower = "0.5"

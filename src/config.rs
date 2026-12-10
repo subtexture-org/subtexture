@@ -2,11 +2,16 @@
 //! and host directory initialization (`subtexture init`).
 
 use crate::registry::StoresRegistry;
+use crate::supervisor::resolve_binary;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use tessera::paths::SubtexturePaths;
+
+/// Default kit passed to `git lex init` when `subtexture init <dir>` omits `--kit`.
+pub const DEFAULT_INIT_KIT: &str = "soul";
 
 /// Default loopback host used across local Subtexture services.
 pub const DEFAULT_BIND_HOST: &str = "127.0.0.1";
@@ -254,13 +259,165 @@ fn copy_missing_tree(src_dir: &Path, dst_dir: &Path) -> Result<usize> {
 }
 
 pub fn validate_auth_mode(mode: &str) -> Result<()> {
-    match mode {
-        "permissive" | "enforced" => Ok(()),
-        other => anyhow::bail!(
-            "invalid auth_mode '{}': expected 'permissive' or 'enforced'",
-            other
-        ),
+    tessera::AuthMode::parse(mode)
+        .map(|_| ())
+        .map_err(|e| anyhow::anyhow!(e.to_string()))
+}
+
+/// Options controlling `subtexture init <dir>` repository initialization + registration.
+#[derive(Clone, Debug)]
+pub struct RepoInitOptions {
+    pub dir: PathBuf,
+    pub kit: Option<String>,
+    pub org: Option<String>,
+    pub store: Option<String>,
+    pub agent_name: Option<String>,
+    pub home: InitOptions,
+}
+
+/// JSON line emitted on stdout by `git lex init ... --yes --json`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitLexInitOutput {
+    pub ok: bool,
+    #[serde(default)]
+    pub path: Option<PathBuf>,
+    #[serde(default)]
+    pub org: Option<String>,
+    #[serde(default)]
+    pub store: Option<String>,
+    #[serde(default)]
+    pub kit: Option<String>,
+    #[serde(default)]
+    pub kits: Vec<String>,
+    #[serde(default)]
+    pub is_soul: bool,
+    #[serde(default)]
+    pub address: Option<String>,
+    #[serde(default)]
+    pub message: Option<String>,
+}
+
+/// Combined summary returned when `subtexture init <dir>` initializes Subtexture
+/// host directories, delegates repository creation to `git lex init`, and registers
+/// the resulting repository path in `stores.toml`.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DelegatedInitReport {
+    pub home: InitReport,
+    pub path: PathBuf,
+    pub org: String,
+    pub store: String,
+    pub kit: String,
+    pub kits: Vec<String>,
+    pub is_soul: bool,
+    pub address: Option<String>,
+    pub store_added: bool,
+    pub total_stores: usize,
+}
+
+/// Ensure `init_subtexture_home` has run, delegate repository initialization to
+/// `git lex init <dir> --kit <kit_default_soul> [--org ...] [--store ...] [--agent-name ...] --yes --json`,
+/// parse the JSON output, and register the created path in `stores.toml`.
+pub fn init_repo_delegated(
+    paths: &SubtexturePaths,
+    opts: &RepoInitOptions,
+) -> Result<DelegatedInitReport> {
+    let git_lex_bin = resolve_binary(paths, "git-lex").context(
+        "`git-lex` binary not found in PATH or ~/.cargo/bin (run `subtexture install git-lex` first)",
+    )?;
+    init_repo_with_git_lex(paths, opts, &git_lex_bin)
+}
+
+/// Variant of [`init_repo_delegated`] accepting an explicit `git-lex` binary path.
+pub fn init_repo_with_git_lex(
+    paths: &SubtexturePaths,
+    opts: &RepoInitOptions,
+    git_lex_bin: &Path,
+) -> Result<DelegatedInitReport> {
+    let mut home = init_subtexture_home(paths, &opts.home)?;
+    let kit = opts
+        .kit
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or(DEFAULT_INIT_KIT);
+
+    let mut cmd = Command::new(git_lex_bin);
+    cmd.arg("init")
+        .arg(&opts.dir)
+        .arg("--kit")
+        .arg(kit);
+    if let Some(ref org) = opts.org {
+        cmd.arg("--org").arg(org);
     }
+    if let Some(ref store) = opts.store {
+        cmd.arg("--store").arg(store);
+    }
+    if let Some(ref agent_name) = opts.agent_name {
+        cmd.arg("--agent-name").arg(agent_name);
+    }
+    cmd.arg("--yes").arg("--json");
+
+    let output = cmd
+        .output()
+        .with_context(|| format!("failed invoking {}", git_lex_bin.display()))?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+
+    let parsed = parse_git_lex_init_json(&stdout).with_context(|| {
+        format!(
+            "failed parsing `git lex init --json` stdout (exit={:?}, stderr={})",
+            output.status.code(),
+            stderr.trim()
+        )
+    })?;
+
+    if !parsed.ok || !output.status.success() {
+        let msg = parsed
+            .message
+            .filter(|m| !m.trim().is_empty())
+            .unwrap_or_else(|| stderr.trim().to_string());
+        anyhow::bail!("git lex init failed: {msg}");
+    }
+
+    let raw_path = parsed.path.unwrap_or_else(|| opts.dir.clone());
+    let stores_file = paths.stores_registry_file();
+    let mut registry = StoresRegistry::load_or_default(paths)?;
+    let store_added = registry.add_path(&raw_path)?;
+    registry.save_atomic(&stores_file)?;
+
+    let canonical_path = fs::canonicalize(&raw_path).unwrap_or(raw_path);
+    let total_stores = registry.stores.len();
+    home.total_stores = total_stores;
+
+    Ok(DelegatedInitReport {
+        home,
+        path: canonical_path,
+        org: parsed.org.unwrap_or_default(),
+        store: parsed.store.unwrap_or_default(),
+        kit: parsed.kit.unwrap_or_else(|| kit.to_string()),
+        kits: parsed.kits,
+        is_soul: parsed.is_soul,
+        address: parsed.address,
+        store_added,
+        total_stores,
+    })
+}
+
+pub fn parse_git_lex_init_json(stdout: &str) -> Result<GitLexInitOutput> {
+    let trimmed = stdout.trim();
+    if let Ok(parsed) = serde_json::from_str::<GitLexInitOutput>(trimmed) {
+        return Ok(parsed);
+    }
+    for line in trimmed.lines().rev() {
+        let candidate = line.trim();
+        if candidate.starts_with('{') && candidate.ends_with('}') {
+            if let Ok(parsed) = serde_json::from_str::<GitLexInitOutput>(candidate) {
+                return Ok(parsed);
+            }
+        }
+    }
+    anyhow::bail!("no JSON object found on stdout")
 }
 
 /// Write `bytes` to `target` via a sibling temporary file + atomic rename.
@@ -349,5 +506,73 @@ punctum-ui = 18883
         assert_eq!(cfg.ports.gitlex, 17880);
         assert_eq!(cfg.ports.subtexture_ui, 15173);
         assert_eq!(cfg.ports.punctum_ui, 18883);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn init_repo_with_git_lex_delegates_and_registers_store() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = SubtexturePaths::for_home(tmp.path());
+        let repo_dir = tmp.path().join("agents/alice");
+        let args_log = tmp.path().join("git-lex-args.txt");
+        let stub = tmp.path().join("fake-git-lex.sh");
+
+        let script = format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"{}\"\nmkdir -p \"$2\"\nprintf '{{\"ok\":true,\"path\":\"%s\",\"org\":\"alpha\",\"store\":\"alice\",\"kit\":\"soul\",\"kits\":[\"base\",\"soul\"],\"isSoul\":true,\"address\":\"https://repolex.ai/alpha/alice/\"}}\\n' \"$2\"\n",
+            args_log.display()
+        );
+        fs::write(&stub, script).unwrap();
+        fs::set_permissions(&stub, fs::Permissions::from_mode(0o755)).unwrap();
+
+        let report = init_repo_with_git_lex(
+            &paths,
+            &RepoInitOptions {
+                dir: repo_dir.clone(),
+                kit: None,
+                org: Some("alpha".into()),
+                store: Some("alice".into()),
+                agent_name: Some("alice".into()),
+                home: InitOptions::default(),
+            },
+            &stub,
+        )
+        .unwrap();
+
+        assert!(paths.global_config_file().exists());
+        assert!(report.store_added);
+        assert_eq!(report.total_stores, 1);
+        assert_eq!(report.org, "alpha");
+        assert_eq!(report.store, "alice");
+        assert_eq!(report.kit, "soul");
+        assert!(report.is_soul);
+
+        let recorded_args: Vec<String> = fs::read_to_string(&args_log)
+            .unwrap()
+            .lines()
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            recorded_args,
+            vec![
+                "init".to_string(),
+                repo_dir.display().to_string(),
+                "--kit".to_string(),
+                "soul".to_string(),
+                "--org".to_string(),
+                "alpha".to_string(),
+                "--store".to_string(),
+                "alice".to_string(),
+                "--agent-name".to_string(),
+                "alice".to_string(),
+                "--yes".to_string(),
+                "--json".to_string(),
+            ]
+        );
+
+        let reg = StoresRegistry::load_or_default(&paths).unwrap();
+        assert_eq!(reg.stores.len(), 1);
+        assert_eq!(reg.stores[0].path, fs::canonicalize(&repo_dir).unwrap());
     }
 }
