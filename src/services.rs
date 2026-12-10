@@ -255,7 +255,12 @@ pub async fn probe_one(
                         .map(str::to_string);
                     let auth_mode = json
                         .as_ref()
-                        .and_then(|v| v.get("authMode").or_else(|| v.get("auth_mode")))
+                        .and_then(|v| {
+                            v.get("authMode")
+                                .or_else(|| v.get("auth_mode"))
+                                .or_else(|| v.pointer("/identity/authMode"))
+                                .or_else(|| v.pointer("/identity/auth_mode"))
+                        })
                         .and_then(|v| v.as_str())
                         .map(str::to_string);
                     let last2h = json.as_ref().and_then(|v| v.get("last2h"));
