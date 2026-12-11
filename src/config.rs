@@ -520,7 +520,7 @@ punctum-ui = 18883
         let stub = tmp.path().join("fake-git-lex.sh");
 
         let script = format!(
-            "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"{}\"\nmkdir -p \"$2\"\nprintf '{{\"ok\":true,\"path\":\"%s\",\"org\":\"alpha\",\"store\":\"alice\",\"kit\":\"soul\",\"kits\":[\"base\",\"soul\"],\"isSoul\":true,\"address\":\"https://repolex.ai/alpha/alice/\"}}\\n' \"$2\"\n",
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"{}\"\nmkdir -p \"$2\"\nprintf '{{\"ok\":true,\"path\":\"%s\",\"org\":\"alpha\",\"store\":\"alice\",\"kit\":\"soul\",\"kits\":[\"base\",\"soul\"],\"isSoul\":true,\"address\":\"https://subtexture.org/alpha/alice/\"}}\\n' \"$2\"\n",
             args_log.display()
         );
         fs::write(&stub, script).unwrap();

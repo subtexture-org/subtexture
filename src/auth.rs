@@ -647,7 +647,7 @@ impl SyntheticIdentity {
         Self {
             kid,
             username,
-            sub: format!("https://repolex.ai/{squad}/{username}/soul/Soul/{username}"),
+            sub: format!("https://subtexture.org/{squad}/{username}/soul/Soul/{username}"),
             signing_key: SigningKey::from_bytes(&[seed_byte; 32]),
         }
     }
@@ -1012,8 +1012,8 @@ async fn run_synthetic_conformance_suite() -> Result<Vec<InvariantCheck>> {
         &viewer_service_key,
     );
 
-    let private_graph_iri = "https://repolex.ai/alpha/alice/pan/NamedGraph/private";
-    let shared_graph_iri = "https://repolex.ai/alpha/alice/pan/NamedGraph/shared";
+    let private_graph_iri = "https://subtexture.org/alpha/alice/pan/NamedGraph/private";
+    let shared_graph_iri = "https://subtexture.org/alpha/alice/pan/NamedGraph/shared";
     let alice_graphs = vec![
         GraphDescriptor {
             graph: private_graph_iri.to_string(),
@@ -1027,7 +1027,7 @@ async fn run_synthetic_conformance_suite() -> Result<Vec<InvariantCheck>> {
             kind: Some("squad-gallery".to_string()),
             owner: None,
             visibility: Visibility::Shared,
-            readable_by: vec!["https://repolex.ai/alpha".to_string()],
+            readable_by: vec!["https://subtexture.org/alpha".to_string()],
         },
     ];
 
@@ -1551,7 +1551,7 @@ mod tests {
         fs::write(
             paths.identity_dir().join("owner.json"),
             serde_json::to_vec(&Owner {
-                owner: "https://repolex.ai/alpha/hostowner/soul/Soul/hostowner".into(),
+                owner: "https://subtexture.org/alpha/hostowner/soul/Soul/hostowner".into(),
                 genesis: HOSTOWNER_KID.into(),
                 since: 1,
             })

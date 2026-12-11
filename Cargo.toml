@@ -15,7 +15,7 @@ name = "subtexture"
 path = "src/main.rs"
 
 [dependencies]
-tessera = { git = "https://github.com/subtexture-org/tessera", rev = "b3d83914aa6b138a94a6b5d145eaed670c862125" }
+tessera = { git = "https://github.com/subtexture-org/tessera", tag = "v0.2.0" }
 anyhow = "1"
 axum = "0.8"
 base64 = "0.22"

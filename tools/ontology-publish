@@ -5,7 +5,7 @@
 #   1. copy app ontology -> kit repository (overwrite), commit, push
 #   2. copy app ontology -> repolex-www (the ontology site), commit, push
 # Downstream repositories pick up the kit on their next `git lex kit-update`.
-# The site deploys on push, serving https://repolex.ai/ontology/<app>/...
+# The site deploys on push, serving https://subtexture.org/ontology/<app>/...
 #
 # Usage: run from the app repository root (the directory containing ontology/):
 #   ontology-publish ["commit message"]
@@ -75,7 +75,7 @@ if [ -n "$(git -C "$WWW" status --porcelain -- "ontology/$APP")" ]; then
     git -C "$WWW" add "ontology/$APP"
     git -C "$WWW" commit -m "$MSG"
     git -C "$WWW" push
-    echo "web: published + pushed -> live at https://repolex.ai/ontology/$APP/ on deploy"
+    echo "web: published + pushed -> live at https://subtexture.org/ontology/$APP/ on deploy"
 else
     echo "web: already identical — nothing to publish."
 fi
