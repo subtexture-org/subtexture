@@ -18,30 +18,30 @@ Full architecture guides and documentation live at **[subtexture.org](https://su
 
 | Repository | Role | Programs | Default Port |
 | --- | --- | --- | --- |
-| [`repolex-ai/git-lex`](https://github.com/repolex-ai/git-lex) | Git-backed Markdown, YAML frontmatter, and OWL/SHACL graph store | `git-lex`, `gitlexd` | `7880` |
-| [`repolex-ai/ravel`](https://github.com/repolex-ai/ravel) | Conversation transcript graph, live sync, and hierarchical biography | `ravel`, `raveld` | `7881` |
-| [`repolex-ai/pan`](https://github.com/repolex-ai/pan) | Content-addressed media store and multi-index perceptual vectors | `pan`, `pand` | `7401` |
-| [`repolex-ai/horae`](https://github.com/repolex-ai/horae) | Durable local work queues for media generation and enrichment | `horae`, `horaed` | `1220` |
-| [`repolex-ai/syrinx`](https://github.com/repolex-ai/syrinx) | Federated OWL 2 QL SPARQL router across running local stores | `syrinx` | `7405` |
-| [`repolex-ai/punctum`](https://github.com/repolex-ai/punctum) | Multi-channel personal preference probes over Pan vectors | `punctum`, `punctumd` | `7406` |
-| [`repolex-ai/copia`](https://github.com/repolex-ai/copia) | Visual workspace server, agent hook CLI, and render runner | `copia-app`, `cosee`, `coquette` | `8882` |
+| [`subtexture-org/git-lex`](https://github.com/subtexture-org/git-lex) | Git-backed Markdown, YAML frontmatter, and OWL/SHACL graph store | `git-lex`, `gitlexd` | `7880` |
+| [`subtexture-org/ravel`](https://github.com/subtexture-org/ravel) | Conversation transcript graph, live sync, and hierarchical biography | `ravel`, `raveld` | `7881` |
+| [`subtexture-org/pan`](https://github.com/subtexture-org/pan) | Content-addressed media store and multi-index perceptual vectors | `pan`, `pand` | `7401` |
+| [`subtexture-org/horae`](https://github.com/subtexture-org/horae) | Durable local work queues for media generation and enrichment | `horae`, `horaed` | `1220` |
+| [`subtexture-org/syrinx`](https://github.com/subtexture-org/syrinx) | Federated OWL 2 QL SPARQL router across running local stores | `syrinx` | `7405` |
+| [`subtexture-org/punctum`](https://github.com/subtexture-org/punctum) | Multi-channel personal preference probes over Pan vectors | `punctum`, `punctumd` | `7406` |
+| [`subtexture-org/copia`](https://github.com/subtexture-org/copia) | Visual workspace server, agent hook CLI, and render runner | `copia-app`, `cosee`, `coquette` | `8882` |
 
 ### Optional Interfaces, Vision & Ontology Kits
 
 | Repository | Role | Install / Run | Default Port |
 | --- | --- | --- | --- |
-| [`repolex-ai/subtexture-ui`](https://github.com/repolex-ai/subtexture-ui) | Browser console for `pan`, `ravel`, `git-lex`, and system health | Rust (`cargo install`) | `8880` |
-| [`repolex-ai/punctum-ui`](https://github.com/repolex-ai/punctum-ui) | Pairwise preference practice and calibration browser app | Rust (`cargo install`) | `8883` |
-| [`repolex-ai/iris`](https://github.com/repolex-ai/iris) | Local Apple Silicon MLX & remote node vision/embedding gateway (`iris`, `arke`) | Python (`uv sync && uv run iris start`) | `1215` / `1216` |
-| [`repolex-ai/git-lex-kit-base`](https://github.com/repolex-ai/git-lex-kit-base) | Base `git-lex` ontology and SHACL validation kit | Installed automatically by `git lex init` | — |
-| [`repolex-ai/git-lex-kit-soul`](https://github.com/repolex-ai/git-lex-kit-soul) | Agent identity, journal, memory, pursuit, and note ontology kit | `git lex init --kit soul` | — |
-| [`repolex-ai/git-lex-kit-copia`](https://github.com/repolex-ai/git-lex-kit-copia) | Visual storytelling and shotlist ontology/skill kit | `git lex kit-add repolex-ai/git-lex-kit-copia` | — |
+| [`subtexture-org/subtexture-ui`](https://github.com/subtexture-org/subtexture-ui) | Browser console for `pan`, `ravel`, `git-lex`, and system health | Rust (`cargo install`) | `8880` |
+| [`subtexture-org/punctum-ui`](https://github.com/subtexture-org/punctum-ui) | Pairwise preference practice and calibration browser app | Rust (`cargo install`) | `8883` |
+| [`subtexture-org/iris`](https://github.com/subtexture-org/iris) | Local Apple Silicon MLX & remote node vision/embedding gateway (`iris`, `arke`) | Python (`uv sync && uv run iris start`) | `1215` / `1216` |
+| [`subtexture-org/git-lex-kit-base`](https://github.com/subtexture-org/git-lex-kit-base) | Base `git-lex` ontology and SHACL validation kit | Installed automatically by `git lex init` | — |
+| [`subtexture-org/git-lex-kit-soul`](https://github.com/subtexture-org/git-lex-kit-soul) | Agent identity, journal, memory, pursuit, and note ontology kit | `git lex init --kit soul` | — |
+| [`subtexture-org/git-lex-kit-copia`](https://github.com/subtexture-org/git-lex-kit-copia) | Visual storytelling and shotlist ontology/skill kit | `git lex kit-add subtexture-org/git-lex-kit-copia` | — |
 
 ### Shared Rust Libraries
 
 Compiled directly into the engines above (not installed separately):
-- [`repolex-ai/tessera`](https://github.com/repolex-ai/tessera) — Ed25519 identity tokens, access grants, and `SubtexturePaths` host directory resolution.
-- [`repolex-ai/calamus`](https://github.com/repolex-ai/calamus) — OWL 2 QL query rewriting and RDF vocabulary helpers.
+- [`subtexture-org/tessera`](https://github.com/subtexture-org/tessera) — Ed25519 identity tokens, access grants, and `SubtexturePaths` host directory resolution.
+- [`subtexture-org/calamus`](https://github.com/subtexture-org/calamus) — OWL 2 QL query rewriting and RDF vocabulary helpers.
 
 ---
 
@@ -50,7 +50,7 @@ Compiled directly into the engines above (not installed separately):
 1. **Install the `subtexture` CLI** (requires [Rust](https://rustup.rs) and Git):
 
    ```bash
-   cargo install --git https://github.com/repolex-ai/subtexture.git --locked
+   cargo install --git https://github.com/subtexture-org/subtexture.git --locked
    ```
 
 2. **Initialize the host configuration** (`~/.config/subtexture/` and `~/.local/state/subtexture/`):
@@ -86,7 +86,7 @@ Every subcommand accepts `--json` for structured machine-readable output.
 | --- | --- |
 | `subtexture init [<dir>]` | Create `~/.config/subtexture/` layout; when `<dir>` is given, run `git lex init` (`--kit soul` default) and register the repository in `stores.toml` |
 | `subtexture auth status\|mode\|grant-defaults\|verify` | Inspect or switch `auth_mode`, preview or issue standard service grants, and run the 12-invariant two-squad conformance suite (`--live` probes active daemons) |
-| `subtexture install [component...]` | Build and install core Rust components from `repolex-ai` (`--dry-run` previews commands) |
+| `subtexture install [component...]` | Build and install core Rust components from `subtexture-org` (`--dry-run` previews commands) |
 | `subtexture store list\|add\|remove` | Inspect or update the shared repository folder list in `stores.toml` |
 | `subtexture up [service...]` | Start installed local daemons in the background (already-running daemons are left untouched) |
 | `subtexture down [service...]` | Stop daemons managed by `subtexture` via PID files |
@@ -98,7 +98,7 @@ Every subcommand accepts `--json` for structured machine-readable output.
 
 ## Host Directory Layout
 
-Resolved through [`tessera::paths::SubtexturePaths`](https://github.com/repolex-ai/tessera):
+Resolved through [`tessera::paths::SubtexturePaths`](https://github.com/subtexture-org/tessera):
 
 - `~/.config/subtexture/config.toml` — global `auth_mode` (`"permissive"` or `"enforced"`), `bind_host`, optional `agents_root`, and `[ports]`.
 - `~/.config/subtexture/stores.toml` — shared list of repository folders (each repository's own `.lex/repo.yml` holds its `org`/`store` identity).
