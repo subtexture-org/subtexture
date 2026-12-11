@@ -20,8 +20,14 @@
 #   - website     = $REPOS/repolex-www/ontology/<app>/
 set -euo pipefail
 
-REPOS="${REPOS:-$HOME/repos/repolex-ai}"
-WWW="$REPOS/repolex-www"
+REPOS="${REPOS:-$HOME/repos/subtexture-org}"
+if [ -z "${WWW:-}" ]; then
+    if [ -d "$REPOS/repolex-www" ]; then
+        WWW="$REPOS/repolex-www"
+    else
+        WWW="$HOME/repos/repolex-ai/repolex-www"
+    fi
+fi
 APPROOT="$(pwd)"
 
 [ -d "$APPROOT/ontology" ] || { echo "ERROR: no ontology/ directory here. Run from the app repo root."; exit 1; }

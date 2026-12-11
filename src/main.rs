@@ -85,7 +85,7 @@ enum Commands {
         #[command(subcommand)]
         action: StoreCommand,
     },
-    /// Install Subtexture Rust components from `repolex-ai` repositories via `cargo install`.
+    /// Install Subtexture Rust components from `subtexture-org` repositories via `cargo install`.
     Install {
         /// Components to install (`git-lex`, `ravel`, `pan`, `horae`, `syrinx`, `punctum`, `copia`). Omit to select all Rust components.
         #[arg(value_name = "COMPONENT")]

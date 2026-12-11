@@ -1,5 +1,5 @@
 //! Component installer (`subtexture install`) building Rust stack tools from
-//! `https://github.com/repolex-ai/<repo>.git`.
+//! `https://github.com/subtexture-org/<repo>.git`.
 
 use crate::services::{find_service, SERVICE_CATALOG};
 use crate::supervisor::resolve_binary;
@@ -57,13 +57,13 @@ pub fn run_install(
         })?;
         if !spec.rust_installable {
             anyhow::bail!(
-                "component '{}' is not a Rust cargo package; see https://github.com/repolex-ai/{} for setup",
+                "component '{}' is not a Rust cargo package; see https://github.com/subtexture-org/{} for setup",
                 spec.display_name,
                 spec.repo_name
             );
         }
 
-        let git_url = format!("https://github.com/repolex-ai/{}.git", spec.repo_name);
+        let git_url = format!("https://github.com/subtexture-org/{}.git", spec.repo_name);
         let cmd_display = format!(
             "{} install --git {} --locked",
             cargo_bin.display(),
@@ -116,7 +116,7 @@ mod tests {
         .unwrap();
         assert_eq!(plan.len(), 2);
         assert!(!plan[0].executed);
-        assert!(plan[0].git_url.ends_with("/git-lex.git"));
-        assert!(plan[1].git_url.ends_with("/punctum.git"));
+        assert_eq!(plan[0].git_url, "https://github.com/subtexture-org/git-lex.git");
+        assert_eq!(plan[1].git_url, "https://github.com/subtexture-org/punctum.git");
     }
 }
