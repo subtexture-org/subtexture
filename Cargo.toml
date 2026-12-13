@@ -1,0 +1,30 @@
+[package]
+name = "subtexture"
+version = "0.1.0"
+edition = "2021"
+description = "Subtexture umbrella CLI, service supervisor, store registry manager, and installer."
+license = "Apache-2.0"
+repository = "https://github.com/subtexture-org/subtexture"
+
+[lib]
+name = "subtexture"
+path = "src/lib.rs"
+
+[[bin]]
+name = "subtexture"
+path = "src/main.rs"
+
+[dependencies]
+tessera = { git = "https://github.com/subtexture-org/tessera", tag = "v0.2.0" }
+anyhow = "1"
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+ed25519-dalek = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "process"] }
+toml = "0.8"
+tower = "0.5"
