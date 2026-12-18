@@ -44,6 +44,10 @@ pub fn resolve_binary(paths: &SubtexturePaths, bin_name: &str) -> Option<PathBuf
     if is_executable_file(&cargo_bin) {
         return Some(cargo_bin);
     }
+    let local_bin = paths.home_dir().join(".local/bin").join(bin_name);
+    if is_executable_file(&local_bin) {
+        return Some(local_bin);
+    }
     None
 }
 

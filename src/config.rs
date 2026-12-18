@@ -39,17 +39,17 @@ pub struct PortsConfig {
 impl Default for PortsConfig {
     fn default() -> Self {
         Self {
-            gitlex: 7880,
-            ravel: 7881,
-            pan: 7401,
-            syrinx: 7405,
-            punctum: 7406,
-            horae: 1220,
-            iris: 1215,
-            arke: 1216,
-            copia: 8882,
-            subtexture_ui: 8880,
-            punctum_ui: 8883,
+            syrinx: 7400,
+            gitlex: 7401,
+            ravel: 7402,
+            pan: 7403,
+            punctum: 7404,
+            horae: 7405,
+            iris: 7406,
+            arke: 7407,
+            subtexture_ui: 8400,
+            copia: 8401,
+            punctum_ui: 8402,
         }
     }
 }
@@ -474,7 +474,7 @@ mod tests {
 
         let cfg = GlobalConfig::load_or_default(&paths).unwrap();
         assert_eq!(cfg.auth_mode, "enforced");
-        assert_eq!(cfg.ports.punctum, 7406);
+        assert_eq!(cfg.ports.punctum, 7404);
 
         // Re-running init without overwrite keeps the user's `enforced` setting intact.
         let rep2 = init_subtexture_home(&paths, &InitOptions::default()).unwrap();
