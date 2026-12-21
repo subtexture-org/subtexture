@@ -46,7 +46,7 @@ pub struct DefaultServiceGrant {
 pub const DEFAULT_SERVICE_GRANTS: &[DefaultServiceGrant] = &[
     DefaultServiceGrant {
         service: "subtexture-ui",
-        scope: "git-lex:read ravel:read pan:read pan:write syrinx:read horae:read punctum:read punctum:write",
+        scope: "git-lex:read ravel:read pan:read pan:write syrinx:read horae:read punctum:read punctum:write iris:read arke:read",
     },
     DefaultServiceGrant {
         service: "punctum-ui",
@@ -1527,7 +1527,7 @@ mod tests {
         assert!(preview.grants.iter().all(|g| !g.executed));
         assert_eq!(
             preview.grants[0].command,
-            "git lex identity grant subtexture-ui --scope \"git-lex:read ravel:read pan:read pan:write syrinx:read horae:read punctum:read punctum:write\""
+            "git lex identity grant subtexture-ui --scope \"git-lex:read ravel:read pan:read pan:write syrinx:read horae:read punctum:read punctum:write iris:read arke:read\""
         );
         assert_eq!(
             preview.grants[4].command,
