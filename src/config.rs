@@ -85,6 +85,10 @@ pub struct GlobalConfig {
     /// Optional default root directory containing familiar/project repositories.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agents_root: Option<PathBuf>,
+    /// Optional `org/store` judge passed to `subtexture-ui --punctum-judge`.
+    /// When omitted, `subtexture up` derives it from `identity/owner.json`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub punctum_judge: Option<String>,
     /// Shared service ports.
     pub ports: PortsConfig,
 }
@@ -95,6 +99,7 @@ impl Default for GlobalConfig {
             auth_mode: "permissive".to_string(),
             bind_host: DEFAULT_BIND_HOST.to_string(),
             agents_root: None,
+            punctum_judge: None,
             ports: PortsConfig::default(),
         }
     }

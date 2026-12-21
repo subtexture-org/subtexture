@@ -140,6 +140,11 @@ pub async fn bring_up(
             .stdin(Stdio::null())
             .stdout(Stdio::from(log_out))
             .stderr(Stdio::from(log_err));
+        if spec.slug == "subtexture-ui" {
+            if let Some(judge) = resolve_punctum_judge(cfg, paths) {
+                cmd.args(["--punctum-judge", &judge]);
+            }
+        }
 
         let child = cmd
             .spawn()
@@ -244,5 +249,48 @@ fn terminate_pid(pid: u32) -> String {
     {
         let _ = pid;
         "unsupported-platform".to_string()
+    }
+}
+
+/// Resolve `org/store` for `subtexture-ui --punctum-judge` from explicit config
+/// or from `identity/owner.json`'s owner IRI (`https://<host>/<org>/<store>/...`).
+fn resolve_punctum_judge(cfg: &GlobalConfig, paths: &SubtexturePaths) -> Option<String> {
+    if let Some(j) = cfg
+        .punctum_judge
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        return Some(j.to_string());
+    }
+    let owner_path = paths.identity_dir().join("owner.json");
+    let raw = fs::read_to_string(owner_path).ok()?;
+    let val: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let iri = val.get("owner")?.as_str()?;
+    parse_org_store_from_iri(iri)
+}
+
+fn parse_org_store_from_iri(iri: &str) -> Option<String> {
+    let rest = iri
+        .strip_prefix("https://")
+        .or_else(|| iri.strip_prefix("http://"))?;
+    let mut parts = rest.split('/').filter(|s| !s.is_empty());
+    let _host = parts.next()?;
+    let org = parts.next()?;
+    let store = parts.next()?;
+    Some(format!("{org}/{store}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_org_store_from_owner_iri() {
+        assert_eq!(
+            parse_org_store_from_iri("https://subtexture.org/acme/alice/soul/Soul/alice"),
+            Some("acme/alice".to_string())
+        );
+        assert_eq!(parse_org_store_from_iri("not-a-url"), None);
     }
 }
