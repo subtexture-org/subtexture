@@ -3,7 +3,8 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use subtexture::auth::{run_auth_status, run_auth_verify, run_grant_defaults, set_auth_mode};
 use subtexture::config::{
-    init_repo_delegated, init_subtexture_home, GlobalConfig, InitOptions, RepoInitOptions,
+    init_repo_delegated, init_subtexture_home, run_app_store_passthrough, GlobalConfig,
+    InitOptions, RepoInitOptions,
 };
 use subtexture::doctor::run_doctor;
 use subtexture::installer::run_install;
@@ -58,6 +59,9 @@ enum Commands {
         /// Optional default root directory containing repositories.
         #[arg(long)]
         agents_root: Option<PathBuf>,
+        /// Do not pass `--restart` to `<app> store add` when initializing `<DIR>`.
+        #[arg(long)]
+        no_restart: bool,
     },
     /// Inspect and manage Subtexture authentication mode, default service grants, and security conformance.
     Auth {
@@ -85,6 +89,16 @@ enum Commands {
         #[command(subcommand)]
         action: StoreCommand,
     },
+    /// Pass through to `pan` store commands and register added folders in `stores.toml`.
+    Pan {
+        #[command(subcommand)]
+        action: AppPassthroughCommand,
+    },
+    /// Pass through to `ravel` store commands and register added folders in `stores.toml`.
+    Ravel {
+        #[command(subcommand)]
+        action: AppPassthroughCommand,
+    },
     /// Install Subtexture Rust components from `subtexture-org` repositories via `cargo install`.
     Install {
         /// Components to install (`git-lex`, `ravel`, `pan`, `horae`, `syrinx`, `punctum`, `copia`). Omit to select all Rust components.
@@ -96,6 +110,15 @@ enum Commands {
     },
     /// Show resolved Subtexture configuration, identity, secrets, and state directories.
     Paths,
+}
+
+#[derive(Subcommand, Debug)]
+enum AppPassthroughCommand {
+    /// Forward to `<app> store ...` (registering `<DIR>` in `stores.toml` on `add`).
+    Store {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -149,6 +172,7 @@ async fn main() -> Result<()> {
             import_legacy,
             auth_mode,
             agents_root,
+            no_restart,
         } => {
             let home_opts = InitOptions {
                 overwrite_config: force,
@@ -165,6 +189,7 @@ async fn main() -> Result<()> {
                         org,
                         store,
                         agent_name,
+                        restart: !no_restart,
                         home: home_opts,
                     },
                 )?;
@@ -174,6 +199,9 @@ async fn main() -> Result<()> {
                     println!("Initialized Subtexture repository and host layout:");
                     println!("  repo:     {}", report.path.display());
                     println!("  store:    {}/{} (kit: {})", report.org, report.store, report.kit);
+                    if report.git_lex_skipped {
+                        println!("  git-lex:  skipped (existing .lex/repo.yml)");
+                    }
                     if let Some(ref addr) = report.address {
                         println!("  address:  {addr}");
                     }
@@ -187,6 +215,14 @@ async fn main() -> Result<()> {
                             "already registered"
                         }
                     );
+                    for app in &report.app_stores {
+                        let detail = app
+                            .detail
+                            .as_deref()
+                            .map(|d| format!(" ({d})"))
+                            .unwrap_or_default();
+                        println!("  {:<8}  {}{}", format!("{}:", app.app), app.status, detail);
+                    }
                     println!("  config:   {}", report.home.config_file.display());
                 }
             } else {
@@ -370,8 +406,8 @@ async fn main() -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&statuses)?);
             } else {
                 println!(
-                    "{:<12} {:<7} {:<40} {:<10} {:<8} {}",
-                    "SERVICE", "PORT", "STATE", "VERSION", "LATENCY", "LAST2H (OK/FAIL)"
+                    "{:<12} {:<7} {:<40} {:<10} {:<8} LAST2H (OK/FAIL)",
+                    "SERVICE", "PORT", "STATE", "VERSION", "LATENCY"
                 );
                 for st in statuses {
                     let lat = st
@@ -522,6 +558,48 @@ async fn main() -> Result<()> {
                 }
             }
         }
+        Commands::Pan { action } => match action {
+            AppPassthroughCommand::Store { args } => {
+                let rep = run_app_store_passthrough(&paths, "pan", &args)?;
+                if rep.exit_code != 0 {
+                    std::process::exit(rep.exit_code);
+                }
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else if let Some(ref p) = rep.registered_path {
+                    println!(
+                        "stores.toml: {} ({})",
+                        p.display(),
+                        if rep.store_added {
+                            "newly registered"
+                        } else {
+                            "already registered"
+                        }
+                    );
+                }
+            }
+        },
+        Commands::Ravel { action } => match action {
+            AppPassthroughCommand::Store { args } => {
+                let rep = run_app_store_passthrough(&paths, "ravel", &args)?;
+                if rep.exit_code != 0 {
+                    std::process::exit(rep.exit_code);
+                }
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&rep)?);
+                } else if let Some(ref p) = rep.registered_path {
+                    println!(
+                        "stores.toml: {} ({})",
+                        p.display(),
+                        if rep.store_added {
+                            "newly registered"
+                        } else {
+                            "already registered"
+                        }
+                    );
+                }
+            }
+        },
         Commands::Install {
             components,
             dry_run,
@@ -617,5 +695,19 @@ mod tests {
         assert!(Cli::try_parse_from(["subtexture", "auth", "mode", "enforced"]).is_ok());
         assert!(Cli::try_parse_from(["subtexture", "auth", "grant-defaults", "--dry-run"]).is_ok());
         assert!(Cli::try_parse_from(["subtexture", "auth", "verify", "--live"]).is_ok());
+        assert!(Cli::try_parse_from([
+            "subtexture",
+            "pan",
+            "store",
+            "add",
+            "./corpus",
+            "--org",
+            "demo",
+            "--name",
+            "corpus",
+            "--restart",
+        ])
+        .is_ok());
+        assert!(Cli::try_parse_from(["subtexture", "ravel", "store", "list"]).is_ok());
     }
 }
