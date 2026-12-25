@@ -594,7 +594,9 @@ pub fn run_app_store_passthrough_with_bin(
         if !dry_run {
             let target = extract_store_add_path(&args[1..])
                 .unwrap_or_else(|| PathBuf::from("."));
-            if target.is_dir() {
+            // `stores.toml` is the soul/repo registry; plain non-repo folders
+            // (e.g. standalone Pan corpora) are tracked in the app's own config.
+            if target.join(".lex/repo.yml").is_file() {
                 let stores_file = paths.stores_registry_file();
                 let mut registry = StoresRegistry::load_or_default(paths)?;
                 store_added = registry.add_path(&target)?;
@@ -932,32 +934,45 @@ punctum-ui = 18883
 
     #[cfg(unix)]
     #[test]
-    fn app_store_passthrough_registers_added_folder() {
+    fn app_store_passthrough_registers_only_lex_repos() {
         use std::os::unix::fs::PermissionsExt;
 
         let tmp = tempfile::tempdir().unwrap();
         let paths = SubtexturePaths::for_home(tmp.path());
-        let corpus_dir = tmp.path().join("corpus");
-        fs::create_dir_all(&corpus_dir).unwrap();
+        let plain_dir = tmp.path().join("corpus");
+        fs::create_dir_all(&plain_dir).unwrap();
+        let soul_dir = tmp.path().join("agents/carol");
+        fs::create_dir_all(soul_dir.join(".lex")).unwrap();
+        fs::write(soul_dir.join(".lex/repo.yml"), "squad: alpha\nusername: carol\n").unwrap();
 
         let fake_pan = tmp.path().join("fake-pan.sh");
         fs::write(&fake_pan, "#!/bin/sh\nexit 0\n").unwrap();
         fs::set_permissions(&fake_pan, fs::Permissions::from_mode(0o755)).unwrap();
 
-        let args = vec![
+        // Plain non-repo folder must NOT be added to stores.toml.
+        let plain_args = vec![
             "add".to_string(),
-            corpus_dir.display().to_string(),
+            plain_dir.display().to_string(),
             "--org".to_string(),
             "demo".to_string(),
             "--name".to_string(),
             "corpus".to_string(),
         ];
-        let rep = run_app_store_passthrough_with_bin(&paths, "pan", &fake_pan, &args).unwrap();
-        assert_eq!(rep.exit_code, 0);
-        assert!(rep.store_added);
+        let rep_plain =
+            run_app_store_passthrough_with_bin(&paths, "pan", &fake_pan, &plain_args).unwrap();
+        assert_eq!(rep_plain.exit_code, 0);
+        assert!(!rep_plain.store_added);
+        assert!(rep_plain.registered_path.is_none());
+
+        // Repo with .lex/repo.yml IS registered in stores.toml.
+        let soul_args = vec!["add".to_string(), soul_dir.display().to_string()];
+        let rep_soul =
+            run_app_store_passthrough_with_bin(&paths, "pan", &fake_pan, &soul_args).unwrap();
+        assert_eq!(rep_soul.exit_code, 0);
+        assert!(rep_soul.store_added);
         assert_eq!(
-            rep.registered_path,
-            Some(fs::canonicalize(&corpus_dir).unwrap())
+            rep_soul.registered_path,
+            Some(fs::canonicalize(&soul_dir).unwrap())
         );
 
         let reg = StoresRegistry::load_or_default(&paths).unwrap();

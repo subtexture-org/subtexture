@@ -59,7 +59,7 @@ enum Commands {
         /// Optional default root directory containing repositories.
         #[arg(long)]
         agents_root: Option<PathBuf>,
-        /// Do not pass `--restart` to `<app> store add` when initializing `<DIR>`.
+        /// Skip passing `--restart` to `<app> store add` when initializing `<DIR>` (by default `--restart` restarts `pand`/`raveld`, which interrupts any running import).
         #[arg(long)]
         no_restart: bool,
     },
